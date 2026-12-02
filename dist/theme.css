@@ -4,7 +4,7 @@
 
 /* ---------- Tema oscuro ---------- */
 html[data-theme=dark]{
-  --color-primary:#8fd0d6;--color-secondary:#7cc7c0;--color-accent:#2f6f69;
+  --color-primary:#8fd0d6;--color-secondary:#7cc7c0;--color-accent:#9bd5cd;
   --color-primary-bg:#1c6a77;--color-secondary-bg:#1f7470;
   --color-background:#0b1619;--color-surface:#12232a;--color-text:#dce9ec;--color-muted:#9db5bc;
   --color-border:#2a4149;--color-success:#6fcf9f;--color-danger:#ff9a96;--color-warning:#f0b46a;
@@ -20,6 +20,20 @@ html[data-theme=dark] .dg-matrix td.tone-accent,html[data-theme=dark] .dg-legend
 html[data-theme=dark] .lab-out,html[data-theme=dark] .lab-out-label{background:#0e1c21;color:var(--color-text)}
 html[data-theme=dark] .lab-out-label{color:var(--color-muted)}
 html[data-theme=dark] .lab-libdef{background:color-mix(in srgb,var(--color-success) 10%,var(--color-surface))}
+/* Diagramas: los nodos «sólidos» y los números de las secuencias llevan fondo de color */
+html[data-theme=dark] .dg-solid{border-color:var(--color-primary-bg);background:var(--color-primary-bg)}
+html[data-theme=dark] .dg-sq-num{color:#0b1619}
+html[data-theme=dark] .dg-matrix td:is(.tone-good,.tone-warn,.tone-bad,.tone-accent),
+html[data-theme=dark] .dg-legend i:is(.tone-good,.tone-warn,.tone-bad,.tone-accent){background:color-mix(in srgb,var(--t) 26%,var(--color-surface))}
+/* Etiquetas con color fijo pensado para fondo claro */
+html[data-theme=dark] .lab-note span{color:var(--color-success)}
+html[data-theme=dark] .cmd-note span{color:var(--color-warning)}
+html[data-theme=dark] .tema-section-number{color:var(--color-secondary)}
+/* Colores por asignatura del Camino, aclarados para fondo oscuro */
+html[data-theme=dark]{--cm-sistemas:#c3a6ea;--cm-redes:#8cc4f2;--cm-forense:#f2a888;--cm-gobierno:#8fd8a8;--cm-ciberdelitos:#e8c070}
+html[data-theme=dark] .cm-next .cm-tag{background:var(--color-surface)}
+/* El acento es un tono claro pensado para ir sobre fondos verde azulado: el botón lleva texto oscuro */
+html[data-theme=dark] .tema-card .btn{color:#0b2e36}
 html[data-theme=dark] .tema-card .btn:hover:not(:disabled){background:var(--color-surface);color:var(--color-primary)}
 /* Figuras SVG: fondos claros pasan a tintes oscuros, el trazo se aclara */
 html[data-theme=dark] .fig-body svg .w{fill:var(--color-surface)}
@@ -43,6 +57,9 @@ html[data-contrast=high][data-theme=dark]{
   --color-tint:#10252c;--color-focus:#9fd7ff
 }
 html[data-contrast=high] a{text-decoration-thickness:2px}
+html[data-contrast=high] .tema-section-number{color:var(--color-secondary)}
+html[data-contrast=high] .cm-tag,html[data-contrast=high] .cm-needs i{color:color-mix(in srgb,var(--cm-c) 60%,#000)}
+html[data-contrast=high][data-theme=dark] .cm-tag,html[data-contrast=high][data-theme=dark] .cm-needs i{color:color-mix(in srgb,var(--cm-c) 60%,#fff)}
 html[data-contrast=high] :is(.btn,button,input,select,textarea){border-width:2px}
 
 /* ---------- Botón y panel de apariencia ---------- */
