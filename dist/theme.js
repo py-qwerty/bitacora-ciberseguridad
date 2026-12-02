@@ -105,6 +105,11 @@ function mount() {
   render();
 }
 
+// La barra superior cambia de alto con el tamaño de letra: el panel de Claude y el
+// menú lateral se colocan justo debajo leyendo --topbar-h.
+const bar = document.querySelector('.topbar');
+if (bar) new ResizeObserver(() => root.style.setProperty('--topbar-h', `${Math.round(bar.getBoundingClientRect().height)}px`)).observe(bar);
+
 media.addEventListener('change', () => { if (state.theme === 'system') apply(); });
 mount();
 apply();
