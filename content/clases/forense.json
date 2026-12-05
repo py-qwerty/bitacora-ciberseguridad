@@ -181,6 +181,58 @@
           "explanation": "Las herramientas de virtualización permiten guardar una instantánea (snapshot) del estado de la máquina, a veces incluida la RAM, y exportarla sin apagar el servidor.",
           "difficulty": "media",
           "clase": "Clase del 19 oct"
+        },
+        {
+          "question": "Adquieres un pendrive en frío con FTK Imager y marcas «verificar imagen». ¿Qué hash te falta para tener los tres?",
+          "options": [
+            "El hash de la imagen, porque la verificación no lo calcula",
+            "El HA2: volver a calcular el hash del origen al terminar",
+            "El HA1: el hash del origen antes de empezar a copiar",
+            "Ninguno: FTK Imager entrega HA1, HA2 y HB en su resumen"
+          ],
+          "correct": 1,
+          "explanation": "Según la corrección de la Actividad 1, FTK Imager calcula el hash del origen mientras lo lee (HA1) y, con «verificar imagen», el de la copia (HB). El HA2 hay que calcularlo a mano al terminar, añadiendo de nuevo el origen y verificándolo. Guymager sí lo hace con su opción de volver a leer el origen.",
+          "difficulty": "media",
+          "clase": "Clase del 24 nov"
+        },
+        {
+          "question": "En FTK Imager, ¿por qué el profesor elige el disco físico (Physical Drive) y no la unidad lógica al adquirir un pendrive?",
+          "options": [
+            "Porque la unidad lógica obliga a desactivar el bloqueo contra escritura",
+            "Porque el disco físico genera una imagen más pequeña y rápida",
+            "Porque solo el disco físico permite elegir el formato RAW",
+            "Porque así entran todas las particiones, también las ocultas"
+          ],
+          "correct": 3,
+          "explanation": "Desde la letra de unidad (lógica) solo se ve un volumen y podrían perderse particiones ocultas o bytes del disco. El dispositivo físico, a nivel de controlador, copia el soporte entero.",
+          "difficulty": "media",
+          "clase": "Clase del 9 nov"
+        },
+        {
+          "question": "Has bloqueado por software la escritura en los USB de tu equipo. ¿Cómo se comprueba antes de conectar la evidencia?",
+          "options": [
+            "Viendo que el pendrive de la evidencia aparece como de solo lectura",
+            "Conectando otro pendrive cualquiera e intentando escribir en él",
+            "Calculando el hash del pendrive de la evidencia antes y después",
+            "Reiniciando el equipo para que el cambio del Registro se aplique"
+          ],
+          "correct": 1,
+          "explanation": "El bloqueo por software se prueba con un pendrive que no es la evidencia: si no se puede escribir en él, el bloqueo funciona. No comprobarlo fue uno de los errores habituales de la Actividad 1.",
+          "difficulty": "baja",
+          "clase": "Clase del 24 nov"
+        },
+        {
+          "question": "En el ejercicio teórico-práctico del examen, ¿qué conviene mencionar siempre para optar a la nota máxima, según el profesor?",
+          "options": [
+            "Las herramientas de pago utilizadas, con su versión y su licencia",
+            "El nombre del sospechoso y el delito que se le atribuye en el caso",
+            "Acotar, fotografiar, bloquear, comprobar hashes e iniciar custodia",
+            "El tamaño de los discos y el tiempo exacto que tardó cada copia"
+          ],
+          "correct": 2,
+          "explanation": "En la clase del 9 de noviembre el profesor recomendó memorizar la secuencia: acotar o acordonar la escena, fotografiar, trabajar en solo lectura (bloqueo), comprobar los hashes e iniciar la cadena de custodia. No citarla no suspende, pero la nota máxima es para quien la menciona entera.",
+          "difficulty": "baja",
+          "clase": "Clase del 9 nov"
         }
       ]
     },
@@ -365,6 +417,141 @@
           "explanation": "WSL instala un Linux dentro de Windows. Los atacantes también lo usan, y su disco es un archivo dentro de Windows que se analiza como un disco duro adicional.",
           "difficulty": "media",
           "clase": "Clase del 5 nov"
+        },
+        {
+          "question": "En un equipo aparece un notepad.exe cuyo hash no coincide con el del original de Microsoft. ¿Qué se hace en el pre-análisis?",
+          "options": [
+            "Se señala como sospechoso, porque no es el original",
+            "Se descarta, porque el nombre coincide con un archivo del sistema",
+            "Se borra de la imagen para que no contamine el resto del análisis",
+            "Se ignora, porque los ejecutables nunca contienen evidencias"
+          ],
+          "correct": 0,
+          "explanation": "El hash decide: si coincide con el original (por ejemplo, en la NSRL), el archivo no aporta nada y se descarta; si no coincide, alguien ha puesto otra cosa con ese nombre (quizá un malware) y se señala.",
+          "difficulty": "media",
+          "clase": "Clase del 17 nov"
+        },
+        {
+          "question": "La verificación de firmas indica que la firma de una imagen coincide con su extensión .jpg. ¿Qué se puede concluir?",
+          "options": [
+            "Que la imagen es lícita y puede descartarse del análisis",
+            "Que nadie la ha modificado desde que se creó el archivo",
+            "Que su hash coincidirá con el de la base de datos NSRL",
+            "Nada que permita descartarla; puede ser relevante"
+          ],
+          "correct": 3,
+          "explanation": "La verificación de firmas solo sirve para señalar discrepancias entre firma y extensión. Que coincidan no descarta nada: una imagen ilícita guardada con su nombre y extensión correctos sigue siendo relevante.",
+          "difficulty": "media",
+          "clase": "Clase del 17 nov"
+        },
+        {
+          "question": "Una búsqueda de palabras clave encuentra tres correos que mencionan a la empresa investigada, sin autorización para leerlos. ¿Qué hace el perito?",
+          "options": [
+            "Los lee para valorar si son relevantes antes de citarlos",
+            "Indica en el informe que existen, sin leer su contenido",
+            "Los descarta, porque el correo nunca puede analizarse",
+            "Pide al investigado su contraseña para abrirlos con él"
+          ],
+          "correct": 1,
+          "explanation": "Es la búsqueda ciega: localizar lo relacionado con el caso sin que el perito revise el contenido, respetando la intimidad y el secreto de las comunicaciones. Se documenta que hay tres correos; para leerlos haría falta permiso o autorización judicial.",
+          "difficulty": "media",
+          "clase": "Clase del 17 nov"
+        },
+        {
+          "question": "Durante el análisis, el perito abre por error un archivo personal que no debía ver. ¿Qué indica el profesor?",
+          "options": [
+            "Invalidar la evidencia completa y comunicarlo al juzgado",
+            "Resumir su contenido en un anexo reservado del informe",
+            "Cerrarlo y no dejar constancia de lo que contiene",
+            "Pedir al dueño del equipo que firme su consentimiento"
+          ],
+          "correct": 2,
+          "explanation": "Según la clase, la evidencia no queda invalidada: hay que tomar precauciones para que no ocurra, pero si pasa se cierra el archivo en el acto y su contenido no se documenta ni se usa en ningún sitio.",
+          "difficulty": "baja",
+          "clase": "Clase del 17 nov"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "questions": [
+        {
+          "question": "En la Actividad 2 se pide la hora del último apagado del equipo. ¿Qué no puede faltar en la respuesta, según el profesor?",
+          "options": [
+            "La hora del reloj hardware de la placa base",
+            "El nombre de la herramienta que muestra la hora",
+            "La referencia horaria: si es UTC u hora local",
+            "La hora a la que el perito hizo la consulta"
+          ],
+          "correct": 2,
+          "explanation": "No vale decir «las 12:47» sin más: unos registros guardan la hora en UTC y otros en hora local. Se puede trabajar en cualquiera de las dos, pero siempre con la misma referencia y diciendo cuál es.",
+          "difficulty": "baja",
+          "clase": "Clase del 24 nov"
+        },
+        {
+          "question": "Necesitas terminar un proceso malicioso en otro equipo Windows de la red sin instalarle nada. ¿Qué herramienta recomienda el profesor?",
+          "options": [
+            "PsKill, de las Sysinternals, con permisos de administrador",
+            "PsFile, que cierra los archivos abiertos del proceso remoto",
+            "El comando kill -9, que Windows incluye desde la versión 10",
+            "El administrador de tareas del propio equipo del perito"
+          ],
+          "correct": 0,
+          "explanation": "Windows no tiene un comando kill como Linux. PsKill (Sysinternals) mata procesos en el equipo local y en equipos remotos, si se tienen permisos de administración, sin instalar ningún cliente.",
+          "difficulty": "media",
+          "clase": "Clase del 24 nov"
+        },
+        {
+          "question": "El mismo nombre de archivo aparece en el PC del trabajador y en un USB requisado. ¿Qué hace falta para afirmar que se copió?",
+          "options": [
+            "Que las fechas de creación de ambos sean idénticas",
+            "Que el USB se conectara al PC según el Registro",
+            "Que ambos archivos estén en carpetas con igual nombre",
+            "Que el hash de ambos archivos sea idéntico"
+          ],
+          "correct": 3,
+          "explanation": "El nombre no garantiza nada: hay que demostrar que es exactamente el mismo archivo, y eso lo prueba que su hash coincida. Las fechas o la conexión del USB son indicios que lo complementan.",
+          "difficulty": "media",
+          "clase": "Clase del 24 nov"
+        },
+        {
+          "question": "En un crontab aparece: 10 * * * * perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1. ¿Qué lo hace especialmente sospechoso?",
+          "options": [
+            "Que se ejecute cada hora, algo que cron no permite a los usuarios normales",
+            "Script con nombre aleatorio en carpeta temporal y salida a /dev/null",
+            "Que use perl, un lenguaje que solo se emplea para escribir malware",
+            "Que esté en un crontab, porque los administradores ya no usan cron"
+          ],
+          "correct": 1,
+          "explanation": "El nombre sin sentido, la ubicación en un directorio temporal y la redirección de la salida a /dev/null (para que no quede rastro) son tres señales clásicas de malware buscando persistencia. Ejecutarse cada hora, a los 10 minutos, es normal en cron.",
+          "difficulty": "media",
+          "clase": "Clase del 2 dic"
+        },
+        {
+          "question": "El antivirus de Windows avisa de que una utilidad de NirSoft como WhatInStartup es peligrosa. ¿Qué explicó el profesor?",
+          "options": [
+            "Que hay que desactivar el antivirus del equipo investigado para usarla",
+            "Que es real: estas utilidades instalan malware para leer el Registro",
+            "Que suele ser un falso positivo por los datos sensibles que extrae",
+            "Que solo funcionan en Linux y por eso Windows las bloquea siempre"
+          ],
+          "correct": 2,
+          "explanation": "Según el profesor, algunas herramientas de NirSoft dan información delicada del sistema y por eso los antivirus, en especial el de Windows, las marcan a veces como peligrosas. Son herramientas limpias.",
+          "difficulty": "baja",
+          "clase": "Clase del 2 dic"
+        },
+        {
+          "question": "¿Por qué interesa al forense que tasklist /SVC muestre los servicios alojados en cada proceso?",
+          "options": [
+            "Porque un servicio malicioso arranca solo con el sistema",
+            "Porque los servicios guardan las contraseñas de los usuarios",
+            "Porque solo los servicios pueden abrir conexiones de red",
+            "Porque así se ven los procesos que ya se han cerrado"
+          ],
+          "correct": 0,
+          "explanation": "Los servicios se quedan residentes y arrancan con el sistema. Un malware que se instala como servicio consigue persistencia: vuelve a ejecutarse en cada arranque. Revisarlos ayuda a detectarlo.",
+          "difficulty": "media",
+          "clase": "Clase del 24 nov"
         }
       ]
     }

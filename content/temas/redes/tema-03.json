@@ -115,6 +115,10 @@
         },
         {"type":"code","lang":"python","title":"Zonas y matriz de flujos","text":"import ipaddress\nfrom scapy.all import IP, TCP\n\n# Cada zona es un rango de direcciones (inventadas para el ejemplo)\nZONAS = {\"DMZ\": \"172.16.0.0/24\", \"intranet\": \"192.168.1.0/24\"}\n\ndef zona(ip):\n    for nombre, red in ZONAS.items():\n        if ipaddress.ip_address(ip) in ipaddress.ip_network(red):\n            return nombre\n    return \"Internet\"        # lo que no es nuestro es la red pública\n\n# Matriz de flujos (origen, destino) permitidos; el resto se deniega\nPERMITIDOS = {(\"Internet\", \"DMZ\"),    # clientes que visitan la web\n              (\"intranet\", \"DMZ\"),    # empleados que la actualizan\n              (\"DMZ\", \"Internet\")}    # el proxy sale en su nombre\n\nflujos = [\n    (\"cliente visita la web\", \"203.0.113.50\", \"172.16.0.10\", 443),\n    (\"marketing sube oferta\", \"192.168.1.25\", \"172.16.0.10\", 22),\n    (\"proxy pide una página\", \"172.16.0.20\", \"198.51.100.80\", 443),\n    (\"Internet busca la BD\", \"203.0.113.50\", \"192.168.1.40\", 5432),\n    (\"web salta a intranet\", \"172.16.0.10\", \"192.168.1.40\", 445),\n]\nfor desc, src, dst, puerto in flujos:\n    p = IP(src=src, dst=dst) / TCP(dport=puerto)\n    de, a = zona(p[IP].src), zona(p[IP].dst)\n    ok = \"permitido\" if (de, a) in PERMITIDOS else \"DENEGADO\"\n    print(f\"{desc:<22}{de:>8} -> {a:<9}{ok}\")","output":"cliente visita la web Internet -> DMZ      permitido\nmarketing sube oferta intranet -> DMZ      permitido\nproxy pide una página      DMZ -> Internet permitido\nInternet busca la BD  Internet -> intranet DENEGADO\nweb salta a intranet       DMZ -> intranet DENEGADO","note":"El cortafuegos traduce cada IP a una **zona** (con `ipaddress`) y solo consulta la **matriz de flujos**: qué zona puede abrir conexión hacia cuál. La DMZ **recibe de los dos lados** (Internet y la intranet: la respuesta C de la pregunta clásica), mientras que **Internet → intranet** queda denegado. En este ejemplo también se deniega **DMZ → intranet**: si cae la web, no tiene camino libre al interior."},
         {
+          "type": "p",
+          "text": "**¿Y el router?** En muchos dibujos de zonas no aparece. Se da por hecho que el router va **pegado al cortafuegos** (o que es el mismo aparato: casi todos los routers modernos llevan un cortafuegos dentro). El router se encarga de **encaminar** el tráfico entre redes; el cortafuegos, de **filtrarlo**. Si un router se expusiera a Internet sin ningún cortafuegos delante, una denegación de servicio lo tumbaría con facilidad. En los esquemas de seguridad se omiten los routers para centrarse solo en los elementos de seguridad: fíjate en **por qué boca entra y por cuál sale** el tráfico."
+        },
+        {
           "type": "exam",
           "text": "Pregunta clásica: «Una DMZ: A) recibe conexiones desde la intranet; B) recibe conexiones desde Internet; C) A y B son correctas». La respuesta es **C**: la DMZ está en medio y recibe de los dos lados. Y si preguntan dónde se colocan los servicios accesibles desde Internet, la respuesta es la **DMZ**, nunca la intranet, la zona restringida ni la de gestión."
         },
@@ -165,6 +169,23 @@
           "type": "example",
           "title": "Caso práctico: la web y las nóminas",
           "text": "Una empresa quiere publicar su web corporativa y además guarda las nóminas. La web va en la **zona expuesta** (DMZ externa) y las nóminas en la **zona restringida**. Así, entre ambas hay varias capas de filtrado con reglas propias. Ponerlas juntas, o meter las nóminas en la intranet con acceso desde Internet, rompe la separación."
+        },
+        {
+          "type": "p",
+          "text": "**Ojo con los nombres (clase del 21 oct).** El profesor avisó de que cada autor reparte las zonas a su manera. Muchos libros llaman «DMZ» solo a lo que aquí es la **DMZ externa** y ni siquiera hablan de DMZ interna; otros usan «zona interna», «zona empresarial» o «zona de gestión» casi como sinónimos. Tampoco confundas **red interna** (la zona empresarial, donde trabajan los empleados) con **DMZ interna** (los intermediarios que dan acceso a la zona restringida). Su consejo para el examen: **ante la duda, sigue la clasificación del tema**, pero conoce que existen las otras para no despistarte si las lees en otro sitio."
+        },
+        {
+          "type": "exam",
+          "text": "El profesor lo señaló como posible pregunta de test: **¿por qué se analiza el tráfico que sale de la DMZ hacia Internet, si lo peligroso parece lo que entra?** Porque si un servidor de la DMZ está comprometido, el atacante lo usará para **sacar información** (robo o fuga de datos) o para que el malware hable con su servidor de control. El malware suele ser **bidireccional**: entra, y luego envía datos hacia fuera. Por eso el filtrado se hace en **los dos sentidos**."
+        },
+        {
+          "type": "analogy",
+          "text": "El profesor comparó el tráfico con el **agua**: si te llega agua de una tubería que no controlas (Internet, la red de un socio en la extranet), no sabes si viene limpia, así que la **filtras antes de que entre**. Y si sospechas que tu propio depósito puede estar contaminado (un servidor comprometido), también filtras lo que sale para no envenenar a otros ni perder lo que guardas."
+        },
+        {
+          "type": "example",
+          "title": "Caso de clase: ¿dónde pongo el servidor de VPN?",
+          "text": "Una VPN (red privada virtual) permite a los empleados conectarse desde casa. Su servidor **nunca** debe ir en la red interna: tiene que ser alcanzable desde Internet. Pero tampoco necesita exactamente la misma política que el servidor web público, porque el usuario se autentica (por ejemplo, con un certificado). Según la clase, lo razonable es **una zona tipo DMZ**: la DMZ interna o una pequeña subred propia con su cortafuegos. La regla de fondo, que el profesor quiso recalcar: **políticas de seguridad distintas exigen reglas de cortafuegos distintas, y por tanto subredes distintas**."
         },
         {
           "type": "exam",
@@ -289,6 +310,42 @@
         },
         {"type":"code","lang":"python","title":"Si cae el servidor web, ¿hasta dónde llega?","text":"from scapy.all import IP, TCP\n\n# El atacante ya controla el servidor web y prueba a saltar a la red\n# interna. Cortafuegos de juguete: solo miran IP y puerto de destino.\ndef interior(p):\n    # Desde la DMZ, solo la web hacia la BD del padrón, puerto 5432\n    return (p[IP].dst, p[TCP].dport) == (\"192.168.1.30\", 5432)\n\n# Barreras entre el servidor web y la red interna en cada diseño\nDISENOS = {\n    \"simple (web junto al padrón)\": [],     # misma red: sin filtro\n    \"defensa en profundidad (DMZ)\": [interior],\n}\nintentos = [(\"carpetas del padrón\", \"192.168.1.20\", 445),\n            (\"escritorio remoto\", \"192.168.1.21\", 3389),\n            (\"BD del padrón\", \"192.168.1.30\", 5432)]\n\nfor diseno, barreras in DISENOS.items():\n    print(f\"{diseno}: {len(barreras)} barrera(s)\")\n    for nombre, ip, puerto in intentos:\n        p = IP(src=\"172.16.0.10\", dst=ip) / TCP(dport=puerto)\n        llega = all(barrera(p) for barrera in barreras)\n        print(f\"   {nombre:<20}:{puerto:<5}\",\n              \"LLEGA\" if llega else \"bloqueado\")","output":"simple (web junto al padrón): 0 barrera(s)\n   carpetas del padrón :445   LLEGA\n   escritorio remoto   :3389  LLEGA\n   BD del padrón       :5432  LLEGA\ndefensa en profundidad (DMZ): 1 barrera(s)\n   carpetas del padrón :445   bloqueado\n   escritorio remoto   :3389  bloqueado\n   BD del padrón       :5432  LLEGA","note":"Es el caso del ayuntamiento. Con el diseño **simple**, el servidor web comparte red con el padrón: hay **0 barreras** y los tres intentos llegan. Con la **DMZ**, el cortafuegos interior solo deja pasar una conexión muy concreta (web → BD del padrón, puerto 5432); carpetas y escritorio remoto quedan **bloqueados**. Fíjate en que esa excepción también la puede usar el atacante: por eso deben ser **pocas y concretas**."},
         {
+          "type": "table",
+          "title": "Dos cortafuegos: ¿iguales o distintos? (resumen de la clase)",
+          "head": [
+            "Situación",
+            "¿Deben ser distintos?",
+            "Por qué"
+          ],
+          "rows": [
+            [
+              "Dos cortafuegos **en el mismo segmento de red**, uno tras otro",
+              "**Sí, siempre**",
+              "O porque uno filtra «a lo bruto» y el otro más fino, o porque son de fabricantes distintos: si fueran iguales, el fallo que rompe uno rompe el otro."
+            ],
+            [
+              "Dos **entradas en paralelo** (por ejemplo, dos proveedores de Internet)",
+              "No hace falta",
+              "Cada paquete pasa por uno solo. Lo ideal es que den **el mismo nivel de seguridad**: el atacante siempre entrará por el más débil."
+            ],
+            [
+              "Dos cortafuegos en **segmentos distintos**, con un proxy entre medias",
+              "No hace falta",
+              "No hay contacto directo entre ellos: el proxy ya separa los dos tramos (es el caso de APP-6)."
+            ]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "El eslabón más débil",
+          "text": "Imagina que la entrada por el proveedor A tiene un cortafuegos con un «nivel de seguridad» de 10 y la entrada por el proveedor B, uno de 7. ¿Cuánto vale la seguridad de tu red? **Un 7**, porque el atacante siempre probará por la entrada más floja. Por eso, cuando hay entradas redundantes, se procura que sean lo más parecidas posible en cuanto a protección."
+        },
+        {
+          "type": "term",
+          "term": "Host bastión (deberes de la clase)",
+          "text": "El profesor dejó como tarea investigar qué es un **host bastión**: un equipo muy endurecido (con lo mínimo instalado y bien vigilado) que se coloca en la frontera, a menudo en la DMZ, como único punto por el que se entra a administrar o a acceder a lo de dentro. Es una capa más de la defensa en profundidad. Es el mismo concepto que el **equipo bastión** del primer apartado de este tema."
+        },
+        {
           "type": "exam",
           "text": "Preguntas del tipo «¿qué ventaja aporta separar la DMZ del interior?» o «un atacante controla un servidor público, ¿qué diseño limita su avance?». La respuesta es siempre la **zona expuesta separada con filtrado hacia el interior**. Son trampas: tratar la DMZ como tan confiable como la red interna, filtrar solo la conexión con Internet o dar a los servidores públicos acceso libre a la intranet."
         },
@@ -332,6 +389,10 @@
           "text": "APP-1 es un portero que mira el DNI; APP-2 es un recepcionista que recoge el encargo, lo revisa, lo anota en un libro y lo entrega él mismo. El recepcionista controla mejor, pero si alguien lo soborna, la puerta queda igual de abierta."
         },
         {
+          "type": "p",
+          "text": "**¿APP-1 es lo mismo que la arquitectura simple?** Una pregunta que surgió en clase. Respuesta del profesor: **en cuanto al dibujo, sí** (un único cortafuegos entre Internet y la red interna), y APP-2 también lo es, solo que con un proxy en lugar de cortafuegos. La diferencia es de contexto: las siete APP son el catálogo del ENS dentro de la idea de **defensa en profundidad**, y APP-1 es simplemente el escalón más bajo de ese catálogo. APP-1 y APP-2 son las más inseguras: sirven, según la clase, cuando no hay presupuesto para más."
+        },
+        {
           "type": "exam",
           "text": "Fíjate en dos cosas. Primero, APP-1 usa un único cortafuegos y **sí es una de las arquitecturas que recoge la guía**: es falso que «el ENS no permite bajo ningún concepto arquitecturas con un único firewall». Segundo, con un único cortafuegos, si este se ve comprometido **el atacante sí puede llegar** a la infraestructura. Por eso, ante «A) si se compromete, el atacante no accede; B) el ENS no las permite», la respuesta es **ninguna de las anteriores**. La debilidad común de APP-1 y APP-2 es que **un control directamente expuesto puede comprometer toda la infraestructura si falla**."
         },
@@ -353,6 +414,10 @@
         },
         {"type":"p","text":"¿Por qué no basta con el cortafuegos? Porque trabajan en **capas distintas** del modelo OSI. El cortafuegos mira los paquetes IP en las capas de **red y transporte** (direcciones, puertos, protocolo) y decide si pasan o no, sin cambiarlos. El proxy trabaja en la capa de **aplicación**: recibe la petición, **examina su contenido** y crea paquetes nuevos hacia el otro lado, así que el paquete original nunca cruza. Por eso puede detectar un uso anómalo del protocolo, restringir webs o guardar copias en caché."},
         {"type":"figure","src":"figuras/redes/t03c-cortafuegos-proxy-capas.svg","title":"Cortafuegos y proxy: en qué capas trabajan","caption":"Redibujado de las diapositivas de clase (proxy frente a firewall) y de la guía CCN-STIC 811 (figuras 2 y 3).","alt":"Dos paneles con la pila de siete capas OSI entre una red interior y una red exterior. Izquierda, cortafuegos: resaltadas las capas de red y transporte (3 y 4); una sola flecha atraviesa de fuera hacia dentro, el mismo paquete IP; mira IP, puerto y protocolo y deja pasar o bloquea. Derecha, proxy o intermediario: resaltada la capa de aplicación (7); dos flechas separadas, conexión externa y conexión interna; recibe la petición, lee el contenido y crea paquetes nuevos. Debajo: el cortafuegos no modifica el tráfico (ejemplo: bloquear puertos inseguros); el proxy sí, en la aplicación (ejemplo: restringir webs, anonimato, caché)."},
+        {
+          "type": "p",
+          "text": "**¿Y los cortafuegos de nueva generación (NGFW)?** En clase se recordó que la frontera entre cortafuegos y proxy es la **definición académica**: el cortafuegos trabaja en capas 3 y 4 y el proxy en la 7. Un NGFW moderno mezcla funciones de cortafuegos, de proxy, de IDS (detección de intrusiones), de DLP (prevención de fugas de datos) y de análisis de malware, así que en la práctica la línea se difumina. Para el examen, quédate con las definiciones de cada pieza por separado."
+        },
         {
           "type": "p",
           "text": "**APP-3** combina un **cortafuegos** con un **proxy**. El intercambio de datos se hace a través del proxy (con sus ventajas de control y registro), pero el que da la cara a Internet es el cortafuegos: una vulnerabilidad en él sigue exponiendo la infraestructura."
@@ -378,6 +443,41 @@
         {
           "type": "p",
           "text": "Ventajas de APP-4: el tráfico entre intranet e Internet queda **controlado por el proxy**, y si el proxy de la DMZ se viera comprometido, **su acceso a la red interior seguiría limitado por el cortafuegos**. Su límite: sigue habiendo un único cortafuegos, y un error en él compromete la infraestructura."
+        },
+        {
+          "type": "table",
+          "title": "APP-3 frente a APP-4: lo bueno y lo malo (clase)",
+          "head": [
+            "Aspecto",
+            "APP-3",
+            "APP-4"
+          ],
+          "rows": [
+            [
+              "Segmentos de red",
+              "Uno: cortafuegos, proxy y red interna en línea",
+              "Dos: la DMZ (con el proxy) sale por otra boca del cortafuegos"
+            ],
+            [
+              "¿Hay DMZ?",
+              "No",
+              "Sí: una capa más"
+            ],
+            [
+              "Si cae el proxy",
+              "El atacante queda muy cerca de la red interna",
+              "El cortafuegos sigue cortando el paso de la DMZ a la red interna"
+            ],
+            [
+              "Si cae el cortafuegos",
+              "Se compromete la infraestructura",
+              "Igual: **sigue sin haber redundancia de cortafuegos**"
+            ]
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "Matiz que se aclaró en clase: el proxy **no es** la DMZ; el proxy **está en** la DMZ en APP-4. Y el cortafuegos tampoco «es» DMZ interna ni externa: es el aparato que **separa** las redes. En APP-3 el tráfico entra por el cortafuegos, pasa por el proxy y llega a la red interna; no vuelve al cortafuegos."
         },
         {
           "type": "exam",
@@ -426,6 +526,41 @@
           ]
         },
         {"type":"code","lang":"python","title":"APP-5 y APP-6: ¿cuántos fallos hacen falta?","text":"# ¿Cuántos fallos distintos necesita el atacante para llegar dentro?\n# Simplificación: un fallo de un producto sirve para TODOS los equipos\n# iguales (mismo tipo y fabricante) que tenga que atravesar.\nfw_a, fw_b = (\"cortafuegos\", \"MarcaA\"), (\"cortafuegos\", \"MarcaB\")\nproxy = (\"proxy\", \"MarcaP\")\n\n# Lo que hay que atravesar en serie, de Internet a la red interior.\n# En APP-5 el proxy está en la DMZ, pero según el tema basta con\n# comprometer los dos cortafuegos.\nAPPS = {\n    \"APP-1\": [fw_a],\n    \"APP-5, misma marca\": [fw_a, fw_a],\n    \"APP-5, marcas distintas\": [fw_a, fw_b],\n    \"APP-6, misma marca\": [fw_a, proxy, fw_a],\n}\nfor nombre, camino in APPS.items():\n    equipos = \" > \".join(f\"{t}({m[-1]})\" for t, m in camino)\n    print(f\"{nombre:<24}{len(set(camino))} fallo(s)\")\n    print(f\"   {equipos}\")","output":"APP-1                   1 fallo(s)\n   cortafuegos(A)\nAPP-5, misma marca      1 fallo(s)\n   cortafuegos(A) > cortafuegos(A)\nAPP-5, marcas distintas 2 fallo(s)\n   cortafuegos(A) > cortafuegos(B)\nAPP-6, misma marca      2 fallo(s)\n   cortafuegos(A) > proxy(P) > cortafuegos(A)","note":"Con la simplificación del comentario, se cuentan los **productos distintos** del camino. **APP-5 con dos cortafuegos de la misma marca** cae con **1** fallo, igual que APP-1: por eso APP-5 exige **fabricantes diferentes** (2 fallos). En **APP-6**, aun con cortafuegos iguales, el **proxy interpuesto en serie** obliga a un segundo fallo distinto: por eso se elimina ese requisito."},
+        {
+          "type": "table",
+          "title": "Por qué APP-5 exige fabricantes distintos y APP-6 no (clase)",
+          "head": [
+            "Aspecto",
+            "APP-5",
+            "APP-6"
+          ],
+          "rows": [
+            [
+              "¿Están los dos cortafuegos en el mismo segmento?",
+              "Sí: el proxy cuelga de ese segmento",
+              "No: cada uno en su tramo, el proxy en medio"
+            ],
+            [
+              "Paso directo entre cortafuegos",
+              "Prohibido **por configuración** del proxy, pero físicamente posible",
+              "**Físicamente imposible**: no hay cable directo"
+            ],
+            [
+              "Si el proxy se configura mal",
+              "El tráfico podría saltar de uno a otro",
+              "Sigue habiendo aislamiento"
+            ],
+            [
+              "Fabricantes",
+              "Distintos",
+              "Pueden ser iguales"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**La regla mental que dio el profesor: piensa en segmentos de red.** Si dos cortafuegos están en el mismo segmento, en algún momento el tráfico puede ir de uno a otro, así que deben ser distintos aunque haya un proxy filtrando. Si están en segmentos distintos, separados por el proxy, pueden ser iguales. El dibujo del tema no deja ver bien que en APP-6 hay en medio un encaminamiento que separa los dos tramos; por eso la confusión es habitual. En cuanto a seguridad, la clase las ordenó así: **APP-5 más segura que APP-4, y esta más que APP-3**; APP-5 y APP-6 andan parecidas."
+        },
         {
           "type": "exam",
           "text": "La trampa estrella: «con dos firewalls, el ENS determina que siempre deben ser de diferentes fabricantes» (o «siempre del mismo»). Ninguna es cierta: **depende de la arquitectura** (APP-5 sí lo pide, APP-6 no), así que la respuesta es **ninguna de las anteriores**. Si piden un esquema con DMZ entre dos barreras de filtrado y paso obligatorio por proxy, es **APP-5**. Si preguntan por qué APP-6 retira el requisito, es porque **el proxy queda interpuesto entre el cortafuegos externo y el interno** (no «detrás de ambos»)."
@@ -488,6 +623,10 @@
         {"type":"diagram","kind":"tree","title":"¿Pasarela de intercambio seguro o diodo de datos?","caption":"Ambos solo aparecen en APP-7, para redes clasificadas.","question":{"icon":"help-circle","title":"¿La información debe ir en los dos sentidos?"},"branches":[{"label":"Sí, controlada","result":{"icon":"arrows-exchange","title":"Pasarela de intercambio seguro","text":"Rompe protocolos y analiza el contenido","tone":"good"}},{"label":"No, solo uno","result":{"icon":"arrow-right","title":"Diodo de datos","text":"Sin canal físico de retorno","tone":"good"}}]},
         {
           "type": "exam",
+          "text": "Posible pregunta de test que dejó caer el profesor: con un **diodo de datos**, los protocolos que necesitan comunicación en los dos sentidos y un saludo inicial, como **TCP** (que necesita el saludo de tres pasos y los acuses de recibo), **pueden no funcionar de forma nativa**. Es lógico: el diodo hace físicamente imposible la vuelta. Por eso se usa en redes militares o con información muy sensible, y la transferencia se apoya en mecanismos de un solo sentido. El diodo es una protección **por hardware**, a muy bajo nivel (casi capa de enlace), no una regla de software."
+        },
+        {
+          "type": "exam",
           "text": "Sobre la pasarela, la trampa es «es obligado su uso en el ENS»: no lo es; solo se contempla en APP-7 para redes clasificadas, así que la correcta es únicamente la definición (interconectar redes con distintas políticas). Sobre el diodo, el test de UNIR da por buenas tanto la definición (flujo unidireccional por hardware) como «permite evitar fugas»: respuesta **A y B**. Si se pide qué arquitectura contempla intercambios entre niveles de clasificación distintos, es **APP-7**."
         },
         {
@@ -522,6 +661,15 @@
         },
         {"type":"p","text":"La guía CCN-STIC 811 fija además una **arquitectura mínima** según la **categoría** del sistema en el ENS (básica, media o alta, según el daño que causaría un incidente): categoría **básica**, APP-3 o superior; **media**, APP-4 o superior; **alta**, APP-5 o superior. Ninguna categoría se conforma con APP-1 o APP-2."},
         {"type":"figure","src":"figuras/redes/t03c-categoria-app.svg","title":"Arquitectura mínima según la categoría ENS","caption":"Redibujado de la guía CCN-STIC 811 (tabla 1: arquitectura de protección de perímetro mínima por categoría del sistema).","alt":"Cuadrícula con tres filas, una por categoría, y siete columnas, de APP-1 a APP-7. Categoría básica: APP-1 y APP-2 tachadas, de APP-3 a APP-7 marcadas como válidas. Categoría media: tachadas de APP-1 a APP-3, válidas de APP-4 a APP-7. Categoría alta: tachadas de APP-1 a APP-4, válidas de APP-5 a APP-7. Debajo: cuanto más importante es el sistema, más alta es la arquitectura mínima; APP-1 y APP-2 no bastan para ninguna categoría."},
+        {
+          "type": "list",
+          "title": "El resumen de la clase en tres líneas",
+          "items": [
+            "**APP-1, APP-2 y APP-3**: tienen un **punto único de fallo** (el cortafuegos o el proxy expuesto).",
+            "**APP-4**: aparece la **DMZ** con el proxy dentro; la red interna queda mejor protegida, pero solo hay un cortafuegos.",
+            "**APP-5 y APP-6**: dos cortafuegos (distintos en APP-5; pueden ser iguales en APP-6 porque el proxy separa los segmentos). **APP-7**: máxima seguridad, con pasarela o diodo."
+          ]
+        },
         {
           "type": "exam",
           "text": "Desconfía de los absolutos sobre el ENS: «es requisito usar siempre un proxy y un firewall» (APP-1 no lleva proxy y APP-2 no lleva cortafuegos), «no se puede combinar proxy y firewall» (APP-3 a APP-6 lo hacen) o «requiere diodos» (solo aparecen en APP-7 para redes clasificadas). Ante esas tres, la respuesta es **ninguna de las anteriores**."
@@ -864,6 +1012,56 @@
         "b": "Incorrecta. APP-1 es la más básica, con un único cortafuegos y sin mecanismos especiales.",
         "c": "Incorrecta. APP-2 solo tiene un proxy expuesto.",
         "d": "Incorrecta. La arquitectura simple no prevé intercambios entre niveles de clasificación."
+      }
+    },
+    "redes-t03-31": {
+      "section": "subzonas",
+      "reasoning": "El profesor lo planteó como posible pregunta de test: el malware entra y luego envía datos hacia fuera, así que el tráfico saliente también se analiza.",
+      "options": {
+        "a": "Incorrecta. El tráfico de entrada es justamente el que trae los intentos de intrusión; el de salida se vigila por otra razón.",
+        "b": "Correcta. Un servidor comprometido de la DMZ puede servir para robar datos o hablar con el servidor del atacante.",
+        "c": "Incorrecta. Guardar copias en caché es una función de un proxy caché, no el motivo de analizar la salida.",
+        "d": "Incorrecta. Filtrar solo la entrada deja sin vigilar la fuga de datos desde un equipo ya comprometido."
+      }
+    },
+    "redes-t03-32": {
+      "section": "defensa-profundidad",
+      "reasoning": "Regla de clase: dos cortafuegos en el mismo segmento, siempre distintos; en entradas paralelas pueden ser iguales y conviene que tengan la misma seguridad (el ejemplo del 7 frente al 10).",
+      "options": {
+        "a": "Incorrecta. En paralelo cada paquete cruza un solo cortafuegos; lo de fabricantes distintos se aplica a cortafuegos apilados en el mismo segmento.",
+        "b": "Incorrecta. Una entrada más débil no es un señuelo: es la puerta por la que entrará el atacante.",
+        "c": "Correcta. El sistema es tan fuerte como su eslabón más débil, así que ambas entradas deben proteger por igual.",
+        "d": "Incorrecta. Apagarlos por turnos anularía la redundancia, que es el motivo de tener dos accesos."
+      }
+    },
+    "redes-t03-33": {
+      "section": "app7-pasarela-diodo",
+      "reasoning": "El profesor lo señaló como posible pregunta de test: el diodo rompe la bidireccionalidad por hardware, y los protocolos con saludo y respuestas lo sufren.",
+      "options": {
+        "a": "Incorrecta. Sin acuses de recibo TCP no puede confirmar la entrega; el diodo no lo acelera, lo impide.",
+        "b": "Correcta. TCP necesita tráfico en los dos sentidos y el diodo solo deja uno.",
+        "c": "Incorrecta. El diodo actúa a muy bajo nivel, por hardware, no filtrando la capa de aplicación.",
+        "d": "Incorrecta. No hay canal de retorno que activar: la ausencia de vuelta es física, no una regla de software."
+      }
+    },
+    "redes-t03-34": {
+      "section": "ens-app1-app2",
+      "reasoning": "La APP-1 es el escalón más bajo del catálogo: un único cortafuegos, igual que la arquitectura simple en cuanto al dibujo.",
+      "options": {
+        "a": "Incorrecta. La DMZ con el proxy aparece en la APP-4, no en la APP-1.",
+        "b": "Incorrecta. Dos cortafuegos de fabricantes distintos es lo que pide la APP-5.",
+        "c": "Incorrecta. El ENS recoge la APP-1 como una de sus arquitecturas; no la prohíbe, aunque fija mínimos por categoría.",
+        "d": "Correcta. Un único cortafuegos entre Internet y la red interna: es la misma forma que la arquitectura simple."
+      }
+    },
+    "redes-t03-35": {
+      "section": "subzonas",
+      "reasoning": "Máxima de la clase: políticas de seguridad distintas exigen reglas distintas y, por tanto, subredes distintas.",
+      "options": {
+        "a": "Incorrecta. Estar expuesto a Internet lo descarta para la red interna, aunque los usuarios se autentiquen.",
+        "b": "Incorrecta. La zona restringida es la más protegida y no debe recibir conexiones desde Internet.",
+        "c": "Correcta. Necesita ser alcanzable desde fuera con una política propia: DMZ interna o subred aparte.",
+        "d": "Incorrecta. Exponer un servicio sin cortafuegos delante lo deja a merced de cualquier ataque."
       }
     },
     "redes-t03-c08": {

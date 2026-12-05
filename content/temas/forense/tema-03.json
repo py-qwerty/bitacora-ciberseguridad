@@ -67,6 +67,7 @@
             "Acotar debidamente la escena del crimen."
           ]
         },
+        {"type":"exam","text":"Pista de examen (clase del 9 de noviembre): en el ejercicio teórico-práctico se espera que **menciones los actos de preservación** aunque el enunciado no los pida: **acotar o acordonar la escena, fotografiar, bloquear contra escritura (modo solo lectura), comprobar los hashes e iniciar la cadena de custodia**. No mencionarlos no suspende, pero la nota máxima es para quien los cita todos. Según la clase, el caso puede ir de rescatar información de un **CPD** (centro de proceso de datos) o de un **móvil**."},
         {
           "type": "key",
           "text": "En forense digital, una prueba vale tanto como el procedimiento con el que se obtuvo. La referencia de ese procedimiento es la ISO/IEC 27037."
@@ -150,6 +151,7 @@
           "type": "p",
           "text": "Recuerda dos retos que van en contra: el **tiempo** (copiar y analizar 32 GB no es lo mismo que 1 TB) y el **nivel de detalle** (dos dispositivos o veinticinco). Para eso sirven el **triaje** (priorizar) y el análisis por capas. Y el disco donde copias debe tener **igual o mayor capacidad** que el original."
         },
+        {"type":"example","title":"El ejemplo del banco (diapositivas)","text":"En una estafa bancaria, el juez pide la **fecha y hora de creación** de unos documentos ofimáticos. Al llegar al banco te encuentras una granja de servidores que virtualiza servicios críticos. Con ayuda del equipo de TI se entra en la consola de administración de las máquinas virtuales y se localiza la que guarda esos documentos. Quedan dos opciones: **(1)** llevarse el disco completo de esa máquina virtual (mucho tiempo y espacio, porque suelen ocupar varios terabytes; puede hacerse en frío o en caliente según permita el gestor, por ejemplo con una instantánea o snapshot), o **(2)** adquirir en caliente **solo los archivos pedidos** (más rápido y ligero, pero puede quedarse fuera algo relevante: ¿y si alguien cambió la hora del sistema? Sin el resto del sistema no podrías detectarlo)."},
         {
           "type": "exam",
           "text": "La respuesta correcta siempre combina **lo afectado directamente + lo relacionado**. Trampas: «solo los equipos afectados» (se queda corto); «recoger todo el material posible» (no: hay que justificar la relevancia, no adquirir indiscriminadamente y justificar después); «todos los servidores con los que interactúe» (demasiado amplio: no todos están relacionados); elegir un equipo por algo irrelevante, como tener el mismo fabricante, o descartar datos porque están en remoto (la nube también puede formar parte de la escena)."
@@ -272,6 +274,7 @@
             ["macOS", "FTK Imager en línea de comandos y los comandos md5 y shasum", "Mismo planteamiento que en Linux"]
           ]
         },
+        {"type":"p","text":"Las diapositivas separan dos familias. **Herramientas de adquisición** que ya calculan el hash mientras copian: FTK Imager en Windows; FTK Imager en línea de comandos (CLI), **Guymager** y **dc3dd** en Linux; FTK Imager CLI en macOS. **Herramientas solo de cálculo**: HashMyFiles y **fciv** (el comprobador de sumas de Microsoft) en Windows; md5sum y sha1sum en Linux; md5 y shasum en macOS. Sobre los algoritmos, el profesor matiza que MD5 y SHA-1 están **rotos en la práctica por separado**, lo cual no quiere decir que fabricar una colisión sea fácil (sobre todo en SHA-1); SHA-3 apenas se usa todavía."},
         {
           "type": "p",
           "text": "Calcular un hash lleva tiempo cuando el dato es grande: un PDF de 15 MB es instantáneo, pero un archivo de 20 GB puede tardar varios minutos porque hay que leerlo entero. La herramienta de adquisición forense, como FTK Imager, **ya calcula el hash por sí sola**; sería raro que una herramienta de adquisición no lo hiciera."
@@ -518,6 +521,8 @@
             "Los diagramas de flujo de la ISO 27037 (encendido o apagado: etiquetar, desconectar, asegurar, llevarse los cables) **no hay que memorizarlos**: basta entender que el procedimiento cambia según el estado del equipo."
           ]
         },
+        {"type":"table","title":"Casos especiales de la clase práctica: ¿frío o caliente?","head":["Situación","Qué se hace","Por qué"],"rows":[["Sistema de **misión crítica** (no puede pararse)","Caliente","Apagarlo causaría un daño mayor que la propia investigación"],["**Disco cifrado** (desbloqueado ahora)","Caliente","Encendido se lee en claro; al apagar vuelve a quedar cifrado"],["**Ataque desde el exterior**","Frío","Así figura en la práctica; una explicación razonable es que, si el intruso sigue conectado, mantener el equipo vivo y en red le deja tiempo para borrar huellas"]]},
+        {"type":"p","text":"En la corrección de la Actividad 1 el profesor precisó un matiz que se confunde a menudo: un disco que se adquiere **en caliente** casi nunca estará cifrado a efectos prácticos, porque el sistema ya lo ha desbloqueado; es el disco **en frío** el que puede aparecer cifrado (contó que, al pasar los discos de su ordenador viejo a uno nuevo, le saltó BitLocker y tuvo que recuperar la clave). Por eso su consejo: **todo lo que se pueda obtener en caliente, obtenlo en caliente**, aunque luego también se adquiera en frío. Es más tedioso y el tiempo juega en contra (a veces hay un par de horas), así que se hace **triaje**: elegir con cabeza qué evidencias buscar, por ejemplo las que indican si hay BitLocker."},
         {
           "type": "exam",
           "text": "En el ejercicio teórico-práctico de desarrollo del examen suelen darte, por ejemplo, un móvil con un 5 % de batería y pedirte que **priorices los pasos** sin decirte cuáles son. El olvido más frecuente es **darle energía** al dispositivo. No hay una única respuesta correcta al 100 %: se valora que ordenes bien y justifiques."
@@ -694,6 +699,7 @@
           "type": "p",
           "text": "Fíjate en que incluso así **no se garantiza** que la adquisición en vivo no modifique nada: ejecutar cualquier programa en un equipo encendido ocupa memoria y deja huella. Lo que se busca es **minimizar el impacto** y no depender de software que puede estar comprometido. Además, hay que **registrar qué herramienta y qué versión** se usó y calcular el hash del resultado."
         },
+        {"type":"list","title":"Cómo se resolvió la Actividad 1 con FTK Imager (no cae en el test, pero ilustra el procedimiento)","items":["**Disposición**: explicar dónde está cada elemento. Para la RAM y el disco en caliente, FTK Imager va en versión **portable en un pendrive del perito**; no se instala nada en el equipo investigado para no alterarlo.","**Bloqueo por software** del pendrive en frío (por ejemplo, con un valor del Registro de Windows) y **comprobarlo** antes: conectar otro pendrive cualquiera e intentar escribir en él; si no se puede, el bloqueo funciona.","**Disco físico, no lógico**: se elige el dispositivo físico (nivel de controlador) y no la letra de unidad, porque así entran todas las particiones, incluidas las ocultas, y no se pierden bytes del disco.","**Formato**: RAW (dd) da los bytes tal cual; los formatos forenses como E01 añaden compresión, redundancia y guardan dentro los datos del caso. Uno de los profesores prefiere no fragmentar la imagen en trozos para obtener un solo archivo.","**RAM**: opción de capturar memoria; puede incluirse el archivo de paginación (la memoria virtual). El archivo resultante ocupa algo más que la RAM instalada.","**Resultado**: la imagen y un archivo de texto con el resumen de la adquisición y los hashes."]},
         {
           "type": "exam",
           "text": "Volumen cifrado accesible en un equipo encendido: no se apaga sin valorar la adquisición en vivo porque **se puede perder el acceso a la información descifrada** (apagar no convierte el cifrado en texto claro ni borra el disco). Herramienta portable del analista: **reduce el impacto y evita confiar en software comprometido**. Trampas: «garantiza que no se modifica ningún dato», «ya no hace falta calcular el hash» o «ya no hace falta registrar la herramienta»."
@@ -759,6 +765,10 @@
             ["Garantía del origen", "El propio hash", "Un tercero de confianza (notario, fedatario)"]
           ]
         },
+        {"type":"table","title":"¿Qué hashes calcula cada herramienta? (presentación de la Actividad 1)","head":["Herramienta","Al adquirir","Con «verificar imagen»","Lo que falta"],"rows":[["FTK Imager","Hash del origen mientras lo lee (HA1)","Hash de la imagen creada (HB)","**HA2**: hay que calcularlo a mano al terminar, volviendo a añadir el origen y verificándolo"],["Guymager","Hash del origen mientras lo lee (HA1)","Hash de la imagen creada (HB)","Nada: su opción de **volver a leer el origen** calcula también HA2"]]},
+        {"type":"example","title":"Cómo es un acta notarial de toma de evidencias (presentación de la Actividad 1)","text":"**Primera diligencia**: el notario acude al domicilio, identifica al requirente y deja constancia de los equipos por **marca, modelo y número de serie** (y el número de serie de cada disco). El perito le explica el proceso y que seguirá la **UNE-EN ISO/IEC 27037**: sin encender los equipos, extraerá los discos; usará un bloqueador de escritura (también identificado por marca, modelo y serie) y un programa que **descarga en ese momento** de la web oficial, para que nadie pueda decir que estaba manipulado; de las imágenes calculará **MD5 y SHA-1**. El notario se marcha mientras se copia (su tiempo es caro). **Segunda diligencia**: vuelve y el perito le entrega los discos originales, los **ficheros de registro** de la adquisición impresos (el resumen que genera la herramienta) y un disco con las imágenes. Todo queda **depositado en la notaría**. Así un tercero de confianza da fe de que la copia sale de ese origen, que es justo lo que el hash no puede probar en caliente."},
+        {"type":"table","title":"Qué garantiza cada herramienta de la cadena de custodia (diapositivas)","head":["Garantía","Quién la aporta"],"rows":[["Autenticidad","En frío, el **hash** (HA1 = HA2 = HB); en caliente, la **documentación** con un **fedatario público**"],["Integridad","El **hash**: si coincide, nada ha cambiado"],["Accesibilidad, trazabilidad y conservación","Sobre todo la **documentación**: quién la tuvo, dónde está guardada, en qué condiciones"]]},
+        {"type":"list","title":"Errores habituales que penalizaron en la Actividad 1","items":["No explicar la **disposición** de los elementos (qué equipo está encendido, dónde va la herramienta portable, dónde se guarda la copia).","En frío, **no bloquear** contra escritura o, si el bloqueo es por software, **no comprobarlo**.","**No hacer todos los hashes** (con FTK Imager, olvidar el HA2 manual).","No explicar **de dónde salen los programas** ni cómo deben ser (portables, ajenos al equipo), ni en qué casos se hace la adquisición en caliente del disco.","No mencionar el resto de precauciones de la cadena de custodia: **borrado seguro** del destino, **acotar la escena**, **fotografiar**.","Usar herramientas distintas de las de clase (por ejemplo, Guymager o dd en Linux) se valoró como un **plus**."]},
         {
           "type": "exam",
           "text": "En frío, lo que apoya la integridad es «hash del origen antes, del origen después y de la copia» (no solo el de la copia, ni nombres, ni número de archivos). En caliente, el hash del volcado de memoria permite comprobar que **el archivo adquirido no cambió después**; no que la memoria no cambiara durante la captura ni que origen y copia fueran idénticos en todo momento, y desde luego no identifica a la persona que usaba el equipo."
@@ -1223,6 +1233,46 @@
         "b": "Incorrecta. Una máquina virtual en marcha sí tiene datos volátiles en memoria, y apagarla los perdería.",
         "c": "Incorrecta. Copiar solo los asuntos empobrece la evidencia: se pierde el contenido de los mensajes.",
         "d": "Incorrecta. El servidor de correo puede contener evidencias aunque no haya sido infectado; es un equipo relacionado."
+      }
+    },
+    "forense-t03-36": {
+      "section": "preservacion",
+      "reasoning": "El apartado recoge la tabla de la presentación de la Actividad 1: FTK Imager da HA1 y HB, y el HA2 se calcula a mano.",
+      "options": {
+        "a": "Incorrecta. Precisamente «verificar imagen» es lo que calcula el hash de la copia (HB).",
+        "b": "Correcta. FTK Imager no recalcula el origen tras la copia: el HA2 se obtiene a mano.",
+        "c": "Incorrecta. El HA1 lo calcula la propia herramienta mientras lee el origen.",
+        "d": "Incorrecta. Esa es la ventaja de Guymager, que puede volver a leer el origen; FTK Imager no."
+      }
+    },
+    "forense-t03-37": {
+      "section": "adquisicion-campo",
+      "reasoning": "La lista de la Actividad 1 del apartado explica que se elige el disco físico para no dejar fuera particiones ocultas.",
+      "options": {
+        "a": "Incorrecta. El bloqueo contra escritura no depende de si se elige la vista física o la lógica.",
+        "b": "Incorrecta. Al contrario, el disco físico incluye más datos, así que no será más pequeño.",
+        "c": "Incorrecta. El formato de salida se elige después y no depende de esa opción.",
+        "d": "Correcta. El disco físico abarca todo el soporte, incluidas particiones que la vista lógica no muestra."
+      }
+    },
+    "forense-t03-38": {
+      "section": "adquisicion-campo",
+      "reasoning": "El apartado indica que el bloqueo por software se comprueba antes con otro pendrive en el que se intenta escribir.",
+      "options": {
+        "a": "Incorrecta. Para eso habría que conectar ya la evidencia, que es justo lo que se quiere evitar sin haber probado el bloqueo.",
+        "b": "Correcta. Se prueba con un pendrive cualquiera: si no admite escritura, el bloqueo funciona.",
+        "c": "Incorrecta. Los hashes demuestran después la integridad, pero no son la prueba previa del bloqueo.",
+        "d": "Incorrecta. Reiniciar no demuestra nada; hay que probar que no se puede escribir."
+      }
+    },
+    "forense-t03-39": {
+      "section": "por-que-importa",
+      "reasoning": "El bloque de examen del apartado recoge la pista del profesor: mencionar los actos de preservación en el ejercicio teórico-práctico.",
+      "options": {
+        "a": "Incorrecta. Las herramientas de pago quedan fuera de lo que se pide; lo que se valora es el procedimiento.",
+        "b": "Incorrecta. Atribuir un delito no es tarea del perito y no forma parte de los pasos.",
+        "c": "Correcta. Son los actos de preservación que el profesor pidió memorizar y citar.",
+        "d": "Incorrecta. Son detalles secundarios; no son los pasos que se reservan para la nota máxima."
       }
     },
     "forense-t03-c01": {

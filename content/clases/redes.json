@@ -141,6 +141,76 @@
       ]
     },
     {
+      "number": 3,
+      "questions": [
+        {
+          "question": "Según la clase, ¿por qué hay que analizar también el tráfico que sale de la DMZ hacia Internet?",
+          "options": [
+            "Porque solo el tráfico de salida puede llevar intentos de intrusión.",
+            "Porque un servidor comprometido puede usarse para sacar datos fuera.",
+            "Porque así se guardan en caché las páginas que piden los empleados.",
+            "No hace falta: el peligro está únicamente en el tráfico que entra."
+          ],
+          "correct": 1,
+          "explanation": "Si un equipo de la DMZ cae, el atacante lo usará para exfiltrar información o comunicarse con su malware, que suele ser bidireccional. Por eso se filtra en los dos sentidos.",
+          "difficulty": "media",
+          "clase": "Clase del 21 oct"
+        },
+        {
+          "question": "Una empresa tiene dos accesos a Internet con proveedores distintos, cada uno con su cortafuegos en paralelo. ¿Qué recomendó el profesor?",
+          "options": [
+            "Que sean de fabricantes distintos, porque el tráfico atraviesa ambos.",
+            "Que uno sea más débil, para usarlo como señuelo ante los atacantes.",
+            "Que protejan igual, porque el atacante entrará por el más débil.",
+            "Que se apaguen por turnos, para que nunca estén activos a la vez."
+          ],
+          "correct": 2,
+          "explanation": "En paralelo cada paquete pasa por un solo cortafuegos, así que no tienen por qué ser distintos; lo importante es que protejan igual, porque la red es tan segura como su entrada más débil.",
+          "difficulty": "media",
+          "clase": "Clase del 21 oct"
+        },
+        {
+          "question": "Entre dos redes se instala un diodo de datos. Según la clase, ¿qué puede ocurrir con un protocolo como TCP?",
+          "options": [
+            "Que funcione más rápido, porque el diodo suprime los acuses de recibo.",
+            "Que no funcione de forma nativa, porque necesita respuestas de vuelta.",
+            "Que funcione igual, porque el diodo solo filtra la capa de aplicación.",
+            "Que funcione si se activa por software el canal de retorno del diodo."
+          ],
+          "correct": 1,
+          "explanation": "El diodo hace físicamente imposible el flujo de vuelta, y TCP necesita el saludo de tres pasos y los acuses de recibo; por eso puede no funcionar de forma nativa.",
+          "difficulty": "media",
+          "clase": "Clase del 21 oct"
+        },
+        {
+          "question": "Un alumno preguntó si la APP-1 del ENS es lo mismo que la arquitectura simple. ¿Qué respondió el profesor?",
+          "options": [
+            "Que no: la APP-1 ya incluye una DMZ con un proxy de aplicación.",
+            "Que no: la APP-1 exige dos cortafuegos de fabricantes distintos.",
+            "Que sí, y que por eso el ENS prohíbe usarla en el sector público.",
+            "Que en el dibujo sí: un único cortafuegos entre Internet y la red."
+          ],
+          "correct": 3,
+          "explanation": "Arquitectónicamente la APP-1 es una arquitectura simple (un solo cortafuegos); la diferencia es que forma parte del catálogo del ENS dentro de la defensa en profundidad.",
+          "difficulty": "baja",
+          "clase": "Clase del 21 oct"
+        },
+        {
+          "question": "Según la clase, ¿dónde debería ubicarse el servidor de VPN que usan los empleados desde casa?",
+          "options": [
+            "En la red interna, porque sus usuarios ya se autentican antes.",
+            "En la zona restringida, junto a los datos más sensibles.",
+            "En una zona tipo DMZ o una subred propia con su cortafuegos.",
+            "Fuera del cortafuegos, para que sea accesible desde cualquier sitio."
+          ],
+          "correct": 2,
+          "explanation": "Debe ser accesible desde fuera, así que nunca va en la red interna, pero necesita una política distinta de la del servidor web: una zona tipo DMZ o una subred aparte.",
+          "difficulty": "media",
+          "clase": "Clase del 21 oct"
+        }
+      ]
+    },
+    {
       "number": 4,
       "questions": [
         {
@@ -207,6 +277,242 @@
           "explanation": "Las variables se definen una vez y las reglas las usan por nombre. Si cambia una red, se modifica la variable y todas las reglas que la usan quedan actualizadas.",
           "difficulty": "baja",
           "clase": "Clase del 3 nov"
+        },
+        {
+          "question": "El profesor planteó esta posible pregunta de test: ¿qué desventaja tiene un IPS frente a un IDS más un cortafuegos por separado?",
+          "options": [
+            "Que solo detecta por anomalías y no puede usar firmas.",
+            "Que no puede bloquear tráfico, solo generar alertas.",
+            "Que es un único equipo: si cae, caen detección y bloqueo.",
+            "Que debe colocarse siempre delante del router de Internet."
+          ],
+          "correct": 2,
+          "explanation": "El IPS reúne en un solo dispositivo la detección y el bloqueo; con dos equipos separados hay más redundancia, porque si cae uno queda el otro.",
+          "difficulty": "media",
+          "clase": "Clase del 28 oct"
+        },
+        {
+          "question": "Según la clase, ¿por qué un honeypot ayuda a reducir los falsos positivos?",
+          "options": [
+            "Porque nadie debería usarlo: toda conexión a él es sospechosa.",
+            "Porque bloquea las direcciones IP que provocan falsas alarmas.",
+            "Porque sustituye las firmas del IDS por reglas aprendidas solas.",
+            "Porque filtra el tráfico legítimo antes de que llegue al IDS."
+          ],
+          "correct": 0,
+          "explanation": "El honeypot es un equipo conocido por la organización y sin uso legítimo; si alguien se conecta a él, no hay duda razonable de que es actividad ilegítima.",
+          "difficulty": "baja",
+          "clase": "Clase del 28 oct"
+        },
+        {
+          "question": "¿Qué ventaja destacó el profesor de la detección por anomalías frente a la detección por firmas?",
+          "options": [
+            "Que genera muchos menos falsos positivos que las firmas.",
+            "Que es más fácil de construir, sin modelar la propia red.",
+            "Que compara más rápido, porque no usa base de datos.",
+            "Que puede detectar ataques de día cero por su efecto."
+          ],
+          "correct": 3,
+          "explanation": "La detección por anomalías vigila el estado del sistema y alerta cuando se aleja de lo normal, sin importar qué lo causa; por eso puede detectar ataques aún no descubiertos.",
+          "difficulty": "media",
+          "clase": "Clase del 28 oct"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "questions": [
+        {
+          "question": "Un DLP de red debe revisar el contenido de correos web que viajan por HTTPS. Según la clase, ¿qué necesita?",
+          "options": [
+            "La clave para descifrar ese tráfico; sin ella solo ve metadatos.",
+            "Nada especial: HTTPS cifra solo las cabeceras, no el contenido.",
+            "Instalarse en el centro de datos, donde llega ya descifrado.",
+            "Usar la técnica EDM, que compara hashes sin tener que descifrar."
+          ],
+          "correct": 0,
+          "explanation": "Un paquete cifrado no se puede abrir sin la clave; sin ella el DLP solo puede analizar metadatos (direcciones, tamaños, horas), no el contenido.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "En un Squid, la red local debe autenticarse, pero el propio servidor (localhost) entra sin contraseña. ¿Es buena práctica?",
+          "options": [
+            "Sí: localhost es de confianza y pedirle clave solo estorba.",
+            "Sí: el propio servidor ya conoce la contraseña del proxy.",
+            "Solo si además se limita localhost a un horario concreto.",
+            "No: nadie, ni el propio servidor, debería entrar sin clave."
+          ],
+          "correct": 3,
+          "explanation": "Dejar que un usuario acceda sin autenticarse, aunque sea el propio equipo, rompe el principio de defensa en profundidad.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "El proxy de una empresa se configura a nivel de sistema operativo. Según la clase, ¿debe el empleado ser administrador de su equipo?",
+          "options": [
+            "No: con esos permisos podría desactivar el proxy y saltárselo.",
+            "Sí: así puede configurar el proxy en su navegador cuando quiera.",
+            "Sí: el proxy transparente solo funciona si el usuario es administrador.",
+            "Da igual: el proxy no puede desactivarse desde el propio equipo."
+          ],
+          "correct": 0,
+          "explanation": "El administrador configura el proxy en el sistema; el empleado debe tener solo los permisos que necesita, porque con permisos de administración podría desactivarlo.",
+          "difficulty": "baja",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "Snort detecta que se descarga un fichero y, por separado, el DLP detecta ese fichero saliendo hacia un servidor externo. ¿Qué aporta un SIEM?",
+          "options": [
+            "Bloquea la descarga en el acto, como un cortafuegos de aplicación.",
+            "Guarda una copia del fichero para acelerar descargas futuras.",
+            "Correlaciona ambos eventos y los convierte en una alerta crítica.",
+            "Sustituye al DLP, porque ya analiza el contenido de los ficheros."
+          ],
+          "correct": 2,
+          "explanation": "Cada señal por separado dice poco; el SIEM las relaciona (descarga y posterior salida) y detecta algo crítico, como un posible malware que roba datos.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "questions": [
+        {
+          "question": "El profesor avisó de que podía preguntarse en el test: ¿por qué la criptografía asimétrica necesita claves mucho más grandes que la simétrica?",
+          "options": [
+            "Porque cifra bit a bit y la clave debe medir lo que el mensaje.",
+            "Porque se basa en un problema matemático fácil con claves pequeñas.",
+            "Porque la clave pública y la privada deben sumar lo mismo que el mensaje.",
+            "En realidad no las necesita: usa claves del tamaño de las de AES."
+          ],
+          "correct": 1,
+          "explanation": "La seguridad asimétrica se basa en problemas como factorizar o el logaritmo discreto, posibles de resolver pero muy costosos; solo con claves enormes se vuelven inabordables por fuerza bruta.",
+          "difficulty": "media",
+          "clase": "Clase del 18 nov"
+        },
+        {
+          "question": "Según la clase, ¿cuál es el punto débil de todo el sistema de certificados digitales?",
+          "options": [
+            "Que la clave pública del certificado permite deducir la privada.",
+            "Que caducan cada pocos días y obligan a cambiar todas las claves privadas.",
+            "Que solo pueden guardarse en el sistema operativo del equipo.",
+            "La confianza en las autoridades: si cae una, emite certificados falsos."
+          ],
+          "correct": 3,
+          "explanation": "Las autoridades de certificación forman un árbol de confianza; comprometer una permite emitir certificados falsos y suplantar webs, y cuanto más arriba esté, peor.",
+          "difficulty": "media",
+          "clase": "Clase del 18 nov"
+        },
+        {
+          "question": "Diffie-Hellman con α = 3 y p = 17. Alicia elige a = 2 y Bernardo b = 4. ¿Qué clave comparten?",
+          "options": [
+            "K = 9",
+            "K = 13",
+            "K = 16",
+            "K = 81"
+          ],
+          "correct": 2,
+          "explanation": "Alicia envía 3² mod 17 = 9; Bernardo envía 3⁴ mod 17 = 13. Alicia calcula 13² mod 17 = 16 y Bernardo 9⁴ mod 17 = 16.",
+          "difficulty": "alta",
+          "clase": "Clase del 27 nov"
+        },
+        {
+          "question": "Según la clase, ¿qué afirmación sobre Diffie-Hellman es correcta?",
+          "options": [
+            "Permite cifrar un documento con la clave pública del otro.",
+            "Autentica a los dos extremos y evita así la suplantación.",
+            "Cada parte elige la clave final y se la envía a la otra.",
+            "Ambos obtienen la misma clave, pero ninguno elige cuál."
+          ],
+          "correct": 3,
+          "explanation": "Diffie-Hellman solo sirve para acordar un secreto: no cifra, no autentica y no controla qué clave sale.",
+          "difficulty": "media",
+          "clase": "Clase del 27 nov"
+        },
+        {
+          "question": "Se cifran dos mensajes en flujo con la misma secuencia cifrante. ¿Qué obtiene un espía que hace XOR de los dos criptogramas?",
+          "options": [
+            "La secuencia cifrante entera, lista para descifrar cualquier cosa.",
+            "Una cadena de ceros, porque un valor XOR consigo mismo da cero.",
+            "El XOR de los dos mensajes en claro, porque la secuencia se anula.",
+            "Nada útil: el XOR de dos criptogramas es otra cadena aleatoria."
+          ],
+          "correct": 2,
+          "explanation": "C1 ⊕ C2 = (A ⊕ S) ⊕ (B ⊕ S) = A ⊕ B, porque S ⊕ S = 0. La secuencia desaparece y queda la mezcla de los dos textos en claro.",
+          "difficulty": "alta",
+          "clase": "Clase del 27 nov"
+        },
+        {
+          "question": "El profesor dijo que AES es materia de examen. Con una clave de 256 bits, ¿cuántas vueltas aplica y qué tiene de especial la última?",
+          "options": [
+            "10 vueltas; la última no incluye SubBytes.",
+            "12 vueltas; la última no incluye ShiftRows.",
+            "14 vueltas; la última repite AddRoundKey.",
+            "14 vueltas; la última no incluye MixColumns."
+          ],
+          "correct": 3,
+          "explanation": "AES hace 10, 12 o 14 vueltas según la clave sea de 128, 192 o 256 bits, y la vuelta final omite MixColumns.",
+          "difficulty": "media",
+          "clase": "Clase del 27 nov"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "questions": [
+        {
+          "question": "Según la clase, ¿por qué la contramedida de Michael en WPA facilitaba los ataques?",
+          "options": [
+            "Desconectaba al cliente, que al volver repetía el saludo capturable.",
+            "Desactivaba el cifrado RC4 durante un minuto y el tráfico viajaba en claro.",
+            "Obligaba a reconectar por WPS, que deja entrar con un PIN corto.",
+            "Borraba la clave del AP y la red quedaba abierta a cualquiera."
+          ],
+          "correct": 0,
+          "explanation": "Forzando fallos del MIC se desasocia al cliente (denegación de servicio); al reconectarse repite el saludo, que el atacante captura para atacar la clave por fuerza bruta o diccionario.",
+          "difficulty": "media",
+          "clase": "Clase del 2 dic"
+        },
+        {
+          "question": "En una red WPA2-Enterprise, ¿qué error del cliente permite, según la clase, que se conecte a un AP falso?",
+          "options": [
+            "Cifrar los datos con AES-CCMP en lugar de con TKIP.",
+            "No comprobar el certificado del servidor RADIUS.",
+            "Tener activadas las tramas de gestión protegidas.",
+            "Usar una contraseña larga para la clave compartida."
+          ],
+          "correct": 1,
+          "explanation": "Si el cliente no verifica el certificado del servidor RADIUS, no autentica a la red y puede conectarse a un AP falso; el soporte existe, el fallo es no usarlo.",
+          "difficulty": "media",
+          "clase": "Clase del 2 dic"
+        },
+        {
+          "question": "En una red WEP, ¿qué puede hacer un usuario conectado con el tráfico de los demás clientes?",
+          "options": [
+            "Nada: cada cliente cifra con una clave de sesión propia.",
+            "Solo ver sus direcciones MAC, porque WEP cifra las cabeceras.",
+            "Descifrarlo solo si obtiene la clave privada del punto de acceso.",
+            "Descifrarlo, porque todos usan la misma clave para cifrar."
+          ],
+          "correct": 3,
+          "explanation": "WEP cifra con la clave de acceso, común a todos; quien está dentro puede capturar y descifrar el tráfico ajeno, aunque si va por HTTPS no verá su contenido.",
+          "difficulty": "media",
+          "clase": "Clase del 2 dic"
+        },
+        {
+          "question": "Según la clase, ¿qué conviene hacer con WPS en un router que usa WPA2?",
+          "options": [
+            "Desactivarlo, porque permite entrar sin la contraseña de la red.",
+            "Activarlo, porque refuerza el cifrado de la clave compartida.",
+            "Dejarlo como está, porque solo afecta a las redes con WPA3.",
+            "Cambiar el PIN cada mes, que lo deja tan seguro como la clave."
+          ],
+          "correct": 0,
+          "explanation": "WPS permite conectarse con un botón o un PIN corto, saltándose la clave de WPA2; es cómodo, pero rebaja mucho la seguridad.",
+          "difficulty": "baja",
+          "clase": "Clase del 2 dic"
         }
       ]
     }

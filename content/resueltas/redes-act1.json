@@ -184,7 +184,7 @@
      "type": "figure",
      "src": "figuras/resueltas/act1-dnat.svg",
      "title": "Acción 6 paso a paso: el destino se reescribe en PREROUTING",
-     "alt": "Tres columnas: inta 10.5.2.10, fw y dmza 10.5.1.10. 1: inta envía un SYN a 203.0.113.10 puerto 443, queriendo una web de Internet. En fw, la tabla nat, cadena PREROUTING, aplica la regla DNAT y reescribe el destino a 10.5.1.10:443; después, filter FORWARD lo deja pasar de eth2 a eth1 como NEW. 2: el SYN llega a dmza con destino 10.5.1.10:443. 3: la respuesta vuelve a inta como ESTABLISHED; fw deshace el cambio y inta cree hablar con Internet. Nota: para que funcione, dmza también debe poder salir a Internet por 443, que es la acción 7."
+     "alt": "Tres columnas: inta 10.5.2.10, fw y dmza 10.5.1.10. 1: inta envía un SYN a 203.0.113.10 puerto 443, queriendo una web de Internet. En fw, la tabla nat, cadena PREROUTING, aplica la regla DNAT y reescribe el destino a 10.5.1.10:443; después, filter FORWARD lo deja pasar de eth2 a eth1 como NEW. 2: el SYN llega a dmza con destino 10.5.1.10:443. 3: la respuesta sale de dmza, 10.5.1.10, hacia fw como ESTABLISHED. 4: fw deshace el cambio y la entrega a inta, que la ve llegar de 203.0.113.10 y cree hablar con Internet. Nota: para que funcione, dmza también debe poder salir a Internet por 443, que es la acción 7."
     },
     {
      "type": "code",

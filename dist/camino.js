@@ -46,7 +46,7 @@ function linkItem(l, withStudy) {
 export function caminoBlock(t) {
   const c = t.camino; if (!c) return '';
   const { esc } = ctx; const antes = c.antes || [], conecta = c.conecta || [];
-  const where = `<p class="cm-where">Paso <b>${c.pos}</b> de ${camino?.total || 50} del camino · Etapa ${c.etapa}: ${esc(c.etapaTitulo)} · <a href="#/camino">Ver el camino →</a></p>`;
+  const where = `<p class="cm-where">Paso <b>${c.pos}</b> de ${camino?.total || 50} del camino, etapa ${c.etapa}: ${esc(c.etapaTitulo)}. <a href="#/camino">Ver el camino completo</a></p>`;
   const main = antes.length
     ? `<h2 id="cm-antes-title">Antes de este tema</h2><p class="small cm-intro">Este tema da por sabido lo que se explica en estos apartados de otros temas. Si no los has visto, échales un vistazo primero.</p><ul class="cm-links">${antes.map(l => linkItem(l, true)).join('')}</ul>`
     : `<h2 id="cm-antes-title">Antes de este tema</h2><p class="small cm-intro">No necesitas nada previo: ${c.etapa === 1 ? 'es uno de los temas de cimientos del máster' : 'puedes empezar directamente'}.</p>`;

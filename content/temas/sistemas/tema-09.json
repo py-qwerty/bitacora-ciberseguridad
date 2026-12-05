@@ -179,7 +179,7 @@
             "Como todo pasa por la misma API, el resultado es coherente uses la herramienta que uses."
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t09-arm.svg","title":"Azure Resource Manager: el mostrador único","caption":"Redibujado de la figura del tema sobre Azure Resource Manager.","alt":"Arriba, cinco herramientas: Portal, PowerShell, CLI de Azure, API REST y SDK; todas envían su petición a Azure Resource Manager (ARM), el mostrador único. ARM consulta a la autenticación para autenticar y autorizar al solicitante. Después reenvía la orden al servicio correspondiente: máquina virtual, base de datos, aplicación web u otros servicios. Como todo pasa por la misma API, el resultado es el mismo con cualquier herramienta."},
+        {"type":"figure","src":"figuras/sistemas/t09-arm.svg","title":"Azure Resource Manager: el mostrador único","caption":"Redibujado de la figura del tema sobre Azure Resource Manager.","alt":"Arriba, cinco herramientas: Portal, PowerShell, CLI de Azure, API REST y SDK; todas envían su petición a Azure Resource Manager (ARM), el mostrador único. Debajo de ARM, una doble flecha lo une con el paso 2, autenticar y autorizar al solicitante. Después ARM reenvía la orden al servicio correspondiente (paso 3): máquina virtual, base de datos, aplicación web u otros servicios. Como todo pasa por la misma API, el resultado es el mismo con cualquier herramienta."},
         {
           "type": "p",
           "text": "Curiosidad del temario: las funciones nuevas suelen aparecer antes en las API y llegan al portal web unos seis meses después."
@@ -242,7 +242,7 @@
           "title": "Una directiva regional para 40 suscripciones",
           "text": "Por motivos legales, una empresa quiere que sus máquinas virtuales solo se creen en regiones europeas. Tiene 40 suscripciones. En vez de configurar 40 veces (o, peor, cada grupo de recursos), crea un grupo de administración «UE» que contiene esas suscripciones y le aplica la directiva. Todas las suscripciones, sus grupos de recursos y sus recursos la heredan."
         },
-        {"type":"figure","src":"figuras/sistemas/t09-herencia-ue.svg","title":"Una directiva arriba, heredada por toda la rama","caption":"Esquema nuevo con el ejemplo del apartado; recuerda la jerarquía de grupos de administración del tema.","alt":"Árbol. Arriba, el grupo de administración «UE» con la directiva «solo regiones europeas». Debajo, sus suscripciones (1, 2… hasta la 40). Bajo cada suscripción, grupos de recursos como rg-web, rg-datos y rg-pruebas, y bajo ellos los recursos (máquinas virtuales, una base de datos). Una flecha verde indica que la directiva baja sola por toda la rama: se aplica una vez y la heredan las 40 suscripciones. Orden de herencia: grupo de administración, suscripción, grupo de recursos, recurso."},
+        {"type":"figure","src":"figuras/sistemas/t09-herencia-ue.svg","title":"Una directiva arriba, heredada por toda la rama","caption":"Esquema nuevo con el ejemplo del apartado; recuerda la jerarquía de grupos de administración del tema.","alt":"Árbol. Arriba, el grupo de administración «UE» con la directiva «solo regiones europeas». Debajo, sus suscripciones (1, 2… hasta la 40). Bajo cada suscripción, grupos de recursos como rg-web, rg-datos y rg-pruebas, y bajo ellos los recursos (máquinas virtuales, una base de datos). Una flecha verde sale del grupo de administración y baja por la derecha de todo el árbol: la directiva baja sola por toda la rama, se aplica una vez y la heredan las 40 suscripciones. Orden de herencia: grupo de administración, suscripción, grupo de recursos, recurso."},
         {
           "type": "exam",
           "text": "«Gobernanza en varias suscripciones» o «política común para muchas suscripciones» = **grupo de administración**. «Unidad lógica de servicios asociada a una cuenta» = **suscripción**. Trampas: «el uso de Azure no requiere suscripción» o «puede requerirse o no» son falsas; y un grupo de recursos no agrupa suscripciones."
@@ -419,6 +419,7 @@
           "type": "exam",
           "text": "La frase clave es «**sin poder conceder acceso a otros**»: eso es Colaborador. Lo que distingue a Propietario de Colaborador es justo que **Propietario puede delegar acceso**. «Solo consultar» o «ver sin administrar» es Lector. Trampa: elegir Administrador de acceso de usuario para alguien que debe administrar recursos (ese rol gestiona accesos, no máquinas)."
         },
+        {"type":"exam","text":"Esta pregunta salió en el examen de ejemplo del profesor, con «ninguna de las anteriores» como distractor: crear y administrar recursos de Azure **sin poder conceder acceso a otros** → **Colaborador**."},
         {
           "type": "key",
           "text": "Propietario = todo + dar acceso; Colaborador = todo menos dar acceso; Lector = solo ver; Administrador de acceso de usuario = solo gestionar accesos."

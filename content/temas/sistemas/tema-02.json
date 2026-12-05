@@ -585,6 +585,7 @@
           "type": "exam",
           "text": "La pregunta típica: «¿qué rasgo identifica una SPA?». Respuesta: actualiza partes de la interfaz sin recargar toda la página. Trampas: «recarga toda la página» (eso es MPA), «procesa todo sin comunicarse con el servidor» (sí se comunica, solo que en segundo plano) o «mantiene la sesión mediante recargas completas»."
         },
+        {"type":"exam","text":"Dos preguntas del examen de ejemplo y de las encuestas del profesor: el **XSS basado en DOM** es más típico de las aplicaciones **AJAX** (o SPA), porque descargan una sola página y el navegador lo maneja todo con JavaScript; y el método con el que AJAX llama al servidor es **XMLHttpRequest**. «Características de AJAX» → llamadas asíncronas, JavaScript y XML, y la presentación se genera en el cliente: todas."},
         {
           "type": "key",
           "text": "SPA = una página que se carga una vez y luego cambia por trozos. AJAX = la técnica asíncrona, con un motor en el navegador, que lo hace posible."
@@ -1791,7 +1792,7 @@
             ]
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t02-ssdlc-fases.svg","title":"SSDLC: actividad de seguridad por fase y coste de llegar tarde","caption":"Cifras orientativas de la tabla que enseñó el profesor.","alt":"Arriba, cinco flechas encadenadas con las fases: requisitos, diseño, desarrollo, pruebas y producción. Debajo de cada una, su actividad de seguridad: requisitos de seguridad; modelado de amenazas; código seguro, SAST y SCA; DAST, IAST y pentest; monitorizar y aplicar parches. Abajo, un gráfico de barras con el coste relativo de corregir un fallo según cuándo se detecta: por 1 en análisis y diseño, por 6,5 en implementación, por 15 en pruebas y por 60 en producción."},
+        {"type":"figure","src":"figuras/sistemas/t02-ssdlc-fases.svg","title":"SSDLC: actividad de seguridad por fase y coste de llegar tarde","caption":"Cifras orientativas de la tabla que enseñó el profesor.","alt":"Arriba, cinco flechas encadenadas con las fases: requisitos, diseño, desarrollo, pruebas y producción. Debajo de cada una, su actividad de seguridad: requisitos de seguridad; modelado de amenazas; código seguro, SAST y SCA; DAST, IAST y pentest; monitorizar y aplicar parches. Abajo, un gráfico de barras con el coste relativo de corregir un fallo según cuándo se detecta; cada barra va en una franja bajo la fase o fases que le corresponden: por 1 en análisis y diseño (bajo requisitos y diseño), por 6,5 en implementación (bajo desarrollo), por 15 en pruebas y por 60 en producción."},
         {
           "type": "p",
           "text": "Es una cifra orientativa, no exacta, pero el mensaje es la razón de ser del SSDLC: **cuanto más tarde se aborda la seguridad, más cara resulta**, por el esfuerzo y por los ataques que se pueden sufrir mientras tanto."
@@ -1849,6 +1850,7 @@
           "type": "exam",
           "text": "«¿De qué depende la derivación de requisitos?» → modelado de amenazas **y** análisis de riesgos (la opción combinada). «¿Qué modelo es de desarrollo seguro?» → OpenSAMM; CSF e ISO 27001 son marcos de gestión de la organización, así que «todas» es falsa. «¿Qué proceso implanta la seguridad desde el principio?» → SSDLC (no SGSI, ni SQLI, ni OWASP, que es la organización). «Aplicación aún en diseño» → modelado de amenazas, porque un escáner dinámico necesita una aplicación que funcione."
         },
+        {"type":"exam","text":"Del examen de ejemplo y las encuestas: «¿cuál es el primer pilar de la seguridad de las aplicaciones online?» → el **SGSI**; de él emana la política de seguridad y de esta, el SSDLC. Según Gary McGraw, la actividad más importante del SSDLC es el **análisis de código fuente**. Y en «señala la incorrecta» sobre buenas prácticas del SSDLC, la falsa era hacer **las pruebas de penetración antes que la revisión de código**: el orden es al revés, y las actividades se repiten en ciclo cada vez que cambia el código."},
         {
           "type": "key",
           "text": "SSDLC = seguridad en todas las fases. Los requisitos de seguridad salen del modelado de amenazas más el análisis de riesgos, y el modelado se hace en diseño, antes de escribir código."

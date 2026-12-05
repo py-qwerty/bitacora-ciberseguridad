@@ -50,6 +50,10 @@
           "type": "p",
           "text": "Como hay infinitas variantes de estafa en Internet, el tema se centra en la más representativa: el **phishing**."
         },
+        {"type":"p","text":"**El cuento del tío** (clase del 1 de diciembre). El profesor lo ilustró con una escena de la película *Nueve reinas*: un desconocido se presenta ante una señora mayor como su «sobrino», le cuenta que se ha quedado tirado con el coche y sin dinero, y le pide un pequeño préstamo que nunca devolverá. El timo **explota la confianza** que tenemos en alguien cercano. El phishing hace lo mismo en digital y añade otro resorte: la **autoridad** de la entidad suplantada (tu banco, Correos, la policía). Por eso los ataques más emparentados con el cuento del tío son el **phishing** (correo), el **vishing** (llamada) y el **smishing** (SMS)."},
+        {"type":"term","term":"Ingeniería social, según el profesor","text":"Conjunto de técnicas de **persuasión y engaño** para conseguir información útil de un objetivo. Funciona porque el ser humano es **sociable por naturaleza**: necesitamos relacionarnos y tendemos a confiar y a ayudar."},
+        {"type":"list","title":"Kevin Mitnick, «el Cóndor»: la ingeniería social en estado puro (cultura general, no está en el temario)","items":["Fue el hacker más buscado de Estados Unidos a principios de los noventa. Para el profesor marca el punto en que el conocimiento hacker empieza a usarse a gran escala para delinquir. Tras cumplir condena montó una consultora de seguridad; murió en 2023.","Sus técnicas apenas usaban informática: buscaba en la **basura** de las empresas papeles triturados y los recomponía; con un dato (un servidor recién instalado y la empresa que lo instaló) **llamaba a recepción** haciéndose pasar por el técnico; y copiaba las **tarjetas de identificación** que los empleados llevaban colgadas en la cafetería para fabricarse la suya.","Sus principios: **todos queremos ayudar**, el primer movimiento suele ser de **confianza**, **no nos gusta decir que no** y **a todos nos gusta que nos halaguen**.","Otro pionero que citó el profesor: «Captain Crunch», que en los años setenta descubrió que un silbato de juguete de una caja de cereales emitía el tono que abría las centralitas telefónicas y permitía llamar gratis."]},
+        {"type":"table","title":"Contra quién va un ataque de ingeniería social y en nombre de quién se hace","head":["Pregunta","Respuesta de la clase"],"rows":[["¿Contra quién?","**Organizaciones** (con ataques aleatorios o **dirigidos**, preparados a medida), un grupo de **empleados**, una **persona de interés** o un personaje público, o **usuarios de a pie** a los que les llega un ataque masivo por casualidad."],["¿En nombre de quién?","Un **proveedor o colaborador** de confianza (típico cuando el objetivo es una empresa); una **autoridad** (Correos, Guardia Civil, Policía, la DGT, Dirección General de Tráfico, con supuestas multas); supuestos **amigos o familiares** (el cuento del tío en digital); o **famosos**, que se usan como gancho en estafas."]]},
         {
           "type": "exam",
           "text": "El test ofrece rasgos del estafador clásico (cualidades teatrales, inversión previa considerable, riesgo físico) y pregunta cuáles corresponden al ciberestafador. La respuesta es «ninguna de las anteriores». Cuidado con el «siempre» de «asumen siempre riesgo físico»: es justo lo contrario de lo que caracteriza al fraude online."
@@ -105,6 +109,7 @@
           "type": "p",
           "text": "No hay ningún estándar que obligue a los delincuentes: cada campaña varía en duración, complejidad y objetivos. Las tres fases son una **simplificación para estudiar** el fenómeno, en el que intervienen actores distintos, en momentos distintos, con papeles complementarios."
         },
+        {"type":"p","text":"Según la clase, la banca es el objetivo favorito porque es donde está el **dinero directo**: con las credenciales de un cliente, el dinero está disponible a golpe de clic y puede enviarse enseguida a la cadena de blanqueo. Pero el phishing es una técnica que vale para **cualquier sector** con cuentas o datos de pago: plataformas de streaming y de vídeo, empresas de paquetería o correo postal, compañías de energía… «Quien esté libre de phishing, que tire la primera piedra»: basta abrir la carpeta de correo no deseado para encontrar intentos."},
         {
           "type": "exam",
           "text": "Si preguntan por las acciones para obtener la información necesaria para entrar sin permiso en cuentas bancarias online ajenas, la respuesta es **phishing** (no smishing, que es solo la variante por SMS). Si preguntan qué fase forma parte del ciclo, busca «captación de mulas»; trampas como «identificación de cuentas», «traslado de efectivo» o «localización de víctimas» suenan bien pero no son los nombres de las fases."
@@ -167,6 +172,9 @@
         },
         {"type":"diagram","kind":"hub","title":"Las piezas de una campaña de phishing","caption":"Una campaña es un conjunto de recursos: retirar una sola pieza no la extingue.","hub":{"icon":"target","title":"Campaña de phishing","text":"Fase I: captura de datos"},"direction":"in","members":[{"icon":"browser","title":"Web clonada","text":"Copia que captura lo tecleado"},{"icon":"world-www","title":"Dominio parecido","text":"Una letra cambiada u otro país"},{"icon":"server","title":"Alojamiento","text":"A menudo, un servidor legítimo vulnerado"},{"icon":"mailbox","title":"Direcciones de correo","text":"Compradas, recolectadas o generadas"},{"icon":"send","title":"Servidores de envío","text":"Envío masivo, como el spam"},{"icon":"mail","title":"Mensaje convincente","text":"Por correo electrónico o SMS"}]},
         {"type":"code","lang":"python","title":"Cazar dominios que imitan al banco con difflib","text":"import difflib\n\nAUTENTICO, MARCA = \"bancosantander.es\", \"santander\"\n\ndef parecido(a, b):\n    # ratio(): 1.0 = idénticos; 0.0 = nada en común\n    return difflib.SequenceMatcher(None, a, b).ratio()\n\ndef marca_camuflada(nombre):\n    # Mira cada trozo del tamaño de la marca: ¿se parece mucho?\n    n = len(MARCA)\n    trozos = [nombre[i:i + n] for i in range(len(nombre) - n + 1)]\n    return max(parecido(t, MARCA) for t in trozos)\n\ndef revisar(dominio):\n    nombre, _, pais = dominio.rpartition(\".\")\n    r = parecido(nombre, AUTENTICO.rpartition(\".\")[0])\n    m = marca_camuflada(nombre)\n    if dominio == AUTENTICO:\n        veredicto = \"el auténtico\"\n    elif r == 1.0:\n        veredicto = f\"SOSPECHOSO: mismo nombre con .{pais}\"\n    elif r >= 0.85 or m >= 0.85:\n        veredicto = \"SOSPECHOSO: imita la marca (typo)\"\n    else:\n        veredicto = \"distinto\"\n    return f\"{dominio:19} {r:.2f} marca {m:.2f}  {veredicto}\"\n\n# Dominios del tema y uno sin relación (todos de ejemplo)\nfor d in [\"bancosantander.es\", \"bancosantader.es\", \"gruposantahder.es\",\n          \"bancosantander.ec\", \"mitiendaonline.es\"]:\n    print(revisar(d))","output":"bancosantander.es   1.00 marca 1.00  el auténtico\nbancosantader.es    0.96 marca 0.89  SOSPECHOSO: imita la marca (typo)\ngruposantahder.es   0.64 marca 0.89  SOSPECHOSO: imita la marca (typo)\nbancosantander.ec   1.00 marca 1.00  SOSPECHOSO: mismo nombre con .ec\nmitiendaonline.es   0.29 marca 0.33  distinto","note":"Son los dominios del ejemplo de arriba. Comparar el nombre entero detecta `bancosantader` (0.96: falta una letra), pero `gruposantahder` solo da **0.64**, porque «grupo» y «banco» no se parecen. Por eso el código busca además la **marca camuflada** trozo a trozo: «santahder» frente a «santander» da 0.89 y salta la alarma. El `.ec` tiene el nombre idéntico (1.00) y **otro dominio de país**: también sospechoso. Lección: el phisher registra lo que **parece** el banco, y una sola medida de parecido no basta para verlo todo."},
+        {"type":"steps","title":"Cómo se monta un phishing hoy, según la demostración de clase","items":["**Elegir el objetivo**, por ejemplo una gran empresa.","**Conseguir la lista de víctimas** (los correos de sus empleados) con **OSINT**, es decir, búsquedas en fuentes abiertas con herramientas que recopilan direcciones indexadas, o comprándola en el mercado negro de alguna filtración anterior (el profesor insistió en que comprar esos datos no es ético ni legal).","**Clonar el portal** de la entidad con herramientas que traen plantillas listas, o pidiéndoselo a una inteligencia artificial que programe: tener una copia funcional cuesta minutos.","**Registrar un dominio parecido** al legítimo: otra terminación de país o letras que se confunden a simple vista, como «rn» en lugar de «m».","**Enviar correos personalizados** que meten miedo («alerta de seguridad en tu cuenta», «alguien ha intentado entrar») para que la víctima reaccione sin pensar.","Cuando la víctima escribe su usuario y contraseña, el servidor del atacante los **guarda** y la redirige a la web auténtica para que no sospeche."]},
+        {"type":"term","term":"Typosquatting","text":"Registrar dominios que se diferencian del auténtico por una errata o por caracteres que se parecen (una letra cambiada, «rn» por «m», símbolos de otros alfabetos) para que la víctima no note el cambio. Es la técnica de los dominios parecidos que has visto más arriba en este apartado."},
+        {"type":"p","text":"**Por qué cuesta tanto acabar con esto.** En la demostración, montar la web falsa llevó un par de minutos. Los foros donde se venden datos robados también son baratos de montar: cuando la policía internacional tumba uno, sus responsables lo clonan en otro dominio o lo pasan a la dark web, en un juego del gato y el ratón. Y cada mes aparecen nuevas filtraciones de empresas cuyos datos sirven para preparar campañas más creíbles. El phishing es **barato, fácil y eficaz**: ese es el problema."},
         {
           "type": "exam",
           "text": "Dos ideas típicas: 1) una web legítima comprometida puede alojar un fraude sin que su dueño participe; 2) una campaña es un **conjunto de recursos** (dominios, alojamiento, listas de correo, servidores de envío, mensajes), así que neutralizar uno solo no la extingue. También preguntan por qué una campaña «bancaria» pide DNI o claves de redes sociales: porque cualquier dato personal sirve para otras suplantaciones y fraudes."
@@ -652,6 +660,7 @@
             ["CCN-CERT (equipo de respuesta del Centro Criptológico Nacional)", "Información actualizada sobre fraude online y phishing"]
           ]
         },
+        {"type":"p","text":"**Lo que dijo el profesor sobre el Código Penal** (clase del 1 de diciembre). El phishing **no aparece como delito autónomo**: si buscas la palabra en el Código Penal, no está. Hay que pensar en el **bien jurídico** atacado. En clase lo relacionó con los delitos de **descubrimiento y revelación de secretos** y de **acceso ilícito a sistemas** (por la obtención y el uso de las credenciales), mientras que el temario lo encaja como **estafa informática** (por la transferencia del dinero): son piezas compatibles de un mismo caso. En cualquier caso, el profesor recordó que los artículos del Código Penal **no entran en el examen** de su parte."},
         {
           "type": "key",
           "text": "El phishing se persigue como estafa informática, y las mulas, aunque sean el eslabón más bajo, pueden responder penalmente; APWG, INCIBE y CCN-CERT informan sobre la amenaza."
@@ -995,6 +1004,56 @@
         "b": "Correcta. El fraude depende de varios recursos y vías de contacto, no solo del alojamiento retirado.",
         "c": "Incorrecta. Una campaña puede usar varios dominios y servidores a la vez.",
         "d": "Incorrecta. Retirar una página no borra los mensajes enviados a los destinatarios."
+      }
+    },
+    "ciberdelitos-t07-31": {
+      "section": "estafa-digital",
+      "reasoning": "El profesor usó una escena de la película Nueve reinas para mostrar que el cuento del tío explota la confianza, y que el phishing explota además la autoridad de la entidad que suplanta.",
+      "options": {
+        "a": "Correcta. Es la confianza; el phishing añade la autoridad de quien se suplanta.",
+        "b": "Incorrecta. Es ingeniería social: no se ataca ninguna vulnerabilidad técnica.",
+        "c": "Incorrecta. El engaño no se apoya en un malentendido legal.",
+        "d": "Incorrecta. Prometer una fortuna es propio de otros timos (como la carta nigeriana), no del cuento del tío."
+      }
+    },
+    "ciberdelitos-t07-32": {
+      "section": "estafa-digital",
+      "reasoning": "El profesor definió la ingeniería social como persuasión y engaño y la vinculó a la naturaleza sociable del ser humano, recordando principios como «todos queremos ayudar» o «no nos gusta decir que no».",
+      "options": {
+        "a": "Incorrecta. La ingeniería social ataca a las personas, no a fallos técnicos.",
+        "b": "Incorrecta. Cualquiera puede caer; nadie está libre de phishing.",
+        "c": "Correcta. Explota rasgos humanos: la confianza, las ganas de ayudar y el no saber decir que no.",
+        "d": "Incorrecta. Que la víctima entregue los datos engañada no hace lícito el engaño."
+      }
+    },
+    "ciberdelitos-t07-33": {
+      "section": "preparacion-campana",
+      "reasoning": "En clase se comentó el ejemplo de cambiar letras para confundir la vista, y el profesor lo nombró como typosquatting, uno de los pasos de una campaña de phishing.",
+      "options": {
+        "a": "Incorrecta. El pharming manipula la resolución de nombres, no el nombre del dominio.",
+        "b": "Correcta. Usar letras que se parecen para imitar un dominio es typosquatting.",
+        "c": "Incorrecta. El smishing es el canal (SMS), no la técnica de registrar el dominio.",
+        "d": "Incorrecta. El web spoofing es clonar la web; el dominio parecido es otra pieza distinta."
+      }
+    },
+    "ciberdelitos-t07-34": {
+      "section": "preparacion-campana",
+      "reasoning": "En la demostración en directo, tras introducir unas credenciales de prueba, el portal redirigió a la página auténtica mientras el servidor del atacante mostraba el usuario y la contraseña capturados.",
+      "options": {
+        "a": "Incorrecta. Repetir errores levantaría sospechas; el objetivo es que la víctima no note nada.",
+        "b": "Incorrecta. Bloquear y pedir rescate es propio del ransomware, no de la captura de credenciales.",
+        "c": "Incorrecta. El atacante se queda con las credenciales; no avisa a nadie.",
+        "d": "Correcta. Captura los datos y redirige a la web real para disimular."
+      }
+    },
+    "ciberdelitos-t07-35": {
+      "section": "phishing-ciclo",
+      "reasoning": "El profesor explicó que la banca es el sector más atractivo por la disponibilidad inmediata del dinero, y recordó que el phishing también suplanta a plataformas de streaming, empresas de paquetería o energéticas.",
+      "options": {
+        "a": "Incorrecta. El phishing afecta a muchos sectores: streaming, correo postal, energía…",
+        "b": "Incorrecta. La razón es el acceso inmediato al dinero, no una falta de obligaciones del banco.",
+        "c": "Correcta. El dinero está disponible al instante con las credenciales robadas.",
+        "d": "Incorrecta. No es la razón que se dio en clase, y los bancos sí denuncian."
       }
     },
     "ciberdelitos-t07-c10": {

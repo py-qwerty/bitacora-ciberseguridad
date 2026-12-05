@@ -63,6 +63,24 @@
         },
         {"type":"diagram","kind":"compare","title":"Cifra simétrica frente a asimétrica","caption":"Bloque y flujo son tipos dentro de la simétrica, no lo que la separa de la asimétrica.","columns":[{"icon":"key","title":"Simétrica","text":"Copias de la misma llave","tone":"accent","items":["**Una** clave secreta compartida","La misma clave cifra y descifra","**Muy rápida**","En flujo (RC4) o en bloque (AES)"]},{"icon":"lock","title":"Asimétrica","text":"Candados abiertos, una sola llave","items":["**Par** de claves: pública y privada","Lo que cifra una lo descifra la otra","Unas **mil veces más lenta**","Intercambia claves y firma: Diffie-Hellman, RSA"]}]},
         {
+          "type": "p",
+          "text": "**Por qué la criptografía es tan valiosa (clase del 18 nov).** El profesor recordó que casi todas las defensas vistas hasta ahora (cortafuegos, IDS…) son falibles: dependen de reglas que alguien escribe bien o mal. La criptografía bien implementada es mucho más **determinista**: si cifras un dato con un algoritmo robusto, hoy puedes confiar en que seguirá siendo confidencial. Lo débil suelen ser los **extremos** (los equipos donde el dato está en claro), no el cifrado."
+        },
+        {
+          "type": "list",
+          "title": "Preguntas para elegir entre simétrica y asimétrica (clase)",
+          "items": [
+            "¿Cuál es el objetivo: **proteger la información** (confidencialidad) o **autenticar** a alguien?",
+            "¿Cómo se van a **intercambiar** y **gestionar** las claves?",
+            "¿Qué **tamaño** de clave y qué **vida útil** se necesitan?",
+            "¿Qué **velocidad** hace falta?"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**El gran problema de la simétrica: repartir la clave.** Con solo criptografía simétrica es **imposible** enviar una clave de forma segura por un canal inseguro: para cifrarla necesitarías otra clave, que a su vez habría que enviar… un círculo sin salida. Toda la criptografía **clásica** (desde la antigüedad hasta mediados del siglo XX, incluida la máquina Enigma alemana) era simétrica y tenía este talón de Aquiles: los aliados consiguieron leer los mensajes alemanes en parte gracias a material de claves capturado en submarinos. La **criptografía moderna** nace con los ordenadores, y la asimétrica, en los años 70, resolvió por fin el reparto de claves: el profesor la calificó como uno de los mayores descubrimientos del siglo pasado."
+        },
+        {
           "type": "exam",
           "text": "Trampa clásica: «la simétrica usa una clave para cifrar y otra para descifrar». Es al revés: **dos claves distintas** es lo que define a la **asimétrica**. Otra trampa: «la simétrica cifra en bloques y la asimétrica en flujo». Bloque/flujo es una subdivisión **dentro** de la simétrica, no lo que la separa de la asimétrica."
         },
@@ -116,6 +134,14 @@
         },
         {"type":"code","lang":"python","title":"Cifra en flujo con XOR y el peligro de repetir la secuencia","text":"import hashlib\n\ndef secuencia(clave, n):\n    \"\"\"Generador de juguete: estira la clave con SHA-256.\n    (Un cifrador real como RC4 hace lo mismo: clave -> Si)\"\"\"\n    s, i = b\"\", 0\n    while len(s) < n:\n        s += hashlib.sha256(clave + i.to_bytes(4, \"big\")).digest()\n        i += 1\n    return s[:n]\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\nclave = b\"clave-secreta\"  # fija solo para que el ejemplo se repita\nm1 = b\"Transferir 500 a Ana\"\nsi = secuencia(clave, len(m1))\nc1 = xor(m1, si)\nprint(\"C1          :\", c1.hex())\nprint(\"C1 xor Si   :\", xor(c1, si))  # misma operación: descifra\n\n# ERROR: cifrar otro mensaje con la MISMA secuencia\nm2 = b\"Clave del wifi: Sol8\"\nc2 = xor(m2, si)\nprint(\"C1 xor C2   :\", xor(c1, c2).hex())\nprint(\"M1 xor M2   :\", xor(m1, m2).hex())\n# Si el espía conoce o adivina M1, recupera M2 sin la clave\nprint(\"C1^C2^M1    :\", xor(xor(c1, c2), m1))","output":"C1          : 3070ab4d0b26e1f74d2d830d006d1d5351f94b7a\nC1 xor Si   : b'Transferir 500 a Ana'\nC1 xor C2   : 171e0018164601170552575c56591a41732e0259\nM1 xor M2   : 171e0018164601170552575c56591a41732e0259\nC1^C2^M1    : b'Clave del wifi: Sol8'","note":"La misma función `xor` cifra y descifra (XOR es **involutiva**). Lo grave viene después: al cifrar dos mensajes con la **misma secuencia Si**, C1 ⊕ C2 da exactamente M1 ⊕ M2 (las dos líneas hex son idénticas): la clave **se cancela**. Si el espía conoce o adivina un mensaje, recupera el otro sin saber la clave. Por eso un cifrador en flujo nunca debe reutilizar su secuencia cifrante."},
         {
+          "type": "p",
+          "text": "**Nunca repitas la secuencia cifrante (clase del 27 nov).** El profesor lo demostró con las propiedades del XOR. Si cifras dos mensajes A y B con la misma secuencia S: C1 = A ⊕ S y C2 = B ⊕ S. Un espía que capture ambos calcula C1 ⊕ C2 = A ⊕ S ⊕ B ⊕ S = A ⊕ B ⊕ (S ⊕ S) = A ⊕ B, porque S ⊕ S = 0. La secuencia **desaparece** y queda la mezcla de los dos mensajes en claro, que es fácil de atacar. Por eso cada mensaje necesita una secuencia distinta: se combina la clave con un **nonce** (un número aleatorio de un solo uso), idealmente pasando ambos por un hash."
+        },
+        {
+          "type": "p",
+          "text": "**Por qué RC4 está roto.** Según la clase, sus **primeros bytes de secuencia no son lo bastante aleatorios**, y eso permite recuperar parte de la clave; es una de las razones por las que **WEP** (la primera seguridad wifi, tema 7) es tan fácil de romper. Ventaja de la cifra en flujo: la clave no tiene que encajar con el tamaño del mensaje, porque la secuencia se estira hasta su longitud. El profesor admitió que en dispositivos muy limitados (IoT, industriales) un RC4 es mejor que nada, pero que **lo correcto es no usarlo**."
+        },
+        {
           "type": "exam",
           "text": "Si preguntan qué pasa al aplicar XOR dos veces con la misma secuencia, la respuesta es que **se recupera el dato**. Las trampas: «produce siempre cero» (confunde con X⊕X) o «hace falta una operación inversa distinta para descifrar» (justo lo contrario de involutiva)."
         },
@@ -163,6 +189,10 @@
           "type": "example",
           "title": "La avalancha en la práctica",
           "text": "Cifras con AES la frase «Pago 100 €» y luego «Pago 900 €». Solo cambia un carácter, pero los dos bloques cifrados no se parecen en nada: alrededor de la mitad de sus 128 bits son distintos. Un espía no puede deducir que «solo ha cambiado una cifra»."
+        },
+        {
+          "type": "p",
+          "text": "**DES y triple DES (clase).** DES, el estándar anterior a AES, trabajaba con **bloques de 64 bits** y **claves de 56 bits**, hoy rompibles por fuerza bruta. Para alargarle la vida se creó **triple DES**: se aplica DES tres veces seguidas con tres claves distintas (cifrar con la primera, «descifrar» con la segunda y cifrar con la tercera; en simétrica, cifrar y descifrar son operaciones del mismo tipo). Hoy el estándar recomendado es AES."
         },
         {
           "type": "exam",
@@ -278,6 +308,43 @@
         {
           "type": "p",
           "text": "Aunque estas operaciones se dibujan como tablas y flechas, por debajo hay **aritmética polinómica** en un cuerpo finito: AES tiene un fondo matemático importante. El tema incluye un vídeo con un software educativo que cifra y descifra con AES."
+        },
+        {
+          "type": "table",
+          "title": "Número de vueltas de AES según la clave",
+          "head": [
+            "Clave",
+            "Vueltas"
+          ],
+          "rows": [
+            [
+              "128 bits",
+              "10"
+            ],
+            [
+              "192 bits",
+              "12"
+            ],
+            [
+              "256 bits",
+              "14"
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "El recorrido de AES tal como lo contó la clase",
+          "items": [
+            "Se **expande la clave** para obtener una subclave por vuelta, y el bloque de 128 bits se coloca en la **matriz de estado** de 4×4 bytes.",
+            "**Vuelta inicial**: solo AddRoundKey (XOR con la primera subclave).",
+            "**Vueltas intermedias**: SubBytes, ShiftRows, MixColumns y AddRoundKey, repetidas hasta completar el número de vueltas.",
+            "**Vuelta final**: igual pero **sin MixColumns**. El resultado es el bloque cifrado.",
+            "Si el mensaje no es múltiplo de 128 bits, antes se añade **relleno (padding)**."
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "El profesor dijo expresamente que **AES es materia de examen**: hay que conocer su funcionamiento general (bloque de 128 bits, claves de 128/192/256, vueltas, las cuatro operaciones y la vuelta final sin MixColumns), aunque en clase no se desgranó la matemática de cada operación. Según la clase, AES-128 se considera seguro hoy y AES-256 se tiene por irrompible con la tecnología actual."
         },
         {
           "type": "exam",
@@ -439,6 +506,50 @@
         },
         {"type":"diagram","kind":"tree","title":"¿AES o RSA? ¿Y con qué clave?","caption":"En la práctica se combinan las dos: es el cifrado híbrido.","question":{"icon":"help-circle","title":"¿Qué tienes que cifrar?"},"branches":[{"label":"Muchos datos","result":{"icon":"key","title":"AES (simétrica)","text":"Con una clave de sesión","tone":"good"}},{"label":"Un valor pequeño","tree":{"question":{"icon":"help-circle","title":"¿Para qué?","text":"Una clave de sesión o un hash"},"branches":[{"label":"Que solo lo lea el receptor","result":{"icon":"lock","title":"RSA con la pública del receptor","text":"Él lo descifra con su privada","tone":"good"}},{"label":"Firmarlo","result":{"icon":"writing-sign","title":"RSA con tu clave privada","text":"Se verifica con tu clave pública","tone":"good"}}]}}]},
         {
+          "type": "table",
+          "title": "Simétrica frente a asimétrica: lo que remarcó la clase",
+          "head": [
+            "Aspecto",
+            "Simétrica",
+            "Asimétrica"
+          ],
+          "rows": [
+            [
+              "Antigüedad",
+              "Miles de años (toda la criptografía clásica)",
+              "Menos de 50 años (desde 1976)"
+            ],
+            [
+              "Velocidad",
+              "Muy rápida",
+              "Mucho más lenta"
+            ],
+            [
+              "Intercambio de claves",
+              "Necesita un canal seguro",
+              "La clave pública puede circular por cualquier canal"
+            ],
+            [
+              "Tamaño de clave seguro",
+              "AES de 128 bits ya se considera seguro",
+              "RSA necesita claves mucho mayores (según la clase, hoy se recomiendan 2048 bits o más)"
+            ],
+            [
+              "Servicios",
+              "Confidencialidad (e integridad o autenticación con ayuda de códigos de autenticación)",
+              "Además, **no repudio**, y es mejor para **autenticar**"
+            ]
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "El profesor anunció esta posible pregunta de test: **¿por qué la criptografía asimétrica necesita claves mucho más grandes que la simétrica?** Porque su seguridad se apoya en un **problema matemático** (factorizar, logaritmo discreto) que es posible de resolver pero computacionalmente muy costoso. Con números pequeños se deshace enseguida; solo con claves enormes se vuelve inabordable por fuerza bruta. A cambio, cuanto mayor la clave, más lento el cifrado, que ya de por sí es lento."
+        },
+        {
+          "type": "p",
+          "text": "**La amenaza cuántica (comentario de clase, no es temario).** Un ordenador cuántico suficientemente potente convertiría esos problemas «inabordables» en resolubles en un tiempo razonable, lo que **rompería la criptografía asimétrica** actual (RSA incluido). Por eso ya se están migrando sistemas a algoritmos **poscuánticos** y existen bibliotecas para usarlos. AES-256, en cambio, se sigue considerando seguro. El profesor lo sugirió como tema interesante para un trabajo fin de máster."
+        },
+        {
           "type": "exam",
           "text": "Regla rápida: **confidencialidad → pública del receptor**; **firma → privada del emisor**; **verificar la firma → pública del emisor**. Nunca se envía ni se comparte una clave privada. Para un archivo muy grande la respuesta correcta es el esquema híbrido; las trampas son «cifrar todo con asimétrica», «guardar solo un hash» o «usar la firma como cifrado». Y con algoritmos asimétricos se cifran **mensajes de pocos bits**, no «del tamaño que sea» ni «más rápido que la simétrica»."
         },
@@ -492,6 +603,20 @@
             ["Problema matemático", "Logaritmo discreto", "Factorizar n = p·q"],
             ["Año", "1976", "1978"]
           ]
+        },
+        {
+          "type": "code",
+          "title": "El ejemplo de la clase (para hacer sin calculadora)",
+          "text": "Públicos: α = 3, p = 17\nAlicia:   a = 2  ->  X1 = 3^2 mod 17 = 9          (envía 9)\nBernardo: b = 4  ->  X2 = 3^4 mod 17 = 81 mod 17 = 13  (envía 13)\n\nAlicia:   13^2 mod 17 = 169 mod 17 = 16\nBernardo:  9^4 mod 17 = 6561 mod 17 = 16\nClave compartida K = 16   (es 3^(2·4) = 3^8 mod 17)"
+        },
+        {
+          "type": "term",
+          "term": "Aritmética modular («la aritmética del reloj»)",
+          "text": "«x mod p» es el **resto** de dividir x entre p. En un reloj de 12 horas, 12 + 1 da la 1: eso es sumar módulo 12. Otro ejemplo de clase: 18 + 4 = 22, y 22 mod 20 = 2. Elevar y quedarse con el resto es rápido incluso con números de miles de bits; lo difícil es el camino inverso, porque **infinitos números** dan el mismo resto (14, 26, 38… dan todos 2 módulo 12)."
+        },
+        {
+          "type": "exam",
+          "text": "Pistas de examen de la clase: 1) Te pueden dar α, p, a y b **pequeños** y pedirte la clave que obtienen ambos (no hay calculadora, así que los números serán manejables): calcula X1 = α^a mod p, X2 = α^b mod p y K = X2^a mod p = X1^b mod p. 2) Diffie-Hellman **no permite cifrar** información ni **autenticar** a los extremos, y además **no controlas qué clave sale**: ambos llegan al mismo valor, pero ninguno lo elige. En RSA, en cambio, sí cifras el valor que tú decides."
         },
         {
           "type": "exam",
@@ -549,6 +674,14 @@
           "text": "Si te dicen «RSA con e = 5 y n = 35, cifra el número 3», sustituye en C = N^e mod n: **3^5 mod 35** = 243 mod 35 = 33. La base es siempre el mensaje, el exponente es e y el módulo es n."
         },
         {
+          "type": "p",
+          "text": "**La clave del truco: e y d son inversos.** El profesor insistió en una propiedad que conviene entender más que memorizar: para cualquier número X, **X^(e·d) mod n = X**. La idea es la misma que en los números de toda la vida: 2^(3·⅓) = 2^1 = 2. Como e·d «vale 1» en el mundo de Φ(n), elevar a e y luego a d te devuelve el número original. El inverso se obtiene de la definición: d es el número que cumple e·d mod Φ(n) = 1, es decir, d = (1 + x·Φ(n)) / e para algún número natural x que haga la división exacta. En el ejemplo de juguete, con e = 5 y Φ(n) = 96: x = 4 da (1 + 384) / 5 = 77. Para e se suele usar **65 537**, que es primo y por tanto coprimo de casi cualquier Φ(n)."
+        },
+        {
+          "type": "exam",
+          "text": "Tipo de pregunta que anunció el profesor: **«explica matemáticamente la generación de claves de RSA»**. Guion: dos primos secretos p y q; n = p·q (público); Φ(n) = (p − 1)(q − 1) (secreto); e coprimo de Φ(n) (público); d inverso de e módulo Φ(n) (privado); clave pública (e, n), privada d. Después, cifrado C = N^e mod n y descifrado C^d mod n = N, que funciona porque X^(e·d) mod n = X. Si hay ejemplo numérico, será con números pequeños."
+        },
+        {
           "type": "exam",
           "text": "Base de la seguridad de RSA: **factorizar un número grande producto de dos primos**. Trampas: «factorizar números grandes primos» (un primo no se puede factorizar: no tiene sentido) y «el logaritmo discreto» (eso es Diffie-Hellman). En los ejercicios, no inviertas el orden: «5^3 mod 35» o «3^35 mod 5» son incorrectos."
         },
@@ -602,11 +735,129 @@
         {"type":"code","lang":"python","title":"Firmar y verificar con RSA: el contrato alterado se rechaza","text":"from cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# 1) Los números del temario: n=119, e=5, d=77, h(M)=46\nS = pow(46, 77, 119)\nprint(\"Firma S =\", S, \"| verificar S^e mod n =\", pow(S, 5, 119))\n\n# 2) Lo mismo con RSA de verdad (2048 bits) y SHA-256. La clave sale\n# al azar en cada ejecución, pero la salida no depende de ella\nprivada = rsa.generate_private_key(public_exponent=65537,\n                                   key_size=2048)\npublica = privada.public_key()          # la que se reparte\nrelleno = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),\n                      salt_length=padding.PSS.MAX_LENGTH)\n\ncontrato = \"Alicia pagará 1.000 € a Bernardo\".encode()\nfirma = privada.sign(contrato, relleno, hashes.SHA256())\nprint(\"Bytes de la firma:\", len(firma))\n\nfor doc in [contrato, contrato.replace(b\"1.000\", b\"9.000\")]:\n    try:   # sign/verify calculan el hash SHA-256 por dentro\n        publica.verify(firma, doc, relleno, hashes.SHA256())\n        print(\"ACEPTADA :\", doc.decode())\n    except InvalidSignature:\n        print(\"RECHAZADA:\", doc.decode())","output":"Firma S = 65 | verificar S^e mod n = 46\nBytes de la firma: 256\nACEPTADA : Alicia pagará 1.000 € a Bernardo\nRECHAZADA: Alicia pagará 9.000 € a Bernardo","note":"Primero, los números del temario: 46^77 mod 119 = **65** y 65^5 mod 119 = **46**, el hash original. Después, lo mismo con RSA de 2048 bits: la firma ocupa **256 bytes** (2048 bits). Se firma con la clave **privada** de Alicia y cualquiera verifica con la **pública**. Al cambiar «1.000» por «9.000», el hash recalculado ya no coincide con el firmado y `verify` lanza `InvalidSignature`: la firma se **rechaza**, aunque la clave siga siendo válida."},
         {
           "type": "exam",
+          "text": "El profesor avisó de que **explicar el procedimiento de firma digital puede ser una pregunta de desarrollo**. Cuéntalo en dos mitades: **creación** (hash del documento, cifrado de ese hash con la clave **privada** del remitente y envío del paquete documento + hash cifrado por un canal inseguro) y **verificación** (el receptor descifra el hash con la clave **pública** del remitente y, en paralelo, recalcula el hash del documento recibido; si coinciden, el documento está íntegro y solo pudo firmarlo quien tiene esa clave privada). Explica también **por qué** se usa la privada para firmar: para que **cualquiera** pueda comprobarlo con la pública."
+        },
+        {
+          "type": "exam",
           "text": "Si los resúmenes **no coinciden, se rechaza la firma**, aunque coincidan el nombre o el tamaño del archivo o la clave siga vigente. La firma se verifica con la **clave pública del firmante** (nunca con la privada de nadie ni con la pública del receptor). Y el hash no sustituye la identidad del firmante, no permite recuperar el original y no garantiza ausencia total de colisiones: solo compacta el documento para poder firmarlo."
         },
         {
           "type": "key",
           "text": "Firma = hash del documento cifrado con la privada del emisor. Verificación = recuperar ese hash con la pública del emisor y compararlo con el hash recalculado: coinciden → firma válida (autenticidad e integridad); no coinciden → se rechaza."
+        }
+      ]
+    },
+    {
+      "id": "aplicaciones-cripto",
+      "title": "Dónde se usa todo esto: TLS, certificados, firma legal y blockchain",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Este apartado recoge las **aplicaciones** que el profesor repasó en la clase del 18 de noviembre para que veas cómo encajan las piezas del tema. Varias de ellas se estudian a fondo en el tema 8 (protocolos de seguridad)."
+        },
+        {
+          "type": "table",
+          "title": "Qué pieza criptográfica usa cada aplicación",
+          "head": [
+            "Aplicación",
+            "Asimétrica",
+            "Simétrica",
+            "Hash"
+          ],
+          "rows": [
+            [
+              "SSL/TLS (el candado de HTTPS)",
+              "Intercambio de la clave (por ejemplo, Diffie-Hellman)",
+              "Cifrado de los datos (por ejemplo, AES)",
+              "Integridad y certificados (por ejemplo, SHA-256)"
+            ],
+            [
+              "VPN",
+              "Intercambio de claves",
+              "Cifrado del túnel (por ejemplo, AES)",
+              "Integridad"
+            ],
+            [
+              "Certificados digitales",
+              "Firma de la autoridad (por ejemplo, RSA)",
+              "-",
+              "SHA-256 sobre el contenido"
+            ],
+            [
+              "Correo seguro",
+              "Cifrado y firma de los mensajes",
+              "Cifrado del cuerpo",
+              "Firma"
+            ],
+            [
+              "Blockchain (Bitcoin)",
+              "Par de claves de cada usuario",
+              "-",
+              "Direcciones y bloques (SHA-256 y otros)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en el **orden**: primero se usa la asimétrica para acordar la clave y después la simétrica para cifrar el grueso de los datos. No es una cuestión de «robustez», sino de que sin el primer paso no hay forma segura de tener la clave del segundo."
+        },
+        {
+          "type": "term",
+          "term": "Certificado digital (X.509)",
+          "text": "Documento electrónico que **asocia una clave pública con una identidad** (una persona, una empresa, un dominio web) y que está **firmado por una autoridad de certificación** (CA). La clave pública sola no dice de quién es; el certificado sí. Si abres el certificado de una web en el navegador, verás, por ejemplo, que su firma se hizo con **SHA-256 y RSA**."
+        },
+        {
+          "type": "analogy",
+          "text": "El certificado es como el DNI: la foto y el nombre (tu identidad) van unidos a un número (tu clave pública), y te lo creemos porque lo expide la Policía (la autoridad de certificación), no porque lo digas tú. Si alguien robara la máquina de hacer DNI, podría fabricar DNI falsos de cualquiera."
+        },
+        {
+          "type": "exam",
+          "text": "Pregunta de test que señaló el profesor: **¿cuál es el punto débil de los certificados?** La **confianza en las autoridades de certificación**. Las autoridades forman un **árbol** (raíz arriba, intermedias debajo). Si un atacante compromete una autoridad, puede **emitir certificados falsos** y suplantar a cualquier web que dependa de ella; cuanto más arriba en el árbol, más grave, y comprometer una raíz rompería la confianza en buena parte de Internet. Según la clase, esto no tiene una solución técnica completa: la defensa es proteger muy bien a las autoridades."
+        },
+        {
+          "type": "list",
+          "title": "Dónde se guardan los certificados",
+          "items": [
+            "En el **almacén del sistema operativo** (Windows, macOS… tienen el suyo).",
+            "En almacenes propios de algunas **aplicaciones** (navegadores, clientes de correo).",
+            "En el **móvil**, en **tarjetas inteligentes** (como el DNI electrónico) y en **tokens USB**.",
+            "En sistemas de **gestión delegada de la identidad**."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Los tres niveles de firma electrónica que citó la clase",
+          "head": [
+            "Nivel",
+            "Qué añade"
+          ],
+          "rows": [
+            [
+              "Firma electrónica",
+              "Datos electrónicos asociados a otros que sirven para **identificar al firmante**."
+            ],
+            [
+              "Firma electrónica avanzada",
+              "Además permite **detectar cualquier cambio** en los datos firmados, está **vinculada de forma única** al firmante y se crea con medios que él mantiene **bajo su exclusivo control**."
+            ],
+            [
+              "Firma electrónica reconocida",
+              "Además está basada en un certificado reconocido y se crea con un **dispositivo seguro de creación de firma**, como el **DNI electrónico** (la Fábrica Nacional de Moneda y Timbre publica qué dispositivos lo son). Es el nivel más alto."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ojo con las fechas: esta clasificación es la de la **Ley 59/2003 de firma electrónica**, que es la que se mencionó en clase. Hoy esa ley está sustituida por el **reglamento europeo eIDAS** y la **Ley 6/2020**, y lo que antes se llamaba «reconocida» se llama ahora firma **cualificada**. La idea de los tres escalones (simple, avanzada, la de máximo nivel con dispositivo seguro) se mantiene."
+        },
+        {
+          "type": "example",
+          "title": "Cómo usa Bitcoin los hash (ejemplo de clase)",
+          "text": "**Direcciones**: una dirección de Bitcoin se obtiene de la clave pública del usuario aplicando **dos hash seguidos** (primero SHA-256 y luego RIPEMD-160) y codificando el resultado en Base58. Ir hacia atrás es imposible, y eso protege el **anonimato**: no se sabe qué clave pública hay detrás de cada dirección. **Bloques**: las transacciones de un bloque se organizan en un **árbol de Merkle**: se calcula el hash de cada transacción, luego el hash de cada pareja de hashes, y así hasta un único hash raíz. Si alguien cambia una sola transacción, cambia su hash, el de su pareja… y finalmente la raíz: la manipulación se detecta."
+        },
+        {
+          "type": "key",
+          "text": "TLS y las VPN combinan asimétrica (acordar la clave), simétrica (cifrar) y hash (integridad). Los certificados X.509 atan una clave pública a una identidad gracias a la firma de una autoridad, que es su punto débil. La firma electrónica tiene tres niveles legales, y blockchain se apoya en hashes encadenados."
         }
       ]
     }
@@ -942,6 +1193,66 @@
         "b": "Correcta. La verificación de integridad no coincidirá porque el hash del documento modificado es distinto del firmado.",
         "c": "Incorrecta. El nombre del archivo no forma parte de la verificación.",
         "d": "Incorrecta. La verificación compara precisamente la huella del contenido; no ignora el contenido."
+      }
+    },
+    "redes-t06-31": {
+      "section": "clave-publica",
+      "reasoning": "Según la clase, con números pequeños estos problemas se deshacen enseguida; por eso RSA necesita claves mucho mayores que AES.",
+      "options": {
+        "a": "Incorrecta. Cifrar bit a bit con una clave tan larga como el mensaje describe otra cosa (cifra en flujo, libreta de un solo uso).",
+        "b": "Correcta. Con claves pequeñas el problema matemático se resuelve rápido; hacen falta claves enormes.",
+        "c": "Incorrecta. Las dos claves no «suman» nada: son inversas en un sentido matemático.",
+        "d": "Incorrecta. RSA necesita claves mucho mayores que AES para un nivel de seguridad parecido."
+      }
+    },
+    "redes-t06-32": {
+      "section": "aplicaciones-cripto",
+      "reasoning": "El profesor lo señaló como posible pregunta de test y recordó ataques reales a autoridades de certificación.",
+      "options": {
+        "a": "Incorrecta. Deducir la privada a partir de la pública es computacionalmente inviable.",
+        "b": "Incorrecta. La caducidad no es el punto débil del sistema.",
+        "c": "Incorrecta. Se guardan también en almacenes de aplicaciones, móviles, tarjetas inteligentes o tokens USB.",
+        "d": "Correcta. Todo el sistema descansa en confiar en las autoridades; si una cae, se rompe esa confianza."
+      }
+    },
+    "redes-t06-33": {
+      "section": "diffie-hellman",
+      "reasoning": "Es el ejemplo de la clase; el profesor dijo que en el examen podría pedirse un cálculo así con números pequeños, sin calculadora.",
+      "options": {
+        "a": "Incorrecta. 9 es el valor público que envía Alicia (3² mod 17), no la clave.",
+        "b": "Incorrecta. 13 es el valor público que envía Bernardo (3⁴ mod 17), no la clave.",
+        "c": "Correcta. Ambos llegan a 3⁸ mod 17 = 16.",
+        "d": "Incorrecta. 81 es 3⁴ sin aplicar el módulo; además no es la clave compartida."
+      }
+    },
+    "redes-t06-34": {
+      "section": "diffie-hellman",
+      "reasoning": "El profesor insistió en que DH no permite cifrar ni autenticar, y en que no se controla la clave resultante, a diferencia de RSA.",
+      "options": {
+        "a": "Incorrecta. Cifrar con la clave pública del destinatario es cosa de RSA, no de DH.",
+        "b": "Incorrecta. DH no autentica a nadie; por eso SAE en WPA3 le añade autenticación.",
+        "c": "Incorrecta. La clave final no viaja nunca por la red: cada uno la calcula.",
+        "d": "Correcta. Los dos calculan el mismo valor, pero ninguno puede decidir cuál será."
+      }
+    },
+    "redes-t06-35": {
+      "section": "cifra-flujo",
+      "reasoning": "Es la demostración de la clase de por qué nunca se reutiliza la secuencia cifrante; se evita combinando la clave con un nonce.",
+      "options": {
+        "a": "Incorrecta. La secuencia se cancela, no se revela directamente.",
+        "b": "Incorrecta. Solo se anula la secuencia; los mensajes, distintos, no dan ceros.",
+        "c": "Correcta. Al anularse S ⊕ S queda A ⊕ B, que es fácil de atacar.",
+        "d": "Incorrecta. El resultado no es aleatorio: contiene información de los dos mensajes."
+      }
+    },
+    "redes-t06-36": {
+      "section": "aes",
+      "reasoning": "En clase se explicó el recorrido: AddRoundKey inicial, vueltas con las cuatro operaciones y vuelta final sin mezcla de columnas.",
+      "options": {
+        "a": "Incorrecta. 10 vueltas corresponden a la clave de 128 bits, y lo que falta en la última es MixColumns.",
+        "b": "Incorrecta. 12 vueltas son de la clave de 192 bits, y ShiftRows sí está en la vuelta final.",
+        "c": "Incorrecta. La vuelta final no duplica AddRoundKey: lo que hace es omitir MixColumns.",
+        "d": "Correcta. Clave de 256 bits: 14 vueltas, y la final no lleva MixColumns."
       }
     },
     "redes-t06-c05": {

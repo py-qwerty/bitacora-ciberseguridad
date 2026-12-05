@@ -237,6 +237,7 @@
             "**Integridad con HMAC** (Hash-based Message Authentication Code, una huella calculada con una clave secreta): si alguien modifica la cookie, la huella deja de coincidir y el servidor lo detecta."
           ]
         },
+        {"type":"p","text":"Dónde se configuran en la práctica, según las demostraciones de clase. En IIS, los atributos de las cookies del servidor están en el fichero web.config (sección de cookies HTTP): obligar a Secure (solo por TLS) y a HttpOnly; la versión de IIS de la demo no permitía fijar SameSite, aunque la cabecera CORS y la CSP compensaban esa falta. En Spring Boot, en el fichero de propiedades de la aplicación: http-only, secure y same-site con el valor **strict**, el más restrictivo. Además, la cookie de sesión **nunca debe ser persistente** en el navegador: si se le da una fecha de caducidad en el pasado, el navegador la borra en lugar de guardarla en disco."},
         {
           "type": "exam",
           "text": "Cada atributo tiene su función y el test las cruza: si preguntan por **transporte cifrado** → Secure; por **lectura desde JavaScript** → HttpOnly; por **peticiones entre sitios** → SameSite; por **cuándo expira** → Expires. La combinación buena para limitar la exposición es **Secure + HttpOnly + caducidad adecuada**; las trampas proponen poner la cookie en los enlaces, dejar que cualquier script la lea o mantenerla válida tras cerrar sesión."
@@ -245,6 +246,19 @@
           "type": "key",
           "text": "Secure = solo HTTPS; HttpOnly = sin acceso desde JavaScript; SameSite = no viaja en peticiones de otros sitios; Expires = caduca. Juntos reducen el robo y el abuso de la cookie de sesión."
         }
+      ]
+    },
+    {
+      "id": "cabeceras",
+      "title": "Cabeceras de seguridad: las que pidió el profesor",
+      "blocks": [
+        {"type":"p","text":"Además de blindar la cookie, la aplicación debe enviar en cada respuesta unas **cabeceras HTTP de seguridad**: instrucciones que el servidor da al navegador para que se proteja. En clase se vieron en dos sitios: configuradas en el servidor IIS (en sus cabeceras de respuesta, que acaban en el fichero web.config) y programadas en la aplicación con Spring Security (en la configuración de seguridad, dentro de la cadena de filtros). Si se configuran en los dos niveles, la cabecera aparece repetida en la respuesta."},
+        {"type":"analogy","text":"Son como las normas que el dueño de un local cuelga en la puerta para el portero: «solo entra gente de esta lista», «no dejes que nadie nos meta dentro de su escaparate», «nada de entrar por la puerta trasera sin vigilancia». El navegador es el portero y las cumple."},
+        {"type":"table","title":"Las cabeceras que hay que saber","head":["Cabecera","Valor típico","Qué evita"],"rows":[["Access-Control-Allow-Origin (CORS, Cross-Origin Resource Sharing)","Solo el propio dominio o una lista de orígenes permitidos","Que webs de otros orígenes lean las respuestas de la aplicación; la petición debe traer una cabecera Origin que encaje."],["Content-Security-Policy (CSP)","default-src 'self'; script-src 'self'; frame-ancestors 'none'","Que se carguen scripts u otros recursos de dominios ajenos: limita el daño de un XSS."],["X-Frame-Options","DENY","El **clickjacking**: que otra página meta la tuya dentro de un marco invisible para robarte clics (un medio para lanzar CSRF)."],["X-Content-Type-Options","nosniff","Que el navegador «olfatee» y ejecute un contenido distinto del tipo declarado en Content-Type."],["X-XSS-Protection","1; mode=block","Activa el filtro anti-XSS de navegadores antiguos."],["Strict-Transport-Security (HSTS)","max-age (un año, en segundos) e includeSubDomains","Que se use HTTP sin cifrar: obliga a TLS en el dominio y en sus subdominios."],["Cache-Control","no-store (o, al menos, private)","Que la caché guarde o comparta páginas con datos sensibles."]]},
+        {"type":"p","text":"Sobre **Cache-Control**: private impide que una caché compartida (un proxy) sirva a otro usuario la copia de alguien; **no-store** prohíbe guardar la respuesta en ninguna caché y es la opción más restrictiva, la que prefirió el profesor. Ojo con no-cache, que suena a lo mismo y no lo es: permite guardar la copia, pero obliga a revalidarla con el servidor antes de reutilizarla. Pragma: no-cache es su equivalente antiguo. El ejemplo de Spring añade dos más: **Referrer-Policy** (no enviar la página de procedencia) y **Permissions-Policy** (prohibir el uso de cámara, micrófono y geolocalización)."},
+        {"type":"diagram","kind":"hub","title":"Lo que cada cabecera le pide al navegador","caption":"Secure, HttpOnly y SameSite no están aquí: son atributos de la cookie, no cabeceras.","hub":{"icon":"shield-lock","title":"Respuesta del servidor","text":"Cabeceras de seguridad"},"members":[{"icon":"world-www","title":"CORS","text":"Solo orígenes permitidos"},{"icon":"code","title":"CSP","text":"Solo scripts del propio sitio"},{"icon":"eye-off","title":"X-Frame-Options","text":"Nada de marcos ajenos"},{"icon":"file-code","title":"nosniff","text":"Solo el tipo declarado"},{"icon":"lock","title":"HSTS","text":"Siempre HTTPS"},{"icon":"archive","title":"Cache-Control","text":"no-store: nada en caché"}],"direction":"out"},
+        {"type":"exam","text":"El profesor avisó de que son «preguntas típicas de tipo test»: qué cabecera hace qué. HSTS obliga a TLS; X-Frame-Options DENY evita el clickjacking; X-Content-Type-Options nosniff evita esnifar un contenido distinto del declarado; CSP con 'self' limita de dónde salen los scripts; CORS limita los orígenes. Y cuidado con la trampa: **Secure, HttpOnly y SameSite no son cabeceras**, son **atributos de la cookie** (van dentro de Set-Cookie)."},
+        {"type":"key","text":"CORS, CSP, X-Frame-Options, X-Content-Type-Options, X-XSS-Protection y HSTS (más Cache-Control: no-store) son las cabeceras de una aplicación bien configurada; las propiedades de la cookie van aparte."}
       ]
     },
     {
@@ -405,10 +419,12 @@
           ]
         },
         {"type":"code","lang":"python","title":"Fijación de sesión: con y sin regenerar el ID","text":"import secrets\n\nsesiones = {}  # ID de sesión -> usuario (None = aún anónimo)\n\ndef abrir_login():                     # ID creado ANTES de autenticar\n    sid = secrets.token_hex(16)\n    sesiones[sid] = None\n    return sid\n\ndef login(sid, usuario, regenerar):\n    if regenerar:                      # invalidar el ID viejo...\n        del sesiones[sid]\n        sid = secrets.token_hex(16)    # ...y emitir uno nuevo\n    sesiones[sid] = usuario\n    return sid\n\nfor regenerar in (False, True):\n    sesiones.clear()\n    sid_atacante = abrir_login()       # 1. el atacante pide un ID\n    # 2. se lo pasa a la víctima: enlace con ;jsessionid=<ese ID>\n    sid_victima = login(sid_atacante, \"lucia\", regenerar)  # 3.\n    # 4. el atacante vuelve con el ID que ya conocía\n    quien = sesiones.get(sid_atacante, \"ID inválido\")\n    print(f\"regenerar={regenerar!s:5} mismo ID: \"\n          f\"{sid_victima == sid_atacante!s:5} atacante ve: {quien}\")","output":"regenerar=False mismo ID: True  atacante ve: lucia\nregenerar=True  mismo ID: False atacante ve: ID inválido","note":"Sin regenerar, la víctima inicia sesión con el **mismo ID** que eligió el atacante (`True`) y él, al volver con ese ID, ve la sesión de `lucia`. Al regenerar, el login borra el ID viejo y emite otro: el del atacante pasa a ser `ID inválido`. Es exactamente lo que hace `sessionFixation().migrateSession()` en Spring Security."},
+        {"type":"p","text":"En la demostración con IIS se vio el síntoma: la aplicación entregaba una cookie de sesión al simple hecho de abrir el formulario de login, **antes** de comprobar las credenciales. Ese es el hueco que aprovecha la fijación: el atacante obtiene ese ID navegando él mismo al login, lo mete en un enlace (por ejemplo, como parámetro de una petición GET) y se lo envía por correo con un texto atractivo. Si alguna víctima pulsa y se autentica, el ID que el atacante conoce pasa a ser una sesión activa; el atacante solo tiene que ir probándolo de vez en cuando hasta que funcione."},
         {
           "type": "exam",
           "text": "Si el enunciado habla de un identificador **conocido o impuesto antes del login**, es fijación. Las trampas describen otros ataques: «capturar el ID después de autenticarse» (secuestro), «adivinar un ID» (fuerza bruta) o «inducir una petición sin conocer el ID» (CSRF). La medida correcta es **crear un nuevo identificador al autenticar**; conservarlo, renovar solo su caducidad o cambiar otra cookie no sirve."
         },
+        {"type":"exam","text":"Trampa que salió en clase: limitar el número de **sesiones concurrentes** no evita la fijación (sirve para acotar usuarios conectados y frenar abusos o denegación de servicio). Lo que la evita es crear el ID de sesión **después** de autenticar, o regenerarlo en ese momento. De la encuesta: «¿cuándo se debe crear el ID de sesión?» → después de autenticar; si se crea antes, se posibilita la fijación."},
         {
           "type": "key",
           "text": "Fijación = el atacante elige tu ID antes de que entres. Se neutraliza regenerando siempre el ID tras una autenticación correcta."
@@ -598,6 +614,7 @@
             ]
           ]
         },
+        {"type":"p","text":"Lo que se vio en las dos demostraciones. En **IIS**, el estado de sesión se configura en el servidor: puede guardarse en el propio proceso, en SQL Server o en un servidor aparte; la cookie se llama ASP.NET_SessionId y el tiempo de inactividad de la demo era de 20 minutos. En **Spring Boot**, la cookie se llama JSESSIONID, la inactividad se fijaba en 15 minutos en el fichero de propiedades y el **tiempo absoluto** lo controla un filtro propio que, en cada petición, resta la hora de creación de la sesión a la hora actual e **invalida** la sesión si se pasa del máximo (el ejemplo ponía 8 horas, que el profesor consideró demasiado). El cierre de sesión seguro borra la información en los dos lados: invalida la sesión en el servidor y elimina la cookie en el navegador."},
         {
           "type": "exam",
           "text": "Las preguntas de tiempos se resuelven con una pregunta: **¿cuenta la actividad?** Si el enunciado dice «aunque el usuario siga activo» o «no debe superar dos horas de acceso continuo» → **tiempo absoluto**. Si dice «sin acciones», «deja el equipo» o «sesión abandonada» → **inactividad**. Trampas: «se reinicia con cada petición» (eso es inactividad), «depende de cerrar el navegador», «caducidad del certificado» (no tiene nada que ver con la sesión) o «renovar con cada consulta de fondo», que impediría que la sesión caduque."
@@ -693,7 +710,7 @@
             ]
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t05-autorizacion-capas.svg","title":"Dónde aplicar autorización: las capas horizontales y verticales","caption":"Redibujado de la figura del tema sobre las capas de una aplicación web, con las dos vistas de la tabla.","alt":"Arriba, la vista horizontal: cuatro máquinas en fila unidas por flechas, cada una dibujada como una pila de capas. Navegador: navegador, sistema operativo y hardware. Servidor web: IIS o Apache, sistema operativo y hardware. Servidor de aplicaciones: Tomcat o .NET, middleware, sistema operativo y hardware. Base de datos: MySQL u Oracle, ODBC o JDBC, sistema operativo y hardware. Un candado en la capa superior de cada máquina marca un punto de control de autorización, y una flecha vertical a la derecha indica que también se recorre de arriba abajo. Abajo, la vista vertical dentro de cada máquina: usuario, aplicación, middleware, sistema operativo y hardware."},
+        {"type":"figure","src":"figuras/sistemas/t05-autorizacion-capas.svg","title":"Dónde aplicar autorización: las capas horizontales y verticales","caption":"Redibujado de la figura del tema sobre las capas de una aplicación web, con las dos vistas de la tabla.","alt":"Una cuadrícula. Las columnas son las cuatro máquinas que recorre una petición, de izquierda a derecha (vista horizontal, flecha de arriba): navegador, servidor web, servidor de aplicaciones y base de datos (SGBD). Las filas son las capas de cada máquina, de arriba abajo (vista vertical, flecha de la izquierda que empieza en el usuario): aplicación, middleware, sistema operativo y hardware. En la fila de aplicación: navegador, IIS o Apache, Tomcat o .NET, y MySQL u Oracle, cada uno con un candado que marca un punto de control de autorización. En la fila de middleware solo hay casillas en el servidor de aplicaciones (RMI, JVM, RPC) y en la base de datos (ODBC, JDBC). Todas las máquinas tienen sistema operativo y hardware. Al pie: en el servidor, filtrar por subred con lista blanca, exigir autenticación y autorizar por URL; en el SGBD, permisos por objeto."},
         {
           "type": "term",
           "term": "Middleware",
@@ -769,10 +786,13 @@
           "title": "Caso práctico: el botón escondido",
           "text": "Una intranet oculta el botón «Gestionar permisos» a los empleados normales. Luis, curioso, abre las herramientas del navegador, ve que el botón llama a /admin/permisos y escribe esa dirección a mano. Si el servidor solo confiaba en haber ocultado el botón, Luis acaba de cambiar los permisos de toda la empresa. La solución no es esconder mejor el enlace ni inventar una dirección rara: es que el **servidor compruebe en esa petición** que su rol permite administrar permisos y, si no, responda 403."
         },
+        {"type":"table","title":"Dos niveles de autorización en Spring (demostraciones de clase)","head":["Nivel","Cómo se escribe","Ejemplo"],"rows":[["Por **petición** (ruta)","En la configuración de seguridad, reglas por URL: requestMatchers(...).hasRole(...)","/admin/** solo para ADMIN; /home/** para USER o ADMIN; el login y los estilos, para todos."],["Por **método** de clase","Se habilita la seguridad de métodos y se anota cada método con @PreAuthorize","El método que sirve /user exige el rol USER: más granular que la ruta."]]},
+        {"type":"p","text":"En la demo de OAuth 2.0 se vio el efecto: con un token cuyo rol era ADMIN, el recurso de administración respondía; con ese mismo token, el recurso que exigía el rol USER devolvía **403 Forbidden**. Los roles salían de una tabla de autoridades en la base de datos (o del propio JWT). Si la gestión de roles falla y un usuario alcanza objetos que no son suyos cambiando un identificador, aparece **BOLA** (Broken Object Level Authorization, autorización rota a nivel de objeto), prima hermana de IDOR: se evita comprobando en el servidor el rol **y** que el objeto pertenece al usuario."},
         {
           "type": "exam",
           "text": "Patrón casi universal: la respuesta correcta es **comprobar el permiso en el servidor y en cada petición**. Trampas habituales: «conceder acceso por haber iniciado sesión» (autenticarse no da todos los permisos), «ocultar el botón» o «cambiar la dirección para que sea difícil de adivinar» (seguridad por oscuridad), «comprobar solo al crear el usuario o en el primer acceso», «confiar en una contraseña larga» (eso es autenticación). Sobre roles: el rol **agrupa acciones permitidas para un tipo de usuario**; no comprueba contraseñas ni evita las comprobaciones del servidor."
         },
+        {"type":"exam","text":"Spring permite autorizar **por petición** (reglas por URL) o **por método** (@PreAuthorize, más granular). En los dos casos se decide en el servidor con el rol del usuario, guardado en la sesión o en el JWT. Un 403 indica que la autenticación fue bien pero el rol no basta."},
         {
           "type": "key",
           "text": "Roles agrupan permisos (RBAC), pero lo que protege de verdad es que el servidor compruebe rol y acción en cada petición; el frontend solo es cosmética."
@@ -884,6 +904,7 @@
           "title": "Caso práctico: el PDF con nombre raro",
           "text": "Una web de recursos humanos guarda las nóminas en /archivos/nomina-7f3a9c.pdf y solo muestra el enlace a su dueño. Alguien recibe el enlace reenviado por correo, o lo encuentra en el historial de un ordenador compartido, y lo abre sin pasar por ningún menú. Como el fichero estático no tenía control de acceso, lo descarga. Un nombre impredecible no es autorización: una dirección directa **se salta los menús** de la aplicación."
         },
+        {"type":"p","text":"El profesor llevó el mínimo privilegio hasta la base de datos: lo ideal es tener **una cadena de conexión por cada rol** de la aplicación (invitado, usuario, administrador), cada una con un usuario de base de datos que tenga un rol homónimo y **solo** los permisos que ese rol necesita. Lo habitual, conectarse siempre con un usuario con todos los derechos, hace que una inyección SQL se ejecute con permisos de administrador. Lo mismo vale para el usuario del sistema operativo con el que la aplicación lee ficheros."},
         {
           "type": "exam",
           "text": "«¿Qué exige el principio de mínimos privilegios?» → **conceder solo los permisos necesarios para la tarea**. Trampas: permisos amplios a cualquiera autenticado, los mismos permisos para todos los roles o «dar administración y revisar tras un incidente». «¿Por qué proteger los archivos estáticos?» → porque **una dirección directa puede eludir los menús**; ni el nombre impredecible ni la sesión inicial bastan."
@@ -1405,6 +1426,46 @@
         "b": "Incorrecta. Una larga duración amplía el tiempo en que el ladrón puede usarlo.",
         "c": "Incorrecta. Con todos los permisos, el robo daría acceso a todo; usarlo poco no reduce lo que permite.",
         "d": "Incorrecta. Sin caducidad, el token robado serviría indefinidamente."
+      }
+    },
+    "sistemas-t05-31": {
+      "section": "fijacion",
+      "reasoning": "Ante una pregunta de un alumno, el profesor explicó que el máximo de sesiones activas limita usuarios conectados y frena la denegación de servicio, pero si el ID se entrega antes de verificar las credenciales la fijación sigue siendo posible.",
+      "options": {
+        "a": "Incorrecta. El atacante no usa una sesión propia: hace que la víctima active un ID que él ya conoce.",
+        "b": "Correcta. Son cosas distintas: solo crear o regenerar el ID tras autenticar cierra la fijación.",
+        "c": "Incorrecta. Secure y HttpOnly dificultan robar la cookie, pero no impiden que el ID se fije antes del login.",
+        "d": "Incorrecta. RS256 es un esquema de firma de JWT; no tiene relación con la fijación de un ID de sesión."
+      }
+    },
+    "sistemas-t05-32": {
+      "section": "desarrollo-autorizacion",
+      "reasoning": "El profesor mostró la autorización por petición en el ejemplo de formulario y la autorización a nivel de método con @PreAuthorize en la demo de OAuth 2.0, y destacó que la segunda es más granular.",
+      "options": {
+        "a": "Incorrecta. Ninguna de las dos comprueba contraseñas: ambas deciden con el rol del usuario ya autenticado.",
+        "b": "Incorrecta. Las dos formas sirven tanto con sesión como con JWT; en clase se usaron con ambos.",
+        "c": "Correcta. Una protege rutas URL y la otra métodos concretos de una clase, lo que da más granularidad.",
+        "d": "Incorrecta. Las dos se ejecutan en el servidor; la autorización nunca debe confiarse al navegador."
+      }
+    },
+    "sistemas-t05-33": {
+      "section": "cabeceras",
+      "reasoning": "Al repasar las cabeceras fundamentales (CORS, CSP, X-Frame-Options, X-XSS-Protection, X-Content-Type-Options y HSTS), el profesor recalcó que Secure, HttpOnly y SameSite no son cabeceras, sino propiedades de las cookies.",
+      "options": {
+        "a": "Correcta. SameSite es un atributo de la cookie, como Secure y HttpOnly, no una cabecera propia.",
+        "b": "Incorrecta. X-Frame-Options es una cabecera de seguridad: con DENY evita el clickjacking.",
+        "c": "Incorrecta. Strict-Transport-Security (HSTS) es una cabecera que obliga a usar TLS.",
+        "d": "Incorrecta. Content-Security-Policy es una cabecera que limita de dónde se cargan los recursos."
+      }
+    },
+    "sistemas-t05-34": {
+      "section": "defensa-sesion",
+      "reasoning": "El profesor explicó que un logout es seguro cuando la información de la sesión se borra tanto en el servidor como en el cliente, como hacía la configuración de Spring Security del ejemplo.",
+      "options": {
+        "a": "Incorrecta. Ocultar un botón es cosmética: la sesión seguiría válida en el servidor.",
+        "b": "Incorrecta. Si la sesión del servidor sigue viva, un ID robado continuaría funcionando hasta que caduque.",
+        "c": "Incorrecta. Dejar viva la sesión en el servidor anula el propósito de cerrar sesión.",
+        "d": "Correcta. Hay que borrar la sesión en ambos lados: invalidarla en el servidor y eliminar la cookie."
       }
     },
     "sistemas-t05-c02": {

@@ -196,6 +196,203 @@
           "clase": "Clase del 30 oct"
         }
       ]
+    },
+    {
+      "number": 4,
+      "questions": [
+        {
+          "question": "En HTTP digest, el servidor está configurado con un nonce que tarda mucho en caducar. ¿Qué riesgo concreto señaló el profesor?",
+          "options": [
+            "Que el response se repita en cada petición y una petición capturada pueda reenviarse.",
+            "Que el navegador vuelva a mandar la contraseña en Base64 dentro de cada una de las peticiones.",
+            "Que el servidor tenga que cambiar MD5 por otro algoritmo de hash más moderno.",
+            "Que el cliente deje de generar su cnonce y la autenticación empiece a fallar."
+          ],
+          "correct": 0,
+          "explanation": "Mientras el nonce no caduca, el response calculado es siempre el mismo, así que quien lo capture puede repetir peticiones y navegar como la víctima. Por eso el nonce debe tener una vida muy corta.",
+          "difficulty": "media",
+          "clase": "Clase del 6 nov"
+        },
+        {
+          "question": "Según la clase, ¿cuál de estos ataques a Kerberos puede lanzarse sin haber conseguido antes una cuenta de administrador?",
+          "options": [
+            "Golden ticket, forjando TGT con el hash de la cuenta krbtgt del dominio.",
+            "Pass-the-ticket, extrayendo de la memoria los tiques de otro usuario.",
+            "Silver ticket, forjando tiques con el hash de una cuenta de servicio.",
+            "Kerberoasting, pidiendo tiques de servicio y rompiendo su contraseña."
+          ],
+          "correct": 3,
+          "explanation": "Kerberoasting solo necesita un usuario del dominio: pide tiques de servicio y rompe sin conexión la contraseña de la cuenta de servicio si es débil. Golden, silver y pass-the-ticket requieren ser administrador.",
+          "difficulty": "media",
+          "clase": "Clase del 13 nov"
+        },
+        {
+          "question": "En TLS, ¿para qué se usa el algoritmo asimétrico RSA según se explicó en clase?",
+          "options": [
+            "Para cifrar toda la conversación, porque con datos largos es más rápido que AES.",
+            "Para transportar cifrada la clave AES con la que después se cifran los datos.",
+            "Para calcular la huella de integridad de cada mensaje en lugar de SHA-512.",
+            "Para firmar las cookies de sesión que el servidor envía al navegador en cada respuesta."
+          ],
+          "correct": 1,
+          "explanation": "TLS es híbrido: los datos se cifran con AES (simétrico, rápido) y la clave AES viaja cifrada con la clave pública RSA del destinatario, que la descifra con su clave privada.",
+          "difficulty": "media",
+          "clase": "Clase del 13 nov"
+        },
+        {
+          "question": "Un alumno propuso poner el AS y el TGS de Kerberos en máquinas distintas para reducir riesgos. ¿Qué respondió el profesor?",
+          "options": [
+            "Que es lo recomendado, igual que separar IIS y SQL Server del controlador.",
+            "Que solo puede hacerse si se desactiva NTLM y Kerberos queda como único método.",
+            "Que no es posible: forman el KDC, un único servicio del controlador de dominio.",
+            "Que basta con mover el TGS al servidor web que va a validar los tiques."
+          ],
+          "correct": 2,
+          "explanation": "El AS y el TGS son los dos componentes del KDC, un único servicio que arranca en el controlador de dominio al instalar Active Directory; no se puede partir. Lo que sí se separa son los demás servicios.",
+          "difficulty": "media",
+          "clase": "Clase del 13 nov"
+        },
+        {
+          "question": "Al configurar la autenticación de Windows de un sitio en IIS, ¿cómo dejó el profesor los proveedores de autenticación?",
+          "options": [
+            "Solo NTLM, porque Kerberos no puede usarse para autenticar aplicaciones web.",
+            "Basic en primer lugar y Negotiate como respaldo cuando falle la contraseña.",
+            "NTLM en primer lugar, por ser más moderno, y Negotiate como respaldo.",
+            "Negotiate (Kerberos) en primer lugar y NTLM como respaldo si falla."
+          ],
+          "correct": 3,
+          "explanation": "Negotiate, que corresponde a Kerberos, va con la máxima prioridad por ser más robusto, y NTLM queda de respaldo. Sin credenciales, el servidor responde 401 con una cabecera WWW-Authenticate para cada uno.",
+          "difficulty": "baja",
+          "clase": "Clase del 13 nov"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "questions": [
+        {
+          "question": "Una aplicación crea el ID de sesión al mostrar el formulario de login y limita a una las sesiones por usuario. ¿Está protegida contra la fijación de sesión?",
+          "options": [
+            "Sí, porque con una sola sesión por usuario el atacante no puede usar la suya.",
+            "No: limitar sesiones no lo evita; hay que crear el ID después de autenticar.",
+            "Sí, siempre que la cookie de sesión lleve los atributos Secure y HttpOnly.",
+            "No, porque además habría que firmar el ID de sesión con el esquema RS256."
+          ],
+          "correct": 1,
+          "explanation": "La fijación aprovecha que el ID existe antes del login. Limitar las sesiones concurrentes no tiene que ver con eso; la defensa es crear o regenerar el ID tras una autenticación correcta.",
+          "difficulty": "media",
+          "clase": "Clase del 20 nov"
+        },
+        {
+          "question": "En Spring, ¿qué diferencia hay entre autorizar con requestMatchers(...).hasRole(...) y con @PreAuthorize en un método?",
+          "options": [
+            "La primera comprueba la contraseña del usuario y la segunda, únicamente el rol del token.",
+            "La primera solo sirve con JWT y la segunda, solo con sesiones guardadas en servidor.",
+            "La primera autoriza por ruta de la petición y la segunda, por método, con más detalle.",
+            "La primera se ejecuta en el navegador y la segunda, en el servidor de aplicaciones."
+          ],
+          "correct": 2,
+          "explanation": "Son dos niveles de autorización en el servidor: por petición (reglas por URL) y por método de clase (anotación @PreAuthorize con la seguridad de métodos habilitada), que es más granular.",
+          "difficulty": "media",
+          "clase": "Clase del 20 nov"
+        },
+        {
+          "question": "¿Cuál de estos elementos no es una cabecera de seguridad de la respuesta, sino un atributo de la cookie?",
+          "options": [
+            "SameSite",
+            "X-Frame-Options",
+            "Strict-Transport-Security",
+            "Content-Security-Policy"
+          ],
+          "correct": 0,
+          "explanation": "SameSite, igual que Secure y HttpOnly, es una propiedad que va dentro de Set-Cookie. X-Frame-Options, HSTS y CSP son cabeceras de seguridad independientes.",
+          "difficulty": "baja",
+          "clase": "Clase del 20 nov"
+        },
+        {
+          "question": "Según el ejemplo de Spring Boot de clase, ¿qué debe hacer un cierre de sesión (logout) seguro?",
+          "options": [
+            "Ocultar el botón de la zona privada hasta que el usuario vuelva a iniciar sesión.",
+            "Borrar solo la cookie del navegador, porque la sesión del servidor caduca sola.",
+            "Mantener la sesión del servidor activa para que el usuario recupere su trabajo.",
+            "Invalidar la sesión en el servidor y eliminar la cookie de sesión del navegador."
+          ],
+          "correct": 3,
+          "explanation": "El logout seguro borra la información de la sesión en los dos lados: invalida la sesión en el servidor y elimina la cookie con el ID en el cliente.",
+          "difficulty": "baja",
+          "clase": "Clase del 20 nov"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "questions": [
+        {
+          "question": "En un servlet, la línea 3 lee request.getParameter(\"id\") y la línea 9 ejecuta executeQuery con esa variable concatenada en la consulta. ¿Cómo se etiquetan?",
+          "options": [
+            "Línea 3 SINK y línea 9 SOURCE, porque la consulta es el origen del fallo.",
+            "Las dos son SOURCE, porque ambas manejan datos que proceden del usuario.",
+            "Línea 3 SOURCE y línea 9 SINK: ahí entra el dato y ahí se materializa.",
+            "Ninguna: SOURCE y SINK solo se aplican a las vulnerabilidades de XSS."
+          ],
+          "correct": 2,
+          "explanation": "SOURCE es la línea por la que entra el dato malicioso sin validar; SINK, la que ejecuta la instrucción peligrosa con esa variable contaminada y materializa la vulnerabilidad.",
+          "difficulty": "baja",
+          "clase": "Clase del 27 nov"
+        },
+        {
+          "question": "Según el profesor, ¿quién debería tener acceso a los registros de auditoría de una aplicación?",
+          "options": [
+            "El auditor de seguridad, un rol separado que vigila también a los administradores.",
+            "El administrador de seguridad, que es quien crea los usuarios y asigna permisos.",
+            "El administrador de la aplicación, porque es quien mejor conoce cómo funciona por dentro.",
+            "Todo el equipo de desarrollo, para poder depurar los errores en producción."
+          ],
+          "correct": 0,
+          "explanation": "El auditor de seguridad es un rol específico, el único con acceso a los registros de auditoría, que audita lo que hacen todos los demás, incluidos los administradores, según la necesidad de conocer.",
+          "difficulty": "media",
+          "clase": "Clase del 27 nov"
+        },
+        {
+          "question": "En la encuesta de clase, ¿por qué se consideran inseguros los lenguajes C y C++?",
+          "options": [
+            "Porque no admiten consultas preparadas y obligan a concatenar todo el SQL.",
+            "Porque no comprueban el tamaño de las variables y permiten desbordamientos.",
+            "Porque compilan a un bytecode que cualquiera descompila con facilidad.",
+            "Porque su recolector de basura deja datos sensibles en memoria al fallar."
+          ],
+          "correct": 1,
+          "explanation": "C y C++ no controlan las longitudes de cadenas y variables, lo que da lugar a desbordamientos de búfer que pueden permitir ejecutar código a distancia. Java y C# sí las controlan.",
+          "difficulty": "baja",
+          "clase": "Clase del 4 dic"
+        },
+        {
+          "question": "Para defender una descarga de ficheros frente a path traversal se usa getCanonicalPath. ¿Qué hace y qué se comprueba después?",
+          "options": [
+            "Cifra el nombre del fichero y después se compara con la lista de ficheros cifrados.",
+            "Quita la extensión del nombre y después se comprueba que el fichero pedido no esté vacío.",
+            "Convierte la ruta a minúsculas y después se comprueba que no contenga ningún punto.",
+            "Resuelve ../, ./ y enlaces, y después se comprueba que empiece por la carpeta base."
+          ],
+          "correct": 3,
+          "explanation": "La ruta canónica es la ruta real final, con los ../ y ./ resueltos e incluso los enlaces simbólicos. Si no empieza por la carpeta base canonizada, el usuario intenta salirse y se rechaza.",
+          "difficulty": "media",
+          "clase": "Clase del 4 dic"
+        },
+        {
+          "question": "Un servlet lee un parámetro de la petición y lo escribe en el HTML de la respuesta, sin guardar nada en la base de datos. ¿Qué tipo de XSS es?",
+          "options": [
+            "Persistente, porque el script queda guardado en el servidor para que lo vean otros usuarios.",
+            "Ninguno: sin base de datos de por medio no puede producirse un XSS.",
+            "Reflejado, porque el script viaja en la petición y vuelve en la respuesta.",
+            "Una inyección SQL, porque el parámetro llega al servidor sin validar."
+          ],
+          "correct": 2,
+          "explanation": "Si el dato va de la petición a la respuesta sin almacenarse, es XSS reflejado. Sería persistente si se guardara en una tabla y otros usuarios lo leyeran después.",
+          "difficulty": "baja",
+          "clase": "Clase del 27 nov"
+        }
+      ]
     }
   ]
 }

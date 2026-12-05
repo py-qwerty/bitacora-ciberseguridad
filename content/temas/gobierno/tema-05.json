@@ -837,6 +837,10 @@
         },
         {
           "type": "exam",
+          "text": "Pregunta del **repaso** del profesor: «¿cuál **no** es uno de los organismos más representativos de certificaciones de seguridad de la información?». Las diapositivas citan **ISACA, (ISC)2, EC-Council y Mile2**. La intrusa era **INCIBE**: es el Instituto Nacional de Ciberseguridad de España, publica guías y avisos, pero no es una entidad certificadora de profesionales."
+        },
+        {
+          "type": "exam",
           "text": "Las certificaciones **se renuevan** mediante formación continua porque los conocimientos y las amenazas evolucionan; no son como un título universitario que se obtiene para siempre. Trampas: «la aprobación inicial autoriza cualquier técnica en cualquier contexto», «certificarse elimina la necesidad de actualizarse» o «renovar el documento sustituye a mantener los conocimientos»."
         },
         {
@@ -952,6 +956,10 @@
         },
         {"type":"code","lang":"python","title":"¿Ya es CISSP? Los requisitos de Lucía, comprobados","text":"# Requisitos del CISSP según el tema. Interpretación: cinco años de\n# experiencia que cubran al menos dos dominios del CBK.\ndef que_falta(c):\n    falta = []\n    if not c[\"examen\"]:\n        falta.append(\"aprobar el examen\")\n    if c[\"años\"] < 5:\n        falta.append(f\"{5 - c['años']} años más de experiencia\")\n    if len(c[\"dominios\"]) < 2:\n        falta.append(\"experiencia en un 2.º dominio\")\n    if not c[\"etica\"]:\n        falta.append(\"adherirse al código ético\")\n    return falta\n\nlucia = dict(examen=True, años=2, etica=False,\n             dominios={\"4. Redes y comunicaciones\"})\nprint(\"Lucía hoy, ¿es CISSP? No, le falta:\")\nfor cosa in que_falta(lucia):\n    print(\"  -\", cosa)\nlucia.update(años=5, etica=True)\nlucia[\"dominios\"].add(\"5. Identidades y accesos\")\nprint(\"Tres años después:\", que_falta(lucia) or \"ya es CISSP\")\n\n# Mantenerlo: 120 CPE cada tres años (créditos de ejemplo)\ncpe = {\"curso de nube\": 40, \"dos conferencias\": 30, \"un artículo\": 20}\ntotal = sum(cpe.values())\nprint(f\"\\nCiclo de 3 años: {total} CPE de 120 ->\",\n      \"renovado\" if total >= 120 else f\"faltan {120 - total} CPE\")","output":"Lucía hoy, ¿es CISSP? No, le falta:\n  - 3 años más de experiencia\n  - experiencia en un 2.º dominio\n  - adherirse al código ético\nTres años después: ya es CISSP\n\nCiclo de 3 años: 90 CPE de 120 -> faltan 30 CPE","note":"La función comprueba los tres requisitos del tema: **examen**, **cinco años de experiencia en al menos dos dominios** del CBK y **código ético**. Lucía ha aprobado el examen, pero con dos años de experiencia, un solo dominio y sin firmar el código ético **todavía no es CISSP**: aprobar el examen no basta. Tres años después cumple los tres y obtiene la certificación. Abajo, mantenerla: hay que sumar **120 CPE cada tres años**; con 90 (créditos de ejemplo) le faltarían 30 para renovar."},
         {
+          "type": "p",
+          "text": "**Datos actualizados de las diapositivas** (pueden diferir del temario; en el test, si una opción coincide con el temario, quédate con ella). Según el profesor, el examen del CISSP es hoy **adaptativo** (CAT: el ordenador elige la siguiente pregunta según cómo vas respondiendo), de **100 a 150 preguntas en 3 horas**, y se aprueba con **700 sobre 1000**. Exige **5 años** de experiencia remunerada en **dos o más de los ocho dominios**; un título universitario o una credencial aprobada convalida uno. Quien aprueba sin la experiencia puede ser **Associate of (ISC)2** y tiene seis años para reunirla. Para mantenerlo: cuota anual y **40 CPE al año, 120 cada tres años**. El código ético de (ISC)2 tiene **4 cánones** y hacerse miembro es obligatorio."
+        },
+        {
           "type": "exam",
           "text": "Datos que se preguntan: el CISSP incluye **explícitamente** seguridad física, regulación de protección de datos y desarrollo seguro (repártelos en los dominios 3, 1-2 y 8): la respuesta es «todas». El CISSP **solo se obtiene con experiencia** profesional. Trampas: «CAP equivale técnicamente a CISSP» (CAP es más acotada), «las certificaciones no se renuevan» (120 CPE cada tres años). Ojo con la errata del PDF: dice «dos de los diez dominios», pero desde 2015 son **ocho**."
         },
@@ -1057,12 +1065,123 @@
         },
         {"type":"diagram","kind":"compare","title":"Qué certificación es de quién","caption":"Las dos exigen código ético y educación continua.","columns":[{"icon":"shield-lock","title":"(ISC)2","text":"Formación y certificación en seguridad","items":["**CISSP**: generalista, la más conocida","**CAP**: autorizar sistemas y evaluar riesgos","**SSCP**: perfil más operativo","**CSSLP**: software seguro"]},{"icon":"clipboard-check","title":"ISACA","text":"Auditoría y control (COBIT)","items":["**CISA**: auditores de sistemas","**CISM**: gestores de seguridad","**CGEIT**: gobierno de las TI","**CRISC**: riesgo y control"]}]},
         {
+          "type": "table",
+          "title": "CISM y CISA según las diapositivas",
+          "head": [
+            "Aspecto",
+            "CISM",
+            "CISA"
+          ],
+          "rows": [
+            [
+              "Enfoque",
+              "**Gestión**: gobierno de la seguridad, programas, incidentes y riesgos.",
+              "**Auditoría**: auditar, controlar, supervisar y evaluar las TI y los sistemas de información."
+            ],
+            [
+              "Examen",
+              "150 preguntas de opción múltiple en 4 horas; se aprueba con 450 (escala de 200 a 800).",
+              "Igual: 150 preguntas, 4 horas, 450 para aprobar."
+            ],
+            [
+              "Experiencia",
+              "5 años en seguridad de la información, al menos 3 en gestión; se pueden convalidar 1 o 2 años.",
+              "5 años en auditoría, control o seguridad, dentro de los últimos 10; se pueden convalidar 1, 2 o 3 años."
+            ],
+            [
+              "Mantenimiento",
+              "20 CPE al año y 120 cada tres años, más cuota anual.",
+              "Igual."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Otros datos de ISACA en las diapositivas: fundada en **1969**, ser miembro es **opcional** (da descuentos), los socios se agrupan en **capítulos** locales y el código ético tiene **7 principios**. Además ofrece certificados ligados a la **inteligencia artificial**: fundamentos de IA, auditoría de IA (algoritmos, sesgos, cumplimiento de la Ley de IA de la UE), gestión de la seguridad de la IA (envenenamiento de datos, ataques de evasión, fugas en modelos de lenguaje) y riesgo de la IA, con exámenes más cortos."
+        },
+        {
           "type": "exam",
           "text": "Asocia cada certificación con su organización: **CISSP, CAP, SSCP, CSSLP → (ISC)2**; **CISA, CISM, CGEIT, CRISC → ISACA** (y COBIT es de ISACA). CISA = auditor; CISM = gestor. Todas comparten la idea de **código ético** y **educación continua**."
         },
         {
           "type": "key",
           "text": "ISACA: auditoría y control (COBIT). CISM es la certificación de gestión de seguridad; su proceso, como el del CISSP, exige examen, código ético, educación continua y experiencia."
+        }
+      ]
+    },
+    {
+      "id": "ec-council-mile2",
+      "title": "EC-Council, Mile2 y cómo elegir una certificación",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las diapositivas completan el mapa de certificadoras con dos organismos más y una reflexión sobre cómo elegir. Así quedan los **cuatro** que el profesor considera más representativos: **ISACA, (ISC)2, EC-Council y Mile2**."
+        },
+        {
+          "type": "table",
+          "title": "Los otros dos organismos",
+          "head": [
+            "Organismo",
+            "Qué es",
+            "Certificación estrella"
+          ],
+          "rows": [
+            [
+              "EC-Council (International Council of Electronic Commerce Consultants)",
+              "Fundado en **2001**, a raíz de los atentados del 11-S. Orientado a la parte ofensiva y técnica.",
+              "**CEH** (Certified Ethical Hacker): acredita a quien busca debilidades con las mismas técnicas y herramientas que un atacante, pero de forma **legal y legítima**. Tiene un examen tipo test y otro práctico con escenarios; exige experiencia en hacking ético o hacer el curso oficial."
+            ],
+            [
+              "Mile2",
+              "Instituto internacional de ciberseguridad de EE. UU. Sus certificaciones son **neutrales respecto a fabricantes** (vendor neutral) y ponen el énfasis en **laboratorios prácticos**.",
+              "Una gama por niveles: fundamentos, línea ofensiva, línea defensiva, gestión, auditoría y gobierno, y nuevas tecnologías y nube."
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Otras certificaciones que aparecen en las diapositivas",
+          "head": [
+            "Área",
+            "Ejemplos"
+          ],
+          "rows": [
+            [
+              "Gobierno, cumplimiento y continuidad",
+              "ISO 27001 Lead Auditor / Lead Implementer, ISO 22301 (continuidad de negocio) Lead Auditor / Implementer, DPD (Delegado de Protección de Datos)."
+            ],
+            [
+              "Ciberseguridad técnica y ofensiva",
+              "OSCP (Offensive Security Certified Professional), CompTIA Security+ y PenTest+, GIAC GSEC."
+            ],
+            [
+              "Nube y herramientas",
+              "Certificaciones de seguridad de AWS y Azure (AZ-500) y de herramientas concretas de análisis de vulnerabilidades."
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Criterios para valorar una certificación",
+          "items": [
+            "**Tus expectativas profesionales**: ¿quieres ir hacia gestión y gobierno (CISM, CISSP), auditoría (CISA) o técnica (CEH, OSCP)?",
+            "**Oferta y demanda**: qué piden las ofertas de empleo de tu sector.",
+            "**Requisitos de mantenimiento**: créditos de formación continua y cuotas anuales.",
+            "**Membresía**: si es obligatorio hacerse socio y qué aporta."
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Caso práctico",
+          "text": "Una analista junior que quiere trabajar en GRC (gobierno, riesgo y cumplimiento) duda entre CEH y CISM. Con los criterios anteriores: su objetivo es la gestión, las ofertas de GRC piden CISM o CISA, y CISM exige experiencia que aún no tiene. Una ruta razonable es empezar por un ISO 27001 Lead Implementer o Lead Auditor y plantearse CISM cuando reúna los años de experiencia."
+        },
+        {
+          "type": "exam",
+          "text": "Asociaciones que hay que tener claras: **CEH → EC-Council**; **CISSP → (ISC)2**; **CISA y CISM → ISACA**; Mile2 es neutral respecto a fabricantes y muy práctica. INCIBE, ENISA o el CCN **no** son certificadoras de profesionales."
+        },
+        {
+          "type": "key",
+          "text": "Los cuatro grandes organismos certificadores son ISACA, (ISC)2, EC-Council (CEH) y Mile2; la certificación se elige según objetivos, demanda, mantenimiento y membresía."
         }
       ]
     }

@@ -330,6 +330,7 @@
             ["macOS e iOS", "HFS+ y APFS"]
           ]
         },
+        {"type":"p","text":"Las diapositivas amplían esa tabla con tres nombres que conviene reconocer: **exFAT** en Windows (la variante de FAT pensada para memorias USB y tarjetas grandes), **Btrfs** y **ZFS** en Linux. Y avisan de que, sobre todo en Linux, pueden aparecer otros. Para el test, la pareja que más se repite sigue siendo NTFS/FAT (Windows), Ext4 (Linux) y APFS/HFS+ (Apple)."},
         {
           "type": "exam",
           "text": "«Si un dispositivo no tuviera sistema de ficheros…» → la información sería **solo una gran cantidad de ceros y unos sin orden**. Trampas: «se leería a través del MBR» (el MBR describe particiones, no archivos), «a través del sistema FAT» (FAT ya es un sistema de ficheros) o «instalando un sistema de ficheros MBR» (MBR no es un sistema de ficheros). Otra pregunta: el espacio sin particionar **puede contener información de particiones usadas antes**."
@@ -646,6 +647,7 @@
           "type": "p",
           "text": "Según el profesor, el copy-on-write no aparece en el temario (lo achacó a una errata) pero **puede caer como pregunta de test**. Quédate con la pareja: Btrfs = copy-on-write + instantáneas. Para el forense, tener versiones anteriores de los datos puede abrir posibilidades de recuperación, pero depende de cada caso."
         },
+        {"type":"list","title":"Más rasgos de Btrfs que recogen las diapositivas","items":["**Pensado sobre todo para servidores.**","**Asignación dinámica de inodos**: en Ext4 el número máximo de inodos (fichas de archivo) se fija al crear el sistema de ficheros; si se agotan, ya no caben más archivos aunque quede espacio libre, y eso se ha aprovechado para tumbar servidores. Btrfs los crea según los necesita.","**Gestión avanzada de volúmenes**: un mismo sistema de ficheros puede abarcar varios dispositivos y particiones.","**Subvolumen**: como un volumen nuevo dentro del original, con sus propios inodos y bloques.","**Instantánea (snapshot)**: un subvolumen que parte de otro; tiene toda la información del «padre» y solo registra los cambios posteriores. Puede ser de **solo lectura**, para congelar el estado de un momento concreto."]},
         {
           "type": "exam",
           "text": "No confundas las tres ideas «de moda» de los sistemas modernos: **journaling** en ext4 (registrar lo que se va a hacer para poder repararlo), **clones** en APFS (copia que solo guarda los cambios) y **copy-on-write con instantáneas** en Btrfs."

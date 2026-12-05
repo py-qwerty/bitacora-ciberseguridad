@@ -225,6 +225,8 @@
           ]
         },
         {"type":"figure","src":"figuras/forense/t01-bc-dr-paralelo.svg","title":"Continuidad y recuperación trabajan a la vez","caption":"BC mira el negocio; DR mira la tecnología. Las dos arrancan con el incidente y deben estar alineadas.","alt":"Un incidente (cae el sistema) abre dos caminos en paralelo. Arriba, la continuidad de negocio, de perspectiva de negocio, pregunta cómo seguir trabajando mientras dura el problema, por ejemplo tomando pedidos en papel y por teléfono. Abajo, la recuperación ante desastres, de perspectiva tecnológica, pregunta cómo volver a poner en marcha los sistemas, por ejemplo restaurando el servidor desde la copia. Una línea discontinua indica que ambos están alineados."},
+        {"type":"table","title":"Aproximaciones reactivas y proactivas (diapositivas del profesor)","head":["Tipo","Cuándo actúa","Ejemplos"],"rows":[["Reactiva","Cuando el incidente **ya ha ocurrido**: cómo tratarlo y volver a la normalidad","Continuidad de negocio y recuperación ante desastres"],["Proactiva","**Antes** del incidente: prevenirlo o dejar preparado lo necesario para que haga menos daño","Divulgar información de ciberseguridad (desde consejos hasta avisos de vulnerabilidades públicas), vigilancia y auditorías de los sistemas, detección temprana de intrusiones o fugas de información"]]},
+        {"type":"exam","text":"Las diapositivas clasifican la **continuidad de negocio** y la **recuperación ante desastres** como aproximaciones **reactivas** (actúan sobre un incidente que ya ha pasado), aunque sus planes se preparen antes. Si una opción presenta la divulgación de avisos, las auditorías o la detección temprana como reactivas, es falsa: son **proactivas**."},
         {
           "type": "exam",
           "text": "Los dos planes parecen solaparse, pero el test pregunta por la **perspectiva**. «Restablecer infraestructura y servicios informáticos» = DRP (tecnológico). «Mantener cualquier proceso comercial, incluidos los no tecnológicos» = continuidad. Identificar judicialmente al culpable no es ninguno de los dos: eso es forense."
@@ -471,6 +473,7 @@
           "type": "p",
           "text": "Brown (2010) lo define como el arte y la ciencia de aplicar la informática para ayudar al proceso legal. **Ciencia**, porque sigue procedimientos y herramientas; **arte**, porque el buen investigador va un paso más allá y llega a pensar como el autor al que busca."
         },
+        {"type":"p","text":"Una tercera definición que muestra el profesor, la de la certificación **CHFI** (Computer Hacking Forensic Investigator, del EC-Council), insiste en el **método**: el forense digital es un conjunto de procedimientos y técnicas para **identificar, reunir, preservar, extraer, interpretar, documentar y presentar** pruebas de equipos informáticos, de forma que lo descubierto sea aceptable en un procedimiento **judicial y/o administrativo**. Fíjate en ese «y/o»: no todo acaba en un juzgado; una sanción interna en una empresa o un expediente administrativo también necesitan pruebas bien obtenidas."},
         {
           "type": "p",
           "text": "El fin último es **esclarecer los hechos** a partir de las evidencias. No es restaurar el servicio (eso es recuperación) ni enumerar riesgos futuros (eso es análisis de riesgos)."
@@ -539,6 +542,7 @@
           ]
         },
         {"type":"diagram","kind":"flow","title":"Las cuatro etapas del análisis forense (NIST)","caption":"Cada etapa transforma lo que recibe: dispositivos → datos → información → evidencias.","items":[{"icon":"archive","title":"Recolección","text":"Identificar y adquirir sin alterar"},{"icon":"filter","title":"Examen","text":"Extraer lo relevante, descartar el resto"},{"icon":"microscope","title":"Análisis","text":"Responder qué, cómo y quién"},{"icon":"report-analytics","title":"Informe","text":"Análisis, resultados y conclusiones","tone":"good"}],"links":["datos","información","evidencias"]},
+        {"type":"exam","text":"Las diapositivas llaman a las cuatro etapas del NIST **Recolectar, Procesar, Analizar y Presentar**. Son las mismas que aquí aparecen como recolección, examen, análisis e informe: **procesar = examen** (extraer de los datos lo pertinente) y **presentar = informe pericial**. Si en el test ves cualquiera de los dos juegos de nombres, es la misma secuencia de cuatro pasos y en el mismo orden. Y dentro de la recolección, la ISO/IEC 27037 distingue **adquirir** (te llevas solo la información, una copia) de **recolectar** (te llevas el contenedor físico)."},
         {
           "type": "term",
           "term": "ISO/IEC 27037",
@@ -609,6 +613,8 @@
           "term": "Función hash",
           "text": "Cálculo matemático que convierte un archivo o un disco en una «huella» corta (por ejemplo, SHA-256). Si cambia un solo bit, la huella cambia por completo. Comparar el hash al recoger y al analizar demuestra la integridad."
         },
+        {"type":"table","title":"Las propiedades del hash que más interesan al forense (diapositivas)","head":["Propiedad","Qué significa","Matiz"],"rows":[["Inyectividad","Cada entrada debería dar un hash único y distinto","En teoría no se cumple del todo: hay infinitas entradas posibles y un número finito de hashes, así que alguna vez dos entradas coincidirán"],["Un solo sentido","Del dato sale el hash, pero del hash no se puede reconstruir el dato","Por eso un hash no es una copia ni un cifrado que se pueda deshacer"],["Determinista","La misma entrada da siempre el mismo hash","Es lo que permite recalcularlo semanas después y comparar"],["Resistente a colisiones","Encontrar dos entradas distintas con el mismo hash debe ser computacionalmente imposible","Variante «a casi colisiones»: tampoco debe poder encontrarse dos entradas cuyos hash solo difieran en unos pocos bits"]]},
+        {"type":"exam","text":"Aviso de las diapositivas: en **MD5** y **SHA-1** ya se ha conseguido romper la resistencia a colisiones, así que **por separado** no deben usarse en forense; sí es válido dar **los dos a la vez** (falsificar un archivo que coincida en ambos a la vez es muchísimo más difícil). Tamaños que conviene recordar: MD5, 128 bits (32 caracteres hexadecimales); SHA-1, 160 bits (40); SHA-2 y SHA-3, 224, 256, 384 o 512 bits. Las propiedades y los algoritmos se desarrollan en el tema 3."},
         {
           "type": "table",
           "title": "Cómo se mantiene en lo digital",
@@ -720,6 +726,7 @@
             "Según el profesor, el **detalle de los artículos del Código Penal no entra en el examen** (no cae en el test); quédate con la idea de cada figura."
           ]
         },
+        {"type":"p","text":"¿Cómo se llega a ser perito judicial en la práctica? Según las diapositivas, uno puede apuntarse a las listas de peritos (el llamado **turno de oficio**, del que el juzgado elige cuando necesita uno) por tres vías: **directamente en el juzgado**, a través del **colegio profesional** si existe, o a través de una **asociación** de peritos. Ninguna exige título, pero en un juicio se tiende a valorar más al perito con **experiencia y formación**."},
         {
           "type": "exam",
           "text": "Si un enunciado describe un perito que **miente a sabiendas** → art. 459; que **calla u omite** datos sin mentir → art. 460. Un error honesto no es delito. Y recuerda: el perito no necesita estar colegiado ni titulado para actuar ante un juez en España."

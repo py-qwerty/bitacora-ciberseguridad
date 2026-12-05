@@ -83,6 +83,10 @@
           "text": "Ninguna de estas herramientas protege «por sí sola» un sistema como lo hace un cortafuegos. Su valor está en la **información** que dan al administrador: le permiten aprender el modus operandi (la forma de actuar) de los atacantes y reaccionar. El tema también cita como objetivo la **verificación de la integridad de ficheros** (comprobar que los archivos importantes no han cambiado), que es justo lo que hace un IDS de equipo."
         },
         {
+          "type": "p",
+          "text": "**Cómo lo presentó el profesor (clase del 28 oct).** Imagina el IDS como una **caja negra**: el tráfico entra por un lado, se analiza y sale por el otro. No sustituye al cortafuegos: es **una capa más** de la defensa en capas que se vio en los temas anteriores. Y es también la base del **análisis inteligente de amenazas**, el otro nombre de la asignatura. Insistió en que aquí la **actualización es aún más importante** que en otros sistemas: el malware evoluciona y un motor sin actualizar no reconoce las técnicas nuevas."
+        },
+        {
           "type": "exam",
           "text": "Si una opción dice que un IDS o un honeypot «impide» o «evita» que el atacante entre, desconfía: su papel es detectar, informar y ayudar a aprender. Quien bloquea es el cortafuegos o el IPS."
         },
@@ -181,6 +185,16 @@
           "text": "Una empresa conecta su NIDS a un tap entre el router y el switch principal. El NIDS ve pasar una ráfaga de conexiones desde una IP externa a los puertos 21, 22, 23, 80, 443… de todos los servidores y lanza una alerta de «escaneo de puertos». El tráfico no se ha cortado: el NIDS solo miraba una copia. El administrador decide después bloquear esa IP en el cortafuegos."
         },
         {
+          "type": "list",
+          "title": "IDS que se citaron en clase",
+          "items": [
+            "Fabricantes comerciales: cada gran marca de seguridad tiene los suyos (en clase se nombraron Fortinet, Cisco o IBM).",
+            "**Snort** y **Suricata**: libres, de red y **basados en reglas** (firmas). Snort es el de la actividad 2; Suricata es algo más avanzado, pero parecido.",
+            "**Bro** (hoy llamado **Zeek**): libre y, según la clase, más orientado a la **detección por anomalías**; algo más complejo.",
+            "Snort es un IDS **de red** (NIDS), no de equipo."
+          ]
+        },
+        {
           "type": "exam",
           "text": "Trampas típicas sobre NIDS: «solo analizan el tráfico dirigido al equipo donde están» (falso: el modo promiscuo existe precisamente para ver todo); «bloquean conexiones sospechosas» o «impiden la entrada del atacante» (falso: eso es un IPS). Cuando todas las opciones atribuyen al NIDS algo que no hace, la respuesta es «ninguna de las anteriores». Y si preguntan por la fuente de un HIDS: la información del propio equipo, no capturas de tráfico."
         },
@@ -255,6 +269,32 @@
           "text": "El tema subraya una idea que vale para todos: **para que un IDS sea efectivo debe actualizarse periódicamente**. Un IDS de firmas sin firmas nuevas es como un antivirus de hace cinco años."
         },
         {"type":"code","lang":"python","title":"Firmas frente a anomalías sobre el mismo tráfico","text":"from scapy.all import IP, TCP, Raw\n\n# Firmas: patrones de ataques YA conocidos (base de datos del IDS)\nFIRMAS = {b\"/etc/passwd\": \"intento de leer /etc/passwd\"}\n# Anomalías: línea base aprendida (inventada para el ejemplo): un\n# cliente normal abre conexiones a 3 puertos distintos como mucho\nLINEA_BASE = 3\n\ndef pkt(src, puerto, datos=b\"\"):\n    return (IP(src=src, dst=\"192.168.1.10\")\n            / TCP(sport=40000, dport=puerto, flags=\"S\") / Raw(datos))\n\ntrafico = [pkt(\"192.168.1.25\", 443), pkt(\"192.168.1.25\", 80),\n           pkt(\"203.0.113.66\", 80, b\"GET /../../etc/passwd\")]\ntrafico += [pkt(\"198.51.100.7\", p) for p in range(20, 45)]  # escaneo\n\npuertos = {}                      # IP de origen -> puertos tocados\nfor p in trafico:\n    for patron, msg in FIRMAS.items():\n        if patron in bytes(p[Raw]):\n            print(f\"[firma]    {p[IP].src}: {msg}\")\n    puertos.setdefault(p[IP].src, set()).add(p[TCP].dport)\n\nfor ip, vistos in puertos.items():\n    estado = \"ANOMALÍA\" if len(vistos) > LINEA_BASE else \"normal\"\n    print(f\"[anomalía] {ip:<13} {len(vistos):>2} puertos: {estado}\")","output":"[firma]    203.0.113.66: intento de leer /etc/passwd\n[anomalía] 192.168.1.25   2 puertos: normal\n[anomalía] 203.0.113.66   1 puertos: normal\n[anomalía] 198.51.100.7  25 puertos: ANOMALÍA","note":"Cada técnica ve un ataque distinto. La **firma** solo reconoce lo que ya está en su base de datos: caza la petición a `/etc/passwd`, pero el **escaneo** de 198.51.100.7 no contiene ningún patrón conocido. La **anomalía** no sabe qué es un ataque: compara con la **línea base** (3 puertos) y marca a quien toca **25 puertos**; en cambio, el atacante de la firma toca 1 puerto y le parece «normal». Por eso se combinan."},
+        {
+          "type": "table",
+          "title": "Ventajas e inconvenientes que remarcó el profesor",
+          "head": [
+            "Aspecto",
+            "Firmas",
+            "Anomalías"
+          ],
+          "rows": [
+            [
+              "Ventajas",
+              "Fáciles de escribir y de entender (hay repositorios públicos llenos de reglas para Snort y Suricata); la comparación es **muy rápida**; sirven en casi cualquier entorno",
+              "Caracteriza el ataque por **el efecto que causa** en el sistema, no por su forma; por eso puede detectar ataques **de día cero** (aún no descubiertos) y ataques complejos"
+            ],
+            [
+              "Inconvenientes",
+              "Hace falta **una firma por cada ataque** (o familia); el atacante cambia su malware en cuanto se publica la firma (**evasión**); lo nuevo o muy complejo se escapa",
+              "**Muchos falsos positivos** (no toda anomalía es un ataque) y es más **difícil de construir**: hay que modelar bien cómo funciona tu red"
+            ]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "El pico de CPU (ejemplo de clase)",
+          "text": "Un IDS de anomalías vigila el uso del procesador para detectar denegaciones de servicio. Un lunes a primera hora la CPU del servidor se dispara. ¿Ataque? No necesariamente: puede que medio departamento haya abierto a la vez un informe pesado. Es un **falso positivo** típico de la detección por anomalías: el sistema se ha salido de lo normal, pero no por culpa de un atacante."
+        },
         {
           "type": "exam",
           "text": "Si la pregunta habla de «patrón de comportamiento normal» o «línea base», la respuesta es anomalías. Si habla de «ataques conocidos» o de que hay que actualizar la base de datos, son firmas. La trampa: atribuir a las firmas la línea base (o al revés). Y si te dicen que se despliega detección por anomalías sin un patrón de uso, lo que falta es precisamente esa línea base, no un conjunto de firmas."
@@ -342,6 +382,10 @@
         },
         {"type":"diagram","kind":"tree","title":"¿IDS o IPS?","caption":"Detectan igual (firmas o anomalías); cambia lo que pueden hacer.","question":{"icon":"help-circle","title":"¿Hay que cortar el ataque en el acto?"},"branches":[{"label":"Sí","result":{"icon":"shield-x","title":"IPS en modo en línea","text":"En medio del camino: puede bloquear","tone":"good"}},{"label":"No, basta avisar","result":{"icon":"eye","title":"IDS en modo escucha","text":"A un lado, mira una copia","tone":"accent"}}]},
         {"type":"code","lang":"python","title":"IDS frente a IPS: mismo motor, distinta acción","text":"from scapy.all import IP, TCP, Raw\n\n# El MISMO motor de detección (una firma) para los dos equipos\ndef motor(p):\n    return b\"/etc/passwd\" in bytes(p[Raw])\n\ndef ids(p, funciona=True):\n    # Modo escucha: analiza una COPIA; el original sigue su camino\n    alerta = funciona and motor(p)\n    return alerta, True                       # (alerta, ¿llega?)\n\ndef ips(p, funciona=True):\n    # Modo en línea: el paquete lo ATRAVIESA; si detecta, lo descarta\n    if not funciona:\n        return False, False      # caído (sin bypass): no pasa nada\n    return motor(p), not motor(p)\n\nweb = IP(src=\"203.0.113.66\", dst=\"192.168.1.10\") / TCP(dport=80)\ncasos = [(\"petición normal\", web / Raw(b\"GET /index.html\"), True),\n         (\"ataque conocido\", web / Raw(b\"GET /../etc/passwd\"), True),\n         (\"normal, equipo caído\", web / Raw(b\"GET /\"), False)]\nsi = {True: \"sí\", False: \"no\"}\nprint(f\"{'':<21}{'IDS alerta/llega':<18}IPS alerta/llega\")\nfor nombre, p, ok in casos:\n    a1, l1 = ids(p, ok)\n    a2, l2 = ips(p, ok)\n    print(f\"{nombre:<21}{si[a1]:>6} / {si[l1]:<9}\"\n          f\"{si[a2]:>6} / {si[l2]}\")","output":"                     IDS alerta/llega  IPS alerta/llega\npetición normal          no / sí           no / sí\nataque conocido          sí / sí           sí / no\nnormal, equipo caído     no / sí           no / no","note":"Los dos usan **la misma función `motor`**: detectan igual. La diferencia está en la posición. El IDS mira una **copia**, así que el ataque conocido **llega** al servidor aunque haya alerta; el IPS está **en línea** y lo descarta. La última fila es el precio del modo en línea: si el IPS cae (y no tiene un mecanismo de paso), **corta también el tráfico legítimo**, mientras que con el IDS caído la red sigue funcionando."},
+        {
+          "type": "exam",
+          "text": "Pregunta de test que anticipó el profesor: **¿qué desventaja tiene un IPS frente a un IDS más un cortafuegos por separado?** La **redundancia**: el IPS es **un solo dispositivo**, así que si lo tumban caen a la vez la detección y el bloqueo; con dos aparatos, si cae uno queda el otro. Por eso tiene sentido combinar un IPS con un cortafuegos (por ejemplo, uno que filtre «a lo bruto» delante del router). Y la misma regla que con los cortafuegos: si dos equipos de protección están **en el mismo segmento de red**, mejor que sean de **fabricantes distintos**."
+        },
         {
           "type": "exam",
           "text": "En las preguntas de «los IDS y los IPS…» suele ser correcto a la vez que se parecen en las técnicas de recopilación y que se diferencian en las acciones: por eso la respuesta habitual es «A y B son correctas». En los casos prácticos, si hay que **cortar** conexiones de inmediato, la respuesta es el IPS en línea; un detector pasivo conectado a una copia del tráfico, un analizador de registros o un honeypot no están en el camino y no pueden cortar nada."
@@ -531,6 +575,10 @@
         },
         {
           "type": "exam",
+          "text": "Otra posible pregunta de test según la clase: **¿por qué un honeypot reduce los falsos positivos?** Porque es un equipo que la organización conoce y que **nadie debería usar**. Si de repente alguien abre conexiones SSH (acceso remoto por consola) contra él, no hay duda razonable de que es actividad ilegítima; en un servidor normal, en cambio, esa misma conexión podría ser un administrador o un empleado."
+        },
+        {
+          "type": "exam",
           "text": "Si te preguntan para qué sirven, la respuesta gira en torno a **atraer al atacante para estudiarlo** (no validar permisos, ni filtrar tráfico, ni inventariar vulnerabilidades de servidores reales). Si dicen «deben usarse solo si no se pasan periódicamente escáneres de vulnerabilidades», es falso: son complementarios. Y ante el caso «un honeypot recibe conexiones», lo razonable es tratarlas como actividad sospechosa que hay que analizar, sin exagerar ni descartar."
         },
         {
@@ -640,6 +688,10 @@
         },
         {"type":"figure","src":"figuras/redes/t04-honeypot.svg","title":"Un honeypot dentro de la red local","caption":"Redibujado de la figura del tema: el cebo se coloca detrás del cortafuegos, junto a los equipos reales.","alt":"Internet, un router, un cortafuegos y un switch en línea. Tras el switch, la red local: un equipo marcado en rojo como honeypot, que parece débil y es un cebo, y dos equipos reales."},
         {
+          "type": "p",
+          "text": "**Delante o detrás del cortafuegos.** El tema dice que suele ir detrás, aunque también puede ponerse delante. El profesor fue tajante: **siempre detrás**. Contó que, cuando colocó uno delante del cortafuegos, recibía del orden de cien mil peticiones al día: un servicio abierto en Internet recibe sondeos constantes y se satura. Para el test, quédate con lo del tema (normalmente detrás, posible delante) y con la razón práctica de ponerlo detrás."
+        },
+        {
           "type": "term",
           "term": "Honeynet (red trampa)",
           "text": "Tipo especial de honeypot: no es un equipo, sino **una red entera** diseñada para ser atacada. A diferencia del honeypot clásico, con servicios emulados, usa **equipos reales** (físicos o virtuales) con sistemas operativos y aplicaciones reales."
@@ -687,6 +739,19 @@
           "type": "example",
           "title": "Caso práctico",
           "text": "Un atacante entra en un honeypot mal aislado de una universidad y, desde ahí, empieza a escanear la red de secretaría, que está en el mismo segmento. Ese es el riesgo que obliga a proteger el honeypot: no que deje de actualizar firmas o que autentique usuarios, sino que sirva de acceso a otros sistemas."
+        },
+        {
+          "type": "p",
+          "text": "**Por qué una honeynet engaña mejor (clase).** Un único equipo que no habla con nadie levanta sospechas: el atacante escucha la red con un sniffer y ve un aparato mudo. En una honeynet, los equipos falsos **intercambian mensajes entre sí** con apariencia legítima, así que el atacante ve «tráfico vivo» y se lo cree. Por eso las honeynets suelen montarse con honeypots de **media o alta interacción**. Se usan mucho en el **mundo industrial**, simulando los protocolos de los sistemas de control. Sirven para descubrir técnicas nuevas, **capturar malware** (lo que el atacante descarga se queda en la trampa para analizarlo después) y crear reglas nuevas para los IDS."
+        },
+        {
+          "type": "example",
+          "title": "La demo de clase: un honeypot SSH en un contenedor",
+          "text": "El profesor lanzó **Cowrie**, un honeypot SSH de interacción media, dentro de un contenedor Docker y sin permisos de administrador (por eso en un puerto alto, no en el 22). Al conectarse, acepta cualquier contraseña y muestra una consola que parece real: carpetas, un fichero de usuarios falso, y datos de memoria y procesador **inventados por quien lo configura**. El «atacante» se descarga un supuesto malware y le da permisos; todo queda en los **registros del contenedor**: hora de entrada, usuario y contraseña probados y cada comando. Esos registros pueden enviarse a un servidor de logs, y lo descargado puede copiarse periódicamente a un equipo seguro para analizarlo aunque el atacante lo borre. Moraleja: el **aislamiento (sandbox)** tiene que estar bien hecho para que el atacante no salte del honeypot al sistema real."
+        },
+        {
+          "type": "exam",
+          "text": "Idea de pregunta que se le ocurrió al profesor durante la demo: te enseñan un fragmento de registro de un honeypot SSH y te preguntan **qué algoritmo de hash o de cifrado está usando el cliente del atacante** en el intercambio de claves. En el registro aparecen los algoritmos negociados (en la demo se veía, por ejemplo, AES de 128 bits en modo contador). No hay que memorizar formatos: basta con saber leer qué es un algoritmo de hash (SHA-256…) y qué es uno de cifrado (AES…), que se ve en el tema 6."
         },
         {
           "type": "exam",
@@ -760,6 +825,10 @@
         {
           "type": "p",
           "text": "Su desventaja, como en la honeynet, es que el administrador necesita **muchos conocimientos y experiencia** en redes y seguridad para instalarla."
+        },
+        {
+          "type": "p",
+          "text": "**Cómo lo contó la clase.** Cuando el IDS detecta el ataque, avisa al cortafuegos para que **desvíe ese tráfico a una red aparte**, como una **cuarentena**, donde no puede hacer daño; dentro puede haber honeypots con los que el atacante juega creyendo que son reales. ¿Puede darse cuenta del engaño? Depende de lo bien diseñado que esté: si está mal hecho, a menudo lo descubre."
         },
         {
           "type": "exam",
@@ -1263,6 +1332,10 @@
         },
         {
           "type": "exam",
+          "text": "Lección de la corrección de la actividad 2 (útil para entender las opciones de contenido): **varios content en una misma regla son un «y»**: todos deben aparecer. Si te piden tres palabras **en cualquier orden** dentro de los primeros 256 bytes, cada content lleva su **offset y depth** (posición absoluta). Usar **distance y within** es un error, porque son **relativos** al content anterior e **imponen un orden**. Para un **«o»** (detectar una palabra u otra) hace falta una expresión regular con **pcre**; un content busca la cadena **literal**. El profesor aclaró que en el examen no se pedirán expresiones regulares de memoria."
+        },
+        {
+          "type": "exam",
           "text": "Recuerda la escalera: **log** solo registra; **drop** bloquea y registra; **sdrop** bloquea sin registrar; **reject** bloquea, registra y además contesta. Si piden «bloquear y guardar sin la respuesta adicional de rechazo», es drop. La cabecera es acción + protocolo + IP/puerto de origen + dirección + IP/puerto de destino; msg, sid y rev son **opciones**, no cabecera. Y el campo que refleja la revisión es **rev**, no sid."
         },
         {
@@ -1303,6 +1376,17 @@
         },
         {"type":"p","text":"En la clase se mostró la **red del laboratorio** de la actividad. Un cortafuegos (FW) con **tres interfaces** separa tres zonas: la red externa, por donde llega Internet y donde está el equipo **EXTA**; la **DMZ** (la zona intermedia para servidores que se publican hacia fuera), con el servidor web **DMZA**; y la **red interna**, con equipos como **INTA**. Las variables de red que te piden (red local, servidor web, red externa) se definen sobre estas direcciones."},
         {"type":"figure","src":"figuras/redes/t04c-act2-topologia.svg","title":"La red del laboratorio de la ACT2","caption":"Redibujado de las diapositivas de clase: esquema de red de la actividad 2.","alt":"Arriba, la nube de Internet (0.0.0.0/0). De ella baja una línea hasta el cortafuegos FW; en esa línea se conecta también el equipo EXTA, con dirección 10.5.0.10. La interfaz eth0 del cortafuegos tiene la 10.5.0.254. A la izquierda, por la interfaz eth1 (10.5.1.254), se conecta la DMZ 10.5.1.0/24, donde está el servidor web DMZA con la 10.5.1.10. Abajo, por la interfaz eth2 (10.5.2.254), se conecta la red interna 10.5.2.0/24, con tres equipos; el del centro es INTA, con la 10.5.2.10."},
+        {
+          "type": "list",
+          "title": "Lo que se vio al corregir la actividad 2 (no cae en el test)",
+          "items": [
+            "**Variables**: red local, DMZ y servidor web con su dirección; la red externa se define como todo lo que **no** es la red local ni la DMZ.",
+            "**Regla del GET**: content con **offset 0** escrito explícitamente (aunque sea el valor por defecto, el enunciado pedía todos los parámetros); el depth era opcional, pero un depth sin sentido (muy grande) restaba.",
+            "**Regla de las tres palabras**: la que más falló. Tres content con offset y depth; quien usó distance y within impuso un orden y buscó en más bytes de los pedidos, y con tres fallos la regla puntuaba cero.",
+            "**Regla de varios comandos alternativos**: con **pcre** y un «o»; hacerla con content buscaba la frase literal y anulaba la regla. Exigir que la palabra esté al inicio del contenido, sin que lo pida el enunciado, era un error menor.",
+            "El texto del mensaje (msg) era libre y no restaba."
+          ]
+        },
         {
           "type": "key",
           "text": "La ACT2 trata de definir variables y escribir reglas correctas de Snort 2, entregando únicamente el fichero .rules. Practica sobre todo la diferencia entre posiciones absolutas (offset/depth) y relativas (distance/within)."
@@ -1794,6 +1878,36 @@
         "b": "Incorrecta. Las variables no influyen en la captura, solo en cómo se escriben y mantienen las reglas.",
         "c": "Incorrecta. Las reglas dinámicas se activan con otra regla de tipo activate; no tiene relación con las variables.",
         "d": "Correcta. Se cambia una vez la variable y todas las reglas que la usan se actualizan."
+      }
+    },
+    "redes-t04-36": {
+      "section": "ips",
+      "reasoning": "La respuesta que dieron los alumnos y validó el profesor: menos redundancia, al ser un solo dispositivo.",
+      "options": {
+        "a": "Incorrecta. Un IPS detecta igual que un IDS, con firmas o anomalías.",
+        "b": "Incorrecta. Bloquear es precisamente lo que añade el IPS al IDS.",
+        "c": "Correcta. Si se tumba el IPS se pierden a la vez la detección y el filtrado: falta redundancia.",
+        "d": "Incorrecta. No hay tal obligación; incluso se recomienda combinarlo con un cortafuegos delante."
+      }
+    },
+    "redes-t04-37": {
+      "section": "valor-sistemas-trampa",
+      "reasoning": "El profesor lo propuso como pregunta de test: en un servidor normal una conexión SSH podría ser legítima; en el honeypot, no.",
+      "options": {
+        "a": "Correcta. Sin usuarios legítimos, toda interacción con el honeypot apunta a un ataque.",
+        "b": "Incorrecta. El honeypot no bloquea direcciones: atrae y registra.",
+        "c": "Incorrecta. No reemplaza las firmas de ningún IDS; como mucho ayuda a crear reglas nuevas.",
+        "d": "Incorrecta. No filtra tráfico de nadie: está apartado esperando al atacante."
+      }
+    },
+    "redes-t04-38": {
+      "section": "firmas-anomalias",
+      "reasoning": "A cambio, según la clase, da más falsos positivos y es más difícil de construir; las firmas son rápidas y fáciles, pero solo ven lo conocido.",
+      "options": {
+        "a": "Incorrecta. Es al revés: las anomalías dan más falsos positivos (el pico de CPU que no es un ataque).",
+        "b": "Incorrecta. Es más difícil de construir, porque hay que modelar bien cómo funciona la red.",
+        "c": "Incorrecta. La rapidez de comparación es una ventaja de las firmas, no de las anomalías.",
+        "d": "Correcta. Al fijarse en el efecto y no en la forma del ataque, puede ver lo que nunca se ha visto."
       }
     },
     "redes-t04-c05": {

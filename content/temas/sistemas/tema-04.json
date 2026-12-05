@@ -88,6 +88,23 @@
       ]
     },
     {
+      "id": "requisitos-asvs",
+      "title": "Diseñar antes de programar: requisitos de autenticación con OWASP ASVS",
+      "blocks": [
+        {"type":"p","text":"Hasta aquí la asignatura ha ido sobre todo de **atacar**: qué vulnerabilidades existen y cómo se explotan. Con este tema el ciclo de vida de desarrollo seguro (SSDLC) pasa a las fases de **análisis y diseño**: escribir la **lista de requisitos de seguridad** de la aplicación y, a partir de ella, definir su **arquitectura de seguridad**. Después vendrá el desarrollo, que consiste en programar lo que se ha diseñado."},
+        {"type":"analogy","text":"Es como la lista de comprobación que revisa un arquitecto antes de entregar los planos de un hospital: no le dice cómo dibujar, pero sí lo que no puede faltar (salidas de emergencia, rampas, extintores). Con la lista delante, no se olvida nada importante."},
+        {"type":"term","term":"OWASP ASVS (Application Security Verification Standard)","text":"Catálogo de OWASP con requisitos de seguridad **comprobables** para aplicaciones y servicios web. Es el proyecto que el profesor pidió tener «en la cabeza» al diseñar. Según la clase va por la versión 5 y reparte sus requisitos en 17 categorías (codificación y validación, lógica de negocio, frontend, API, ficheros, autenticación, sesión, autorización, criptografía, comunicaciones seguras, configuración…). Cada requisito indica a partir de qué **nivel** (1, 2 o 3) se exige: el 1 es lo mínimo para cualquier aplicación y el 3, lo más exigente."},
+        {"type":"example","title":"Cómo es un requisito de ASVS","text":"En la categoría de autenticación, el apartado de contraseñas pide, por ejemplo, una longitud mínima (en clase se leyó «al menos 8 caracteres», exigido ya desde el nivel 1) y que la aplicación compruebe la contraseña **exactamente como la escribió el usuario**, sin recortarla ni transformarla. Otros requisitos del mismo bloque limitan los intentos fallidos de inicio de sesión. Todos están redactados para poder verificarse: «comprobar que…»."},
+        {"type":"list","title":"Otros proyectos de OWASP para diseñar la seguridad (diapositivas)","items":["**Secure Application Design Project**: guía para diseñar una arquitectura de aplicación segura.","**Proactive Controls**: los controles que todo desarrollador debería aplicar desde el principio.","**Secure Headers Project**: las cabeceras HTTP de seguridad y sus valores recomendados (se ven en el tema de sesiones)."]},
+        {"type":"p","text":"¿De dónde salen los requisitos en una organización? Primero existe un **SGSI** (sistema de gestión de la seguridad de la información), como la ISO 27001, el ENS o el marco CSF del NIST. Obliga a analizar y gestionar los riesgos (con metodologías como MAGERIT u OCTAVE) y trae su catálogo de controles: la ISO 27002, la publicación especial 800-53 del NIST o las medidas del propio ENS. ASVS es la «bajada» de todo eso al terreno concreto de una aplicación web. Matiz que se aclaró en clase: ASVS es **solo para aplicaciones y servicios web**; las guías CCN-STIC de la actividad 1 bastionan un dominio Windows, que es otro ámbito, aunque también aplican controles del ENS."},
+        {"type":"term","term":"CWE-287 (Improper Authentication, autenticación incorrecta)","text":"La entrada del catálogo CWE para los fallos de autenticación. Abarca credenciales por defecto o escritas en el código, contraseñas débiles o guardadas sin hash, mecanismos de autenticación débiles, validación incompleta de la sesión y la posibilidad de **saltarse** la autenticación por un fallo de lógica. Ejemplo citado en clase: en la aplicación vulnerable Mutillidae se podía entrar como administrador editando la cookie de la petición para añadir un valor del tipo «usuario = admin»."},
+        {"type":"diagram","kind":"flow","title":"El control de acceso tiene tres piezas","caption":"El rol puede viajar dentro de la sesión (como atributo) o dentro del JWT.","items":[{"icon":"id","title":"Autenticación","text":"¿Quién eres? Credenciales correctas"},{"icon":"cookie","title":"Sesión o JWT","text":"La «pulsera» de las siguientes peticiones"},{"icon":"shield-check","title":"Autorización","text":"¿Tu rol permite este recurso?","tone":"good"}],"links":["si es correcta","en cada petición"]},
+        {"type":"list","title":"Requisitos de autenticación que destacó la clase","items":["Validación estricta de las credenciales, siempre en el servidor.","Autenticación multifactor, por ejemplo con códigos de un solo uso (OTP, One-Time Password).","Contraseñas guardadas como **hash** con algoritmos robustos (la clase citó bcrypt), nunca en claro.","Una política de contraseñas: longitud, intentos máximos, caducidad.","Gestión segura de la sesión (tema siguiente) y autorización basada en roles."]},
+        {"type":"exam","text":"Posible pregunta de desarrollo anunciada por el profesor: **elaborar los requisitos de control de acceso** de una aplicación (por ejemplo, una tienda online descrita en el enunciado) en sus tres partes: autenticación, sesión y autorización. Pide ser **concreto**: qué método de los vistos en clase (mTLS, Kerberos, formularios, OAuth 2.0 con OpenID Connect…) y con qué parámetros (por ejemplo, en mTLS: RSA de 2048 bits, AES de 256 y SHA-512), qué cabeceras y con qué valores (HSTS con max-age e includeSubDomains, X-Frame-Options en DENY…), cookies con Secure, HttpOnly y SameSite=Strict, tiempos de sesión y una **matriz de control de acceso** con lo que puede hacer cada rol. Nada de rollo genérico ni de «algo que sé, algo que tengo, algo que soy» sin decir qué método se usa."},
+        {"type":"key","text":"Primero se diseñan los requisitos (OWASP ASVS, por categorías y niveles) y después se programan. Control de acceso = autenticación + sesión + autorización, y cada pieza hay que concretarla."}
+      ]
+    },
+    {
       "id": "http-basic",
       "title": "HTTP basic: credenciales en Base64",
       "pages": [8, 10],
@@ -129,10 +146,12 @@
           "title": "Caso práctico",
           "text": "Un equipo protege un panel de administración con basic y sin HTTPS, convencido de que «la contraseña va codificada». Un compañero conectado a la misma wifi captura la cabecera Authorization: Basic YWRtaW46MTIzNA==, la pega en un decodificador online y lee admin:1234. La corrección es obligar a usar TLS: la codificación es reversible y no protege nada."
         },
+        {"type":"p","text":"Dos detalles de la demostración de clase, hecha con Burp Suite contra una web de prueba. Basic es un método **del servidor**: lo configura Apache, Tomcat u otro servidor de aplicaciones, no el código de la aplicación, y protege una parte concreta del sitio, el **realm**, que el servidor anuncia en la cabecera WWW-Authenticate. Además, los nombres engañan: la cabecera **Authorization** lleva en realidad la **autenticación**, y el código **401 Unauthorized** significa «no autenticado», no «no autorizado»; para «sé quién eres, pero no tienes permiso» existe el **403 Forbidden**."},
         {
           "type": "exam",
           "text": "Pregunta clásica: «¿cómo envía basic las credenciales?». La respuesta es **codificadas en Base64**. Trampas: «cifradas» (no hay clave), «hash MD5» (eso es digest) y «en claro» (técnicamente casi lo es, pero la respuesta que busca el test es Base64). Si te dicen que Base64 «mantiene secreta» la contraseña, la corrección es que hace falta transporte cifrado."
         },
+        {"type":"exam","text":"Si una pregunta pone juntos 401 y 403: **401 = falta autenticarse** (o las credenciales no valen); **403 = ya se sabe quién eres, pero no tienes permiso**. Y recuerda la conclusión del profesor: basic cae con un simple sniffing o un ataque de hombre en medio, así que no debe usarse o, como mínimo, debe protegerse con TLS (mejor aún, mTLS)."},
         {
           "type": "key",
           "text": "Basic = usuario:contraseña en Base64 en cada petición. Base64 se revierte al instante, así que basic sin TLS equivale a regalar la contraseña."
@@ -196,10 +215,14 @@
           ]
         },
         {"type":"code","lang":"python","title":"Basic se lee, digest no se puede repetir","text":"import base64, hashlib\n\ndef md5(texto):\n    return hashlib.md5(texto.encode()).hexdigest()\n\n# BASIC: lo que captura un espía se decodifica sin ninguna clave\ncabecera = \"Basic YWRtaW46MTIzNA==\"\nprint(\"basic  ->\", base64.b64decode(cabecera.split()[1]).decode())\n\n# DIGEST (RFC 2617, qop=auth) con los datos de ejemplo del RFC\nusuario, realm = \"Mufasa\", \"testrealm@host.com\"\nclave = \"Circle Of Life\"            # nunca viaja por la red\nmetodo, uri = \"GET\", \"/dir/index.html\"\nnc, cnonce, qop = \"00000001\", \"0a4f113b\", \"auth\"\n\ndef response(nonce):\n    ha1 = md5(f\"{usuario}:{realm}:{clave}\")\n    ha2 = md5(f\"{metodo}:{uri}\")\n    return md5(f\"{ha1}:{nonce}:{nc}:{cnonce}:{qop}:{ha2}\")\n\n# Nonces fijos solo para que el ejemplo sea reproducible\ncapturado = response(\"dcd98b7102dd2f0e8b11d0f600bfb0c093\")\nprint(\"digest ->\", capturado)\n\n# Mañana el servidor manda otro nonce y espera otro response\nesperado = response(\"5ccc069c403ebaf9f0171e9517f40e41\")\nprint(\"nuevo  ->\", esperado)\nprint(\"¿Sirve repetir el capturado?\", capturado == esperado)","output":"basic  -> admin:1234\ndigest -> 6629fae49393a05397450978507c4ef1\nnuevo  -> 600b914fe40a5ee0f679d0807a16ec4c\n¿Sirve repetir el capturado? False","note":"La cabecera basic capturada da `admin:1234` al instante: Base64 es un disfraz, no un candado. En digest la contraseña nunca viaja: solo el **response**, un MD5 de usuario, realm, contraseña, **nonce**, método y URI. Con los datos de ejemplo del RFC 2617 sale `6629fae4…`; cuando el servidor cambia de nonce espera otro valor (`600b914f…`), así que repetir lo capturado no sirve (`False`). Ojo: si el nonce se reutilizara o no caducara, el replay volvería a funcionar."},
+        {"type":"table","title":"Los parámetros de digest, de un vistazo","head":["Parámetro","Quién lo pone","Para qué sirve"],"rows":[["realm","Servidor","Nombre de la parte del sitio que se protege."],["nonce","Servidor","Valor aleatorio en hexadecimal que entra en el cálculo; debe caducar pronto."],["opaque","Servidor","Otro valor hexadecimal que el servidor usa para seguir la sesión (trazabilidad); el cliente lo devuelve tal cual."],["stale","Servidor","Bandera que avisa de que el nonce caducó: el navegador repite con el nuevo sin volver a pedir la contraseña."],["qop","Servidor (el cliente lo repite)","Calidad de protección: **auth** (solo autenticación) o **auth-int** (además, integridad del cuerpo de la petición)."],["algorithm","Servidor","Algoritmo de hash: MD5 o variantes."],["cnonce","Cliente","Valor aleatorio propio del cliente."],["nc","Cliente","Contador de peticiones hechas con el mismo nonce; el servidor comprueba que sube."],["response","Cliente","El hash final que demuestra que conoce la contraseña."]]},
+        {"type":"p","text":"La idea que el profesor repitió: mientras el nonce no caduca, el **response es el mismo** en cada petición, así que quien lo capture puede **repetir** peticiones y navegar como la víctima hasta que caduque. Por eso hay que configurar en el servidor un **tiempo de vida del nonce corto**, de segundos: las diapositivas dan 10 segundos como mínimo asignable y en Apache el valor por defecto es de 300 segundos, que conviene bajar según el tipo de aplicación. Así el response cambia en cada petición. El servidor debe recordar los nonces todavía vigentes y, si le llega uno caducado, responde 401 con stale=true."},
+        {"type":"list","title":"Cómo se monta digest en Apache, a grandes rasgos (demostración de clase; no cae en el test)","items":["Activar el módulo de digest y el de TLS: el sitio debe ir por HTTPS (puerto 443) con el certificado del servidor.","En la configuración del sitio, indicar el tipo de autenticación Digest, el realm, las URL protegidas y el fichero donde se guardan usuarios y contraseñas.","Ajustar el tiempo de vida del nonce (cuanto más corto, mejor) y la calidad de protección.","Crear los usuarios con la utilidad htdigest, que pide la contraseña y la guarda en ese fichero.","Habilitar el sitio y reiniciar Apache."]},
         {
           "type": "exam",
           "text": "«Digest usa…»: nonce, response y hash; la respuesta es **todas las anteriores**. «¿Qué parámetro evita la repetición?»: el **nonce**. Trampas: MD5 (es el algoritmo, no evita nada por sí solo), response (es la respuesta que se quiere proteger) y cnonce (lo añade el cliente; el temario destaca el nonce del servidor). Un nonce que se repite en todas las sesiones es justo lo contrario de lo que se busca."
         },
+        {"type":"exam","text":"El profesor fue explícito: las **fórmulas** de digest (HA1, HA2 y response) **no hay que aprenderlas** para el examen; basta la idea: se concatenan el nonce con el usuario, la contraseña y otros parámetros y se aplica MD5. Lo que sí cae: el **nonce** evita la repetición si caduca pronto, auth-int añade integridad del cuerpo y stale avisa de que el nonce caducó."},
         {
           "type": "key",
           "text": "Digest no envía la contraseña sino un hash MD5 que incluye un nonce del servidor; ese nonce, único y de vida corta, es lo que impide reutilizar respuestas capturadas."
@@ -259,10 +282,14 @@
             "Vuelve a conectarse a la máquina de la víctima y espera a que se repita un desafío que ya tiene respondido. Cuando ocurre, presenta la respuesta y entra."
           ]
         },
+        {"type":"p","text":"En clase se presentó NTLMv2 como un **pariente mejorado de digest**: también es desafío-respuesta. El servidor (por ejemplo, el servicio de carpetas compartidas SMB, o una aplicación web) envía un desafío de 8 bytes y el cliente calcula dos respuestas: **LMv2** (24 bytes) y **NTv2**. Son el equivalente al response de digest, pero en lugar de MD5 a secas usan **HMAC-MD5**, que mete en el cálculo una clave secreta derivada del hash de la contraseña, el usuario y el dominio. Como incluyen el desafío del servidor, el del cliente y una marca de tiempo, cambian en cada intento. El servidor, o el controlador de dominio, tiene todos los datos para recalcularlas y compararlas."},
+        {"type":"table","title":"Ataques a NTLMv2 según las diapositivas","head":["Ataque","¿Necesita ser administrador?"],"rows":[["Leer la **caché** de hashes o credenciales de quien inició sesión en la máquina (en local o por escritorio remoto).","Sí"],["Volcar la memoria de **lsass.exe**, el proceso de Windows que gestiona la autenticación.","Sí"],["Volcar la base de datos local de usuarios (**SAM**, Security Account Manager).","Sí"],["Capturar el diálogo desafío-respuesta en la red y romper después el hash.","No"],["Hombre en medio (MITM).","No"]]},
+        {"type":"p","text":"En la práctica, el atacante consigue primero un usuario administrador aprovechando una vulnerabilidad pública (un CVE) de cualquier software instalado en alguna máquina del dominio y desde ahí vuelca credenciales; después tiene que romper el hash para sacar la contraseña. El ataque de repetición del paso a paso de arriba solo funciona si el servidor **repite un desafío**: por muchas peticiones que haga el atacante para coleccionar desafíos, si nunca se repiten, no tiene éxito."},
         {
           "type": "exam",
           "text": "«¿Qué métodos se suelen usar en Active Directory?» → **NTLM y Kerberos**. Digest es de HTTP, no del dominio. Recuerda también que NTLM es un protocolo obsoleto: Microsoft recomienda Kerberos, pero NTLM sigue presente por compatibilidad."
         },
+        {"type":"exam","text":"De la encuesta de clase: «¿cómo envía NTLM la prueba de la contraseña?» → con **HMAC-MD5**, un hash con clave secreta derivada del hash de la contraseña (no Base64, que es basic, ni MD5 a secas, que es digest). «¿Cómo se llaman los parámetros que calcula NTLMv2 y envía al servidor?» → **LMv2 y NTv2**, el equivalente al response de digest."},
         {
           "type": "key",
           "text": "NTLMv2 es desafío-respuesta con HMAC-MD5 y un desafío del cliente con marca de tiempo; mejora a NTLMv1, pero sigue expuesto a pass-the-hash, relay y repetición, y por eso se prefiere Kerberos."
@@ -339,10 +366,15 @@
             "Deshabilitar los cifrados débiles: solo AES (Advanced Encryption Standard) de 256 bits."
           ]
         },
+        {"type":"p","text":"Matices de la clase. El KDC, con sus dos componentes (AS y TGS), es **un único servicio** que arranca obligatoriamente en el **controlador de dominio** al instalar Active Directory: no se puede partir en dos máquinas. Lo que sí debe ir en máquinas separadas es todo lo demás (el servidor web IIS, SQL Server, el servicio de certificados…); en el controlador solo deberían convivir Active Directory, DNS y DHCP. Así, una vulnerabilidad en un servicio no arrastra a los demás, y de paso se gana rendimiento."},
+        {"type":"p","text":"La **vigencia de los tiques** se configura en la GPO del dominio, en la directiva Kerberos que viste en el tema 1. Cuanto más corta, menos tiempo sirve un tique robado, a cambio de obligar a reautenticarse más a menudo. El valor por defecto del tique de usuario es de 10 horas, más o menos una jornada laboral."},
+        {"type":"table","title":"¿Qué ataques a Kerberos exigen ser administrador?","head":["Ataque","Qué necesita el atacante"],"rows":[["Overpass-the-hash / pass-the-key","Ser administrador: roba el hash de un usuario para pedir un TGT en su nombre."],["Pass-the-ticket","Ser administrador: roba de memoria un TGT o un tique de servicio (con herramientas como Mimikatz o un módulo de Metasploit)."],["Golden ticket","Ser administrador: el hash de la cuenta krbtgt, con el que forja TGT para quien quiera."],["Silver ticket","Ser administrador: el hash de la cuenta propietaria de un servicio, con el que forja tiques de ese servicio."],["Kerberoasting","**No** hace falta: basta un usuario del dominio. Triunfa si la cuenta de servicio tiene una contraseña débil."],["AS-REP Roasting","**No** hace falta: aprovecha cuentas que tienen desactivada la preautenticación."]]},
+        {"type":"term","term":"Preautenticación de Kerberos","text":"Primer paso del inicio de sesión en el que el cliente demuestra que conoce su contraseña enviando una **marca de tiempo cifrada con el hash de esa contraseña**. Si en las propiedades de una cuenta se marca que no la requiere, cualquiera puede pedir un TGT en nombre de ese usuario y llevarse la respuesta para romperla sin conexión: es el AS-REP Roasting."},
         {
           "type": "exam",
           "text": "Dos preguntas casi gemelas: «¿qué tique se usa para **obtener** tiques de servicio?» → **TGT**. «¿Qué componente **concede** el tique para un servicio concreto?» → **TGS**. Trampas: TFS (no existe en Kerberos), AES (es un algoritmo de cifrado, no un tique) y «el TGT por sí solo, sin contactar con otro servicio» (el TGT no abre servicios directamente). Y «Kerberos usa…» → **tiques**, no Base64 (basic), tokens (JWT) ni assertions (SAML)."
         },
+        {"type":"exam","text":"Para el test: los dos ataques a Kerberos que **no** necesitan administrador son **Kerberoasting** (contraseña débil en una cuenta de servicio) y **AS-REP Roasting** (cuenta sin preautenticación). Las recomendaciones salen de ahí: política fuerte de contraseñas, ninguna cuenta sin preautenticación, no ejecutar servicios con cuentas de usuario normales, cambiar las contraseñas periódicamente y permitir solo AES, mejor de 256 bits."},
         {
           "type": "key",
           "text": "Kerberos: el KDC es el tercero de confianza; el AS da el TGT, el TGS cambia el TGT por tiques de servicio y la contraseña nunca viaja. Si cae la cuenta krbtgt, cae todo el dominio (golden ticket)."
@@ -555,10 +587,15 @@
             "Activar **HSTS** (HTTP Strict Transport Security): cabecera que obliga al navegador a usar siempre HTTPS con ese sitio y evita que degraden la conexión a HTTP."
           ]
         },
+        {"type":"p","text":"Cómo cifra TLS por dentro, según se explicó a raíz de una pregunta: es un protocolo **híbrido**. Los datos de la conversación se cifran con un algoritmo **simétrico** rápido (AES, con clave de 256 bits) y esa clave AES se **transporta** cifrada con un algoritmo **asimétrico** (RSA): se cifra con la clave pública del destinatario, que la descifra con su clave privada. RSA se reserva para datos cortos, como una clave, porque trabaja con potencias de números primos enormes y es lento. Las claves públicas se intercambian en el handshake; la privada nunca sale de su dueño. Y quien manda es el **servidor**: el cliente se adapta a los algoritmos que exige o no se conecta."},
+        {"type":"list","title":"Lo que se vio al montar Kerberos, NTLM y mTLS juntos en IIS (Windows Server)","items":["Hace falta una **PKI** (infraestructura de clave pública): el rol de Servicios de certificados crea la **autoridad de certificación (CA)** del dominio, que emite los certificados del servidor y de cada cliente. Nunca certificados autofirmados.","En IIS se habilita la autenticación de Windows con dos proveedores: **Negotiate** (Kerberos) en primer lugar y **NTLM** como respaldo. Si no se envían credenciales, el servidor responde 401 con dos cabeceras WWW-Authenticate, una por método. Cualquier usuario del dominio puede entrar con su cuenta.","Para Kerberos, el grupo de aplicaciones del sitio corre con una cuenta del dominio, se le dice a IIS que use esas credenciales y se registra el nombre del servicio (SPN) para esa cuenta con la utilidad setspn.","En el sitio se crea el enlace HTTPS (443) con el certificado del servidor, cuyo nombre debe ser el nombre completo del servidor, y en la configuración SSL se pasa de «omitir» a **requerir** certificado de cliente. Puede ajustarse distinto en cada aplicación del sitio.","Cada usuario obtiene su certificado (consola MMC o certmgr) con la plantilla de autenticación de cliente, y el certificado puede **asociarse** (mapearse) a su cuenta del dominio.","El certificado de la demostración usaba RSA de 2048 bits. Windows Server 2016 llega a TLS 1.2; para TLS 1.3 hace falta Windows Server 2022 o posterior."]},
+        {"type":"p","text":"Sobre el **hombre en medio**: con TLS normal (solo certificado de servidor), un proxy como Burp Suite o ZAP intercepta sin problema si la víctima acepta el certificado falso que el proxy fabrica al vuelo. Con mTLS el atacante necesita además un **certificado de cliente válido** emitido por la misma CA, robándolo o comprometiendo la CA, e instalarlo en su herramienta (en formato PKCS#12). Por eso mTLS es mucho más robusto, aunque nunca al 100 %. Su precio es más latencia y más carga: las pruebas de rendimiento y de resistencia a la denegación de servicio deben hacerse antes de pasar a producción."},
+        {"type":"example","title":"Demostración de clase: hombre en medio con envenenamiento ARP (no cae en el test)","text":"Para colocarse en medio dentro de una red local, el atacante envenena las tablas ARP: envía respuestas ARP falsas para que la víctima y el objetivo asocien la IP del otro a la dirección MAC del atacante (en clase, con Ettercap desde Parrot). Después activa el reenvío de paquetes en su sistema, para actuar como router, y redirige el tráfico web hacia el puerto de su proxy (ZAP), donde ve y puede modificar peticiones y respuestas sin que la víctima haya configurado ningún proxy. Si la víctima navega por Internet, el «objetivo» es el router. Detectarlo mirando a mano la tabla ARP es inviable: se necesita un IDS (sistema de detección de intrusiones). Y la defensa de fondo es mTLS."},
         {
           "type": "exam",
           "text": "«¿Qué distingue a mTLS?» → **cliente y servidor se autentican con certificados**. Trampas: «solo el servidor» (TLS normal), «solo el cliente» o «contraseña compartida». «¿Por qué cifrar toda la sesión?» → porque el identificador de sesión puede quedar expuesto después de autenticarse; sigue siendo sensible."
         },
+        {"type":"exam","text":"Respuestas de la encuesta de clase sobre TLS: longitud mínima recomendada de clave **RSA: 2048 bits**; clave **AES: 256 bits**, que además es el máximo de AES (los «miles de bits» son siempre de RSA). TLS usa SHA, AES **y** RSA, todas. Problemas de TLS: rendimiento, hombre en medio y CVE de sus implementaciones, todas."},
         {
           "type": "key",
           "text": "mTLS = identificación mutua por certificados en el handshake. Su punto débil es la confianza en la CA y las claves privadas, y tiene coste de rendimiento. TLS siempre en toda la sesión, no solo en el login."
@@ -625,10 +662,13 @@
             "Desactivar el autocompletado en el campo de contraseña."
           ]
         },
+        {"type":"p","text":"La diferencia de fondo con todo lo anterior: basic, digest, NTLM, Kerberos y mTLS se configuran **en el servidor** (Apache, IIS, el controlador de dominio). La autenticación por formulario se programa **dentro de la aplicación**, con las librerías de su framework (Spring Security en Java, ASP.NET en Microsoft…). Las credenciales no van en cabeceras sino como **parámetros POST** en el cuerpo de la petición; se comprueban contra una base de datos de usuarios con las contraseñas guardadas como hash (bcrypt, por ejemplo); y solo si son correctas se crea el ID de sesión, que se guarda en el servidor junto con sus atributos (por ejemplo, el rol)."},
+        {"type":"list","title":"Cuándo volver a pedir la autenticación (diapositivas)","items":["Cuando cambian los derechos de acceso del usuario (su rol).","Antes de acceder a datos o funciones especialmente protegidos.","Cuando la aplicación accede a un recurso de terceros (otra aplicación o un servicio web)."]},
         {
           "type": "exam",
           "text": "«La cookie no debe ser accesible por JavaScript» → **HttpOnly**. No confundas: Secure = solo por HTTPS; SameSite = no viaja en peticiones entre sitios (CSRF); Path solo limita las rutas a las que se envía."
         },
+        {"type":"exam","text":"Pista del profesor: si en el examen aparece «explica el método de autenticación X: fortalezas, debilidades y ataques que puede sufrir», basta con lo explicado en clase. El proyecto completo de Spring Boot con formulario seguro (en la carpeta «para profundizar») sirve para ampliar, no para memorizarlo."},
         {
           "type": "key",
           "text": "En formularios lo valioso es el ID de sesión de la cookie: HttpOnly, Secure y SameSite, renovarlo al entrar y HTTPS siempre. Las contraseñas se guardan con bcrypt o Argon2 y los intentos se limitan."
@@ -748,10 +788,13 @@
             "Inconveniente: configuración inicial compleja y riesgo de confundir autorización (OAuth) con autenticación (OIDC)."
           ]
         },
+        {"type":"steps","title":"El flujo de la demostración de clase (Spring Authorization Server)","items":["El usuario quiere un recurso desde la aplicación cliente.","Se autentica en el **servidor de autorización** (en la demo, con usuario y contraseña) y recibe un **código de autorización**.","La aplicación cliente presenta ese código junto con su propio identificador y secreto de cliente (una segunda autenticación) y obtiene un **token de acceso** en formato JWT, además de un refresh token.","Con el token de acceso pide recursos al **servidor de recursos** (una API). La API verifica la firma del JWT con la clave pública del servidor de autorización, lee el rol y decide: si el rol no basta, responde **403 Forbidden**."]},
+        {"type":"p","text":"En la petición del código viajan también un **nonce**, para que nadie pueda repetir la petición y obtener el mismo token, y un parámetro **state**, que liga la respuesta con la petición que la originó (el profesor lo comparó con un ID de sesión). El token de la demostración caducaba a los 300 segundos aproximadamente: una ventana de uso corta es lo deseable, y el refresh token permite renovarlo sin volver a escribir la contraseña. OAuth 2.0 aporta la autorización y OpenID Connect la autenticación: por eso el profesor lo llama un método **mixto**."},
         {
           "type": "exam",
           "text": "«OAuth 2.0 usa…» → **token de acceso y código de autorización** (la A y la B). «¿Qué aporta OIDC sobre OAuth?» → **una capa de autenticación**. Trampas: «autorización sin identidad» (eso es OAuth solo), «sustituye al cifrado del transporte» o «almacena contraseñas»."
         },
+        {"type":"exam","text":"Lo que el profesor pidió recordar de JWT: **ventana de uso corta** (caducidad pronto) y esquema de firma **RS256** (clave privada para firmar, pública para verificar) en lugar de **HS256** (HMAC-SHA256 con un secreto compartido), que es el menos seguro aunque sea el habitual por defecto. El secreto o la clave de firma vive solo en el servidor; el JWT, solo en el cliente."},
         {
           "type": "key",
           "text": "OAuth 2.0 delega permisos con código de autorización y token de acceso; OIDC añade la identidad con un ID token en formato JWT."
@@ -815,6 +858,18 @@
           "type": "key",
           "text": "Autenticación segura = contraseñas fuertes guardadas con hash y salt, freno a la automatización (CAPTCHA, límite de intentos), sin credenciales en el código y varios métodos combinados bajo TLS."
         }
+      ]
+    },
+    {
+      "id": "practica-intruder",
+      "title": "Del tema a la práctica: Burp Intruder para fuerza bruta e inyección (no cae en el test)",
+      "blocks": [
+        {"type":"p","text":"En la primera clase del tema se practicó con la herramienta **Intruder** de Burp Suite contra la aplicación vulnerable BadStore. Intruder es lo que en otras herramientas (ZAP, Acunetix, WebInspect) se llama **fuzzer**: coge una petición capturada y la repite muchas veces, metiendo en el parámetro elegido una carga distinta (payload) en cada intento, para ver cuál provoca una respuesta anómala. Sirve para fuerza bruta de contraseñas y para buscar inyecciones."},
+        {"type":"term","term":"Fuzzing","text":"Técnica de pruebas que consiste en enviar a un programa muchísimas entradas preparadas o aleatorias para descubrir cuáles lo hacen fallar o comportarse de forma inesperada. El fuzzer es la herramienta que lo automatiza."},
+        {"type":"steps","title":"El procedimiento de la demostración","items":["Con el proxy interceptando, se envía el formulario (por ejemplo, el login de BadStore con datos cualesquiera) y la petición capturada se manda a Intruder.","Se selecciona el **valor** del parámetro (no su nombre) y se marca como posición de inyección.","Se carga una lista de payloads: de inyección SQL para el login, de XSS para el buscador. La colección **SecLists**, instalable en Parrot o Kali, trae listas de payloads y de contraseñas.","Se elige el tipo de ataque (tabla de abajo).","En los ajustes se pide que marque las respuestas interesantes: **Grep - Match** (si aparece un texto, por ejemplo el mensaje de login fallido) o **Grep - Payloads** (si el payload vuelve reflejado en la respuesta, señal de XSS reflejado).","Se lanza y se revisan las respuestas marcadas. Cada hallazgo se **comprueba a mano** (por ejemplo, abriendo la respuesta en el navegador) para confirmar que es un verdadero positivo."]},
+        {"type":"table","title":"Los cuatro tipos de ataque de Intruder","head":["Tipo","Qué hace","Cuándo usarlo"],"rows":[["Sniper","Un solo parámetro; prueba un payload cada vez.","Lo habitual: buscar una inyección en un campo."],["Battering ram","Mete el **mismo** payload a la vez en todos los parámetros marcados.","Inyecciones que necesitan el mismo valor en usuario y contraseña."],["Pitchfork","Una lista por parámetro y avanzan en paralelo: el primero con el primero, el segundo con el segundo…","Probar parejas usuario-contraseña conocidas."],["Cluster bomb","Prueba **todas las combinaciones** entre las listas.","Fuerza bruta completa de usuario y contraseña (muy lenta)."]]},
+        {"type":"exam","text":"Esto es práctica de clase y no cae en el test como tal, pero refuerza dos ideas que sí caen: las herramientas de detección son **semiautomáticas** (tienen falsos positivos y falsos negativos, así que cada hallazgo se verifica a mano) y la fuerza bruta contra el login se frena con límite de intentos, CAPTCHA y contraseñas robustas."},
+        {"type":"key","text":"Intruder = fuzzer de Burp: repite una petición cambiando el valor de los parámetros marcados con listas de payloads, y marca las respuestas sospechosas para revisarlas a mano."}
       ]
     }
   ],
@@ -1166,6 +1221,56 @@
         "b": "Correcta. Se pueden crear tokens falsificados que parecen legítimos.",
         "c": "Incorrecta. El riesgo va mucho más allá de alargar un token.",
         "d": "Incorrecta. La fecha del navegador no tiene que ver con la clave de firma."
+      }
+    },
+    "sistemas-t04-31": {
+      "section": "http-digest",
+      "reasoning": "El profesor insistió en que la clave de digest es que el nonce caduque en poco tiempo: si dura mucho, el response no cambia entre peticiones y un atacante que lo capture puede lanzar un ataque de repetición hasta que el nonce caduque.",
+      "options": {
+        "a": "Correcta. Con el mismo nonce, el response es idéntico en todas las peticiones; capturarlo permite repetirlas mientras el nonce siga vigente.",
+        "b": "Incorrecta. Digest nunca envía la contraseña en Base64; eso es basic. Un nonce largo no cambia lo que viaja.",
+        "c": "Incorrecta. La duración del nonce no obliga a cambiar el algoritmo de hash; el problema es la repetición, no MD5.",
+        "d": "Incorrecta. El cnonce lo sigue generando el cliente con independencia de cuánto dure el nonce del servidor."
+      }
+    },
+    "sistemas-t04-32": {
+      "section": "kerberos",
+      "reasoning": "El profesor explicó que casi todos los ataques a Kerberos exigen haber obtenido antes un administrador; las excepciones son Kerberoasting, que depende de la fortaleza de la contraseña de la cuenta de servicio, y AS-REP Roasting.",
+      "options": {
+        "a": "Incorrecta. Para el golden ticket hace falta el hash de krbtgt, que solo se obtiene con privilegios de administrador.",
+        "b": "Incorrecta. Robar tiques de la memoria de otros usuarios (con herramientas como Mimikatz) exige ser administrador.",
+        "c": "Incorrecta. Sacar el hash de la cuenta propietaria de un servicio también requiere privilegios de administrador.",
+        "d": "Correcta. Basta un usuario normal del dominio: el éxito depende de que la cuenta de servicio tenga una contraseña débil."
+      }
+    },
+    "sistemas-t04-33": {
+      "section": "mtls",
+      "reasoning": "Respondiendo a una pregunta, el profesor explicó que la criptografía de clave pública solo transporta la clave AES: RSA es lento y se reserva para datos cortos, mientras la comunicación se cifra con AES de 256 bits.",
+      "options": {
+        "a": "Incorrecta. Es al revés: RSA es lento con datos largos y por eso la conversación se cifra con AES.",
+        "b": "Correcta. La clave AES se cifra con la clave pública RSA del destinatario, que la descifra con su privada.",
+        "c": "Incorrecta. La integridad la da un algoritmo de hash (SHA); RSA no sustituye a SHA en esa tarea.",
+        "d": "Incorrecta. Las cookies de sesión no las firma TLS con RSA; TLS cifra el canal por el que viajan."
+      }
+    },
+    "sistemas-t04-34": {
+      "section": "kerberos",
+      "reasoning": "El profesor dejó claro que los dos componentes del KDC van siempre juntos en el controlador de dominio, mientras que servicios como IIS, SQL Server o el de certificados deben ir en máquinas separadas.",
+      "options": {
+        "a": "Incorrecta. Separar IIS y SQL Server sí se recomienda, pero el AS y el TGS no pueden separarse.",
+        "b": "Incorrecta. Desactivar NTLM no cambia nada: el KDC sigue siendo un único servicio indivisible.",
+        "c": "Correcta. AS y TGS son componentes del mismo servicio KDC, que corre en el controlador de dominio.",
+        "d": "Incorrecta. El TGS no se instala en el servidor web; este valida los tiques que le presenta el cliente."
+      }
+    },
+    "sistemas-t04-35": {
+      "section": "mtls",
+      "reasoning": "En la demostración en Windows Server, el profesor subrayó que Kerberos (Negotiate) debe estar siempre en primera posición y NTLM detrás como respaldo, igual que en el dominio.",
+      "options": {
+        "a": "Incorrecta. Kerberos sí se usa para autenticar aplicaciones web dentro del dominio; fue lo que se configuró.",
+        "b": "Incorrecta. Basic no era uno de los proveedores de la autenticación de Windows que se configuraron.",
+        "c": "Incorrecta. NTLM es el más antiguo y débil; por eso queda detrás, como respaldo de Kerberos.",
+        "d": "Correcta. Kerberos (Negotiate) tiene la prioridad más alta y NTLM sirve de respaldo si Kerberos falla."
       }
     },
     "sistemas-t04-c04": {

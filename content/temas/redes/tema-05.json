@@ -70,6 +70,10 @@
           "text": "Una organización genera cada día muchísimos datos: nóminas, historiales médicos, planos, contratos, listas de clientes. Esa información puede acabar donde no debe por tres vías: un **empleado despistado** (adjunta el fichero equivocado), un **empleado malintencionado** (se la lleva a la competencia) o un **atacante externo** que ha entrado en la red y la saca."
         },
         {
+          "type": "analogy",
+          "text": "El profesor empezó con un dibujo de **ingeniería social** (engañar a personas en lugar de romper máquinas). Para llegar a los datos desde fuera, el atacante tiene que atravesar muchas capas: cortafuegos, IPS, antivirus, cifrado… Es como asaltar un castillo muralla a muralla. Pero dentro del castillo ya vive gente con llaves: los **empleados**. Si el atacante engaña o infecta a uno, se salta todas las murallas de golpe, porque el empleado **ya está dentro**. El DLP vigila precisamente lo que sale de dentro."
+        },
+        {
           "type": "term",
           "term": "DLP (Data Loss Prevention, prevención de pérdida o fuga de datos)",
           "text": "Sistema que protege la red frente a **transferencias no autorizadas de información sensible**, tanto dentro de la organización como hacia fuera. Revisa la información que se mueve o se guarda y comprueba si cumple la política de seguridad; si no la cumple, bloquea la operación y genera una alerta. Su objetivo es que la empresa **no pierda el control** sobre su información sensible."
@@ -92,6 +96,51 @@
           "type": "example",
           "title": "Caso práctico",
           "text": "Un hospital configura su DLP para que cualquier documento con números de historia clínica no pueda enviarse a direcciones de correo externas. Un médico intenta mandarse un informe a su correo personal para revisarlo en casa: el DLP detiene el envío, le muestra un aviso y registra el intento para el equipo de seguridad."
+        },
+        {
+          "type": "p",
+          "text": "**Por qué el DLP es hoy más necesario (clase del 11 nov).** Según los datos que citó el profesor, una gran parte de las brechas de seguridad recientes incluyen **robo de información**, y muchas vienen de la **amenaza interna**: empleados con acceso privilegiado, ya sea porque actúan de mala fe o porque un atacante los ha comprometido sin que lo sepan (un malware en su equipo que envía datos fuera). A eso se suma el **trabajo híbrido** (el portátil sale del perímetro de la empresa) y los datos **repartidos en la nube** en distintos modelos de servicio (software, plataforma o infraestructura como servicio, en varios proveedores): la superficie de ataque crece."
+        },
+        {
+          "type": "table",
+          "title": "Qué datos protege normalmente un DLP",
+          "head": [
+            "Tipo de dato",
+            "Por qué es sensible"
+          ],
+          "rows": [
+            [
+              "Datos personales",
+              "En Europa los protege el **RGPD** (Reglamento General de Protección de Datos; en inglés, GDPR)."
+            ],
+            [
+              "Datos médicos",
+              "Muy sensibles; si están ligados a una persona, también los cubre el RGPD."
+            ],
+            [
+              "Datos financieros de la empresa",
+              "Su fuga puede causar pérdidas o problemas legales."
+            ],
+            [
+              "Secretos comerciales y patentes",
+              "Propiedad intelectual: el valor de la empresa."
+            ],
+            [
+              "Datos de clientes y documentos legales",
+              "Contratos, expedientes, información confidencial de terceros."
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Los retos de un DLP (clase)",
+          "items": [
+            "**Productividad**: los falsos positivos frenan a los empleados, que a menudo mueven información de forma legítima y se topan con un bloqueo.",
+            "**Integración** con muchas fuentes y herramientas (por ejemplo, con el SIEM).",
+            "**Coste** de las soluciones comerciales.",
+            "**Resistencia de los usuarios**: los DLP que interceptan las llamadas al sistema operativo suelen ralentizar el equipo, y la gente se queja.",
+            "**Cumplimiento normativo**: el DLP ayuda a cumplir normas como el RGPD, la HIPAA (datos de salud en EE. UU.), PCI DSS (datos de tarjetas de pago) o la ley estadounidense Sarbanes-Oxley (información financiera)."
+          ]
         },
         {
           "type": "exam",
@@ -122,7 +171,7 @@
             ["DLP en centro de datos", "En el **centro de datos**, vigilando equipos de almacenamiento como un NAS (Network Attached Storage, almacenamiento conectado a la red: un «disco duro» compartido por red).", "Información guardada que no debería estar ahí según la política.", "En reposo"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t05-dlp-ubicacion.svg","title":"Dónde se coloca cada tipo de DLP","caption":"Cada tipo vigila los datos en un estado distinto: **en uso**, **en reposo** o **en movimiento**.","alt":"Dibujo de la red de una organización. En los puestos de trabajo hay un agente DLP (DLP en estación, datos en uso) que bloquea copiar nóminas a un USB. Junto a un NAS está el DLP en centro de datos (datos en reposo), que detecta un fichero con tarjetas olvidado en una carpeta. En la salida a Internet está el DLP de red (datos en movimiento), que bloquea un correo con la base de clientes adjunta."},
+        {"type":"figure","src":"figuras/redes/t05-dlp-ubicacion.svg","title":"Dónde se coloca cada tipo de DLP","caption":"Cada tipo vigila los datos en un estado distinto: **en uso**, **en reposo** o **en movimiento**.","alt":"Arriba, la red de una organización: dos puestos de trabajo con un agente DLP instalado y un NAS (disco compartido), unidos por la red interna, que sale a Internet a través del DLP de red, colocado en el borde de la organización. Debajo de cada elemento, su tipo de DLP con un ejemplo: DLP en estación (datos en uso) bloquea copiar nóminas a un USB; DLP en centro de datos (datos en reposo) detecta un fichero con tarjetas olvidado en una carpeta; DLP de red (datos en movimiento) bloquea al salir un correo con la base de clientes adjunta."},
         {
           "type": "analogy",
           "text": "El DLP de red es el control de la puerta de salida del edificio: ve lo que sale, pero no lo que haces dentro de tu despacho. El DLP de estación es una cámara dentro de cada despacho: ve cómo usas los documentos aunque no salgan del edificio. El DLP de centro de datos es el inspector que revisa los archivadores del sótano buscando papeles que no deberían estar ahí."
@@ -133,6 +182,10 @@
           "text": "Si quieres impedir que un empleado **copie documentos sensibles en su propio equipo** (o a un pendrive), el DLP de red no sirve: esa copia nunca pasa por el perímetro. Necesitas un DLP **en la estación de trabajo**, que observa las operaciones locales. En cambio, para frenar que alguien mande un fichero por correo a Internet basta un DLP de red."
         },
         {"type":"diagram","kind":"tree","title":"¿Qué tipo de DLP necesito?","question":{"icon":"help-circle","title":"¿Dónde está el dato que quiero vigilar?"},"branches":[{"label":"Sale por la red","result":{"icon":"world","title":"DLP de red","text":"En el perímetro: datos en movimiento","tone":"good"}},{"label":"En el equipo","result":{"icon":"device-laptop","title":"DLP en estación de trabajo","text":"Agente local: datos en uso","tone":"good"}},{"label":"Guardado","result":{"icon":"database","title":"DLP en centro de datos","text":"Almacenamiento: datos en reposo","tone":"good"}}]},
+        {
+          "type": "exam",
+          "text": "Pregunta de test que planteó el profesor: **¿qué necesita un DLP de red para analizar el contenido del tráfico HTTPS** (o de otros protocolos cifrados, como FTPS)? **La clave para descifrarlo.** Sin ella solo ve los metadatos del paquete (direcciones, tamaños, horas), no lo que va dentro. Por eso las soluciones de seguridad integrada en la nube que se instalan en las empresas incluyen la capacidad de abrir el tráfico cifrado (se verá en el último tema)."
+        },
         {
           "type": "exam",
           "text": "Dos preguntas típicas: «¿dónde se sitúa un control de fugas de red?» → **cerca del perímetro, para analizar transferencias**. «¿Dónde lo despliego para que nadie copie documentos en su equipo?» → **en la estación de trabajo**. Trampa: opciones como «en un servidor de identidad para validar credenciales» o «en un proxy inverso de servidores públicos» mezclan otras herramientas."
@@ -179,6 +232,22 @@
           "text": "EDM es buscar en la lista de invitados un nombre exacto. IDM es reconocer una foto aunque esté recortada: se parece en un 80 %, así que es la misma. VML es un perro entrenado que «huele» que algo se parece a lo que le enseñaron. DCM es buscar con una plantilla: «todo lo que tenga forma de matrícula»."
         },
         {"type":"code","lang":"python","title":"Un DLP de juguete: DCM con expresiones regulares y Luhn","text":"import re\n\n# DCM: patrones que reconocen datos con formato conocido\nIBAN = re.compile(r\"\\bES\\d{2}(?: ?\\d{4}){5}\\b\")  # IBAN español\nTARJETA = re.compile(r\"\\b(?:\\d{4}[ -]?){3}\\d{4}\\b\")\n\ndef luhn(num):\n    \"\"\"Dígito de control de las tarjetas: descarta números al azar.\"\"\"\n    d = [int(c) for c in num if c.isdigit()][::-1]\n    total = sum(d[0::2]) + sum(sum(divmod(2 * x, 10)) for x in d[1::2])\n    return total % 10 == 0\n\ndef dlp(texto):\n    hallazgos = IBAN.findall(texto)\n    hallazgos += [t for t in TARJETA.findall(texto) if luhn(t)]\n    return (\"BLOQUEAR\", hallazgos) if hallazgos else (\"PERMITIR\", [])\n\ncorreos = [  # datos de ejemplo (tarjeta de pruebas, no real)\n    \"Adjunto el acta de la reunión del martes.\",\n    \"Mi tarjeta es 4111 1111 1111 1111, cad. 12/29\",\n    \"Pedido 1234 5678 9012 3456 enviado ayer\",\n    \"Transferid a ES91 2100 0418 4502 0005 1332\",\n]\nfor c in correos:\n    accion, datos = dlp(c)\n    print(f\"{accion:<9}{datos}\")","output":"PERMITIR []\nBLOQUEAR ['4111 1111 1111 1111']\nPERMITIR []\nBLOQUEAR ['ES91 2100 0418 4502 0005 1332']","note":"Las expresiones regulares son la técnica **DCM**: reconocen cualquier tarjeta o IBAN por su formato, aunque el DLP no lo haya visto nunca. Fíjate en el tercer correo: la expresión de tarjeta **sí encaja** con «1234 5678 9012 3456», pero no supera el **dígito de control de Luhn**, así que se permite. Sin esa comprobación, el DLP bloquearía números de pedido: un **falso positivo**."},
+        {
+          "type": "steps",
+          "title": "El proceso de detección de un DLP (clase)",
+          "items": [
+            "**Descubrimiento**: escanear los sistemas para localizar dónde hay datos sensibles.",
+            "**Clasificación**: etiquetar esos datos según su nivel de sensibilidad.",
+            "**Perfilado**: aprender cómo se mueve la información de forma **normal**. Sin saber qué es una extracción legítima, no se puede reconocer una ilegítima (la misma idea que la línea base de la detección por anomalías del tema 4).",
+            "**Monitorización**: vigilar en tiempo real.",
+            "**Análisis**: decidir si un evento es una anomalía o una desviación sin importancia.",
+            "**Acción**: bloquear, alertar, cifrar la información…"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**El dato en uso, un momento delicado.** Un PDF de nóminas puede estar cifrado en el disco (en reposo), pero para leerlo hay que **abrirlo**: en ese momento se descifra y se carga en la memoria RAM. Por eso la arquitectura de un DLP tiene piezas distintas para cada estado (almacenamiento para el dato en reposo, red para el dato en tránsito y un monitor para el dato en uso) y, sobre todo, debe ir **ligada a la política de la organización**: lo que en una empresa es una fuga, en otra puede estar permitido."
+        },
         {
           "type": "exam",
           "text": "La palabra clave decide la respuesta: **expresiones regulares o palabras clave → DCM**; **huella + porcentaje de similitud → IDM**; **valores exactos registrados con hash → EDM**; **análisis estadístico sin huella → VML**. Las opciones incorrectas suelen describir las otras técnicas con una frase parecida."
@@ -255,7 +324,7 @@
             ["Proxy inverso", "Se pone **delante de los servidores** web. Ofrece un punto común para todas las peticiones y las **reparte entre varios servidores según su carga y disponibilidad**.", "Balanceo de carga en granjas de servidores."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t05-proxy-tipos-capas.svg","title":"Los tipos de proxy sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese proxy entiende. Simplificado: caché, transparente e inverso no se dibujan como barra.","alt":"A la izquierda, la pila TCP/IP: aplicación (OSI 5 a 7), transporte (OSI 4), internet o red (OSI 3) y acceso a la red (OSI 1 y 2). A la derecha, tres barras: el proxy NAT cubre red y transporte (traduce direcciones IP y puertos y oculta la red); el de circuito cubre solo transporte (reenvía TCP y UDP sin mirar dentro); el de aplicación cubre desde la red hasta la aplicación (entiende un protocolo concreto, por ejemplo HTTP, y lo filtra). Abajo, una nota: caché, transparente e inverso trabajan con la web y no se distinguen por la capa, sino por a quién sirven."},
+        {"type":"figure","src":"figuras/redes/t05-proxy-tipos-capas.svg","title":"Los tipos de proxy sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese proxy entiende. Simplificado: caché, transparente e inverso no se dibujan como barra.","alt":"A la izquierda, la pila TCP/IP: aplicación (OSI 5 a 7), transporte (OSI 4), internet o red (OSI 3) y acceso a la red (OSI 1 y 2). A la derecha, tres barras: el proxy NAT cubre red y transporte (traduce direcciones IP y puertos y oculta la red); el de circuito cubre solo transporte (reenvía TCP y UDP sin mirar dentro); el de aplicación cubre desde la red hasta la aplicación (entiende un protocolo concreto, por ejemplo HTTP, y lo filtra). En acceso a la red no decide ningún proxy. Abajo, una nota: caché, transparente e inverso trabajan con la web y no se distinguen por la capa, sino por a quién sirven."},
         {
           "type": "term",
           "term": "NAT (Network Address Translation, traducción de direcciones de red)",
@@ -281,6 +350,15 @@
           ]
         },
         {"type":"diagram","kind":"sequence","title":"Proxy inverso: una sola puerta para la granja web","caption":"El cliente nunca sabe qué servidor le atendió.","actors":[{"icon":"browser","title":"Navegador del cliente"},{"icon":"sitemap","title":"Proxy inverso"},{"icon":"server","title":"web2","text":"uno de varios servidores"}],"steps":[{"from":0,"to":1,"text":"Pide www.tienda.com"},{"note":"Elige el servidor menos cargado","at":1},{"from":1,"to":2,"text":"Reenvía la petición"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta, como si fuera suya","reply":true,"tone":"good"}]},
+        {
+          "type": "example",
+          "title": "Los dos proxies que puso de ejemplo el profesor",
+          "text": "**Transparente**: en su empresa, todo el tráfico pasa sin que el empleado lo note por un proxy que, entre otras cosas, **bloquea las herramientas de inteligencia artificial no aprobadas** por el departamento de sistemas (solo se permite la que la empresa paga), para evitar problemas de licencias y de fuga de datos. El empleado solo nota que la web no carga. **Inverso**: una empresa tiene su modelo de IA replicado en varios servidores; los usuarios usan una sola dirección y el proxy inverso (por ejemplo, con el software Nginx) envía cada petición al servidor **menos cargado**. Así funcionan las webs grandes: detrás de una dirección hay cientos de servidores."
+        },
+        {
+          "type": "exam",
+          "text": "Buena pregunta de test según el profesor: **¿debe el empleado ser administrador de su equipo corporativo?** No. El proxy de empresa se configura **a nivel de sistema operativo** y lo hace el administrador; si el empleado tuviera permisos de administración, podría desactivarlo (configurarlo solo en el navegador tampoco sirve: el usuario elige «sin proxy» y listo). El empleado debe tener **solo los permisos que necesita** (principio de mínimo privilegio)."
+        },
         {
           "type": "exam",
           "text": "Trampa clásica: «¿qué proxy es el más indicado para balancear carga? A) de aplicación, B) web caché, C) transparente, D) ninguna». La respuesta es **D**, porque el que balancea carga es el **proxy inverso** y no aparece en la lista. No te dejes llevar por el transparente: da caché y seguridad, pero no reparte peticiones entre servidores. Otra trampa: el proxy transparente se reconoce porque **no requiere configuración en el cliente**; el que «se configura explícitamente en cada navegador» es justo lo contrario."
@@ -338,6 +416,19 @@
         },
         {"type":"figure","src":"figuras/redes/t05-siem-correlacion.svg","title":"Cómo correlaciona un SIEM el ataque en dos pasos","caption":"El caso práctico de arriba, dibujado: recolección, correlación y alerta.","alt":"A la izquierda, dos logs: el servidor web registra a las 03:10 un intento de acceso al panel de administración desde la IP 203.0.113.7, y el servidor de autenticación registra a las 03:12 un inicio de sesión correcto de admin desde la misma IP; abajo, otros logs sin relación. Todos llegan al servidor SIEM, que primero los recoge y guarda sin que se puedan borrar, después los correlaciona (misma IP, dos minutos después, cuenta privilegiada, de madrugada) y por último lanza una alerta de posible intrusión al operador."},
         {"type":"code","lang":"python","title":"Correlación en un SIEM: fallos en la web y acceso correcto","text":"from datetime import datetime, timedelta\n\n# Logs de dos fuentes distintas (ya recogidos por los agentes)\nweb = [(\"03:05\", \"203.0.113.7\", \"admin\", \"FALLO\"),\n       (\"03:06\", \"203.0.113.7\", \"admin\", \"FALLO\"),\n       (\"03:08\", \"198.51.100.4\", \"lucia\", \"FALLO\"),\n       (\"03:10\", \"203.0.113.7\", \"admin\", \"FALLO\")]\nauth = [(\"03:12\", \"203.0.113.7\", \"admin\", \"OK\"),\n        (\"09:15\", \"198.51.100.4\", \"lucia\", \"OK\")]\n\ndef t(hhmm):\n    return datetime.strptime(hhmm, \"%H:%M\")\n\n# Normalizar: unir las fuentes en una sola línea de tiempo\neventos = sorted([(t(h), ip, u, r) for h, ip, u, r in web + auth])\n\n# Regla de correlación: 3 fallos o más y luego un acceso correcto\n# desde la MISMA IP en menos de 10 minutos\nVENTANA = timedelta(minutes=10)\nfor hora, ip, usuario, res in eventos:\n    if res != \"OK\":\n        continue\n    fallos = [e for e in eventos if e[1] == ip and e[3] == \"FALLO\"\n              and timedelta(0) < hora - e[0] <= VENTANA]\n    estado = \"ALERTA\" if len(fallos) >= 3 else \"normal\"\n    print(f\"{hora:%H:%M} {ip:<13} {usuario:<6} OK tras \"\n          f\"{len(fallos)} fallos -> {estado}\")","output":"03:12 203.0.113.7   admin  OK tras 3 fallos -> ALERTA\n09:15 198.51.100.4  lucia  OK tras 0 fallos -> normal","note":"Ningún log por separado es alarmante: el servidor web solo ve intentos fallidos y el de autenticación, un acceso **correcto**. El SIEM los une en una línea de tiempo y aplica una **regla de correlación** (misma IP, 3 fallos o más, acceso correcto en menos de 10 minutos): salta la **ALERTA** para admin desde 203.0.113.7. El fallo de lucia a las 03:08 queda fuera de la ventana de su acceso de las 09:15, así que no cuenta."},
+        {
+          "type": "p",
+          "text": "**Por qué el SIEM da «inteligencia» (clase).** Cada herramienta solo ve su parcela: el IDS ve que pasa un fichero con una cadena sospechosa, pero no sabe qué empleado lo abrió; el DLP sabe con detalle qué usuario accedió a qué fichero. **Combinando** ambas fuentes se saca una conclusión que ninguna tenía por separado. Eso es, dijo el profesor, el **análisis inteligente de amenazas** que da nombre a la asignatura. Internamente, el SIEM **normaliza** los datos de entrada (registros de aplicaciones, dispositivos, bases de datos, sistemas operativos, y datos de contexto como escaneos de vulnerabilidades o información de usuarios), los **correlaciona** y genera alertas, incidentes o informes. Al tener más información, **reduce los falsos positivos**."
+        },
+        {
+          "type": "example",
+          "title": "Ejemplo de clase: el empleado que se va",
+          "text": "Un empleado descontento quiere llevarse datos antes de anunciar que deja la empresa. 1) El **DLP** detecta y bloquea cinco intentos de enviar datos sensibles a una cuenta personal. Por sí solo podría ser un uso legítimo. 2) El **SIEM** lo cruza con los registros de inicio de sesión: ha ocurrido **por la noche**, fuera de horario. 3) Además, un **HIDS** (IDS de equipo) avisa de un **cambio de permisos**. Juntando las tres piezas, lo que parecía un evento normal pasa a ser una **alerta crítica** y se investiga como incidente."
+        },
+        {
+          "type": "exam",
+          "text": "El profesor dijo que **un ejemplo de correlación puede ser pregunta de examen**. El suyo: **Snort** detecta que se ha **descargado** un fichero y, por separado, el **DLP** detecta ese fichero **volviendo hacia fuera** hacia un servidor. Cada señal sola es poco; juntas indican algo crítico (posible malware que entra y luego saca datos). Recuerda también que la relación **DLP–SIEM es bidireccional**: el DLP envía al SIEM sus eventos (intentos bloqueados de sacar datos) y el SIEM devuelve al DLP contexto de amenazas para **ajustar sus políticas**, normalmente mediante conectores y API."
+        },
         {
           "type": "exam",
           "text": "Definición segura: un SIEM **recibe logs de diferentes fuentes, los correlaciona y presenta los resultados al usuario** en forma de alertas. Trampas: «evita fugas de información» (DLP), «analiza el tráfico entrante para permitir solo ciertos protocolos» (cortafuegos), «elimina duplicados antes de almacenar» (eso no es correlación). El componente que se instala **en las fuentes** es el **agente**; el que correlaciona es el **servidor**."
@@ -482,6 +573,10 @@
         },
         {
           "type": "exam",
+          "text": "Pregunta de test que propuso el profesor en clase: en una configuración de Squid, los equipos de la red local deben autenticarse, pero se deja entrar al **propio servidor (localhost) sin contraseña**. ¿Es buena práctica? **No.** Ningún usuario, ni siquiera el propio equipo, debería acceder sin autenticarse: lo contrario rompe la **defensa en profundidad**. Descarta «sí, por comodidad» o «sí, porque localhost ya conoce la contraseña». Fíjate en que el ejemplo de configuración del tema (y su esquema) deja pasar a localhost después de la regla con contraseña: entiéndelo como ejemplo didáctico, no como recomendación."
+        },
+        {
+          "type": "exam",
           "text": "«¿Qué expresa proxy_auth REQUIRED?» → que **se requiere autenticación del usuario en el proxy**. Trampas: «el acceso se decide solo por IP de origen» (eso sería una acl src), «el destino pide autenticación al servidor final» (confunde proxy con servidor web) o «cualquier usuario local ya está autenticado» (al revés: hay que autenticarse)."
         },
         {
@@ -593,6 +688,10 @@
         {
           "type": "analogy",
           "text": "Squid es el portero que apunta en una libreta cada entrada y salida. SARG es el administrativo que coge esa libreta al final del día y hace gráficas bonitas para el jefe. El administrativo no decide quién entra."
+        },
+        {
+          "type": "p",
+          "text": "**Qué se puede preguntar de Squid (clase).** El profesor explicó que no pedirá nada que no esté en el tema o no se haya visto en clase, ni configuraciones de memoria, pero sí que podría enseñarte un fragmento de configuración y pedirte que **expliques qué hace** (por ejemplo, que activa la autenticación con usuario y contraseña). Recordó además dos ideas prácticas: por defecto Squid **deniega todo** y hay que ir permitiendo, y antes de tocar squid.conf conviene **hacer una copia de seguridad** del fichero. Y algo que se olvida: el proxy por sí solo no hace nada si los equipos no están **configurados para enviar su tráfico a través de él**."
         },
         {
           "type": "exam",
@@ -945,6 +1044,46 @@
         "b": "Incorrecta. error_directory indica la carpeta de mensajes de error en el idioma deseado.",
         "c": "Correcta. http_port configura el puerto de escucha del proxy.",
         "d": "Incorrecta. access_log es la ruta del log de Squid que analiza SARG."
+      }
+    },
+    "redes-t05-31": {
+      "section": "dlp-tipos",
+      "reasoning": "El profesor lo lanzó como pregunta de test: para analizar tráfico cifrado hay que tener la clave de descifrado.",
+      "options": {
+        "a": "Correcta. Sin la clave de descifrado el contenido es ilegible y solo quedan los metadatos.",
+        "b": "Incorrecta. HTTPS cifra el contenido de la comunicación; por eso hace falta descifrarlo para analizarlo.",
+        "c": "Incorrecta. El DLP de centro de datos vigila el almacenamiento, no el tráfico HTTPS en tránsito.",
+        "d": "Incorrecta. EDM compara valores exactos, pero necesita ver esos valores: no lee dentro del cifrado."
+      }
+    },
+    "redes-t05-32": {
+      "section": "squid-auth",
+      "reasoning": "Es la pregunta que propuso el profesor en clase, con estas mismas opciones trampa de comodidad.",
+      "options": {
+        "a": "Incorrecta. La comodidad no justifica una excepción sin autenticación.",
+        "b": "Incorrecta. Que el servidor «conozca» la contraseña no es motivo para no pedirla.",
+        "c": "Incorrecta. Un horario no sustituye a la autenticación.",
+        "d": "Correcta. Ningún usuario debería acceder sin contraseña: es lo que exige la defensa en profundidad."
+      }
+    },
+    "redes-t05-33": {
+      "section": "proxy-tipos",
+      "reasoning": "El profesor la propuso como buena pregunta de test y puso su propio caso: en su equipo corporativo no puede instalar software.",
+      "options": {
+        "a": "Correcta. Mínimo privilegio: si fuera administrador, podría quitar el proxy y evitar el control.",
+        "b": "Incorrecta. Configurarlo en el navegador no sirve: el usuario elige «sin proxy» y se lo salta.",
+        "c": "Incorrecta. El proxy transparente no depende de los permisos del usuario.",
+        "d": "Incorrecta. Con permisos de administración sí se puede cambiar la configuración del sistema."
+      }
+    },
+    "redes-t05-34": {
+      "section": "siem",
+      "reasoning": "Es el ejemplo de correlación del profesor, que avisó de que un ejemplo así puede caer en el examen.",
+      "options": {
+        "a": "Incorrecta. El SIEM no está en el camino del tráfico: correlaciona y alerta, no bloquea.",
+        "b": "Incorrecta. Guardar copias para acelerar es tarea de un proxy caché.",
+        "c": "Correcta. Juntar la descarga que ve Snort con la salida que ve el DLP da una conclusión que ninguno tenía solo.",
+        "d": "Incorrecta. El SIEM se alimenta del DLP; no lo sustituye."
       }
     },
     "redes-t05-c09": {

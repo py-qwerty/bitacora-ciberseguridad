@@ -177,6 +177,41 @@
         },
         {"type":"code","lang":"python","title":"Integridad y trazabilidad: detectar un cambio y saber quién fue","text":"import hashlib\nfrom datetime import datetime\n\ndef huella(texto):                   # texto -> hash SHA-256 (hex)\n    return hashlib.sha256(texto.encode()).hexdigest()\n\n# La orden sale del banco y su huella se guarda aparte\norden = \"Transferir 1500 EUR a la cuenta 0001-AAAA\"\nhuella_original = huella(orden)\nregistro = []                        # trazabilidad\n\ndef anotar(usuario, accion, hora):\n    registro.append(f\"{hora:%d/%m %H:%M} {usuario}: {accion}\")\n\n# Por el camino alguien cambia la cuenta de destino\nalterada = orden.replace(\"AAAA\", \"ZZZZ\")\nanotar(\"mgarcia\", \"modifica la orden\", datetime(2026, 3, 3, 10, 42))\n\nfor texto in (orden, alterada):\n    intacta = huella(texto) == huella_original\n    print(f\"Cuenta {texto[-9:]} -> íntegra: {intacta}\")\nprint(\"Registro (quién hizo qué y cuándo):\")\nfor linea in registro:\n    print(\"  \" + linea)\nprint(\"¿Confidencial? No: la orden viaja en claro\")","output":"Cuenta 0001-AAAA -> íntegra: True\nCuenta 0001-ZZZZ -> íntegra: False\nRegistro (quién hizo qué y cuándo):\n  03/03 10:42 mgarcia: modifica la orden\n¿Confidencial? No: la orden viaja en claro","note":"La huella (hash) de la orden original coincide consigo misma (`True`), pero basta cambiar **AAAA** por **ZZZZ** en la cuenta para que deje de coincidir (`False`): la **integridad** no impide el cambio, hace que se **detecte con facilidad**. El registro responde a la **trazabilidad**: *mgarcia* modificó la orden el 03/03 a las 10:42. Y la última línea recuerda que cumplir dos dimensiones no garantiza las demás: la orden viaja en claro, así que no hay **confidencialidad**."},
         {
+          "type": "table",
+          "title": "Qué dimensión pesa más depende de quién lo pida (ejemplos de la clase)",
+          "head": [
+            "Origen de la exigencia",
+            "Dimensión que más le preocupa",
+            "Por qué"
+          ],
+          "rows": [
+            [
+              "Ley española de protección de infraestructuras críticas (energía, transporte, salud, administración…)",
+              "Disponibilidad",
+              "Su fin es que los **servicios esenciales** no se interrumpan: importa más que llegue la luz a cada casa que el dato de quién la contrata."
+            ],
+            [
+              "RGPD (Reglamento General de Protección de Datos) y ley de protección de datos",
+              "Confidencialidad",
+              "Protegen los datos personales: lo grave es que se filtren, no que tarden un rato en estar disponibles."
+            ],
+            [
+              "Sectores como la banca",
+              "Autenticidad y trazabilidad, además de las tres clásicas",
+              "Hay que saber con certeza quién ordena cada operación y poder reconstruir quién hizo qué."
+            ],
+            [
+              "Una industria química (ejemplo de la profesora)",
+              "Trazabilidad más que autenticidad",
+              "Interesa seguir el rastro de lo que se produce."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "La idea que remarcó la profesora: cuando llegas a una organización, la primera pregunta («¿qué tengo que proteger?») se responde eligiendo **qué dimensiones** importan allí. Depende del sector, de lo que le haya pasado antes al cliente y de la normativa que le aplique: unas veces será solo la confidencialidad, otras la disponibilidad, otras las cinco. Las tres clásicas (confidencialidad, integridad y disponibilidad) son el mínimo habitual; autenticidad y trazabilidad se analizan sobre todo en sectores concretos."
+        },
+        {
           "type": "exam",
           "text": "La lista exacta es **confidencialidad, integridad, disponibilidad, autenticidad y trazabilidad** (truco: las tres clásicas, el «triángulo CID», más «A» y «T»). Las trampas meten palabras parecidas: «privacidad», «no repudio», «protección» o «cumplimiento». Si una opción contiene alguna de ellas, descártala. Otra trampa: confundir la definición de disponibilidad («accesible cuando se necesita») con la de **acceso** («capacidad de utilizar los recursos»), que se ve en el apartado siguiente."
         },
@@ -260,6 +295,15 @@
           "type": "example",
           "title": "Caso práctico",
           "text": "Una empresa cambia sus portátiles y los vende a una tienda de segunda mano sin borrarlos de forma segura. Con un programa gratuito, el comprador recupera nóminas antiguas. Lo que ha fallado es la **conservación**, en su fase final: los procedimientos de destrucción o reutilización de soportes."
+        },
+        {
+          "type": "example",
+          "title": "El disquete de la profesora",
+          "text": "Alguien guarda en una caja sus trabajos de la universidad en disquetes. Los disquetes están perfectos (la **conservación** del soporte ha funcionado), pero ya no tiene disquetera ni el programa que abría aquellos archivos: la información existe y, aun así, no puede usarla (falla el **acceso**). Por eso, si una ley obliga a guardar cierta información durante años, no basta con no perderla: hay que asegurar que el soporte aguanta, que el formato se podrá leer y que habrá con qué leerlo durante todo ese plazo."
+        },
+        {
+          "type": "p",
+          "text": "En la práctica, cuando se analiza el contexto de una organización conviene preguntar **cuánto tiempo debe conservarse cada información** (por ley o por política interna). Ese plazo condiciona los controles sobre soportes y formatos: aunque hoy casi todo esté en la nube, siguen existiendo tecnologías antiguas y los formatos de mañana dejarán obsoletos a los de hoy."
         },
         {
           "type": "exam",
@@ -391,6 +435,31 @@
           "type": "example",
           "title": "Caso práctico",
           "text": "Una empresa sufre tres infecciones por correos con adjuntos maliciosos en seis meses y no cambia nada, porque «el antivirus ya está aprobado». Lo que debería activar es el cuarto mecanismo: **aprender de los incidentes y modificar los controles** (por ejemplo, filtrar adjuntos ejecutables y reforzar la formación). Renovar la licencia sin estudiar las causas, reclasificar los incidentes para que no cuenten o esperar al próximo cambio de equipos no corrige nada."
+        },
+        {
+          "type": "table",
+          "title": "Las dos «patas» de cualquier medida (como lo explica la profesora)",
+          "head": [
+            "Actúa…",
+            "Sobre qué factor",
+            "Ejemplos de la clase"
+          ],
+          "rows": [
+            [
+              "**Antes** de que ocurra (prevención)",
+              "Baja la **probabilidad** de que la amenaza se materialice",
+              "Un muro más alto: es menos probable que un ladrón lo salte."
+            ],
+            [
+              "**Después** de que ocurra (reacción)",
+              "Limita el **impacto** (el daño, las consecuencias)",
+              "Un seguro contra robo; una cámara que avisa a la policía; un plan para recuperarse."
+            ]
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "La profesora avisó de que esto puede salir en el test: ante **cualquier** medida (un procedimiento, una medida técnica, una física) debes saber decir si actúa sobre la **probabilidad** (prevención, antes) o sobre el **impacto** (reacción, después). Ojo también con el vocabulario: en su parte usa **control, salvaguarda, medida y contramedida como sinónimos**, mientras que el tema 4 distingue salvaguarda (preventiva) de contramedida (correctiva). Si una pregunta del tema 4 los enfrenta, aplica la distinción de ese tema."
         },
         {
           "type": "exam",
@@ -525,6 +594,76 @@
         },
         {"type":"code","lang":"python","title":"Priorizar riesgos: fuente externa más histórico propio","text":"# Escala de juguete de 1 (muy baja) a 5 (muy alta), solo para el\n# ejemplo: cada organización define la suya.\nriesgos = {\n    # nombre: (probabilidad según el sector, incidentes propios\n    #          en el último año, impacto)\n    \"Ransomware por correo\": (4, 2, 5),\n    \"Robo de un portátil\":   (3, 0, 3),\n    \"Inundación del CPD\":    (1, 0, 5),\n    \"Envío a dirección mal\": (2, 3, 2),\n}\n\ndef probabilidad(sector, propios):\n    # Fuente externa = punto de partida; el histórico interno dice\n    # cuánto nos afecta. Simplificación: si ya nos pasó, +1 (máx. 5)\n    return min(5, sector + (1 if propios else 0))\n\nUMBRAL = 12   # a partir de aquí, salvaguardas (lo decide la empresa)\ntabla = []\nfor nombre, (sector, propios, impacto) in riesgos.items():\n    p = probabilidad(sector, propios)\n    tabla.append((p * impacto, p, impacto, nombre))\n\nprint(\"Riesgo                 P x I = nivel\")\nfor nivel, p, i, nombre in sorted(tabla, reverse=True):\n    accion = \"salvaguardas\" if nivel >= UMBRAL else \"vigilar\"\n    print(f\"{nombre:22} {p} x {i} = {nivel:2}  -> {accion}\")","output":"Riesgo                 P x I = nivel\nRansomware por correo  5 x 5 = 25  -> salvaguardas\nRobo de un portátil    3 x 3 =  9  -> vigilar\nEnvío a dirección mal  3 x 2 =  6  -> vigilar\nInundación del CPD     1 x 5 =  5  -> vigilar","note":"La probabilidad parte de la **fuente externa** (lo que le pasa al sector) y el **histórico de incidentes** propio la ajusta: el ransomware, con dos infecciones el año pasado, sube a 5 y con impacto 5 da **25**, el único que supera el umbral de 12 y pide **salvaguardas**. Es el caso del hospital de arriba. Ordenar por nivel es lo que hace los criterios **más objetivos**: se invierte según los riesgos propios, no por intuición. La escala 1-5 y el umbral son de juguete; cada organización fija los suyos."},
         {
+          "type": "table",
+          "title": "Los conceptos básicos, en la versión de las diapositivas",
+          "head": [
+            "Concepto",
+            "Definición",
+            "Ejemplo"
+          ],
+          "rows": [
+            [
+              "Activo",
+              "Recurso con valor para la organización (información, servicios, personas…), tangible o intangible.",
+              "La base de datos de clientes."
+            ],
+            [
+              "Amenaza",
+              "Causa potencial de un incidente que puede dañar un activo.",
+              "Fuego, ransomware, robo."
+            ],
+            [
+              "Vulnerabilidad",
+              "Debilidad que una amenaza puede explotar.",
+              "Falta de concienciación del personal."
+            ],
+            [
+              "Impacto",
+              "Consecuencia para la organización si la amenaza se materializa.",
+              "Dos días sin poder facturar."
+            ],
+            [
+              "Riesgo",
+              "Combinación de la probabilidad de que ocurra y de su impacto.",
+              "Riesgo alto por amenaza de ransomware."
+            ],
+            [
+              "Salvaguarda (control)",
+              "Medida que reduce la probabilidad o el impacto.",
+              "Formación antiphishing, copias aisladas."
+            ]
+          ]
+        },
+        {
+          "type": "analogy",
+          "text": "El truco de la profesora para no liarte: la **vulnerabilidad** es el agujero por el que se cuela el problema, y casi siempre se puede decir empezando por **«falta de…»**: falta de concienciación, falta de detector de incendios, falta de mantenimiento, falta de control de acceso. La **amenaza** es la causa (el ladrón, el fuego, el ransomware): «falta de fuego» no tiene sentido, así que el fuego no es una vulnerabilidad. Y el **riesgo** no es una cosa, es un **valor**: no se dice «tengo riesgo de fuego», sino «tengo un riesgo **alto** (o 4, o medio) por amenaza de fuego»."
+        },
+        {
+          "type": "example",
+          "title": "La casa con la puerta abierta",
+          "text": "La puerta principal abierta es la **vulnerabilidad** (falta de cierre o de control de acceso). Que pase un ladrón es la **amenaza**. Si la casa está en el centro de una ciudad y no en mitad del monte, el riesgo sube porque sube la **probabilidad**; si dentro no hay nada de valor, el **impacto** es bajo y el riesgo baja aunque la probabilidad sea alta. El riesgo crece cuando crece cualquiera de sus dos factores."
+        },
+        {
+          "type": "list",
+          "title": "Para qué se analizan los riesgos (diapositivas y clase)",
+          "items": [
+            "**Aumentar la probabilidad de alcanzar los objetivos** de negocio: una empresa existe para lograr sus objetivos (vender cestas, desarrollar software, construir puentes).",
+            "Tener una **base fiable para decidir y planificar**: qué proyecto priorizar, qué producto comprar, dónde invertir el presupuesto de seguridad.",
+            "**Asignar bien los recursos**, que siempre son limitados: el análisis dice dónde hacen más falta. A menudo es lo que **justifica el presupuesto** de una medida ante la dirección.",
+            "**Cumplir requisitos legales y reglamentarios**: ENS (Esquema Nacional de Seguridad), NIS2, RGPD, DORA y cualquier norma voluntaria.",
+            "Mejorar el **gobierno** y la **confianza** de las partes interesadas.",
+            "Mejorar la **resiliencia**: estar preparado ante un incidente, recuperarse rápido y salir reforzado."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**El análisis tiene una parte subjetiva.** Dos analistas igual de expertos no obtendrán exactamente los mismos números (influye hasta el día que tengan), pero sus conclusiones no deberían ser opuestas: si para uno el fuego es la mayor amenaza y para otro la menor, algo se ha valorado mal. Por eso a veces se aplican **dos métodos rápidos distintos** y se comprueba que llevan a conclusiones parecidas, y por eso conviene apoyarse en fuentes externas (el informe anual de riesgos globales del Foro Económico Mundial, los de ENISA o INCIBE, los de fabricantes de seguridad) para justificar las valoraciones y reducir ese sesgo."
+        },
+        {
+          "type": "p",
+          "text": "**Un glosario en cada informe.** Las definiciones tienen matices según la metodología (por ejemplo, hay métodos que tratan la vulnerabilidad como «grado de ausencia de un control»). Por eso la profesora incluye siempre en sus informes de análisis de riesgos un apartado de **definiciones**, tomadas de fuentes reconocidas: el glosario **CCN-STIC-401** del Centro Criptológico Nacional, el glosario de **ISACA** o, para seguridad física, el de **ASIS** (asociación internacional de seguridad física; su glosario ya solo está abierto a socios). No hace falta memorizar esos glosarios."
+        },
+        {
           "type": "exam",
           "text": "El análisis de riesgos **no** garantiza que no vuelva a haber incidentes, **no** sustituye las decisiones de la dirección por cálculos automáticos y **no** se limita a los equipos ya atacados. Lo que aporta es identificar qué obstáculos amenazan los objetivos y **fundamentar las decisiones** de tratamiento. (En el test original de la UNIR esta pregunta tenía dos opciones idénticas y la respuesta era «todas son verdaderas».)"
         },
@@ -649,6 +788,89 @@
           "type": "example",
           "title": "Otro caso",
           "text": "La gestión del riesgo de una empresa se limita a una reunión técnica al año. Lo que hay que ampliar es su **integración en las decisiones y procesos de negocio**: no basta con más reuniones, más informes o una herramienta nueva sin responsables."
+        },
+        {
+          "type": "table",
+          "title": "Tres riesgos según el momento en que se miden (diapositivas)",
+          "head": [
+            "Riesgo",
+            "Otros nombres",
+            "Qué tiene en cuenta",
+            "Ejemplo: robo de un portátil"
+          ],
+          "rows": [
+            [
+              "Inherente",
+              "Potencial (así lo llaman MAGERIT y PILAR)",
+              "El activo «tal cual», **sin ninguna salvaguarda**.",
+              "Por ser un portátil, que se transporta y vale dinero: riesgo **muy alto**."
+            ],
+            [
+              "Residual",
+              "Actual",
+              "Las salvaguardas **que ya están implantadas** hoy.",
+              "Con candado en la mesa, armario con llave por la noche, formación y seguro: riesgo **medio**."
+            ],
+            [
+              "Objetivo",
+              "Futuro",
+              "Lo que se espera tener **tras ejecutar el plan de tratamiento**.",
+              "La dirección quiere riesgo **bajo**: se planifican nuevas medidas para llegar a él."
+            ]
+          ]
+        },
+        {
+          "type": "diagram",
+          "kind": "flow",
+          "title": "Del riesgo inherente al riesgo objetivo",
+          "caption": "Si el plan funciona, el riesgo objetivo de este año será el residual del año que viene.",
+          "items": [
+            {
+              "icon": "alert-triangle",
+              "title": "Inherente",
+              "text": "Sin salvaguardas",
+              "tone": "bad"
+            },
+            {
+              "icon": "shield",
+              "title": "Salvaguardas actuales",
+              "text": "Las que ya hay"
+            },
+            {
+              "icon": "alert-circle",
+              "title": "Residual",
+              "text": "La foto de hoy"
+            },
+            {
+              "icon": "list-check",
+              "title": "Plan de tratamiento",
+              "text": "Medidas nuevas"
+            },
+            {
+              "icon": "target",
+              "title": "Objetivo",
+              "text": "El riesgo que se quiere",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Qué pasa al año siguiente.** Si el contexto no cambia mucho y el plan se ejecuta bien, al repetir el análisis el riesgo que era **objetivo** debe aparecer ya como **residual**. Si queda dentro de lo asumible, toca vigilarlo (monitorizar) y mejorar de forma continua; el riesgo futuro no «desaparece»: simplemente se ha alcanzado."
+        },
+        {
+          "type": "list",
+          "title": "El riesgo asumible, con los matices de la clase",
+          "items": [
+            "Lo fija **la alta dirección**, no el analista. La profesora firma su informe (lo que ha medido y con qué método), pero **no** firma la aceptación del riesgo: eso le corresponde a la dirección.",
+            "Funciona como una **línea roja**: en una escala de 0 a 10 con umbral 4, lo que quede por debajo se **acepta y se vigila**; lo que quede por encima necesita un **plan de tratamiento**.",
+            "En teoría se define **al inicio**, antes de analizar, como parte de los criterios de riesgo (si se fija después, se puede «hacer trampa»). En la práctica, en organizaciones que nunca han hecho un análisis, muchas veces se analiza primero y luego se ajusta el umbral: todos piden «riesgo muy bajo» hasta que ven lo que cuesta.",
+            "El objetivo **no es el riesgo cero**, que no existe. Bajar un riesgo que ya es muy pequeño puede costar tanto que esos recursos rinden más en otro sitio."
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "Empareja nombres: **inherente = potencial** (sin salvaguardas), **residual = actual** (con las salvaguardas implantadas), **objetivo = futuro** (tras el plan de tratamiento). El nivel **asumible** lo decide la **dirección** y, según las diapositivas, se define **antes** del análisis, dentro de los criterios de riesgo. Por debajo del umbral se acepta y se vigila; por encima se trata."
         },
         {
           "type": "exam",
@@ -799,6 +1021,54 @@
         {
           "type": "key",
           "text": "La seguridad ha pasado de proteger máquinas a proteger información y, hoy, a ser un riesgo de negocio que se gobierna desde la dirección y el consejo."
+        }
+      ]
+    },
+    {
+      "id": "como-estudiar-riesgos",
+      "title": "Cómo plantea la profesora la parte de análisis de riesgos (temas 6 a 10)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Con el tema 6 empieza la segunda parte de la asignatura, **análisis de riesgos**, con otra profesora. Su enfoque: ninguna medida de seguridad ni ningún plan director debería decidirse «a lo loco», sino a partir de los **riesgos** de la organización, porque los recursos son limitados y el análisis dice dónde ponerlos. Lo que busca es que, cuando te encuentres un informe de análisis de riesgos en una empresa, sepas interpretarlo y no te bloquee el papel en blanco si te toca hacer uno."
+        },
+        {
+          "type": "table",
+          "title": "Peso de cada tema según la profesora",
+          "head": [
+            "Tema",
+            "Cómo lo trata"
+          ],
+          "rows": [
+            [
+              "6. Seguridad de la información y gestión de riesgos",
+              "Introducción para fijar conceptos y un lenguaje común."
+            ],
+            [
+              "7. ISO 31000",
+              "**El más importante**: le dedica varias sesiones porque, si entiendes la ISO 31000, entiendes cualquier metodología o informe."
+            ],
+            [
+              "8. Metodologías de análisis de riesgos",
+              "También importante."
+            ],
+            [
+              "9 y 10. Evaluación de riesgos de TI; respuesta y monitorización",
+              "Más ligeros: cultura general y repaso, con poco que estudiar."
+            ]
+          ]
+        },
+        {
+          "type": "exam",
+          "text": "Pistas de examen que dio la profesora: (1) se puede estudiar directamente **por sus presentaciones**, que son densas a propósito; (2) en las preguntas de desarrollo valora que se **entienda y se explique con contexto**: si una lista tiene diez factores y das ocho bien razonados, la respuesta puede valer entera; (3) insiste mucho en «cuatro conceptos» que repite en todas las clases: lo que repite es lo que pregunta; (4) parece que una de las preguntas de desarrollo será de su parte, por ejemplo sobre la ISO 31000 (tema 7)."
+        },
+        {
+          "type": "p",
+          "text": "**Actividad individual (no cae en el test).** Su práctica consiste en redactar un **informe de análisis de riesgos** a partir de una plantilla que ella facilita, y da bastante peso al análisis del **contexto** de la organización (tema 7). La fecha y el enunciado los explicará en clase."
+        },
+        {
+          "type": "key",
+          "text": "Todo gira alrededor del riesgo: el tema 7 (ISO 31000) es el corazón de esta parte, se estudia por las presentaciones y en desarrollo cuenta explicar con criterio."
         }
       ]
     }
@@ -1687,6 +1957,56 @@
         "b": "Correcta. Es un problema de gestión de riesgos de toda la empresa.",
         "c": "Incorrecta. Los principios se dirigen al consejo de la propia empresa, no a terceros.",
         "d": "Incorrecta. Otro principio pide que el ciberriesgo esté en el orden del día."
+      }
+    },
+    "gobierno-t06-31": {
+      "section": "gestion-riesgos",
+      "reasoning": "La tabla de los tres riesgos del apartado empareja inherente con potencial, residual con actual y objetivo con futuro.",
+      "options": {
+        "a": "Correcta. Inherente y potencial son sinónimos: el riesgo sin ninguna salvaguarda.",
+        "b": "Incorrecta. El residual (o actual) es el que queda con las salvaguardas ya implantadas.",
+        "c": "Incorrecta. El objetivo (o futuro) es el que se espera tras ejecutar el plan de tratamiento.",
+        "d": "Incorrecta. El asumible es el umbral que fija la dirección, no un momento de medida del riesgo."
+      }
+    },
+    "gobierno-t06-32": {
+      "section": "gestion-riesgos",
+      "reasoning": "El apartado explica la secuencia inherente → salvaguardas actuales → residual → plan de tratamiento → objetivo, con el ejemplo del portátil.",
+      "options": {
+        "a": "Incorrecta. El inherente no tiene en cuenta ninguna salvaguarda; aquí ya hay candados y formación.",
+        "b": "Incorrecta. El residual es el riesgo medio de hoy, con las medidas ya implantadas.",
+        "c": "Correcta. Es el riesgo que se espera tener tras ejecutar el plan de tratamiento.",
+        "d": "Incorrecta. El asumible es el umbral que fija la dirección, no el resultado esperado del plan."
+      }
+    },
+    "gobierno-t06-33": {
+      "section": "analisis-riesgos",
+      "reasoning": "El apartado recoge el truco «falta de…» para reconocer vulnerabilidades y distingue amenaza (causa) y riesgo (valor).",
+      "options": {
+        "a": "Incorrecta. El incendio es una amenaza: la causa del posible incidente.",
+        "b": "Correcta. Es una «falta de concienciación»: el agujero por el que entra, por ejemplo, el ransomware.",
+        "c": "Incorrecta. El ransomware es la amenaza que aprovecha la vulnerabilidad, no la vulnerabilidad.",
+        "d": "Incorrecta. El riesgo es un valor (alto, medio, bajo), no una debilidad del activo."
+      }
+    },
+    "gobierno-t06-34": {
+      "section": "salvaguardas",
+      "reasoning": "La tabla de las dos «patas» del apartado pone el seguro como ejemplo de medida que limita el impacto, frente al muro alto que baja la probabilidad.",
+      "options": {
+        "a": "Incorrecta. El ladrón no tiene menos opciones de robar por que exista un seguro; eso sería, por ejemplo, un muro más alto.",
+        "b": "Incorrecta. El seguro no corrige ninguna debilidad del equipo.",
+        "c": "Incorrecta. El ladrón ni siquiera sabe que hay seguro: no disuade a nadie.",
+        "d": "Correcta. Actúa después del incidente y limita las consecuencias económicas."
+      }
+    },
+    "gobierno-t06-35": {
+      "section": "dimensiones",
+      "reasoning": "La tabla del apartado muestra que la dimensión prioritaria depende de la normativa: infraestructuras críticas → disponibilidad; RGPD → confidencialidad.",
+      "options": {
+        "a": "Incorrecta. La confidencialidad es la prioridad de la normativa de protección de datos, no de la de infraestructuras críticas.",
+        "b": "Correcta. Lo que persigue es que los servicios esenciales no se interrumpan.",
+        "c": "Incorrecta. La autenticidad pesa más en sectores como la banca.",
+        "d": "Incorrecta. La trazabilidad no es el foco de esa ley; lo es la continuidad del servicio."
       }
     }
   }

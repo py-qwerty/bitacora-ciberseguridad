@@ -127,6 +127,8 @@
           "title": "Caso práctico",
           "text": "Un técnico llega a un servidor de ficheros encendido donde se sospecha una fuga. Primero ejecuta Get-Date y anota que el reloj va 7 minutos adelantado. Después lanza PsLoggedOn y ve a «jlopez» conectado en remoto. Con PsFile descubre que jlopez tiene abierto «Nominas_2026.xlsx». Si hubiera apagado el servidor «para no estropear nada», ninguno de esos tres datos existiría ya."
         },
+        {"type":"p","text":"**¿UTC u hora local?** El profesor suele trabajar en **UTC** (la hora universal, sin zonas ni horario de verano), porque unos registros guardan la hora en UTC y otros en hora local, y con varias máquinas en zonas distintas es fácil liarse. No es obligatorio: con un solo equipo se puede trabajar en hora local. Lo imprescindible es usar **siempre la misma referencia** y decir cuál es. Y recuerda que la hora del sistema se puede manipular: si un servidor externo de hora (NTP) la desincronizó, quedarán rastros que se buscarán después, en el análisis de la información no volátil, para reconstruir la línea temporal."},
+        {"type":"p","text":"Dos apuntes prácticos de la clase. Las **Sysinternals no vienen instaladas** en Windows: se descargan de Microsoft y lo ideal es llevarlas en un **pendrive** y ejecutarlas desde ahí en el equipo investigado. Y **openfiles** solo enseña los archivos abiertos localmente si está activada la opción de mantener la lista de objetos, que en un equipo ajeno casi nunca lo estará; en las máquinas de **tu propia empresa**, en cambio, conviene dejar preparadas estas opciones y los registros de antemano, para que un futuro forense sea más fácil."},
         {
           "type": "exam",
           "text": "Si preguntan con qué herramientas se ven los usuarios con sesión iniciada y aparecen PsLoggedOn, LogonSessions y query user, la respuesta es «todas las anteriores»: el temario cita las tres. Otra pregunta típica: ¿por qué se anota la hora al empezar? Para contextualizar los eventos y construir una cronología fiable, no para corregir el reloj (eso alteraría la evidencia) ni para suponer que todos los equipos usan la misma zona horaria."
@@ -266,6 +268,7 @@
           "text": "Un portátil va lentísimo y el ventilador no para. Con TCPView ves que un proceso llamado «svch0st.exe» (con un cero) mantiene una conexión con una IP extranjera por el puerto 3333. En Process Monitor filtras por ese proceso y ves que escribe en una clave de arranque del Registro. Con ListDLLs compruebas que carga una DLL sin firmar. Antes de matarlo, haces un volcado con ProcDump para conservar la prueba."
         },
         {"type":"diagram","kind":"flow","title":"Windows encendido: qué capturar antes de que se evapore","caption":"La hora va primero: sin ella, la cronología no es fiable.","items":[{"icon":"clock","title":"Fecha y hora","text":"date /t, time /t o Get-Date"},{"icon":"users","title":"Usuarios conectados","text":"PsLoggedOn, LogonSessions, query user"},{"icon":"file","title":"Archivos abiertos","text":"net file, PsFile, openfiles"},{"icon":"network","title":"Configuración de red","text":"ipconfig /all y modo promiscuo"},{"icon":"plug","title":"Conexiones abiertas","text":"netstat -ano, TCPView"},{"icon":"cpu","title":"Procesos","text":"tasklist, pslist, Process Explorer"},{"icon":"device-floppy","title":"Volcar memoria","text":"Si es malicioso, antes de matarlo","tone":"warn"}]},
+        {"type":"p","text":"**Matar procesos en Windows.** No hay un comando kill como en Linux: se puede terminar un proceso desde el administrador de tareas, Process Explorer o Process Monitor, y según la clase también existen taskkill y, en PowerShell, Stop-Process, aunque no envían exactamente las mismas señales. El profesor recomienda **PsKill** (Sysinternals), que mata procesos en el equipo local y también en **equipos remotos** si se tienen permisos de administrador, sin instalar nada en ellos. Antes de matar, conviene volcar la memoria del proceso. Otro detalle de la clase: **tasklist /SVC** enseña los **servicios**, y los servicios importan porque arrancan con el sistema; un malware instalado como servicio consigue **persistencia**."},
         {
           "type": "exam",
           "text": "Pregunta clásica: ante un equipo sospechoso de malware, ¿analizamos las conexiones abiertas? Sí, es de lo primero; las «conexiones cerradas» ya no se pueden observar en vivo. Otra: ¿qué distingue a Process Monitor de una lista estática de procesos? Que observa la actividad **en tiempo real** y permite **filtrar** por proceso; no bloquea nada ni reconstruye el pasado si no hay registros. Y cuidado: una herramienta que muestra conexiones por proceso relaciona programa y destino, pero no dice qué persona escribió la comunicación ni prueba sola que sea maliciosa."
@@ -373,6 +376,7 @@
           "title": "Caso práctico",
           "text": "Te entregan la imagen de disco de un portátil apagado y quieres la configuración personal de la usuaria «marta». No buscas en System32\\Config (ahí está la del equipo), sino el archivo **Users\\marta\\NTUSER.DAT**, y lo abres con Registry Explorer."
         },
+        {"type":"list","title":"Actividad 2: fuga de información (no cae en el test, pero repasa todo el tema)","items":["**Caso**: un empleado acepta dinero de un competidor por información confidencial. La saca por **tres vías**: correo electrónico (disfrazado de relación comercial), un **servicio de almacenamiento en la nube** y **dispositivos físicos** (dos USB y un CD que requisa el vigilante a la salida). Se analizan el PC del trabajador, los dos USB y el CD. Es un caso de entrenamiento público del NIST.","**Formato**: en grupo; unas 30 preguntas que valen lo mismo; para cada una, el **hallazgo** y una breve explicación de **cómo y dónde** se encontró. No es un informe pericial: capturas solo si son imprescindibles y como mucho unas diez páginas (cabe en tres). Un solo PDF por grupo, con los nombres en la primera página y al final la tabla de participación individual.","**El orden de las preguntas es un procedimiento**: comprobar el **hash** de las evidencias, identificar el sistema operativo y su propietario, la **zona horaria** (toda hora debe ir con su referencia, UTC o local), las cuentas de usuario, último inicio de sesión y apagado, la red (IP y si vino por DHCP), aplicaciones instaladas aparte de las de Windows, navegadores, webs y búsquedas relevantes, correo, **USB conectados**, unidad de red, **nube** (en Google Drive se pide qué se borró: pista, un registro de transacciones), grabación del CD, marcas de tiempo de un documento, impresión, notas rápidas, maniobras **antiforenses**, archivos borrados u ocultos de los USB y la papelera.","**Copiado de verdad**: que un archivo esté en el PC y en el USB con el **mismo nombre** no prueba que se copiara; hay que demostrar que es exactamente el mismo archivo, es decir, que coincide su **hash**."]},
         {
           "type": "exam",
           "text": "Trampa número uno del tema: confundir el **Registro** (base de datos jerárquica de configuración) con el **registro de eventos** (archivos donde se anotan sucesos). Si la opción dice «contenedor de logs» o «archivo de intercambio», es incorrecta para el Registro. Si preguntan qué fuente corresponde al Registro de la cuenta de usuario: NTUSER.DAT del perfil, no SYSTEM ni el registro de seguridad."
@@ -461,6 +465,7 @@
           "title": "Caso práctico",
           "text": "En una empresa desaparece la base de clientes. En el NTUSER.DAT del comercial sospechoso, MountPoints2 muestra un volumen que solo aparece en su perfil; USBSTOR identifica un pendrive «Kingston DataTraveler» con su número de serie; setupapi.dev.log da la fecha de la primera conexión. Esto prueba que **ese dispositivo se conectó**, no qué archivos se copiaron a él: para eso hacen falta otras fuentes (o el propio pendrive)."
         },
+        {"type":"p","text":"Sobre las herramientas: muchas utilidades de **NirSoft** (WhatInStartup, UserAssistView, WinPrefetchView…) extraen información delicada del sistema, y por eso el antivirus de Windows a veces las marca como peligrosas. Según el profesor es un **falso positivo**: son herramientas limpias. Para las aplicaciones de inicio, además de Autoruns y WhatInStartup, se puede usar PowerShell; el profesor mostró una consulta a la clase de sistema Win32_StartupCommand (con Get-CimInstance) que devuelve el nombre, el comando, la ubicación y el usuario de cada programa que arranca solo. Y para el Registro, regedit se queda corto: Windows Registry Recovery ordena la información con un enfoque más forense."},
         {
           "type": "exam",
           "text": "¿Qué aporta analizar los dispositivos externos registrados por Windows? **Indicios de qué dispositivos se conectaron**. No da una lista garantizada de archivos copiados, no recupera contenido sobrescrito y no identifica a la persona que tenía el USB en la mano."
@@ -685,6 +690,8 @@
           "text": "Un empleado jura que nunca usó un borrador seguro de archivos. En Windows\\Prefetch aparece ERASER.EXE-1A2B3C4D.pf; en UserAssist, la entrada ROT-13 «renfre.rkr» (eraser.exe) con 3 ejecuciones; y en RunMRU, la orden «eraser». Tres fuentes independientes apuntan en la misma dirección. Aun así, demuestran que **la cuenta** ejecutó el programa, no quién estaba sentado delante."
         },
         {"type":"figure","src":"figuras/forense/t07-tres-fuentes-ejecucion.svg","title":"Tres artefactos que cuentan lo mismo","caption":"El caso práctico de **eraser.exe**, con la ubicación de cada artefacto.","alt":"Tres tarjetas. Prefetch, en C:\\Windows\\Prefetch, contiene ERASER.EXE-1A2B….pf: su existencia indica que se ejecutó. UserAssist, en NTUSER.DAT, contiene renfre.rkr en ROT-13, es decir eraser.exe, con 3 ejecuciones. RunMRU, en NTUSER.DAT, guarda la orden eraser escrita en Ejecutar. Las tres flechas convergen en una conclusión: la cuenta del empleado ejecutó el programa, sin probar quién estaba sentado delante."},
+        {"type":"code","title":"ROT13: así se ve y así se descifra lo que guarda UserAssist","text":">>> import codecs\n>>> codecs.decode(r'P:\\Jvaqbjf\\Flfgrz32\\abgrcnq.rkr', 'rot13')\n'C:\\\\Windows\\\\System32\\\\notepad.exe'\n\n# ROT13 desplaza cada letra 13 posiciones (A<->N, B<->O...).\n# Aplicarlo dos veces devuelve el texto original."},
+        {"type":"p","text":"ROT13 no es un cifrado de verdad (no hay clave), solo una **codificación**: sirve para que el texto no se lea a simple vista. El profesor recomienda **CyberChef**, una «navaja suiza» de codificaciones que se ejecuta en el navegador y tiene ROT13, Base64 y muchas más. Y explica por qué importa que UserAssist distinga entre ejecutar el programa **directamente** o desde un **acceso directo** (LNK): el malware a menudo se esconde detrás de accesos directos. Para no hacerlo a mano, Autopsy tiene un módulo de actividad reciente que monta una **línea temporal**, pero hay que saber de dónde sale cada dato."},
         {
           "type": "exam",
           "text": "Si preguntan qué son las listas MRU: listas de **elementos o acciones recientes** que conserva el sistema. No son una copia de todos los documentos usados, ni una lista de procesos activos, ni garantizan que el titular de la cuenta hizo personalmente cada acción."
@@ -890,6 +897,7 @@
           "text": "Llegas a un servidor Linux comprometido con una sesión de root abierta. Antes de escribir exit, revisas ~/.bash_logout y ves «rm -f ~/.bash_history». Si cerraras la sesión, el propio sistema borraría el historial del intruso. Primero copias .bash_history y la salida de history, y documentas el contenido de .bash_logout."
         },
         {"type":"diagram","kind":"sequence","title":"La trampa de .bash_logout","caption":"Antes de escribir exit, se revisa .bash_logout y se copia el historial.","actors":[{"icon":"spy","title":"Intruso"},{"icon":"server","title":"Servidor Linux","text":"sesión de root abierta"},{"icon":"microscope","title":"Perito"}],"steps":[{"from":0,"to":1,"text":"Pone órdenes de borrado en .bash_logout","tone":"bad"},{"from":2,"to":1,"text":"Revisa .bash_logout antes de exit","tone":"good"},{"from":1,"to":2,"text":"«rm -f ~/.bash_history» al cerrar","reply":true,"tone":"warn"},{"from":2,"to":1,"text":"Copia .bash_history y la salida de history","tone":"good"},{"note":"Documenta el contenido de .bash_logout","at":2}]},
+        {"type":"example","title":"Algo raro a simple vista en la salida de lsof (clase)","text":"Al listar las conexiones TCP a la escucha, una línea muestra un puerto alto abierto por un **usuario con un nombre que no es de ningún servicio ni demonio estándar** del sistema. No prueba nada por sí solo, pero es exactamente el tipo de detalle que hay que señalar e investigar: ¿qué proceso es, quién lo lanzó y con quién habla?"},
         {
           "type": "exam",
           "text": "La «x» de /etc/passwd = contraseña cifrada en **/etc/shadow** (no en claro, y no en passwd). Para comandos de una sesión anterior de bash, el archivo es **.bash_history**, no .bash_logout. Y si ves comandos de borrado en .bash_logout, el riesgo es que **al cerrar sesión se ejecuten y eliminen rastros**: el cierre sí puede modificar evidencias."
@@ -1007,6 +1015,7 @@
           "text": "Advertencia importante: **todas las fechas pueden alterarse** (hay herramientas para cambiarlas a voluntad), así que cualquier incoherencia merece investigación."
         },
         {"type":"figure","src":"figuras/forense/t07-linea-temporal.svg","title":"Una línea temporal con fechas de archivos","caption":"Ejemplo ilustrativo que encadena el caso de cron del temario; los comandos find del apartado son los que dan estas fechas.","alt":"Una línea de tiempo con cuatro sucesos. A las 02:11 se crea /var/tmp/xxcrFWrZMH. A las 02:12 se modifica el crontab de root. A las 03:10 hay un acceso: perl ejecuta el script. A las 04:10, otro acceso, cada hora. Abajo se recuerda que find con %T o %C y sort -nr ordena los archivos por fecha y que todas las fechas pueden alterarse."},
+        {"type":"p","text":"Según la clase, un SIGTERM que el proceso no atiende bien puede dejar procesos **zombi** (procesos que ya han terminado pero siguen apareciendo en la tabla de procesos). Por eso, ante un malware, se envía directamente **kill -9** (SIGKILL), que no se puede ignorar."},
         {
           "type": "exam",
           "text": "Si quieres los **parámetros** con que se lanzó un proceso, el artefacto es **/proc/[PID]/cmdline**; no basta con el nombre del ejecutable. Si preguntan por /proc en macOS, recuerda que **no existe** (lo verás más adelante)."
@@ -1113,7 +1122,7 @@
           "type": "p",
           "text": "Lectura: **en el minuto 10 de cada hora** (00:10, 01:10, 02:10…), de cualquier día y mes, ejecuta un script Perl de nombre aleatorio en /var/tmp, y manda toda su salida a /dev/null (el «agujero negro» de Linux) para que no quede rastro. Todo huele a malware."
         },
-        {"type":"figure","src":"figuras/forense/t07-crontab.svg","title":"Los cinco campos de una línea de crontab","caption":"Redibujado de la figura del tema con el ejemplo sospechoso del temario.","alt":"Cinco casillas: 10, asterisco, asterisco, asterisco, asterisco, seguidas de la orden perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1. Unas líneas unen cada casilla con su significado: minuto (0-59), hora (0-23), día del mes (1-31), mes (1-12) y día de la semana (0-7). Abajo: 10 * * * * significa en el minuto 10 de cada hora; un script de nombre aleatorio en /var/tmp con la salida tirada a /dev/null huele a malware."},
+        {"type":"figure","src":"figuras/forense/t07-crontab.svg","title":"Los cinco campos de una línea de crontab","caption":"Redibujado de la figura del tema con el ejemplo sospechoso del temario.","alt":"Cinco casillas: 10, asterisco, asterisco, asterisco, asterisco, seguidas de la orden perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1. Debajo de cada casilla aparece su significado: minuto (0-59), hora (0-23), día del mes (1-31), mes (1-12) y día de la semana (0-7). Abajo: 10 * * * * significa en el minuto 10 de cada hora; un script de nombre aleatorio en /var/tmp con la salida tirada a /dev/null huele a malware."},
         {
           "type": "table",
           "head": [
@@ -1140,6 +1149,7 @@
           ],
           "title": "No te confundas"
         },
+        {"type":"list","title":"Consejos de la clase del 2 de diciembre sobre los logs de Linux","items":["**Los logs rotan**: cuando crecen, se archivan y los más antiguos se borran. Hay que comprobar que no hayan rotado tanto que la información buscada ya no esté.","**syslog es enorme**: conviene saber qué se busca antes de ponerse a leerlo.","En el caso real del servidor web atacado, revisar los logs de Apache a mano era muy pesado; según el profesor, hoy la **IA** ayuda mucho a revisarlos (comprobando siempre en la evidencia lo que proponga).","Si llevas el forense de **tu propia empresa**, configura los registros de antemano (por ejemplo, que cron escriba en un log propio): en un equipo ajeno se trabaja con lo que haya."]},
         {
           "type": "exam",
           "text": "¿Dónde están la mayoría de logs en Linux? **/var/log/**; no en /tmp ni en la carpeta de root. Ante intentos repetidos de autenticación, la fuente es **auth.log** (o secure, según la distribución). Y en cron, el primer campo es el **minuto**: «10 * * * *» es cada hora en el minuto 10, no cada 10 minutos ni a las 10 de la mañana."
@@ -1816,6 +1826,66 @@
         "b": "Incorrecta. Las marcas temporales pueden manipularse; no son exactas por venir del sistema.",
         "c": "Correcta. Hay que contrastar las marcas temporales porque pueden haber sido alteradas.",
         "d": "Incorrecta. Modificar el original destruye la integridad de la evidencia."
+      }
+    },
+    "forense-t07-31": {
+      "section": "win-volatil",
+      "reasoning": "El apartado explica que hay que usar siempre la misma referencia horaria (UTC u hora local) e indicarla.",
+      "options": {
+        "a": "Incorrecta. El reloj hardware es otra fuente de hora, no lo que hace interpretable el dato.",
+        "b": "Incorrecta. Explicar dónde se encontró ayuda, pero sin la referencia la hora sigue siendo ambigua.",
+        "c": "Correcta. Sin indicar UTC u hora local, la hora no se puede interpretar ni comparar.",
+        "d": "Incorrecta. La hora de la consulta no aporta nada sobre el momento del apagado."
+      }
+    },
+    "forense-t07-32": {
+      "section": "win-red-procesos",
+      "reasoning": "El apartado recoge la recomendación de PsKill para matar procesos locales y remotos sin instalar nada.",
+      "options": {
+        "a": "Correcta. PsKill puede matar procesos en máquinas remotas con permisos de administrador.",
+        "b": "Incorrecta. PsFile lista y cierra archivos abiertos, pero no termina procesos.",
+        "c": "Incorrecta. kill -9 es de Linux y macOS; Windows no trae un comando kill.",
+        "d": "Incorrecta. El administrador de tareas del perito gestiona sus propios procesos, no los de otro equipo."
+      }
+    },
+    "forense-t07-33": {
+      "section": "win-registro",
+      "reasoning": "La lista de la Actividad 2 del apartado indica que un archivo copiado se demuestra con el mismo hash, no con el mismo nombre.",
+      "options": {
+        "a": "Incorrecta. Las fechas pueden cambiar al copiar y no prueban que el contenido sea el mismo.",
+        "b": "Incorrecta. Que el USB se conectara es un indicio útil, pero no demuestra que ese archivo pasara al USB.",
+        "c": "Incorrecta. El nombre de la carpeta es tan poco concluyente como el del archivo.",
+        "d": "Correcta. Solo un hash idéntico demuestra que ambos archivos son exactamente el mismo."
+      }
+    },
+    "forense-t07-34": {
+      "section": "linux-logs-cron",
+      "reasoning": "El apartado analiza esa línea de crontab: nombre raro, carpeta temporal y salida a /dev/null apuntan a malware.",
+      "options": {
+        "a": "Incorrecta. Programar tareas cada hora es algo habitual y permitido en cron.",
+        "b": "Correcta. El nombre aleatorio, la carpeta temporal y la salida a /dev/null delatan un posible malware.",
+        "c": "Incorrecta. Perl es un lenguaje legítimo muy usado en administración de sistemas.",
+        "d": "Incorrecta. cron sigue siendo una herramienta administrativa normal; por eso el malware se esconde ahí."
+      }
+    },
+    "forense-t07-35": {
+      "section": "win-registro-artefactos",
+      "reasoning": "El apartado recoge la explicación del profesor: el aviso del antivirus sobre NirSoft es un falso positivo por la información sensible que extraen.",
+      "options": {
+        "a": "Incorrecta. Tocar la configuración del equipo investigado alteraría la evidencia; no fue lo que indicó.",
+        "b": "Incorrecta. El profesor afirmó que son herramientas limpias.",
+        "c": "Correcta. Se detectan por la información sensible que proporcionan, no porque sean dañinas.",
+        "d": "Incorrecta. Son utilidades para Windows."
+      }
+    },
+    "forense-t07-36": {
+      "section": "win-red-procesos",
+      "reasoning": "El apartado explica que los servicios arrancan con el sistema y por eso son una vía de persistencia del malware.",
+      "options": {
+        "a": "Correcta. Un servicio arranca con el sistema, así que da persistencia a un malware.",
+        "b": "Incorrecta. Los servicios no son el almacén de contraseñas de los usuarios.",
+        "c": "Incorrecta. Cualquier proceso puede abrir conexiones, no solo los servicios.",
+        "d": "Incorrecta. tasklist muestra lo que está en ejecución ahora, no lo que ya terminó."
       }
     },
     "forense-t07-c08": {

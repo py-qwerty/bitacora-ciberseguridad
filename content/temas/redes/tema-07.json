@@ -73,6 +73,10 @@
         },
         {"type":"diagram","kind":"flow","title":"Cuatro generaciones de seguridad wifi","caption":"Cada generación corrige los fallos de la anterior.","items":[{"icon":"lock-open","title":"WEP (1999)","text":"RC4 + CRC-32 con clave fija. Roto","tone":"bad"},{"icon":"tool","title":"WPA (2003-2004)","text":"Parche: TKIP + Michael","tone":"warn"},{"icon":"lock","title":"WPA2 (2004)","text":"AES-CCMP"},{"icon":"shield-lock","title":"WPA3 (2018)","text":"SAE, AES-GCM, PMF obligatorio, OWE","tone":"good"}],"links":["mismo hardware de WEP","hardware nuevo","respuesta a KRACK"]},
         {
+          "type": "p",
+          "text": "**Aviso del profesor (clase del 2 dic).** En este tema, más que en ningún otro, hay que **leer el temario**: es largo y lleno de detalles de protocolos que no caben en una sesión, pero que **son interesantes de cara al examen**. La clase dio la visión de conjunto: cada versión (WEP → WPA → WPA2 → WPA3) nació para corregir los fallos de la anterior, igual que ha pasado con los algoritmos criptográficos."
+        },
+        {
           "type": "key",
           "text": "Wi-Fi es la marca de compatibilidad de la Wi-Fi Alliance sobre el estándar IEEE 802.11. La seguridad wifi ha evolucionado en cuatro generaciones: WEP, WPA, WPA2 y WPA3; cada una corrige los fallos de la anterior."
         }
@@ -152,6 +156,17 @@
           "type": "term",
           "term": "WEP (Wired Equivalent Privacy)",
           "text": "«Privacidad equivalente a la del cable». Forma parte del estándar IEEE 802.11b y nació con la ambición de que la wifi fuera tan segura como una red cableada. No lo consiguió."
+        },
+        {
+          "type": "list",
+          "title": "Los objetivos con los que nació WEP (y por qué ya nació débil)",
+          "items": [
+            "**Razonablemente seguro**: «equivalente al cable». Pero un cable sin control de acceso apenas tiene seguridad: te enchufas y estás dentro.",
+            "**Autosincronizable**: como la radio pierde más paquetes que el cable, cada paquete debía poder descifrarse por separado, sin depender de los anteriores.",
+            "**Eficiente**: implementable en hardware y software de dispositivos con muy poca capacidad de cálculo. Hacerlo ligero suele obligar a rebajar la seguridad.",
+            "**Exportable**: tenía que cumplir las restricciones de exportación de criptografía de EE. UU. de la época, lo que obligaba a claves cortas. El profesor lo resumió diciendo que nació con una debilidad de serie.",
+            "**Opcional**: su uso no era obligatorio."
+          ]
         },
         {
           "type": "p",
@@ -333,6 +348,18 @@
           "type": "code",
           "title": "Ejemplo ilustrativo de la suite Aircrack-ng (solo en redes propias o autorizadas)",
           "text": "airodump-ng --bssid 00:11:22:33:44:55 -c 6 -w captura wlan0mon\naircrack-ng captura-01.cap"
+        },
+        {
+          "type": "p",
+          "text": "**Una sola clave para todos = todos pueden leer a todos.** En WEP la clave de acceso se usa directamente para cifrar y es **la misma para todos los clientes**: no se deriva una clave de sesión por usuario. Así que cualquiera que esté dentro de la red puede capturar el tráfico de los demás con un sniffer (como Wireshark) y descifrarlo. Matiz de capas que recalcó el profesor: si ese tráfico va además por **HTTPS**, verá el paquete HTTPS, pero **no su contenido**, porque está protegido en la capa de aplicación. Lo correcto es derivar de la clave una **clave de sesión única** por usuario y no usar la misma clave para autenticar y para cifrar."
+        },
+        {
+          "type": "list",
+          "title": "Herramientas de auditoría wifi que se mostraron en clase (complemento: solo en redes propias o autorizadas)",
+          "items": [
+            "**Suite Aircrack-ng** (viene en Kali Linux): airmon-ng pone la tarjeta wifi en **modo monitor** (escuchar todo lo que pasa por el aire); airodump-ng escanea redes y clientes y captura tráfico; aireplay-ng **inyecta** tráfico (por ejemplo, para desautenticar); aircrack-ng hace el **crackeo** de la clave. En WEP basta con fuerza bruta sobre suficiente tráfico; en WPA y WPA2 con clave compartida se tira de **diccionarios**.",
+            "**WiFi Pineapple**: un aparato con software ya integrado y una consola web que escanea puntos de acceso, captura saludos de conexión, desautentica usuarios, imita redes conocidas para montar un **AP falso** e incluso muestra un **portal de inicio de sesión falso** para robar credenciales (ingeniería social)."
+          ]
         },
         {
           "type": "p",
@@ -560,6 +587,15 @@
         },
         {"type":"code","lang":"python","title":"CRC-32 es lineal: modificar un paquete cifrado sin la clave","text":"import hashlib, zlib\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\ndef icv(m):\n    return zlib.crc32(m).to_bytes(4, \"little\")\n\n# Secuencia cifrante secreta (simulada; en WEP saldría de RC4).\n# El atacante NUNCA la ve: el ataque no la necesita.\nSECRETA = hashlib.sha256(b\"IV + clave WEP\").digest()[:24]\n\n# --- Emisor legítimo: mensaje + ICV, cifrado con XOR ---\nmsg = b\"PAGAR 0100 EUR A ANA\"\ncaptura = xor(msg + icv(msg), SECRETA)\n\n# --- Atacante: adivina el texto original, pero no sabe la clave ---\nd = xor(msg, b\"PAGAR 9100 EUR A EVA\")      # bits que va a voltear\n# Linealidad: CRC(m^d) = CRC(m) ^ CRC(d) ^ CRC(ceros)\nparche = d + xor(icv(d), icv(bytes(len(d))))\nfalso = xor(captura, parche)\n\n# --- Receptor: descifra y comprueba el ICV ---\nclaro = xor(falso, SECRETA)\nm2, icv2 = claro[:-4], claro[-4:]\nprint(\"Bytes cambiados en el cifrado:\",\n      sum(a != b for a, b in zip(captura, falso)), \"de\", len(falso))\nprint(\"Mensaje recibido:\", m2.decode())\nprint(\"¿ICV correcto?  \", icv(m2) == icv2)","output":"Bytes cambiados en el cifrado: 7 de 24\nMensaje recibido: PAGAR 9100 EUR A EVA\n¿ICV correcto?   True","note":"El atacante **no descifra nada**: voltea en el paquete cifrado los bits que convierten «0100» en «9100» y «ANA» en «EVA», y gracias a la **linealidad** del CRC calcula qué bits del ICV cifrado debe voltear también. Solo cambian **7 de 24 bytes** (3 del mensaje y los 4 del ICV) y el receptor dice **ICV correcto: True**. Por eso CRC-32 no es integridad criptográfica y WPA añadió **Michael**, que depende de una clave."},
         {
+          "type": "example",
+          "title": "Cómo se atacaba WPA, según la clase",
+          "text": "1) El atacante **modifica a propósito** varios mensajes de la víctima en muy poco tiempo. 2) Falla la comprobación de Michael y salta la contramedida: el cliente queda **desasociado** (ya es una denegación de servicio). 3) El cliente vuelve a conectarse y repite el saludo de conexión, que el atacante **captura** con un sniffer. 4) Repitiendo esto consigue muchos saludos y, ya sin conexión con la red, lanza un ataque de **fuerza bruta o diccionario** para sacar la clave. Es la técnica clásica contra WPA."
+        },
+        {
+          "type": "p",
+          "text": "**Un dato que no cuadra entre fuentes.** El temario describe la contramedida como **dos fallos del MIC en un segundo**; en clase el profesor habló de **dos fallos en menos de 60 segundos**, que es lo que fija el estándar de TKIP (y luego la desconexión dura un minuto). Para el test, si las opciones reproducen el temario, ve con el temario; lo importante es la idea: **dos fallos seguidos → desconexión y regeneración de claves → posible denegación de servicio**. El profesor comparó la robustez de Michael con la de SHA-1, que ya se considera roto."
+        },
+        {
           "type": "exam",
           "text": "Pregunta tipo: «¿por qué CRC-32 no equivale a integridad criptográfica?». Respuesta: porque se pueden **modificar los datos y ajustar la comprobación**. Trampas: «impide toda alteración», «equivale a un código autenticado con clave secreta» o «demuestra la identidad del emisor»: el CRC no usa clave, así que no prueba nada frente a un atacante."
         },
@@ -618,6 +654,17 @@
             "Claves dinámicas que cambian aproximadamente cada 10 000 paquetes y son distintas para cada usuario.",
             "Igual que WPA, admite **WPA2-Personal** (clave compartida) y **WPA2-Enterprise** (802.1X con RADIUS).",
             "**Comparte con WPA** la gestión de claves y la arquitectura de autenticación; lo que cambia es el cifrado y la integridad."
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Cómo se ataca en la práctica una red WPA2 (clase): casi siempre por errores de uso",
+          "items": [
+            "**AP falso**: en WPA2-Enterprise, si el cliente **no comprueba el certificado** del servidor RADIUS, no autentica al AP y puede conectarse a uno falso. El soporte existe; el error es no usarlo.",
+            "**WPS activado**: el botón o PIN corto del router permite entrar sin la contraseña. Recomendación: **desactivarlo** (es cómodo, pero rebaja mucho la seguridad; eso sí, con el botón hace falta acceso físico al router).",
+            "**Desautenticación**: las tramas de gestión **no van cifradas** en WPA2, así que se puede echar a un cliente (denegación de servicio).",
+            "**Diccionario offline**: se captura el saludo de conexión (4-way handshake) y se prueban contraseñas en casa. Es más difícil que en WPA y depende de lo débil que sea la contraseña, pero es posible.",
+            "**KRACK** (2017): fallo del propio protocolo en la generación de claves; complejo de ejecutar, pero precipitó la llegada de WPA3."
           ]
         },
         {
@@ -764,6 +811,10 @@
           "text": "La cafetería activa OWE en su red abierta. Ventaja: el cliente de la mesa de al lado ya no puede espiar lo que haces, porque cada enlace tiene su propia clave. Límite: OWE **no autentica al AP**. Si alguien monta en la terraza un AP falso con el mismo nombre, tu móvil hará un OWE perfectamente cifrado... con el atacante. Sigues expuesto a un **MITM con rogue AP**."
         },
         {
+          "type": "p",
+          "text": "**Resumen de la clase sobre WPA3.** SAE (basado en Dragonfly y Diffie-Hellman) permite que cliente y AP se autentiquen y acuerden una **PMK de alta entropía** sin enviar la contraseña, con **secreto hacia adelante**: aunque la contraseña se descubra dentro de años, las capturas antiguas no se podrán descifrar, lo que frena los ataques de diccionario offline. **PMF** protege las tramas de gestión para que no se puedan falsificar. **OWE** cifra el tráfico de cada usuario en redes abiertas, pero **no autentica al AP**. Y Easy Connect sustituye a WPS (por ejemplo, con códigos QR): el profesor lo calificó de mejora modesta."
+        },
+        {
           "type": "exam",
           "text": "Puntos calientes: PMF **dificulta los ataques de desautenticación** (el test a veces dice «desautorización»). No es cierto que PMF «autentique entre iguales» (eso es SAE) ni que WPA3 «cifre siempre todas las tramas» (las multicast de gestión solo llevan integridad). WPA3 **sí cambia** el cifrado (GCM). Easy Connect facilita la conexión de **IoT**; WPA3 no sigue usando WPS ni elimina la conexión simplificada, y PMF no tiene nada que ver con NFC. Sobre OWE, la afirmación que hay que evitar es que «prueba la autenticidad del AP»."
         },
@@ -824,11 +875,45 @@
         },
         {
           "type": "exam",
+          "text": "La «chuleta» final del profesor coincide con el temario: **WEP** = RC4, IV de 24 bits, CRC-32, obsoleto. **WPA** = RC4 con TKIP, IV de 48 bits, Michael, transitorio y obsoleto. **WPA2** = AES-CCMP (bloque de 128 bits), estándar hasta la llegada de WPA3. **WPA3** = AES-GCM con claves de 128 o 192 bits, más SAE, PMF y OWE. Orden de preferencia: **WPA3-Enterprise > WPA3-Personal > WPA2**, y evitar **WPA y sobre todo WEP**. En las preguntas sobre WPA-Personal recuerda su fallo de fondo: la clave es **compartida por todos**, como en WEP."
+        },
+        {
+          "type": "exam",
           "text": "Ante «aparece una vulnerabilidad en un protocolo moderno», la respuesta correcta es **mantener la vigilancia y aplicar correcciones**. Las trampas venden falsa tranquilidad: «basta con la elección inicial», «el cifrado compensa cualquier fallo de implementación» o «basta con cambiar la contraseña»."
         },
         {
           "type": "key",
           "text": "Elige WPA3 (mejor Enterprise), después WPA2; evita WPA y sobre todo WEP. Y recuerda que la seguridad wifi es un proceso: KRACK, Dragonblood y FragAttacks demuestran que hay que parchear y vigilar siempre."
+        }
+      ]
+    },
+    {
+      "id": "practica-act3",
+      "title": "Del tema a la práctica: la ACT3 (wifi, IPsec y SSL/TLS)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Esta parte **no cae en el test**. Resume lo que se explicó en la clase del 2 de diciembre sobre la actividad 3, que analiza capturas de tráfico de tres temas: este (wifi) y los protocolos de seguridad del tema 8 (IPsec y SSL/TLS). Léete siempre el enunciado completo del campus."
+        },
+        {
+          "type": "list",
+          "title": "Cómo es la actividad",
+          "items": [
+            "Es **en grupo** (grupos de tres, **preasignados**; no se cambian salvo causa de fuerza mayor). Si algún miembro no participa, se indica y solo puntúan quienes la hicieron; si te toca sola o solo, la haces igualmente.",
+            "Se descarga un **material** con tres capturas de Wireshark (wifi, IPsec y SSL/TLS) y se responde a preguntas sobre ellas.",
+            "Se entrega **solo un Excel** (va incrustado en el propio Word del enunciado), con el nombre que indica el enunciado; **todos los miembros** del grupo deben subirlo. Solo se evalúa el Excel.",
+            "Pestañas: 1) componentes del grupo y si participaron; 2) preguntas de **wifi** (nombre de la red, BSSID, canal, clientes conectados, tipo de seguridad, clave…); 3) preguntas de **IPsec**; 4) preguntas de **SSL/TLS**.",
+            "Según la clase, la fecha de entrega es a mediados de enero (después de Navidad); consulta la fecha exacta en el campus.",
+            "Quien ya tenga la nota máxima de evaluación continua con las actividades 1 y 2 no necesita hacerla, aunque el profesor la considera la más interesante."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Consejo de la clase: puedes empezar ya por la parte **wifi**, que es la de este tema; IPsec y SSL/TLS se explican en las sesiones siguientes. Para la parte wifi te ayudará repasar los apartados de tramas de gestión, autenticación y el saludo de cuatro pasos."
+        },
+        {
+          "type": "key",
+          "text": "ACT3: en grupo, capturas de Wireshark de wifi, IPsec y SSL/TLS, respuestas en un Excel de cuatro pestañas que entregan todos los miembros. No cae en el test."
         }
       ]
     }
@@ -1179,6 +1264,46 @@
         "b": "Incorrecta. El nombre de la red no cambia entre sesiones y no aporta variación.",
         "c": "Incorrecta. Con solo la clave maestra, todas las sesiones obtendrían la misma clave.",
         "d": "Incorrecta. Copiar la contraseña haría que todas las sesiones usaran la misma clave, como en WEP."
+      }
+    },
+    "redes-t07-31": {
+      "section": "wpa-michael",
+      "reasoning": "Es el vector clásico contra WPA que describió el profesor: desautenticar, capturar saludos y crackear offline.",
+      "options": {
+        "a": "Correcta. La desconexión provoca nuevos saludos de conexión que se capturan y se atacan offline.",
+        "b": "Incorrecta. La contramedida no deja el tráfico en claro: desconecta y regenera claves.",
+        "c": "Incorrecta. WPS no interviene en la contramedida de Michael.",
+        "d": "Incorrecta. La clave del AP no se borra; se regeneran las claves de sesión."
+      }
+    },
+    "redes-t07-32": {
+      "section": "wpa2",
+      "reasoning": "El profesor subrayó que muchos ataques a WPA2 son errores de usuario o de administración, no del protocolo.",
+      "options": {
+        "a": "Incorrecta. AES-CCMP es justo lo correcto en WPA2; TKIP es lo antiguo.",
+        "b": "Correcta. Sin comprobar el certificado no hay autenticación de la red, y un AP falso pasa por legítimo.",
+        "c": "Incorrecta. Proteger las tramas de gestión mejora la seguridad, no la empeora.",
+        "d": "Incorrecta. Una contraseña larga es una buena práctica; además, Enterprise no usa clave compartida."
+      }
+    },
+    "redes-t07-33": {
+      "section": "wep-debilidades",
+      "reasoning": "El profesor explicó que lo correcto sería derivar una clave de sesión única por usuario, cosa que WEP no hace.",
+      "options": {
+        "a": "Incorrecta. WEP no deriva claves de sesión por cliente; eso llega con WPA.",
+        "b": "Incorrecta. La cabecera de WEP no va protegida, y además el contenido se puede descifrar.",
+        "c": "Incorrecta. WEP no usa criptografía asimétrica: no hay clave privada del AP.",
+        "d": "Correcta. Con la clave común, cualquiera de dentro descifra el tráfico de los demás."
+      }
+    },
+    "redes-t07-34": {
+      "section": "wpa2",
+      "reasoning": "Recomendación explícita del profesor: tener WPS siempre desactivado.",
+      "options": {
+        "a": "Correcta. Con el botón o el PIN corto se entra sin conocer la contraseña.",
+        "b": "Incorrecta. WPS no refuerza ningún cifrado: es un atajo de conexión.",
+        "c": "Incorrecta. WPS es anterior a WPA3, que lo sustituye por Easy Connect.",
+        "d": "Incorrecta. Un PIN corto sigue siendo fácil de adivinar por fuerza bruta."
       }
     },
     "redes-t07-c07": {

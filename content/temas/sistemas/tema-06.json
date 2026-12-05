@@ -129,10 +129,13 @@
           "text": "Lo que envía el atacante:          %2E%2E%2Fetc%2Fpasswd\nLo que ve un filtro ingenuo:       no contiene «../» → la deja pasar\nTras canonicalizar (decodificar):  ../etc/passwd     → contiene «../» → se bloquea"
         },
         {"type":"code","lang":"python","title":"Lista negra frente a lista blanca","text":"import re\nfrom urllib.parse import unquote\n\ndef lista_negra(apodo):   # MAL: bloquea solo lo que ya conoce\n    return \"<script>\" not in apodo\n\ndef lista_blanca(apodo):  # BIEN: canonicaliza y admite solo lo válido\n    apodo = unquote(apodo)  # deshace la codificación URL (%3C -> <)\n    return re.fullmatch(r\"[A-Za-z0-9_]{3,16}\", apodo) is not None\n\nentradas = [\n    \"pablo_92\",\n    \"<script>alert(1)</script>\",\n    \"<ScRiPt>alert(1)</ScRiPt>\",\n    \"%3Cscript%3Ealert(1)%3C/script%3E\",\n    \"<img src=x onerror=alert(1)>\",\n]\nprint(f\"{'entrada (True = la deja pasar)':34} negra  blanca\")\nfor e in entradas:\n    print(f\"{e[:33]:34} {lista_negra(e)!s:6} {lista_blanca(e)}\")","output":"entrada (True = la deja pasar)     negra  blanca\npablo_92                           True   True\n<script>alert(1)</script>          False  False\n<ScRiPt>alert(1)</ScRiPt>          True   False\n%3Cscript%3Ealert(1)%3C/script%3E  True   False\n<img src=x onerror=alert(1)>       True   False","note":"La lista negra solo para la variante que conoce (`<script>` en minúsculas): deja pasar las mayúsculas, la versión con **codificación URL** y un ataque distinto con `<img onerror>`. La lista blanca primero **canonicaliza** (decodifica `%3C` a `<`), luego exige el formato exacto (3 a 16 letras, dígitos o _) y **rechaza** todo lo demás sin intentar arreglarlo: solo pasa `pablo_92`. Por eso el tema dice que la lista negra «siempre se queda corta»."},
+        {"type":"p","text":"Matices de la clase. Son fuentes no confiables **todas** menos el propio código: parámetros de línea de comandos, ficheros de configuración, variables de entorno, sockets de red, el registro, propiedades del sistema, ficheros temporales… e incluso **la propia base de datos** de la aplicación. La validación que se haga en el navegador se da por buena, pero es un extra: la que cuenta es la del servidor, igual que la autenticación y la autorización. Y la lista blanca gana porque es mucho más fácil enumerar lo admisible que lo prohibido, que puede ser infinito."},
+        {"type":"p","text":"También influye el **lenguaje**. C y C++ se consideran inseguros porque no comprueban el tamaño de las variables: un dato más largo que su espacio desborda la memoria (desbordamiento de búfer, buffer overflow), lo que puede permitir ejecutar código a distancia, incluso con permisos de administrador; para el profesor, de las vulnerabilidades más peligrosas. Java y C# se consideran seguros en este sentido porque controlan las longitudes y los rangos de cadenas y números, y CCured es un dialecto seguro de C."},
         {
           "type": "exam",
           "text": "Dos trampas clásicas: 1) opciones que proponen validar «solo en JavaScript» o «solo en el navegador»: siempre incorrectas, porque el cliente se puede eludir. 2) Confundir canonicalizar con cifrar: canonicalizar no oculta nada, al contrario, **reduce formas equivalentes a una sola** para que nada se esconda."
         },
+        {"type":"exam","text":"De la encuesta de clase: «¿C y C++ son lenguajes seguros?» → **falso**. «¿Cuál se considera seguro: Java, C#, CCured?» → **todos**. «¿Por qué Java es más seguro?» → porque comprueba la longitud de las variables; el profesor marcó «en tiempo de compilación». En rigor, Java comprueba los tipos al compilar y los límites de los arrays al ejecutar, así que si una opción enfrenta las dos, quédate con la del profesor y entiende el fondo: Java no deja escribir fuera del espacio de una variable."},
         {
           "type": "key",
           "text": "Valida en el servidor, con lista de permitidos, después de canonicalizar, y rechaza todo lo que no encaje."
@@ -181,6 +184,9 @@
             "Tener una política y un proceso de **gestión de claves**."
           ]
         },
+        {"type":"p","text":"¿Validar la entrada o codificar la salida? Las dos cortan el mismo problema en puntos distintos. Se puede **validar** el parámetro justo cuando se lee y se asigna a una variable, o se puede **codificar** esa variable justo cuando se va a escribir en la respuesta. La codificación de salida es la defensa natural del XSS, tanto reflejado como persistente, porque el problema aparece precisamente al escribir el dato en la página que llegará al navegador. La librería OWASP Java Encoder tiene un método por contexto: forHtml para el cuerpo HTML, forHtmlAttribute para el valor de un atributo y forJavaScript para un dato dentro de un script."},
+        {"type":"term","term":"KMS y HSM (Key Management Service y Hardware Security Module)","text":"Un KMS es un servicio de gestión de claves, como AWS KMS o Azure Key Vault (tema 9), que ofrece una API criptográfica: guarda secretos (certificados, tokens, cadenas de conexión), firma, verifica y cifra. Su clave maestra vive en un **HSM**, un módulo de hardware del que no se puede extraer. Ojo: Key Vault no autentica a nadie; quien autentica las peticiones que le llegan es Microsoft Entra ID."},
+        {"type":"example","title":"Cifrar una tabla con ayuda del HSM (cifrado de sobre)","text":"La aplicación genera una clave para cifrar una tabla y le pide a la API del almacén de claves que su HSM **cifre esa clave** con la clave maestra. Cifra la tabla con la clave en claro, **destruye** la clave en claro y guarda juntas la tabla cifrada y la clave cifrada. Para leerla, pide al almacén que descifre la clave con la clave maestra y con ella descifra la tabla. La clave maestra nunca sale del HSM. Los módulos criptográficos deben cumplir la norma **FIPS 140-2** (o su sucesora, la 140-3), específica para hardware criptográfico."},
         {
           "type": "exam",
           "text": "No confundas codificar con cifrar. Codificar la salida no esconde el dato a nadie (el servidor lo sigue leyendo); solo hace que se muestre como texto en vez de ejecutarse. Si una opción dice «cifrar el dato para que el servidor no lo lea», es falsa."
@@ -252,14 +258,34 @@
             "Archivos de la aplicación en solo lectura y análisis antivirus de lo que suben los usuarios."
           ]
         },
+        {"type":"p","text":"Un alumno planteó la duda lógica: las guías de desarrollo piden mensajes de error representativos, ¿no choca con dar poca información? La respuesta del profesor separa **dos públicos**. Lo que ve el **usuario** en pantalla: mensajes genéricos, sin rutas, IP, dominios, extensiones (.java, .net) ni trazas. Lo que queda en el **registro** para administradores e investigadores: todo lo necesario para analizar fallos funcionales y de seguridad. Eso sí, filtrando lo superfluo (por ejemplo, millones de lecturas normales) para que los árboles dejen ver el bosque. Mejor gestionar los errores en la propia aplicación que depender de la configuración del servidor, y cambiar en IIS las páginas de error por defecto, que devuelven la traza completa. Al producirse un error hay que liberar **y borrar** la memoria usada, para que otro proceso no lea lo que quedó."},
+        {"type":"term","term":"Auditor de seguridad","text":"Rol específico, distinto de los administradores, que es el **único** con acceso a los registros de auditoría y que vigila lo que hacen todos los demás usuarios, administradores incluidos. Se apoya en la **necesidad de conocer**: el administrador de seguridad crea y borra usuarios y objetos, pero no necesita leer datos sensibles. Si hay un incidente con juez de por medio, esa separación protege también a los administradores, que pueden demostrar que no tenían acceso."},
         {
           "type": "exam",
           "text": "En «qué debe evitarse en un error enviado al usuario», lo correcto son los **detalles de depuración y secretos internos**; un mensaje genérico, un código de error controlado o un identificador de soporte no sensible son precisamente buenas prácticas. En «qué no se guarda en los logs», la respuesta son **contraseñas e identificadores de sesión**; la fecha de un fallo o el resultado de una comprobación de autorización sí deben registrarse."
         },
+        {"type":"exam","text":"«¿Quién debería auditar los eventos de los registros?» → el **auditor de seguridad**, no el administrador de seguridad ni el de la aplicación. Y para la integridad de los registros: firmar cada entrada con una función hash criptográfica, para detectar si alguien la altera."},
         {
           "type": "key",
           "text": "Al usuario, mensajes genéricos; al log, lo útil para investigar pero nunca secretos; y los archivos, validados por su contenido y guardados lejos de donde el servidor los ejecutaría."
         }
+      ]
+    },
+    {
+      "id": "source-sink",
+      "title": "SOURCE, SINK y variable contaminada: cómo se lee un fragmento vulnerable",
+      "blocks": [
+        {"type":"p","text":"Antes de ver cada vulnerabilidad en código, el profesor fijó dos etiquetas que usan las herramientas de análisis estático y que **piden en el examen**: SOURCE y SINK. Con ellas se describe el viaje del dato malicioso dentro del programa."},
+        {"type":"analogy","text":"Piensa en una tubería. El **grifo** por el que entra agua sucia es la SOURCE; el **vaso** del que alguien bebe es el SINK. Entre medias, el agua (la variable) pasa por varios tubos sin hacer daño todavía. Para que nadie enferme, o pones un filtro justo después del grifo (validar la entrada) o depuras el agua justo antes de llenar el vaso (codificar la salida)."},
+        {"type":"term","term":"SOURCE (fuente)","text":"La línea de código por la que **entra** el dato no fiable y que debería validarse: normalmente la que copia en una variable un parámetro de la petición, por ejemplo con request.getParameter. Si no se valida, ahí nace la vulnerabilidad."},
+        {"type":"term","term":"SINK (sumidero)","text":"La línea que **ejecuta** la instrucción peligrosa usando la variable que lleva el dato sin validar y que, por tanto, **materializa** la vulnerabilidad: la que lanza la consulta SQL, escribe el HTML de la respuesta, abre el fichero, ejecuta el comando o se conecta a la URL."},
+        {"type":"term","term":"Variable contaminada (tainted variable)","text":"La variable que ha recibido un dato de una SOURCE sin validar. Puede copiarse y concatenarse muchas veces sin causar daño; el problema llega cuando alcanza un SINK."},
+        {"type":"code","title":"Un fragmento anotado (inventado para el ejemplo)","text":"1  String id = request.getParameter(\"id\");                 // SOURCE: entra el dato\n2  String sql = \"SELECT * FROM pedidos WHERE id = '\" + id + \"'\";  // se propaga\n3  Statement st = conn.createStatement();\n4  ResultSet rs = st.executeQuery(sql);                      // SINK: se materializa la SQLi\n\n// Solución con los huecos ya completados:\n2  PreparedStatement ps = conn.prepareStatement(\"SELECT * FROM pedidos WHERE id = ?\");\n3  ps.setString(1, id);\n4  ResultSet rs = ps.executeQuery();                         // ya no hay vulnerabilidad"},
+        {"type":"diagram","kind":"flow","title":"El viaje del dato malicioso","caption":"Valida justo después de la SOURCE o codifica justo antes del SINK.","items":[{"icon":"transfer-in","title":"SOURCE","text":"Entra el dato del usuario","tone":"warn"},{"icon":"code","title":"Variable contaminada","text":"Se copia y se concatena"},{"icon":"bomb","title":"SINK","text":"Se ejecuta: vulnerabilidad","tone":"bad"}],"links":["sin validar","sin codificar"]},
+        {"type":"table","title":"SOURCE, SINK y arreglo de cada vulnerabilidad del tema","head":["Vulnerabilidad","SINK típico","Qué se completa para arreglarla"],"rows":[["Inyección SQL (CWE-89)","Ejecutar la consulta concatenada con Statement","PreparedStatement con ? y setString"],["XSS reflejado (CWE-79)","Escribir la variable en el HTML de la respuesta","Codificar la salida: Encode.forHtml(variable)"],["Path traversal (CWE-22)","Abrir o leer el fichero con el nombre recibido","Lista blanca de nombres o ruta canónica que empiece por la carpeta base"],["Inyección de comandos (CWE-78)","Ejecutar el comando con la entrada concatenada","Expresión regular de lista blanca o ProcessBuilder con argumentos separados"],["SSRF (CWE-918)","Conectarse a la URL construida con la entrada","Lista blanca de hosts permitidos"],["Response splitting (CWE-113)","Meter la variable en una cabecera de la respuesta","Codificar la variable (quita CR y LF) o lista blanca"]]},
+        {"type":"steps","title":"Cómo contestar la pregunta del fragmento de código","items":["**Nombra la vulnerabilidad** y su CWE.","**Explícala** en cinco o seis líneas: qué envía el atacante (un payload de ejemplo), qué hace el código con eso y qué consigue.","**Señala las líneas** SOURCE y SINK por su número.","**Completa los puntos suspensivos** con la defensa (clase segura, codificador, lista blanca, variable de entorno, comprobación del rol…).","**Explica por qué** tu código corrige el fallo. El profesor fue taxativo: hay que hacer las dos cosas, escribir el código y explicarlo."]},
+        {"type":"exam","text":"Pregunta 1 del examen escrito (3 puntos): **siempre** hay un fragmento de código Java vulnerable, de unas 10 a 15 líneas, sacado de los ejemplos del tema 6 (el PDF o las diapositivas). Piden qué vulnerabilidad contiene y en qué consiste, la línea **SOURCE** y la línea **SINK**, y completar el código donde haya puntos suspensivos (de uno a tres huecos, sobre todo comprobaciones de las variables de entrada). Pueden faltar los import y no pasa nada. Ojo con dos casos que no son de validación de entrada: en las credenciales escritas en el código (CWE-798) se completa leyendo el secreto de una variable de entorno, y en la falta de autorización (CWE-862), comprobando el rol."},
+        {"type":"key","text":"SOURCE = donde entra el dato sin validar; SINK = donde se ejecuta y hace daño. Entre ambos viaja la variable contaminada; se corta validando tras la SOURCE o codificando antes del SINK."}
       ]
     },
     {
@@ -370,10 +396,12 @@
           "title": "Cabecera CSP: solo scripts del propio sitio",
           "text": "Content-Security-Policy: script-src 'self'"
         },
+        {"type":"p","text":"Cómo distinguir los tipos al leer código, según el ejercicio de clase: si el dato va de la petición a la respuesta sin pasar por la base de datos, es **reflejado**; si se guarda en una tabla y luego otros usuarios lo leen, es **persistente** (y permitir guardar JavaScript en una tabla ya es la vulnerabilidad); si el script toca propiedades del **DOM** (Document Object Model, la estructura de la página en el navegador), como las cookies, se llama **basado en DOM**, y muchos reflejados lo son también. El XSS de tipo DOM es más típico de las aplicaciones AJAX, o SPA, porque descargan una sola página y todo se maneja en el navegador con JavaScript."},
         {
           "type": "exam",
           "text": "El impacto principal del XSS es la **ejecución de scripts maliciosos en el navegador de la víctima**, no el acceso directo a la base de datos (eso es SQLi) ni nada con certificados SSL. Ante «un mensaje de error refleja texto del usuario», el control es la **codificación de salida adecuada al contexto**; parametrizar consultas, cifrar el transporte (HTTPS) o comprobar que el usuario está autenticado no impiden que el navegador interprete las etiquetas."
         },
+        {"type":"exam","text":"En el examen de ejemplo del profesor, la primera pregunta de test mostraba una etiqueta de imagen con un origen inexistente y un manejador onerror que lee document.cookie: es **XSS** (el profesor lo etiquetó de tipo DOM, porque accede a una propiedad del documento). Otra preguntaba dónde es más típico el XSS DOM: en las **aplicaciones AJAX**."},
         {
           "type": "key",
           "text": "XSS = el navegador de la víctima ejecuta el script del atacante; se corrige codificando la salida según el contexto (OWASP Java Encoder) y se refuerza con validación y CSP."
@@ -444,10 +472,13 @@
             "La cabecera **Content Security Policy**."
           ]
         },
+        {"type":"p","text":"El enfoque del profesor para el test: en **XSS** la víctima es el **cliente** (su navegador ejecuta el script); en **CSRF** la víctima es la **aplicación**, que ejecuta una acción aprovechando la sesión activa del usuario. En el código de clase, el servlet generaba el token con un generador aleatorio seguro, lo guardaba como atributo de la sesión, la página JSP lo incluía en el formulario y, al recibir el POST, se comparaba el token de la petición con el de la sesión: solo si coincidían se ejecutaba la acción (borrar la cuenta). El token se crea al pedir el formulario y vale para una sola petición. En las versiones recientes de Spring la protección CSRF ya viene activada por defecto, y con JWT no hace falta porque no hay sesión en el servidor."},
+        {"type":"list","title":"Resumen de defensas contra CSRF (de más a menos importante, según la clase)","items":["**Token anti-CSRF**: la mejor defensa, del lado del servidor.","**Content-Security-Policy** configurada expresamente con los dominios permitidos.","Atributo **SameSite** de la cookie de sesión.","Configuración segura de las cookies en el navegador: defensa adicional del lado del cliente."]},
         {
           "type": "exam",
           "text": "Lo que **necesita** un CSRF es que la víctima esté **autenticada en una sesión válida** (si no hay cookie que reutilizar, no hay ataque). Opciones como «cookies deshabilitadas», «base de datos sin cifrar» o «firewall inactivo» no tienen nada que ver. Como defensa, la trampa es «usar solo POST» (el formulario de Bob también hace POST), «comprobar que hay cookie» (es justo lo que falla) o «un campo oculto de valor fijo» (Bob lo copiaría). Lo correcto es un **token impredecible asociado a la sesión**."
         },
+        {"type":"exam","text":"Al repasar un ejemplo de código vulnerable a CSRF que actualizaba los datos de un usuario a partir de un id recibido, el profesor avisó de que, además, tenía un fallo de autorización (IDOR o BOLA): había que comprobar que ese id pertenecía al usuario. En las preguntas de código, mira siempre si hay **más de un fallo**."},
         {
           "type": "key",
           "text": "CSRF aprovecha la sesión abierta de la víctima; se corta exigiendo un token aleatorio de sesión que el atacante no puede leer, reforzado con cookies SameSite."
@@ -523,10 +554,14 @@
           "title": "Con shell y sin shell",
           "text": "// Vulnerable: el shell (sh) interpreta el ; y ejecuta dos órdenes\nRuntime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"ping -c 4 \" + host});\n\n// Seguro: sin shell, cada argumento por separado\nnew ProcessBuilder(\"ping\", \"-c\", \"4\", host).start();"
         },
+        {"type":"p","text":"Las dos defensas de path traversal que se vieron en clase. **Lista blanca**: un conjunto con los nombres de fichero permitidos; si el nombre pedido no está, se corta (return). **Ruta canónica**: se une la carpeta base con el nombre recibido y se pide la ruta canónica (getCanonicalPath en Java), que resuelve los ../, los ./ e incluso los enlaces simbólicos y da la ruta real final; si esa ruta **no empieza** por la carpeta base (también canonizada), se rechaza. Antes de todo esto, una medida defensiva de base: que el usuario del sistema operativo con el que la aplicación lee ficheros tenga los mínimos permisos."},
+        {"type":"code","title":"Defensa con la ruta canónica (esquema)","text":"File base = new File(CARPETA_BASE);\nFile pedido = new File(base, nombreFichero);           // nombreFichero viene del usuario\nString ruta = pedido.getCanonicalPath();               // resuelve ../, ./ y enlaces\nif (!ruta.startsWith(base.getCanonicalPath() + File.separator)) {\n    response.sendError(403);                           // se sale de la carpeta: fuera\n    return;\n}"},
+        {"type":"p","text":"En la inyección de comandos, los metacaracteres para encadenar órdenes son el punto y coma, el ampersand y la barra vertical. La primera solución de clase fue una **expresión regular de lista blanca** que solo admite caracteres alfanuméricos (y los imprescindibles para un host); si el parámetro es nulo o no encaja, se responde **400 Bad Request** y se sale. La segunda, **ProcessBuilder**: cada argumento va en una posición aparte del array, de modo que «127.0.0.1; cat /etc/passwd» se trata como un único argumento raro y el ping simplemente falla. Lo ideal, de todas formas, es que una aplicación web no ejecute comandos del sistema."},
         {
           "type": "exam",
           "text": "CWE-22: riesgo principal = **acceso no autorizado a archivos del sistema** (no inyección en el navegador, que es XSS). Su defensa es normalizar la ruta y comprobar que queda dentro de la base; validar solo la extensión o la longitud, o confiar en que la ruta no empiece por «/», no sirve. CWE-78: lo que hace vulnerable es **ejecutar comandos del sistema con entradas no validadas**. Separar argumentos sin shell evita que los metacaracteres se conviertan en órdenes extra, pero **no** elimina la necesidad de validar, no impide cualquier abuso del programa y no rebaja permisos por sí solo."
         },
+        {"type":"exam","text":"Tranquilidad del profesor: en el examen, los ejemplos de path traversal serán más cortos que los de clase y bastará con **una** de las dos defensas (lista blanca **o** ruta canónica), no con las dos."},
         {
           "type": "key",
           "text": "Rutas: lista blanca + normalizar + comprobar que sigues dentro de la carpeta. Comandos: evita el shell, pasa los argumentos en array y valida con lista blanca."
@@ -609,10 +644,12 @@
             "**Renombrar** el archivo con un UUID (identificador único aleatorio) o una marca de tiempo para evitar nombres trucados."
           ]
         },
+        {"type":"p","text":"Cómo se vio en clase. Para la falta de autorización: si no hay sesión, se responde 401 (que en realidad significa «no autenticado») y se sale; si la hay, se lee el **rol** guardado como atributo de la sesión y solo si es administrador se ejecuta la acción sensible (en el ejemplo, reiniciar el sistema). Es autorización a nivel de petición; la otra forma es a nivel de método, con anotaciones. Para las subidas: guardar los ficheros **fuera de la raíz del servidor web**; lista blanca de extensiones, sabiendo que el atacante puede renombrar shell.jsp como shell.pdf; comprobar los **magic bytes**, los primeros bytes del fichero, que delatan su tipo real; y guardar con un nombre aleatorio generado con UUID. La cabecera Content-Type no sirve de mucho: se cambia al vuelo con un proxy."},
         {
           "type": "exam",
           "text": "CWE-862 = **acceso a funciones sin verificar permisos**; la defensa es **verificar rol o permiso en el servidor** (no ocultar la opción en la interfaz, no cambiar la URL, no «basta con que haya sesión»). Denegar por defecto = permitir **solo** cuando la comprobación tiene éxito, no «permitir salvo regla de rechazo». CWE-434 = **ejecución de archivos maliciosos subidos**. La extensión no basta porque **el contenido real puede no coincidir con el nombre**. Guardar fuera de la raíz pública **reduce** que el servidor lo ejecute o sirva, pero no sustituye la validación ni garantiza por sí solo que el archivo sea inocuo."
         },
+        {"type":"exam","text":"«¿Cuál es la mejor comprobación de un archivo subido?» → los **magic bytes** (el contenido real). La extensión y el Content-Type los controla el atacante."},
         {
           "type": "key",
           "text": "Estar dentro no significa poder hacerlo todo: autoriza cada acción en el servidor y deniega por defecto. Y trata cada archivo subido como un posible programa: lista blanca, contenido real y fuera de la raíz web."
@@ -688,10 +725,13 @@
           "text": "Solución SSRF: **lista blanca estricta** de URL, **protocolos** y **hosts** permitidos y, a la vez, **bloquear direcciones internas** (localhost, IP privadas)."
         },
         {"type":"diagram","kind":"hub","title":"SSRF: el servidor llega donde tú no podrías","frame":{"icon":"building","title":"Red interna del servidor","text":"Invisible desde fuera"},"hub":{"icon":"server-2","title":"Servidor de la aplicación","text":"Hace la petición a la URL recibida"},"direction":"out","arrow":"URL que envía el atacante","members":[{"icon":"settings","title":"Panel de administración","text":"http://127.0.0.1/admin","tone":"bad"},{"icon":"cloud","title":"Metadatos de la nube","text":"169.254.169.254, a veces credenciales","tone":"bad"},{"icon":"network","title":"Intranet y servicios internos","text":"Recursos que desde fuera no se ven","tone":"bad"}],"caption":"Defensa: lista blanca estricta de URL, protocolos y hosts permitidos."},
+        {"type":"p","text":"Un recordatorio que el profesor pidió no olvidar: además de configurar bien el parser, el servidor puede **validar el XML contra su esquema**. La DTD define la estructura jerárquica de elementos y su tipo; el esquema XSD (XML Schema Definition), más moderno, añade la **cardinalidad** o los rangos de cada elemento y permite asociarle una **expresión regular**. Si el servidor comprueba cada XML que llega contra un esquema estricto (por ejemplo, un elemento «mes» que solo admite de enero a diciembre), rechaza todo lo que no encaje: es una validación de entrada muy fuerte. Lo mismo se puede hacer con JSON y su esquema. En el parser, lo habitual es prohibir las DTD por completo, activar el procesamiento seguro y dejar vacío el resolvedor de entidades; como refuerzo, desactivar las entidades generales y las de parámetro."},
+        {"type":"table","title":"SSRF frente a redirección abierta (open redirect)","head":["Aspecto","SSRF","Redirección abierta"],"rows":[["Qué hace el servidor","**Se conecta** él mismo a la URL que construye con la entrada del atacante.","**No se conecta**: solo responde con una redirección."],["Qué recibe el atacante","La respuesta del servicio interno, que el servidor le traslada.","Nada del servidor: el navegador de la víctima acaba en otro sitio."],["Mecanismo","Petición del servidor hacia la red interna (servicios, bases de datos, API).","Cabecera **Location** en la respuesta, a partir de parámetros como next o forward."],["Defensa","Lista blanca de hosts.","Lista blanca de destinos de redirección."]]},
         {
           "type": "exam",
           "text": "Para CWE-611 la mitigación es **desactivar la carga de entidades externas (y las declaraciones DOCTYPE) en el analizador XML**; usar expresiones regulares, validar solo el tamaño, aceptar entidades porque el archivo termine en .xml o confiar porque el documento venga de un usuario autenticado no resuelve nada. Para CWE-918 el riesgo típico es **acceder a redes internas a través del servidor vulnerable** (no capturar teclas ni interceptar tráfico entre usuarios), y la defensa es **restringir protocolos y destinos con lista permitida**; comprobar solo que la URL empieza por http no basta."
         },
+        {"type":"exam","text":"La diferencia SSRF / redirección abierta la preguntó el profesor en clase: en SSRF hay **conexión** del servidor; en la redirección solo hay una **cabecera Location**. Y un detalle: si el parámetro que acaba en Location lleva dos saltos de línea, la misma redirección se convierte en un **HTTP response splitting**."},
         {
           "type": "key",
           "text": "XXE: el parser no debe resolver DTD ni entidades externas. SSRF: el servidor solo se conecta a destinos de una lista blanca y nunca a direcciones internas."
@@ -745,10 +785,12 @@
           "title": "Petición abusiva y comprobación previa",
           "text": "Petición del atacante:\nhttps://example.com/process?length=2000000000\n\n// Comprobar ANTES de reservar memoria\nint length = Integer.parseInt(request.getParameter(\"length\"));\nif (length < 0 || length > MAX_LENGTH) {\n    response.sendError(400);\n    return;\n}\nList<String> lista = new ArrayList<>(length);"
         },
+        {"type":"p","text":"Un matiz que salió a raíz de una pregunta: tener las contraseñas en un **fichero de propiedades** aparte no es «hardcoding», porque ese fichero se lee en tiempo de ejecución y no queda dentro del código compilado. Aun así conviene protegerlo con permisos del sistema operativo o cifrarlo (descifrándolo al usarlo), y en el fichero se puede hacer referencia a **variables de entorno** en lugar de escribir el valor. La razón de fondo es doble: el bytecode de Java se descompila con facilidad, y una contraseña incrustada obliga a recompilar para cambiarla. En la demo de OAuth, el usuario creado en memoria con su contraseña escrita en el código era, de hecho, un ejemplo de esta vulnerabilidad. Para el consumo de recursos, el ejemplo de clase definía una constante con el tamaño máximo de fichero (10 MB) y la comprobaba antes de leer; en Spring también puede fijarse en las propiedades."},
         {
           "type": "exam",
           "text": "CWE-798: la consecuencia es que **el atacante puede obtener acceso privilegiado fácilmente**. Las trampas de solución son disfrazar el secreto: codificarlo en Base64 (se decodifica en un segundo), partirlo en varias constantes o renombrar la variable. Sigue estando en el código. Lo correcto es **cargarlo desde una fuente protegida en tiempo de ejecución**. CWE-400: la causa es **aceptar tamaños sin límite**, y la defensa **rechazar lo que supere el límite antes de reservar**. Reservar primero «para ver si cabe», aplicar el límite después de construir el arreglo o añadir más memoria sin limitar son justo el error."
         },
+        {"type":"exam","text":"En el examen de ejemplo, la pregunta del fragmento de código era precisamente de **contraseña incrustada**: había que identificarla y completar el código para leer el secreto de una **variable de entorno**."},
         {
           "type": "key",
           "text": "Los secretos viven fuera del código, en el entorno. Y todo tamaño que llegue del usuario se compara con un máximo antes de gastar un solo byte."
@@ -804,6 +846,7 @@
             ["OWASP Java Encoder", "Codificadores contextuales de alto rendimiento para prevenir XSS y otras inyecciones en la salida."]
           ]
         },
+        {"type":"p","text":"En la clase se vio con el parámetro de un identificador de seguimiento que el código copiaba en una cabecera de la respuesta. El atacante envía dos veces los caracteres CR y LF codificados en la URL (%0d%0a%0d%0a) seguidos de su contenido: el navegador cree que ahí acaban las cabeceras y empieza una segunda respuesta, que puede llevar HTML o JavaScript de su elección. La solución de clase fue **codificar** el parámetro con URLEncoder.encode indicando UTF-8, que convierte los saltos de línea en texto inofensivo; también vale una lista blanca o la librería OWASP Java Encoder. La misma vulnerabilidad aparece si el dato acaba en la cabecera Location de una redirección."},
         {
           "type": "exam",
           "text": "Si aparece «manipular cabeceras HTTP» o «inyectar %0d%0a», piensa en CWE-113, no en SQLi. Su defensa es quitar CR/LF de lo que va a las cabeceras."
@@ -812,6 +855,29 @@
           "type": "key",
           "text": "Nunca dejes que un salto de línea del usuario llegue a una cabecera HTTP: elimínalo o codifícalo."
         }
+      ]
+    },
+    {
+      "id": "dependencias-cve",
+      "title": "Dependencias con CVE y la actividad 2 con Dependency-Check",
+      "blocks": [
+        {"type":"p","text":"Una aplicación web no se escribe desde cero: usa frameworks y librerías de terceros, y esas piezas tienen sus propias vulnerabilidades publicadas (CVE). Las diapositivas del tema lo incluyen como una mala práctica más: **usar dependencias vulnerables**. Si dejas sin actualizar una versión con un CVE conocido, el atacante lo tiene muy fácil. Identificarlas es una obligación del equipo de desarrollo."},
+        {"type":"list","title":"Dos formas de encontrar los CVE de tus dependencias","items":["**Manual** (tediosa): buscar cada paquete y su versión en la web de CVE de MITRE.","**Semiautomática**: una herramienta de análisis de composición (SCA, se estudia en el tema 7) como OWASP Dependency-Check, que compara tus dependencias con la base de datos de vulnerabilidades del NIST (NVD). Se llama semiautomática porque ninguna herramienta es perfecta: tiene **falsos positivos** (falsas alarmas) y **falsos negativos** (CVE que existen y no encuentra), así que el informe se revisa a mano."]},
+        {"type":"list","title":"La actividad 2, tal como se explicó (no cae en el test)","items":["Ejecutar Dependency-Check desde la línea de comandos contra la aplicación vulnerable WebGoat. La primera vez se sincroniza en local la base de datos del NVD, para lo que hace falta una clave de su API que se pide en dos pasos.","Obtener el informe HTML y ordenar por gravedad (Severity).","Elegir las 20 más graves, empezando por las críticas y siguiendo por las altas; no hace falta justificar la elección.","Hacer una tabla con: paquete de software, versión, vulnerabilidad (CVE, y estaría bien su CWE), fecha de publicación, si hay parche y la recomendación para subsanarla, que normalmente es **actualizar a una versión posterior no vulnerable**.","Entregar la tabla y el informe de la herramienta. Reparto de la nota según la clase: 40 % ejecución e informe, 40 % selección y solución, 20 % presentación."]},
+        {"type":"p","text":"Al corregirla, el profesor dio su método para descartar falsos positivos: comprobar que el paquete y la versión que señala el informe aparecen de verdad en los ficheros de dependencias del proyecto (los pom.xml de Maven); una IA también puede ayudar a confirmarlo. Y un consejo práctico: si el CVE es público y la versión es la afectada, no pierdas tiempo intentando explotarlo para ver si «de verdad» es explotable; actualiza a la versión que lo corrige."},
+        {"type":"exam","text":"Recuerda la relación: cada **CVE** es un caso concreto de una debilidad **CWE** del catálogo (por ejemplo, un CVE de inyección de comandos es una instancia de CWE-78). Revisar las dependencias es tarea del **SCA**, en la fase de desarrollo, y su solución típica es actualizar la librería a una versión corregida."},
+        {"type":"key","text":"Las librerías también traen vulnerabilidades: localízalas con SCA (Dependency-Check), verifica cada hallazgo en el pom.xml y actualiza a la versión que corrige el CVE."}
+      ]
+    },
+    {
+      "id": "iis-seguro",
+      "title": "Configuración segura del servidor IIS: la lista del profesor",
+      "blocks": [
+        {"type":"p","text":"El material complementario del tema incluye una lista de lo que hay que configurar para dejar seguro un servidor web **IIS** (Internet Information Services) de Microsoft, y en las clases de autenticación y sesiones se fue enseñando en una máquina Windows Server. Casi todo acaba en el fichero **web.config**, que existe a nivel de servidor, de sitio y de aplicación: lo que se configura arriba se hereda hacia abajo, y una aplicación puede cambiar las reglas para sí misma (algo parecido a las GPO). Se edita con los iconos de la consola de administración o con su editor de configuración."},
+        {"type":"table","title":"Qué se configura en IIS y para qué","head":["Área","Qué hacer"],"rows":[["Autenticación","Autenticación de Windows con Negotiate (Kerberos) primero y NTLM de respaldo; TLS en el sitio y certificado de cliente requerido (mTLS), con certificados de la CA del dominio."],["Grupo de aplicaciones","Que corra con una cuenta del dominio creada para ello y con límites de CPU, memoria, procesos y peticiones (0 significa «sin límite» y conviene ajustarlo contra la denegación de servicio)."],["Autorización","Reglas de autorización, filtrado de peticiones y restricciones por IP con **lista blanca** de clientes permitidos (una IP o una subred entera, por ejemplo una /24)."],["Sesión","Dónde se guarda el estado de sesión y su tiempo de inactividad."],["Cabeceras","Las cabeceras de seguridad de la respuesta (CORS, CSP, X-Frame-Options, nosniff, HSTS…)."],["Cookies","Obligar a Secure y HttpOnly en las cookies."],["Errores","Sustituir las páginas de error por defecto de los códigos 4xx y 5xx, que muestran mucha información (incluso la traza del error), por páginas genéricas."],["Métodos HTTP","Deshabilitar **TRACE** (evita XST) y los verbos que no se usen, como CONNECT."],["Registro","Activar y revisar los logs."],["Base de datos","Cifrar con TLS la conexión entre IIS y SQL Server."]]},
+        {"type":"p","text":"Dos ideas de arquitectura que el profesor subrayó. Primera: las **cadenas de conexión** a la base de datos. Con «seguridad integrada», la aplicación se conecta con la cuenta de dominio del grupo de aplicaciones, no con el usuario que se haya autenticado en el formulario; lo ideal es una cadena por cada rol de la aplicación, con un usuario de base de datos con ese mismo rol y solo sus permisos. Segunda: **cada servicio en su máquina**. En la demostración todo convivía en un servidor por comodidad, pero en un entorno real IIS, SQL Server y el servicio de certificados van separados del controlador de dominio, para que un CVE en uno no comprometa a los demás."},
+        {"type":"exam","text":"Para la pregunta de desarrollo de requisitos o de configuración segura, esta lista da contenido concreto: TLS y mTLS, métodos de autenticación, restricción por IP, cabeceras, cookies, errores genéricos, TRACE deshabilitado y mínimo privilegio en las conexiones a la base de datos. Como test, lo más probable es la relación «deshabilitar TRACE → evita XST»."},
+        {"type":"key","text":"IIS seguro = autenticación fuerte (Kerberos/NTLM y mTLS), límites en el grupo de aplicaciones, lista blanca de IP, cabeceras y cookies seguras, errores genéricos, sin TRACE, logs y servicios repartidos en máquinas distintas."}
       ]
     }
   ],
@@ -1654,6 +1720,56 @@
         "b": "Incorrecta. Encode.forHtml codifica salida, no lee variables de entorno.",
         "c": "Incorrecta. setString asigna un parámetro SQL, no lee el entorno.",
         "d": "Correcta. System.getenv obtiene el secreto del entorno de ejecución."
+      }
+    },
+    "sistemas-t06-31": {
+      "section": "source-sink",
+      "reasoning": "El profesor definió SOURCE y SINK con el ejemplo de inyección SQL y anunció que el examen pedirá identificar ambas líneas en un fragmento de código Java.",
+      "options": {
+        "a": "Incorrecta. Está al revés: la lectura del parámetro es la SOURCE y la ejecución de la consulta, el SINK.",
+        "b": "Incorrecta. Solo la línea que recibe el dato es SOURCE; la que ejecuta la consulta es el SINK.",
+        "c": "Correcta. El dato entra en la línea 3 sin validar y la consulta de la línea 9 materializa la inyección.",
+        "d": "Incorrecta. Las etiquetas valen para cualquier fallo de validación de entrada: SQLi, XSS, comandos…"
+      }
+    },
+    "sistemas-t06-32": {
+      "section": "errores-registros",
+      "reasoning": "El profesor preguntó a la clase quién debería auditar los eventos y respondió que el auditor de seguridad, separado de los administradores, que no tienen necesidad de conocer los datos sensibles.",
+      "options": {
+        "a": "Correcta. Es un rol distinto de los administradores y el único que accede a los registros de auditoría.",
+        "b": "Incorrecta. El administrador de seguridad también debe ser vigilado; no necesita leer esos registros.",
+        "c": "Incorrecta. Conocer la aplicación no da necesidad de conocer los registros de auditoría.",
+        "d": "Incorrecta. Dar los registros a todo el equipo rompe la separación de funciones y la necesidad de conocer."
+      }
+    },
+    "sistemas-t06-33": {
+      "section": "validacion-entrada",
+      "reasoning": "En la encuesta y en la clase de validación de entrada, el profesor explicó que Java o C# se consideran seguros porque comprueban longitudes y rangos, mientras que C y C++ incurren en desbordamientos, que él considera de las vulnerabilidades más peligrosas.",
+      "options": {
+        "a": "Incorrecta. Las consultas preparadas dependen de las librerías de acceso a datos, no de que el lenguaje sea C.",
+        "b": "Correcta. Al no comprobar tamaños, un dato demasiado largo desborda su espacio en memoria.",
+        "c": "Incorrecta. El bytecode fácil de descompilar es propio de Java, no de C o C++, que compilan a código máquina.",
+        "d": "Incorrecta. C y C++ no tienen recolector de basura; la memoria se gestiona a mano."
+      }
+    },
+    "sistemas-t06-34": {
+      "section": "rutas-comandos",
+      "reasoning": "El profesor presentó dos defensas de path traversal: la lista blanca de ficheros y la canonización de la ruta, comprobando que la ruta canónica empieza por la ruta base; en el examen bastará con una de ellas.",
+      "options": {
+        "a": "Incorrecta. La canonización no cifra nada: transforma la ruta en su forma real para poder compararla.",
+        "b": "Incorrecta. No toca la extensión; lo que importa es adónde apunta la ruta una vez resuelta.",
+        "c": "Incorrecta. No cambia mayúsculas ni prohíbe puntos; resuelve los saltos de carpeta para ver la ruta real.",
+        "d": "Correcta. Con la ruta real ya resuelta, se verifica que sigue dentro de la carpeta base permitida."
+      }
+    },
+    "sistemas-t06-35": {
+      "section": "xss",
+      "reasoning": "En el ejercicio de clase, el profesor pidió decidir si el código era reflejado o persistente: como no había conexión con la base de datos ni lectura de resultados, era reflejado.",
+      "options": {
+        "a": "Incorrecta. Para ser persistente el script tendría que guardarse, por ejemplo en una tabla, y aquí no se guarda.",
+        "b": "Incorrecta. El XSS reflejado no necesita base de datos: basta con devolver el parámetro sin codificar.",
+        "c": "Correcta. El script entra en la petición y el servidor lo refleja al momento en la respuesta.",
+        "d": "Incorrecta. No hay consulta SQL: el dato acaba en el HTML, que es el terreno del XSS."
       }
     }
   }
