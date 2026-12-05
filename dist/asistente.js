@@ -71,12 +71,19 @@ function bubble(m) {
   return `<div class="ai-msg is-bot${m.error ? ' is-error' : ''}">${md(m.text) || '<span class="ai-typing" aria-label="Claude está escribiendo"><i></i><i></i><i></i></span>'}</div>`;
 }
 
-function renderLog() {
+function renderLog(mode = 'bottom') {
   if (!msgs.length) {
     log.innerHTML = `<div class="ai-empty"><p><b>¿Tienes una duda?</b></p><p>Escríbela aquí o <b>subraya</b> un trozo de la página y pulsa «Preguntar a Claude».</p><p class="ai-model-note">Puedes cambiar de modelo abajo, junto al cuadro de texto: Haiku es el más rápido y barato; Opus, el más preciso.</p></div>`;
     return;
   }
+  // mode: 'bottom' (abrir el chat), 'question' (al enviar: la pregunta arriba y la respuesta debajo), 'keep' (no mover).
+  const keep = log.scrollTop;
   log.innerHTML = msgs.map(bubble).join('');
+  if (mode === 'keep') { log.scrollTop = keep; return; }
+  if (mode === 'question') {
+    const q = [...log.querySelectorAll('.ai-msg:not(.is-bot)')].pop();
+    if (q) { log.scrollTop = Math.max(0, q.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 8); return; }
+  }
   log.scrollTop = log.scrollHeight;
 }
 
@@ -184,7 +191,7 @@ async function send(text) {
   quote = null; renderQuote();
   const reply = { role: 'assistant', text: '' };
   msgs.push(reply);
-  renderLog();
+  renderLog('question');
   setBusy(true);
   let Anthropic;
   try {
@@ -196,7 +203,7 @@ async function send(text) {
     for await (const ev of busy) {
       if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
         reply.text += ev.delta.text;
-        if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; const last = log.lastElementChild; if (last) { const near = log.scrollHeight - log.scrollTop - log.clientHeight < 80; last.innerHTML = md(reply.text); if (near) log.scrollTop = log.scrollHeight; } }); }
+        if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; const last = log.lastElementChild; if (last) { const top = log.scrollTop; last.innerHTML = md(reply.text); log.scrollTop = top; } }); }
       }
       if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') reply.text ||= 'Claude no ha querido responder a esto. Prueba a reformular la pregunta.';
     }
@@ -206,7 +213,7 @@ async function send(text) {
     else if (!reply.text) reply.text = '*(Detenido)*';
     if (!hasKey()) renderSetup(true);
   } finally {
-    busy = null; setBusy(false); save(); renderLog();
+    busy = null; setBusy(false); save(); renderLog('keep');
   }
 }
 
