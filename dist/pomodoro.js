@@ -82,10 +82,13 @@ function build() {
   root = document.createElement('div');
   root.className = 'pomo';
   root.innerHTML = `
-  <button type="button" class="pomo-fab" aria-expanded="false" aria-controls="pomo-panel" aria-label="Pomodoro">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3"/></svg>
-    <span class="pomo-fab-time" hidden></span>
-  </button>
+  <div class="pomo-bar">
+    <button type="button" class="pomo-quick" data-act="toggle" hidden></button>
+    <button type="button" class="pomo-fab" aria-expanded="false" aria-controls="pomo-panel" aria-label="Pomodoro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3"/></svg>
+      <span class="pomo-fab-time" hidden></span>
+    </button>
+  </div>
   <section id="pomo-panel" class="pomo-panel" role="dialog" aria-label="Temporizador Pomodoro" hidden>
     <header class="pomo-head"><h2>Pomodoro</h2><span class="pomo-count" title="Pomodoros completados hoy"></span>
       <button type="button" class="pomo-icon" data-act="settings" aria-label="Ajustes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -121,7 +124,7 @@ function build() {
 
   $('.pomo-fab').addEventListener('click', () => toggleOpen());
   root.addEventListener('click', e => {
-    const b = e.target.closest('[data-act],[data-mode]'); if (!b) return;
+    const b = e.target.closest('button[data-act],button[data-mode]'); if (!b || !root.contains(b)) return;
     if (b.dataset.mode) return setMode(b.dataset.mode);
     ({ toggle: () => running() ? pause() : start(), reset, skip, close: () => toggleOpen(false),
       settings: () => { const f = $('.pomo-settings'); f.hidden = !f.hidden; b.setAttribute('aria-pressed', String(!f.hidden)); } })[b.dataset.act]?.();
@@ -140,7 +143,7 @@ function build() {
     if (e.target.closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key.toLowerCase() === 'p') toggleOpen();
   });
-  document.addEventListener('click', e => { if (st.open && !root.contains(e.target) && window.innerWidth < 1024) toggleOpen(false); });
+  document.addEventListener('click', e => { if (st.open && e.target.isConnected && !root.contains(e.target)) toggleOpen(false); });
   addEventListener('storage', e => { if (e.key === KEY) { const o = st.open; st = load(); st.open = o; paint(); } });
   document.addEventListener('visibilitychange', tick);
   fillForm();
@@ -171,8 +174,15 @@ function paint() {
   $('.pomo-dots').innerHTML = Array.from({ length: st.cfg.every }, (_, i) => `<i class="${i < inCycle ? 'on' : ''}${i === inCycle && st.mode === 'focus' ? ' now' : ''}"></i>`).join('');
   $('.pomo-count').textContent = `${st.done} hoy`;
   $('.pomo-stats').textContent = st.done ? `Hoy: ${st.done} ${st.done === 1 ? 'pomodoro' : 'pomodoros'} · ${st.minutes >= 60 ? `${Math.floor(st.minutes / 60)} h ${st.minutes % 60} min` : `${st.minutes} min`} de foco` : 'Aún no has completado ningún pomodoro hoy.';
-  const pill = $('.pomo-fab-time');
-  pill.hidden = !running(); pill.textContent = fmt(rem);
+  const pill = $('.pomo-fab-time'), paused = !running() && rem < total();
+  pill.hidden = !running() && !paused; pill.textContent = fmt(rem);
+  const quick = $('.pomo-quick');
+  quick.hidden = !running() && !paused;
+  quick.setAttribute('aria-label', running() ? 'Pausar el pomodoro' : 'Reanudar el pomodoro');
+  quick.title = running() ? 'Pausar' : 'Reanudar';
+  quick.innerHTML = running()
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
   const base = document.title.replace(TITLE_PREFIX, '');
   document.title = running() ? `${fmt(rem)} · ${m.short} — ${base}` : base;
 }
