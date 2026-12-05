@@ -12,7 +12,7 @@ Simulacros personales de 30 preguntas de una asignatura o mezcladas, con 45 minu
 
 ## Leer y descargar el temario
 
-Los 50 temas aparecen por asignatura y en orden numérico, con el nombre explícito «Tema 1. …» hasta «Tema 10. …». En cada tema, «Material del tema» muestra el documento en formato de documento portátil (PDF), su número de páginas y su tamaño. «Abrir tema» lo abre en otra pestaña y «Descargar PDF» permite guardarlo con el número y nombre descriptivo del tema. Durante la práctica también hay un enlace discreto para consultar el tema sin abandonar el progreso. Los PDF están en `dist/materials/`, con enlaces relativos compatibles con el subdirectorio de GitHub Pages. El banco de preguntas y sus explicaciones conserva su propia procedencia.
+Los 50 temas aparecen por asignatura y en orden numérico, con el nombre explícito «Tema 1. …» hasta «Tema 10. …». Los PDF del temario ya no se publican (se retiraron el 5 de diciembre de 2026 para aligerar el repositorio); `content/materials.json` solo aporta los títulos de los temas. El banco de preguntas y sus explicaciones conserva su propia procedencia.
 
 ## Ejecutar
 

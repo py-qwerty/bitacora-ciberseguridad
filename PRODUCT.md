@@ -8,6 +8,8 @@ Five subjects and ten topics per subject, thirty questions per topic: 1,500 ques
 
 ## Topic materials
 
+User follow-up, 5 December 2026: remove the topic PDFs and the download button from the web to reduce the repository weight. Only the topic titles remain in content/materials.json.
+
 User follow-up, 2 November 2026: include all fifty original topic PDFs in the public GitHub Pages application. Each topic has optional material metadata: a relative materials/...pdf URL, format, page count, byte size and title. The source is the UNIR teaching material; PDFs are included by the user’s request, independently from the question bank and its correction/provenance. No student account data or campus grade history is added. Open and download actions use bundled relative links; study progress remains in the app’s own browser storage.
 
 ## Inherited and changed behavior
