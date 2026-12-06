@@ -204,7 +204,7 @@ function loadRes(key,url){
     .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
     .then(data=>{entry.status='ready';entry.data=data;})
     .catch(()=>{entry.status='error';})
-    .finally(()=>{const {path}=currentRoute();if(path==='/temas'||path==='/'||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/asignatura')||/^\/tema\/\d+/.test(path))render(false);});
+    .finally(()=>{const {path}=currentRoute();if(path==='/temas'||path==='/'||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||/^\/tema\/\d+/.test(path))render(false);});
   return entry;
 }
 const resIndex=()=>{const e=loadRes('index','resueltas/index.json');return e.status==='ready'?e.data:[];};
@@ -227,6 +227,23 @@ function resueltaPage(id){
 <div class="tema-layout"><nav class="tema-index" aria-label="Apartados de la actividad"><details open><summary>Apartados</summary><ol>${a.sections.map((s,i)=>`<li><a href="${href(s.id)}"><span class="tema-index-number">${i+1}</span><span>${esc(s.title)}</span></a></li>`).join('')}</ol></details></nav>
 <article class="tema-body">${a.sections.map((s,i)=>`<section class="tema-section" id="apartado-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">${i+1}</span><div><h2 id="titulo-${esc(s.id)}">${esc(s.title)}</h2></div></header>${s.blocks.map(temaBlock).join('')}</div></section>`).join('')}
 <p class="local-note">Resolución propia comentada para estudiar. Las salidas son las del laboratorio en el que se probaron las reglas.</p></article></div>`;
+}
+// «Capítulos especiales» (content/especiales → dist/especiales, scripts/build-resueltas.mjs): temas extra que pide
+// el estudiante para profundizar, con los mismos bloques que los temas digitales. Se enlazan desde su asignatura.
+const espIndex=()=>{const e=loadRes('esp-index','especiales/index.json');return e.status==='ready'?e.data:[];};
+function especialesLink(course){const list=espIndex().filter(a=>a.course===course);if(!list.length)return '';
+  return `<section class="res-links esp-links" aria-label="Capítulos especiales"><h2>Capítulos especiales</h2><ul>${list.map(a=>`<li><a href="#/especial/${esc(a.id)}"><b>${esc(a.title)}</b><small>${esc(a.subtitle||'')}${a.minutes?` · ${a.minutes} min`:''}</small></a></li>`).join('')}</ul></section>`;}
+function especialPage(id){
+  const e=loadRes('esp-'+id,`especiales/${id}.json`);
+  if(e.status==='loading')return `<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando el capítulo…</p></div>`;
+  if(e.status==='error')return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading('No se ha podido cargar el capítulo.','Comprueba tu conexión y vuelve a intentarlo.')}`;
+  const a=e.data;libSeen=new Set();const href=s=>`#/especial/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const back=`<a class="back-link" href="#/asignatura/${esc(a.course)}">← ${esc(courseTitle(a.course))}</a>`;
+  const temaLink=a.topic&&topicInfo(a.topic)?`<a class="btn secondary" href="#/tema/${a.topic}/estudio">Tema relacionado: ${esc(topicTitle(a.topic).replace(/^Tema \d+\.\s*/,''))}</a>`:'';
+  return `${back}<header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">${esc(courseTitle(a.course))} · capítulo especial</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p>${temaLink}</div></header>
+<div class="tema-layout"><nav class="tema-index" aria-label="Apartados del capítulo"><details open><summary>Apartados</summary><ol>${a.sections.map((s,i)=>`<li><a href="${href(s.id)}"><span class="tema-index-number">${i+1}</span><span>${esc(s.title)}</span></a></li>`).join('')}</ol></details></nav>
+<article class="tema-body">${a.sections.map((s,i)=>`<section class="tema-section" id="apartado-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">${i+1}</span><div><h2 id="titulo-${esc(s.id)}">${esc(s.title)}</h2></div></header>${s.blocks.map(temaBlock).join('')}</div></section>`).join('')}
+<p class="local-note">Capítulo extra para profundizar, fuera del temario oficial: no cae en el test tal cual, pero ayuda a entenderlo.</p></article></div>`;
 }
 // «Experimentos» (content/experimentos → dist/experimentos, scripts/build-resueltas.mjs): laboratorios guiados
 // en tu propio ordenador, explicados desde cero, con los mismos bloques que los temas.
@@ -341,7 +358,7 @@ function home() {
 function coursePage(id){
   const course=bank.courses.find(c=>c.id===id);if(!course)return notFound();
   const topics=bank.topics.filter(t=>t.course===id).sort((a,b)=>a.number-b.number);
-  return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading(esc(course.shortTitle||course.title),'30 preguntas base y 50 de ampliación por tema · Explicaciones y fuente al comprobar')}${resueltasLink(a=>a.course===id)}<section class="topic-list" aria-label="Temas de la asignatura">${topics.map(t=>{const done=practiceMap.get(t.id).filter((_,i)=>getPractice(t.id,i+1).finishedAt).length;const extraN=(practiceMap.get(t.id)[3]||[]).length;const ampN=extraBlocks(bank.questions,t.id).flat().length;const secs=temaIndex.get(t.id)?.sections||0,stud=secs?studiedTotal(t.id,secs):0,full=secs>0&&stud>=secs;return `<a class="topic-card${full?' is-complete':''}" href="#/tema/${t.id}"><span class="unit-number">${full?'<span aria-hidden="true">✓</span>':String(t.number).padStart(2,'0')}</span><div><h2>${esc(topicTitle(t.id))}${full?'<span class="sr-only"> (completado)</span>':''}</h2><p>${secs?`<span class="tema-pill">Tema digital${full?' · Completado ✓':stud?` · ${stud}/${secs}`:''}</span> `:''}3 tests de 10 · Test completo de 30${extraN?' · +'+extraN+' de clase':''}${ampN?' · +'+ampN+' de ampliación':''}${done?' · '+done+' terminados':''}</p></div><span class="row-arrow" aria-hidden="true">›</span></a>`;}).join('')}</section><a class="btn secondary full course-sim" href="#/simulacro?asignatura=${esc(id)}">Simulacro de esta asignatura →</a>${courseExamLink(id)}`;
+  return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading(esc(course.shortTitle||course.title),'30 preguntas base y 50 de ampliación por tema · Explicaciones y fuente al comprobar')}${resueltasLink(a=>a.course===id)}${especialesLink(id)}<section class="topic-list" aria-label="Temas de la asignatura">${topics.map(t=>{const done=practiceMap.get(t.id).filter((_,i)=>getPractice(t.id,i+1).finishedAt).length;const extraN=(practiceMap.get(t.id)[3]||[]).length;const ampN=extraBlocks(bank.questions,t.id).flat().length;const secs=temaIndex.get(t.id)?.sections||0,stud=secs?studiedTotal(t.id,secs):0,full=secs>0&&stud>=secs;return `<a class="topic-card${full?' is-complete':''}" href="#/tema/${t.id}"><span class="unit-number">${full?'<span aria-hidden="true">✓</span>':String(t.number).padStart(2,'0')}</span><div><h2>${esc(topicTitle(t.id))}${full?'<span class="sr-only"> (completado)</span>':''}</h2><p>${secs?`<span class="tema-pill">Tema digital${full?' · Completado ✓':stud?` · ${stud}/${secs}`:''}</span> `:''}3 tests de 10 · Test completo de 30${extraN?' · +'+extraN+' de clase':''}${ampN?' · +'+ampN+' de ampliación':''}${done?' · '+done+' terminados':''}</p></div><span class="row-arrow" aria-hidden="true">›</span></a>`;}).join('')}</section><a class="btn secondary full course-sim" href="#/simulacro?asignatura=${esc(id)}">Simulacro de esta asignatura →</a>${courseExamLink(id)}`;
 }
 function topicPage(n,params){
   const topic=topicInfo(n);if(!topic)return notFound();
@@ -437,9 +454,9 @@ function render(focus=true) {
   cancelQuestionTransition();
   clearInterval(timer);timer=null;
   const {path,params}=currentRoute();
-  const nav=path.startsWith('/tema')||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/asignatura')||path.startsWith('/practica')||path.startsWith('/redaccion')?'temas':path.startsWith('/simulacro')||path==='/examen'||path.startsWith('/examen-real')?'simulacro':path.startsWith('/historial')||path.startsWith('/resultado')?'historial':path==='/tfm'?'tfm':path==='/camino'?'camino':'';
+  const nav=path.startsWith('/tema')||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||path.startsWith('/practica')||path.startsWith('/redaccion')?'temas':path.startsWith('/simulacro')||path==='/examen'||path.startsWith('/examen-real')?'simulacro':path.startsWith('/historial')||path.startsWith('/resultado')?'historial':path==='/tfm'?'tfm':path==='/camino'?'camino':'';
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  const wide=/^\/tema\/\d+\/estudio$/.test(path)||/^\/(resuelta|experimento)\/[a-z0-9-]+$/.test(path)||path==='/tfm'||path==='/camino';
+  const wide=/^\/tema\/\d+\/estudio$/.test(path)||/^\/(resuelta|experimento|especial)\/[a-z0-9-]+$/.test(path)||path==='/tfm'||path==='/camino';
   main.className=path==='/examen'?'exam-main':wide?'wide-main':'';
   document.body.classList.toggle('route-wide',wide);
   document.body.classList.toggle('in-exam',path==='/examen'||path==='/examen-real/en-curso');
@@ -457,6 +474,7 @@ function render(focus=true) {
   else if(path==='/reglas')main.innerHTML=rulesPage();
   else if(path==='/resueltas')main.innerHTML=resueltasPage(params.get('asignatura'));
   else if(/^\/resuelta\/[a-z0-9-]+$/.test(path))main.innerHTML=resueltaPage(path.split('/')[2]);
+  else if(/^\/especial\/[a-z0-9-]+$/.test(path))main.innerHTML=especialPage(path.split('/')[2]);
   else if(path==='/experimentos')main.innerHTML=experimentosPage();
   else if(/^\/experimento\/[a-z0-9-]+$/.test(path))main.innerHTML=experimentoPage(path.split('/')[2]);
   else if(isPracticasPath(path))main.innerHTML=practicasRoute(path,params)??notFound();

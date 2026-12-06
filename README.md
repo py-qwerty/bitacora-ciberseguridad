@@ -40,3 +40,7 @@ Repositorio público: [py-qwerty/bitacora-ciberseguridad](https://github.com/py-
 
 
 Reconstruir las 1.500 preguntas desde las fuentes de contenido versionadas: `npm run bank`. Distribución por tema en [content/coverage.json](content/coverage.json) y detalles de procedencia en [content/README.md](content/README.md).
+
+## Capítulos especiales
+
+Temas extra que pide el estudiante para profundizar. Cada uno es `content/especiales/<id>.json` (campos `id`, `course`, `title`, `intro`, opcionales `subtitle`, `minutes`, `topic`, `order` y `sections` con los mismos bloques que los temas digitales). `scripts/build-resueltas.mjs` los valida y los publica en `dist/especiales/`; la página de la asignatura los enlaza en «Capítulos especiales» y se abren en `#/especial/<id>`.

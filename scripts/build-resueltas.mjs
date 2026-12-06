@@ -1,12 +1,14 @@
 // Páginas paso a paso que usan los mismos bloques que los temas digitales (TEMA_BLOCKS):
 //  · Actividades resueltas: content/resueltas/<id>.json  → dist/resueltas/<id>.json + index.json
 //  · Experimentos (laboratorios): content/experimentos/<id>.json → dist/experimentos/<id>.json + index.json
+//  · Capítulos especiales (extras que pide el estudiante): content/especiales/<id>.json → dist/especiales/<id>.json + index.json
 // Se comprueba lo básico y que las figuras existan.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { TEMA_BLOCKS, validateDiagram, validFigure } from '../dist/core.js';
 const KINDS = [
   { src: 'content/resueltas', out: 'dist/resueltas', name: 'actividad resuelta', required: ['course', 'title', 'intro'] },
   { src: 'content/experimentos', out: 'dist/experimentos', name: 'experimento', required: ['title', 'intro'] },
+  { src: 'content/especiales', out: 'dist/especiales', name: 'capítulo especial', required: ['course', 'title', 'intro'] },
 ];
 for (const K of KINDS) {
   if (!existsSync(K.src)) continue;
@@ -32,7 +34,7 @@ for (const K of KINDS) {
       }
     }
     writeFileSync(`${K.out}/${a.id}.json`, JSON.stringify(a));
-    index.push({ id: a.id, course: a.course ?? null, topic: a.topic ?? null, order: a.order ?? null, title: a.title, subtitle: a.subtitle ?? '', intro: a.intro, time: a.time ?? '', sections: a.sections.length });
+    index.push({ id: a.id, course: a.course ?? null, minutes: a.minutes ?? null, topic: a.topic ?? null, order: a.order ?? null, title: a.title, subtitle: a.subtitle ?? '', intro: a.intro, time: a.time ?? '', sections: a.sections.length });
   }
   index.sort((x, y) => (x.order ?? 999) - (y.order ?? 999) || x.id.localeCompare(y.id));
   writeFileSync(`${K.out}/index.json`, JSON.stringify(index));
