@@ -422,6 +422,7 @@
           "type": "p",
           "text": "**APP-3** combina un **cortafuegos** con un **proxy**. El intercambio de datos se hace a través del proxy (con sus ventajas de control y registro), pero el que da la cara a Internet es el cortafuegos: una vulnerabilidad en él sigue exponiendo la infraestructura."
         },
+        {"type":"figure","src":"figuras/redes/t03-app3.svg","title":"APP-3: cortafuegos y proxy en línea","caption":"Esquema simplificado de la guía CCN-STIC 811.","alt":"De izquierda a derecha y en una sola línea: red interior, proxy (controla y registra), cortafuegos (filtra paquetes) e Internet. Una flecha verde discontinua muestra el recorrido del intercambio: entra por el cortafuegos (paso 1) y pasa por el proxy (paso 2) antes de llegar a la red interior. Una flecha roja señala que el cortafuegos está expuesto a Internet. Debajo: mejora a APP-1 y APP-2 porque el tráfico pasa por los dos controles, pero todo está en línea y sin DMZ, así que si cae el proxy el atacante ya está junto a la red; el único cortafuegos es el punto único de fallo."},
         {
           "type": "p",
           "text": "**APP-4** coloca el **proxy en la DMZ**, colgado de una tercera pata del cortafuegos. El cortafuegos controla el tráfico entre las tres redes y solo admite estos flujos:"
@@ -444,6 +445,7 @@
           "type": "p",
           "text": "Ventajas de APP-4: el tráfico entre intranet e Internet queda **controlado por el proxy**, y si el proxy de la DMZ se viera comprometido, **su acceso a la red interior seguiría limitado por el cortafuegos**. Su límite: sigue habiendo un único cortafuegos, y un error en él compromete la infraestructura."
         },
+        {"type":"figure","src":"figuras/redes/t03-app4.svg","title":"APP-4: el proxy en la DMZ","caption":"Esquema simplificado de la guía CCN-STIC 811: qué flujos deja pasar el cortafuegos.","alt":"La red interior a la izquierda e Internet a la derecha, unidas por un único cortafuegos. De una tercera boca del cortafuegos cuelga la DMZ, con el proxy dentro. Dos flechas verdes de doble sentido: una de la red interior al proxy y otra del proxy a Internet, ambas permitidas. Arriba, una flecha roja tachada de Internet directamente a la red interior: prohibido. Debajo: todo el tráfico pasa por el proxy; si cae el proxy, el cortafuegos sigue cortando el paso de la DMZ a la red interior; punto débil, sigue habiendo un solo cortafuegos."},
         {
           "type": "table",
           "title": "APP-3 frente a APP-4: lo bueno y lo malo (clase)",
@@ -513,7 +515,7 @@
           "type": "p",
           "text": "**APP-6** obliga a que el **proxy esté interpuesto entre el cortafuegos externo y el interno**, en serie: Internet → cortafuegos externo → proxy → cortafuegos interno → red interior. Como el proxy está en medio del camino, una vulnerabilidad en el cortafuegos exterior **no da acceso directo** a la red interna. Por eso en APP-6 **se elimina el requisito de fabricantes distintos**."
         },
-        {"type":"diagram","kind":"flow","title":"APP-6: el camino obligado del tráfico","caption":"Si cae el cortafuegos externo, aún queda el proxy: por eso no exige fabricantes distintos.","items":[{"icon":"world","title":"Internet","tone":"bad"},{"icon":"flame","title":"Cortafuegos externo"},{"icon":"arrows-exchange","title":"Proxy","text":"Interpuesto en serie","tone":"accent"},{"icon":"flame","title":"Cortafuegos interno"},{"icon":"building","title":"Red interior","tone":"good"}],"links":["entra","solo hacia el proxy","reenvía","entrega"]},
+        {"type":"figure","src":"figuras/redes/t03-app6.svg","title":"APP-6: el proxy en serie entre dos cortafuegos","caption":"Esquema simplificado de la guía CCN-STIC 811: cada cortafuegos en su propio tramo.","alt":"De izquierda a derecha y en serie: red interior, cortafuegos interno, proxy, cortafuegos externo e Internet. Bajo la línea, el tramo 1 (entre el cortafuegos interno y el proxy) y el tramo 2 (entre el proxy y el cortafuegos externo). Una flecha verde discontinua marca el camino obligado: Internet, cortafuegos externo (1), proxy (2), cortafuegos interno (3) y red interior. Debajo: no hay cable directo entre los cortafuegos; si cae el externo, el atacante aún tiene que superar el proxy; por eso APP-6 no exige fabricantes distintos y APP-5 sí."},
         {
           "type": "table",
           "title": "APP-5 frente a APP-6",
@@ -585,6 +587,7 @@
           "type": "p",
           "text": "**APP-7** es la arquitectura pensada para **redes clasificadas**. Mantiene los dos cortafuegos, pero el proxy puede tener que **sustituirse** por uno de estos dos dispositivos especiales."
         },
+        {"type":"figure","src":"figuras/redes/t03-app7.svg","title":"APP-7: dos cortafuegos con pasarela o diodo","caption":"Esquema simplificado de la guía CCN-STIC 811 y de la definición de cada dispositivo.","alt":"Arriba, en línea: red clasificada, cortafuegos, una caja morada «pasarela o diodo» (en lugar del proxy), otro cortafuegos y la red exterior. De la caja central salen dos opciones. Pasarela de intercambio seguro: la red A escribe en un soporte intermedio y la red B lee de él, en ambos sentidos; rompe los protocolos y analiza el contenido para evitar fugas. Diodo de datos: una flecha del origen al destino a través del diodo y la flecha de vuelta tachada; solo un sentido, no hay cable físico de vuelta. Debajo: APP-7 es para redes con información clasificada y mantiene los dos cortafuegos."},
         {
           "type": "term",
           "term": "Pasarela de intercambio seguro",
