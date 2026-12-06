@@ -163,6 +163,7 @@ function temaBlock(b){
     case 'code':return b.lang==='python'?labBlock(b):`<figure class="tb-code${b.note?' has-note':''}">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}<pre><code>${b.lang==='bash'?shHighlight(b.text):esc(b.text)}</code></pre>${b.output?`<p class="lab-out-label">Salida</p><pre class="lab-out"><code>${esc(b.output)}</code></pre>`:''}${b.note?`<p class="lab-note cmd-note"><span>Ojo</span>${rich(b.note,'inline')}</p>`:''}</figure>`;
     case 'diagram':return diagramBlock(b);
     case 'figure':return `<figure class="tb-diagram tb-figure${b.credit?' tb-photo':''}"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="fig-body"><img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy"${/\.svg$/.test(b.src)?' data-inline-svg':''}></div>${b.credit?`<p class="fig-credit">Foto: <a href="${esc(b.credit.url)}" target="_blank" rel="noopener">${esc(b.credit.author)}, Wikimedia Commons</a> · <a href="${esc(b.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(b.credit.license)}</a></p>`:''}</figure>`;
+    case 'widget':return `<figure class="tb-diagram tb-widget"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="lw" data-widget="${esc(b.name)}"><p class="lw-loading">Cargando la animación…</p></div></figure>`;
     case 'key':return `<aside class="tb tb-key"><span class="tb-label">Idea clave</span><p>${rich(b.text,'inline')}</p></aside>`;
     default:return '';
   }
@@ -204,7 +205,7 @@ function loadRes(key,url){
     .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
     .then(data=>{entry.status='ready';entry.data=data;})
     .catch(()=>{entry.status='error';})
-    .finally(()=>{const {path}=currentRoute();if(path==='/temas'||path==='/'||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||/^\/tema\/\d+/.test(path))render(false);});
+    .finally(()=>{const {path}=currentRoute();if(path==='/temas'||path==='/'||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/lectura')||path==='/tfm'||path.startsWith('/asignatura')||/^\/tema\/\d+/.test(path))render(false);});
   return entry;
 }
 const resIndex=()=>{const e=loadRes('index','resueltas/index.json');return e.status==='ready'?e.data:[];};
@@ -244,6 +245,38 @@ function especialPage(id){
 <div class="tema-layout"><nav class="tema-index" aria-label="Apartados del capítulo"><details open><summary>Apartados</summary><ol>${a.sections.map((s,i)=>`<li><a href="${href(s.id)}"><span class="tema-index-number">${i+1}</span><span>${esc(s.title)}</span></a></li>`).join('')}</ol></details></nav>
 <article class="tema-body">${a.sections.map((s,i)=>`<section class="tema-section" id="apartado-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">${i+1}</span><div><h2 id="titulo-${esc(s.id)}">${esc(s.title)}</h2></div></header>${s.blocks.map(temaBlock).join('')}</div></section>`).join('')}
 <p class="local-note">Capítulo extra para profundizar, fuera del temario oficial: no cae en el test tal cual, pero ayuda a entenderlo.</p></article></div>`;
+}
+// «Lecturas para profundizar» (content/lecturas → dist/lecturas, scripts/build-resueltas.mjs): índice de material
+// que el estudiante pide para ir más allá (se enlaza desde el TFM). Cada lectura = explicación propia con
+// animaciones (bloques «widget», montados por lecturas.js) + lista comentada de material externo para leer.
+const lecIndex=()=>{const e=loadRes('lec-index','lecturas/index.json');return e.status==='ready'?e.data:[];};
+const READ_KIND={libro:'Libro',articulo:'Artículo',paper:'Artículo científico',norma:'Estándar',web:'Web',video:'Vídeo',codigo:'Código'};
+function lecturasCard(){
+  const e=loadRes('lec-index','lecturas/index.json');
+  const list=e.status==='ready'?e.data:[];
+  const body=e.status==='loading'?'<p>Cargando…</p>':list.length?`<ul class="lec-list">${list.map(a=>`<li><a href="#/lectura/${esc(a.id)}"><span class="lec-area">${esc(a.area||'Lectura')}</span><b>${esc(a.title)}</b><small>${esc(a.subtitle||'')}</small><span class="lec-meta">${a.sections} apartados${a.minutes?` · ${a.minutes} min`:''}${a.readings?` · ${a.readings} lecturas recomendadas`:''} ›</span></a></li>`).join('')}</ul>`:'<p>Todavía no hay lecturas.</p>';
+  return `<section class="tfm-card tfm-lecturas" aria-labelledby="tfm-lec-title"><h2 id="tfm-lec-title">Material para profundizar</h2><p class="tfm-note">Temas que quiero estudiar a fondo (posibles líneas del TFM): una explicación propia con animaciones y, al final, qué leer para seguir.</p>${body}</section>`;
+}
+function readingsBlock(list){
+  if(!Array.isArray(list)||!list.length)return '';
+  return `<section class="tema-section lec-reads" id="apartado-para-leer" aria-labelledby="titulo-para-leer"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">📚</span><div><h2 id="titulo-para-leer">Para seguir leyendo</h2></div></header><p>Ordenado de más fácil a más difícil. Lo marcado como <b>Empieza aquí</b> es lo primero que leería.</p><ol class="lec-read-list">${list.map(r=>`<li class="${r.start?'is-start':''}"><div class="lec-read-head"><span class="lec-kind">${esc(READ_KIND[r.kind]||r.kind||'')}</span>${r.start?'<span class="lec-start">Empieza aquí</span>':''}${r.level?`<span class="lec-level">${esc(r.level)}</span>`:''}</div><p class="lec-read-title">${/^https:\/\//.test(r.url||'')?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ↗</a>`:esc(r.title)}</p>${r.author?`<p class="lec-author">${esc(r.author)}</p>`:''}<p>${rich(r.why,'inline')}</p></li>`).join('')}</ol></div></section>`;
+}
+function lecturaPage(id){
+  const e=loadRes('lec-'+id,`lecturas/${id}.json`);
+  if(e.status==='loading')return `<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando la lectura…</p></div>`;
+  if(e.status==='error')return `<a class="back-link" href="#/tfm">← TFM</a>${heading('No se ha podido cargar la lectura.','Comprueba tu conexión y vuelve a intentarlo.')}`;
+  const a=e.data;libSeen=new Set();const href=s=>`#/lectura/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const nav=[...a.sections.map(s=>[s.id,s.title]),...(a.readings?.length?[['para-leer','Para seguir leyendo']]:[])];
+  return `<a class="back-link" href="#/tfm">← TFM · Material para profundizar</a><header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">${esc(a.area||'Lectura')} · para profundizar</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.readings?.length?`<li><b>${a.readings.length}</b> lecturas recomendadas</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p></div></header>
+<div class="tema-layout"><nav class="tema-index" aria-label="Apartados de la lectura"><details open><summary>Apartados</summary><ol>${nav.map(([sid,t],i)=>`<li><a href="${href(sid)}"><span class="tema-index-number">${i+1}</span><span>${esc(t)}</span></a></li>`).join('')}</ol></details></nav>
+<article class="tema-body">${a.sections.map((s,i)=>`<section class="tema-section" id="apartado-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">${i+1}</span><div><h2 id="titulo-${esc(s.id)}">${esc(s.title)}</h2></div></header>${s.blocks.map(temaBlock).join('')}</div></section>`).join('')}${readingsBlock(a.readings)}
+<p class="local-note">Material extra para profundizar, fuera del temario oficial: no cae en el examen.</p></article></div>`;
+}
+let lecMod=null;
+function mountWidgets(){
+  if(!document.querySelector?.('[data-widget]:not([data-mounted])'))return;
+  lecMod??=import('./lecturas.js?v=1').catch(()=>{lecMod=null;return null;});
+  lecMod.then(m=>m?.mount(document));
 }
 // «Experimentos» (content/experimentos → dist/experimentos, scripts/build-resueltas.mjs): laboratorios guiados
 // en tu propio ordenador, explicados desde cero, con los mismos bloques que los temas.
@@ -433,6 +466,7 @@ function tfmPage(){
  return `${heading('TFM · Trabajo Fin de Estudios','Todo lo que sabemos del TFE: fechas, requisitos, fases y defensa.','TU MÁSTER')}
 <div class="tfm-facts">${facts.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
 <div class="tfm-grid">
+${lecturasCard()}
 ${card('Qué es el TFE','<p>TFE = Trabajo Fin de Estudios = TFM (Trabajo Fin de Máster). Son sinónimos: los verás mezclados en la documentación.</p><ul><li>Trabajo <b>científico</b> dentro de la temática del máster (ciberseguridad) con una <b>contribución innovadora</b>.</li><li>Demuestra que sabes investigar y trabajar de forma autónoma.</li><li>El <b>autor eres tú</b> (los derechos de autor son tuyos de entrada, no hay que registrarlos). El director guía, aconseja y ayuda a acotar el alcance, pero no es coautor.</li><li>Directores: doctores con experiencia investigadora y académica. Trabajan contigo desde el 2.º cuatrimestre.</li></ul>')}
 ${card('Modalidades','<ul><li><b>Individual.</b></li><li><b>Grupal:</b> ideal 3 personas (también 2). Grupos voluntarios y libres: foros, WhatsApp, etc. Se elabora y <b>se defiende entre todos</b>.</li><li>Extensión: el grupal es ~<b>50 % más largo</b> que el individual (ejemplo: 50 págs. mínimo → 75). Comprueba las cifras reales en la Guía.</li><li>Un <b>portavoz</b> rellena la solicitud y sube el compromiso de TFM grupal firmado por todos; los demás entran y pulsan «Aceptar grupo».</li><li>Los grupos tienen más alcance y más valor en el portfolio/entrevistas.</li></ul>')}
 ${card('Las 3 fases','<ol class="tfm-steps"><li><b>Fase 1 · Propuesta</b><span>1.er cuatrimestre. Formulario de solicitud antes del 9 de diciembre.</span></li><li><b>Fase 2 · Elaboración</b><span>2.º cuatrimestre con director. Entregas incrementales y predepósito.</span></li><li><b>Fase 3 · Depósito y defensa</b><span>Depósito en la herramienta y defensa 30–90 días después.</span></li></ol>')}
@@ -454,9 +488,9 @@ function render(focus=true) {
   cancelQuestionTransition();
   clearInterval(timer);timer=null;
   const {path,params}=currentRoute();
-  const nav=path.startsWith('/tema')||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||path.startsWith('/practica')||path.startsWith('/redaccion')?'temas':path.startsWith('/simulacro')||path==='/examen'||path.startsWith('/examen-real')?'simulacro':path.startsWith('/historial')||path.startsWith('/resultado')?'historial':path==='/tfm'?'tfm':path==='/camino'?'camino':'';
+  const nav=path.startsWith('/tema')||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||path.startsWith('/practica')||path.startsWith('/redaccion')?'temas':path.startsWith('/simulacro')||path==='/examen'||path.startsWith('/examen-real')?'simulacro':path.startsWith('/historial')||path.startsWith('/resultado')?'historial':path==='/tfm'||path.startsWith('/lectura')?'tfm':path==='/camino'?'camino':'';
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  const wide=/^\/tema\/\d+\/estudio$/.test(path)||/^\/(resuelta|experimento|especial)\/[a-z0-9-]+$/.test(path)||path==='/tfm'||path==='/camino';
+  const wide=/^\/tema\/\d+\/estudio$/.test(path)||/^\/(resuelta|experimento|especial|lectura)\/[a-z0-9-]+$/.test(path)||path==='/tfm'||path==='/camino';
   main.className=path==='/examen'?'exam-main':wide?'wide-main':'';
   document.body.classList.toggle('route-wide',wide);
   document.body.classList.toggle('in-exam',path==='/examen'||path==='/examen-real/en-curso');
@@ -475,6 +509,7 @@ function render(focus=true) {
   else if(path==='/resueltas')main.innerHTML=resueltasPage(params.get('asignatura'));
   else if(/^\/resuelta\/[a-z0-9-]+$/.test(path))main.innerHTML=resueltaPage(path.split('/')[2]);
   else if(/^\/especial\/[a-z0-9-]+$/.test(path))main.innerHTML=especialPage(path.split('/')[2]);
+  else if(/^\/lectura\/[a-z0-9-]+$/.test(path))main.innerHTML=lecturaPage(path.split('/')[2]);
   else if(path==='/experimentos')main.innerHTML=experimentosPage();
   else if(/^\/experimento\/[a-z0-9-]+$/.test(path))main.innerHTML=experimentoPage(path.split('/')[2]);
   else if(isPracticasPath(path))main.innerHTML=practicasRoute(path,params)??notFound();
@@ -484,6 +519,7 @@ function render(focus=true) {
   const target=params.get('apartado');if(wide&&target)scrollToSection(target,false);
   markCurrentSection();
   inlineFigures();
+  mountWidgets();
 }
 // Las figuras SVG propias se insertan en línea para que usen las fuentes y colores de la app.
 const figureCache=new Map();

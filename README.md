@@ -41,6 +41,14 @@ Repositorio público: [py-qwerty/bitacora-ciberseguridad](https://github.com/py-
 
 Reconstruir las 1.500 preguntas desde las fuentes de contenido versionadas: `npm run bank`. Distribución por tema en [content/coverage.json](content/coverage.json) y detalles de procedencia en [content/README.md](content/README.md).
 
+## Lecturas para profundizar (TFM)
+
+Índice de material que el estudiante pide para estudiar a fondo (posibles líneas del TFM). Aparece en la página **TFM** («Material para profundizar») y cada lectura vive en `#/lectura/<id>`.
+
+- Fuente: `content/lecturas/<id>.json` (campos `area`, `title`, `subtitle`, `minutes`, `intro`, `sections`, `readings`). `scripts/build-resueltas.mjs` la valida y la copia a `dist/lecturas/` con su `index.json`.
+- Usan los bloques de los temas y, además, `{"type":"widget","name":"…","title":"…","caption":"…"}`: animaciones interactivas de `dist/lecturas.js` (canvas + BigInt, sin librerías). Nombres disponibles: `WIDGET_NAMES` en ese archivo.
+- `readings`: lista de material externo `{kind: libro|articulo|paper|norma|web|video|codigo, title, author?, url? (https), level?, start?, why}`, ordenada de fácil a difícil.
+
 ## Capítulos especiales
 
 Temas extra que pide el estudiante para profundizar. Cada uno es `content/especiales/<id>.json` (campos `id`, `course`, `title`, `intro`, opcionales `subtitle`, `minutes`, `topic`, `order` y `sections` con los mismos bloques que los temas digitales). `scripts/build-resueltas.mjs` los valida y los publica en `dist/especiales/`; la página de la asignatura los enlaza en «Capítulos especiales» y se abren en `#/especial/<id>`.
