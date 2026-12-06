@@ -275,7 +275,7 @@ function lecturaPage(id){
 let lecMod=null;
 function mountWidgets(){
   if(!document.querySelector?.('[data-widget]:not([data-mounted])'))return;
-  lecMod??=import('./lecturas.js?v=1').catch(()=>{lecMod=null;return null;});
+  lecMod??=import('./lecturas.js?v=2').catch(()=>{lecMod=null;return null;});
   lecMod.then(m=>m?.mount(document));
 }
 // «Experimentos» (content/experimentos → dist/experimentos, scripts/build-resueltas.mjs): laboratorios guiados

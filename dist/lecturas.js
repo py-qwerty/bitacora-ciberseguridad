@@ -61,7 +61,12 @@ function line(ctx, x1, y1, x2, y2, color, width = 2, dash = []) {
   ctx.beginPath(); ctx.setLineDash(dash); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); ctx.setLineDash([]);
 }
 function animate(ms, step, done) { // step(t) con t de 0 a 1
-  if (REDUCED) { step(1); done?.(); return () => {}; }
+  if (REDUCED) { // «Reducir movimiento»: sin transiciones suaves, pero sí paso a paso (si no, parece que no hace nada)
+    const frames = Math.max(2, Math.round(ms / 650)); let i = 0;
+    step(0);
+    const id = setInterval(() => { i++; step(Math.min(1, i / frames)); if (i >= frames) { clearInterval(id); done?.(); } }, 650);
+    return () => clearInterval(id);
+  }
   let start = null, id = 0, alive = true;
   const tick = now => { if (!alive) return; start ??= now; const t = Math.min(1, (now - start) / ms); step(t); if (t < 1) id = requestAnimationFrame(tick); else done?.(); };
   id = requestAnimationFrame(tick);
