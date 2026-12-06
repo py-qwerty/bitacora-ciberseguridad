@@ -110,9 +110,9 @@ function makeView(st, x0, x1, y0, y1) {
 // ───────────────────────── 1. Aritmética modular en un reloj
 function modReloj(host) {
   host.innerHTML = `<div class="lw-controls">
-    <label>Módulo p <select data-k="p"><option>7</option><option selected>12</option><option>13</option><option>17</option></select></label>
-    <label>a <input data-k="a" type="number" value="9" min="0" max="99"></label>
-    <label>b <input data-k="b" type="number" value="5" min="0" max="99"></label>
+    <label>Módulo $p$ <select data-k="p"><option>7</option><option selected>12</option><option>13</option><option>17</option></select></label>
+    <label>$a$ <input data-k="a" type="number" value="9" min="0" max="99"></label>
+    <label>$b$ <input data-k="b" type="number" value="5" min="0" max="99"></label>
     <span class="lw-seg" role="group" aria-label="Operación"><button type="button" data-op="+" aria-pressed="true">a + b</button><button type="button" data-op="×" aria-pressed="false">a × b</button><button type="button" data-op="inv" aria-pressed="false">inverso de a</button></span>
   </div>`;
   const out = document.createElement('p'); out.className = 'lw-out';
@@ -149,15 +149,15 @@ function modReloj(host) {
     if (op === '+') {
       const n = b <= 2 * p ? b : (b % p) + p; // las vueltas completas de más no cambian el resultado
       path = [mod(a, p)]; for (let i = 0; i < n; i++) path.push(mod(path[path.length - 1] + 1, p));
-      msg = `${a} + ${b} = ${a + b}, y ${a + b} entre ${p} da de resto <b>${mod(a + b, p)}</b>. Por eso ${a} + ${b} ≡ ${mod(a + b, p)} (mod ${p}): avanzas ${b} pasos y, al pasar por ${p}, la cuenta vuelve a empezar en 0${n < b ? ' (las vueltas completas de más no cambian nada)' : ''}.`;
+      msg = `$${a} + ${b} = ${a + b}$, y ${a + b} entre ${p} da de resto <b>${mod(a + b, p)}</b>. Por eso $${a} + ${b} \\equiv ${mod(a + b, p)} \\pmod{${p}}$: avanzas ${b} pasos y, al pasar por ${p}, la cuenta vuelve a empezar en 0${n < b ? ' (las vueltas completas de más no cambian nada)' : ''}.`;
     } else if (op === '×') {
       path = [0]; for (let i = 0; i < Math.min(b, 30); i++) path.push(mod(path[path.length - 1] + a, p));
-      msg = `${a} × ${b} es sumar ${a} un total de ${b} veces: ${a * b}, que módulo ${p} queda en <b>${mod(a * b, p)}</b>.`;
+      msg = `$${a} \\times ${b}$ es sumar ${a} un total de ${b} veces: $${a * b}$, que módulo ${p} queda en <b>${mod(a * b, p)}</b>.`;
     } else {
       const x = inv(a, p);
-      if (!mod(a, p)) { path = [0]; msg = `El 0 no tiene inverso: 0 × lo que sea = 0, nunca 1.`; }
-      else if (x === null) { path = [0]; for (let i = 1; i < p; i++) path.push(mod(a * i, p)); msg = `${a} no tiene inverso módulo ${p}: comparten un divisor y ningún múltiplo cae en el 1. Por eso en criptografía se usa un <b>p primo</b>: así todo número salvo el 0 tiene inverso.`; }
-      else { path = [0]; for (let i = 1; i <= x; i++) path.push(mod(a * i, p)); msg = `Saltando de ${mod(a, p)} en ${mod(a, p)}, a los <b>${x}</b> saltos caes en el 1: ${a} × ${x} = ${a * x} ≡ 1 (mod ${p}). Así que ${a}⁻¹ = <b>${x}</b>. «Dividir entre ${a}» es multiplicar por ${x}.`; }
+      if (!mod(a, p)) { path = [0]; msg = `El 0 no tiene inverso: $0 \\times x = 0$, nunca 1.`; }
+      else if (x === null) { path = [0]; for (let i = 1; i < p; i++) path.push(mod(a * i, p)); msg = `${a} no tiene inverso módulo ${p}: comparten un divisor y ningún múltiplo cae en el 1. Por eso en criptografía se usa un <b>$p$ primo</b>: así todo número salvo el 0 tiene inverso.`; }
+      else { path = [0]; for (let i = 1; i <= x; i++) path.push(mod(a * i, p)); msg = `Saltando de ${mod(a, p)} en ${mod(a, p)}, a los <b>${x}</b> saltos caes en el 1: $${a} \\times ${x} = ${a * x} \\equiv 1 \\pmod{${p}}$. Así que $${a}^{-1} = ${x}$. «Dividir entre ${a}» es multiplicar por ${x}.`; }
     }
     out.innerHTML = msg;
     shown = 0;
@@ -175,8 +175,8 @@ function modReloj(host) {
 // ───────────────────────── 2. La forma de la curva según a y b
 function ecReal(host) {
   host.innerHTML = `<div class="lw-controls">
-    <label class="lw-range">a = <output data-o="a">0</output><input data-k="a" type="range" min="-5" max="5" step="0.1" value="0"></label>
-    <label class="lw-range">b = <output data-o="b">7</output><input data-k="b" type="range" min="-5" max="8" step="0.1" value="7"></label>
+    <label class="lw-range">$a =$ <output data-o="a">0</output><input data-k="a" type="range" min="-5" max="5" step="0.1" value="0"></label>
+    <label class="lw-range">$b =$ <output data-o="b">7</output><input data-k="b" type="range" min="-5" max="8" step="0.1" value="7"></label>
     <span class="lw-seg"><button type="button" data-pre="0,7">Bitcoin: a=0, b=7</button><button type="button" data-pre="-3,1">Dos trozos</button><button type="button" data-pre="-3,2">Singular</button></span>
   </div>`;
   const out = document.createElement('p'); out.className = 'lw-out';
@@ -191,9 +191,9 @@ function ecReal(host) {
     const disc = 4 * a ** 3 + 27 * b ** 2, sing = Math.abs(disc) < 0.05;
     drawRealCurve(ctx, v, a, b, sing ? P.bad : P.se, 3);
     $(host, '[data-o="a"]').textContent = a.toFixed(1); $(host, '[data-o="b"]').textContent = b.toFixed(1);
-    out.innerHTML = `y² = x³ ${a < 0 ? '−' : '+'} ${Math.abs(a).toFixed(1)}·x ${b < 0 ? '−' : '+'} ${Math.abs(b).toFixed(1)} · 4a³ + 27b² = <b>${disc.toFixed(2)}</b> → ` +
+    out.innerHTML = `$y^2 = x^3 ${a < 0 ? '-' : '+'} ${Math.abs(a).toFixed(1)}\\,x ${b < 0 ? '-' : '+'} ${Math.abs(b).toFixed(1)}$ · $4a^3 + 27b^2 = ${disc.toFixed(2)}$ → ` +
       (sing ? `<b class="lw-bad">vale 0: curva «singular»</b>, con un pico o un lazo donde la tangente no está definida. No sirve para criptografía.`
-        : `distinto de 0: curva válida. Fíjate en que siempre es <b>simétrica respecto al eje x</b>: si (x, y) está en la curva, (x, −y) también.`);
+        : `distinto de 0: curva válida. Fíjate en que siempre es <b>simétrica respecto al eje $x$</b>: si $(x, y)$ está en la curva, $(x, -y)$ también.`);
   }
   host.addEventListener('input', () => st.redraw());
   host.querySelectorAll('[data-pre]').forEach(bt => bt.addEventListener('click', () => {
@@ -206,8 +206,8 @@ function ecReal(host) {
 // ───────────────────────── 3. Sumar puntos: cuerda y tangente (y² = x³ + 7 sobre los reales)
 function ecSuma(host) {
   host.innerHTML = `<div class="lw-controls">
-    <span class="lw-hint">Arrastra <b>P</b> y <b>Q</b> por la curva.</span>
-    <label class="lw-check"><input type="checkbox" data-k="dbl"> Doblar (Q = P): tangente</label>
+    <span class="lw-hint">Arrastra $P$ y $Q$ por la curva.</span>
+    <label class="lw-check"><input type="checkbox" data-k="dbl"> Doblar ($Q = P$): tangente</label>
     <button type="button" class="lw-btn" data-act="play">▶ Ver la suma paso a paso</button>
   </div>`;
   const out = document.createElement('p'); out.className = 'lw-out';
@@ -257,9 +257,9 @@ function ecSuma(host) {
     if (!g.dbl) { dot(ctx, X(g.Q.x), Y(g.Q.y), 9, C.warn); text(ctx, 'Q', X(g.Q.x) - 16, Y(g.Q.y) - 12, { color: C.warn, size: 15, weight: 700 }); }
     const f2 = n => (Math.round(n * 100) / 100).toFixed(2), fp = n => n < 0 ? `(${f2(n)})` : f2(n);
     out.innerHTML = g.vertical
-      ? `La recta es <b>vertical</b>: no corta la curva en un tercer punto. Por convenio, el resultado es <b>O</b>, el «punto en el infinito», que hace de cero: P + (−P) = O.`
-      : `P = (${f2(g.P.x)}, ${f2(g.P.y)})${g.dbl ? '' : ` · Q = (${f2(g.Q.x)}, ${f2(g.Q.y)})`} · pendiente λ = ${f2(g.lam)} → ` +
-        `${g.dbl ? '2P' : 'P + Q'} = <b>(${f2(g.R.x)}, ${f2(g.R.y)})</b>. Comprueba: x₃ = λ² − x₁ − x₂ = ${f2(g.lam ** 2)} − ${fp(g.P.x)} − ${fp(g.Q.x)} = ${f2(g.R.x)}.`;
+      ? `La recta es <b>vertical</b>: no corta la curva en un tercer punto. Por convenio, el resultado es $\\mathcal{O}$, el «punto en el infinito», que hace de cero: $P + (-P) = \\mathcal{O}$.`
+      : `$P = (${f2(g.P.x)}, ${f2(g.P.y)})$${g.dbl ? '' : ` · $Q = (${f2(g.Q.x)}, ${f2(g.Q.y)})$`} · pendiente $\\lambda = ${f2(g.lam)}$ → ` +
+        `$${g.dbl ? '2P' : 'P + Q'} = \\mathbf{(${f2(g.R.x)},\\ ${f2(g.R.y)})}$. Comprueba: $x_3 = \\lambda^2 - x_1 - x_2 = ${f2(g.lam ** 2)} - ${fp(g.P.x)} - ${fp(g.Q.x)} = ${f2(g.R.x)}$.`;
   }
   function play() {
     cancel(); phase = 0;
@@ -309,9 +309,9 @@ function smallCurve(p) {
 // ───────────────────────── 4. La misma curva con números enteros módulo p
 function ecFinita(host) {
   host.innerHTML = `<div class="lw-controls">
-    <label>p <select data-k="p"><option>17</option><option>43</option><option selected>97</option><option>127</option></select></label>
-    <label class="lw-range lw-grow">k = <output data-o="k">1</output><input data-k="k" type="range" min="1" max="79" value="1"></label>
-    <button type="button" class="lw-btn" data-act="play">▶ Recorrer k·G</button>
+    <label>$p$ <select data-k="p"><option>17</option><option>43</option><option selected>97</option><option>127</option></select></label>
+    <label class="lw-range lw-grow">$k =$ <output data-o="k">1</output><input data-k="k" type="range" min="1" max="79" value="1"></label>
+    <button type="button" class="lw-btn" data-act="play">▶ Recorrer $k\\cdot G$</button>
   </div>`;
   const out = document.createElement('p'); out.className = 'lw-out';
   let E = smallCurve(97), cancel = () => {}, trail = 1;
@@ -341,9 +341,9 @@ function ecFinita(host) {
     text(ctx, 'G', X(E.G[0]) + 12, Y(E.G[1]) - 10, { color: C.pr, size: 13, weight: 700 });
     if (R) { dot(ctx, X(R[0]), Y(R[1]), r + 5, C.bad); text(ctx, `${k}G`, X(R[0]) + 14, Y(R[1]) + 14, { color: C.bad, size: 13, weight: 700, align: 'left' }); }
     $(host, '[data-o="k"]').textContent = k;
-    const cyc = E.n === E.N ? `G recorre los ${E.N} puntos (contando O) antes de repetirse` : `G vuelve a O tras ${E.n} pasos (el grupo tiene ${E.N} puntos)`;
-    out.innerHTML = `y² ≡ x³ + 7 (mod ${p}): <b>${E.pts.length} puntos</b> + O. G = (${E.G[0]}, ${E.G[1]}) · ` +
-      (R ? `${k}·G = <b>(${R[0]}, ${R[1]})</b>` : `${k}·G = <b>O</b>: el ciclo vuelve a empezar`) + ` · ${cyc}. La línea discontinua marca la simetría: (x, y) y (x, p − y).`;
+    const cyc = E.n === E.N ? `G recorre los ${E.N} puntos (contando $\\mathcal{O}$) antes de repetirse` : `G vuelve a $\\mathcal{O}$ tras ${E.n} pasos (el grupo tiene ${E.N} puntos)`;
+    out.innerHTML = `$y^2 \\equiv x^3 + 7 \\pmod{${p}}$: <b>${E.pts.length} puntos</b> + $\\mathcal{O}$. $G = (${E.G[0]}, ${E.G[1]})$ · ` +
+      (R ? `$${k}\\cdot G = \\mathbf{(${R[0]},\\ ${R[1]})}$` : `$${k}\\cdot G = \\mathcal{O}$: el ciclo vuelve a empezar`) + ` · ${cyc}. La línea discontinua marca la simetría: $(x, y)$ y $(x, p - y)$.`;
   }
   function setP() { cancel(); E = smallCurve(Number($(host, '[data-k="p"]').value)); kIn.max = String(E.n); kIn.value = '1'; trail = 1; st.redraw(); }
   $(host, '[data-k="p"]').addEventListener('change', setP);
@@ -372,7 +372,7 @@ const hex = (n, len = 64) => n.toString(16).padStart(len, '0');
 const group = s => s.replace(/(.{8})/g, '$1 ').trim();
 function ecClave(host) {
   host.innerHTML = `<div class="lw-controls lw-col">
-    <label class="lw-wide">Clave privada d (decimal o 0x…) <input data-k="d" type="text" inputmode="text" spellcheck="false" autocomplete="off" value="1"></label>
+    <label class="lw-wide">Clave privada $d$ (decimal o 0x…) <input data-k="d" type="text" inputmode="text" spellcheck="false" autocomplete="off" value="1"></label>
     <span class="lw-seg"><button type="button" data-d="1">d = 1</button><button type="button" data-d="2">d = 2</button><button type="button" data-d="23">d = 23</button><button type="button" data-d="rnd">🎲 Aleatoria</button></span>
   </div><div class="lw-bits" aria-label="Bits de la clave y operaciones"></div><div class="lw-res"></div>`;
   const bitsBox = $(host, '.lw-bits'), res = $(host, '.lw-res'), input = $(host, '[data-k="d"]');
@@ -420,8 +420,8 @@ async function hashN(msg, n) {
 function ecdsaJuguete(host) {
   const E = smallCurve(97), n = E.n, G = E.G; // n = 79, primo
   host.innerHTML = `<div class="lw-controls">
-    <label class="lw-range">clave privada d = <output data-o="d">23</output><input data-k="d" type="range" min="1" max="${n - 1}" value="23"></label>
-    <label class="lw-range">nonce k = <output data-o="k">11</output><input data-k="k" type="range" min="1" max="${n - 1}" value="11"></label>
+    <label class="lw-range">clave privada $d =$ <output data-o="d">23</output><input data-k="d" type="range" min="1" max="${n - 1}" value="23"></label>
+    <label class="lw-range">nonce $k =$ <output data-o="k">11</output><input data-k="k" type="range" min="1" max="${n - 1}" value="11"></label>
   </div><div class="lw-controls">
     <label class="lw-wide">Mensaje 1 <input data-k="m1" type="text" value="Pago 1 BTC a Ana"></label>
     <label class="lw-wide">Mensaje 2 <input data-k="m2" type="text" value="Pago 2 BTC a Luis"></label>
@@ -450,22 +450,22 @@ function ecdsaJuguete(host) {
     marks = { G, Q, R: f1.R }; st.redraw();
     const P = q => `(${q[0]}, ${q[1]})`;
     let html = `<ol class="lw-ol">
-      <li><b>Claves.</b> d = ${d} (secreta) → Q = d·G = ${P(Q)} (pública).</li>
-      <li><b>Resumen del mensaje 1.</b> z₁ = SHA-256(mensaje) mod ${n} = <b>${z1}</b>.</li>
-      <li><b>Firmar.</b> R = k·G = ${k1}·G = ${P(f1.R)} → r = ${f1.R[0]} mod ${n} = <b>${f1.r}</b>; s = k⁻¹·(z + r·d) mod ${n} = ${inv(k1, n)}·(${z1} + ${f1.r}·${d}) mod ${n} = <b>${f1.s}</b>. Firma: <b>(r, s) = (${f1.r}, ${f1.s})</b>.</li>`;
-    if (!f1.r || !f1.s) html += `<li class="lw-bad">r o s ha salido 0: con esa k no vale. En la práctica se elige otra k.</li></ol>`;
+      <li><b>Claves.</b> $d = ${d}$ (secreta) → $Q = d\\cdot G = ${P(Q)}$ (pública).</li>
+      <li><b>Resumen del mensaje 1.</b> $z_1 = \\mathrm{hash}(m_1) \\bmod ${n} = ${z1}$ (con SHA-256).</li>
+      <li><b>Firmar.</b> $R = k\\cdot G = ${k1}\\cdot G = ${P(f1.R)}$ → $r = ${f1.R[0]} \\bmod ${n} = ${f1.r}$; $s = k^{-1}(z + r\\,d) \\bmod ${n} = ${inv(k1, n)}\\cdot(${z1} + ${f1.r}\\cdot ${d}) \\bmod ${n} = ${f1.s}$. Firma: $\\mathbf{(r, s) = (${f1.r},\\ ${f1.s})}$.</li>`;
+    if (!f1.r || !f1.s) html += `<li class="lw-bad">$r$ o $s$ ha salido 0: con esa $k$ no vale. En la práctica se elige otra $k$.</li></ol>`;
     else {
       const w = inv(f1.s, n), u1 = mod(z1 * w, n), u2 = mod(f1.r * w, n), Xp = E.add(E.mul(u1, G), E.mul(u2, Q));
       const okv = Xp && Xp[0] % n === f1.r;
-      html += `<li><b>Verificar</b> (solo con Q, sin d): w = s⁻¹ = ${w}; u₁ = z·w = ${u1}; u₂ = r·w = ${u2}; u₁·G + u₂·Q = ${Xp ? P(Xp) : 'O'} → x mod ${n} = ${Xp ? Xp[0] % n : '—'} ${okv ? '= r ✅ firma válida' : '≠ r ❌'}</li>`;
-      html += `<li><b>Firma 2</b> (mensaje 2, z₂ = ${z2}, k = ${k2}): (r, s) = (${f2.r}, ${f2.s}).</li></ol>`;
+      html += `<li><b>Verificar</b> (solo con $Q$, sin $d$): $w = s^{-1} = ${w}$; $u_1 = z\\,w = ${u1}$; $u_2 = r\\,w = ${u2}$; $u_1 G + u_2 Q = ${Xp ? P(Xp) : '\\mathcal{O}'}$ → $x \\bmod ${n} = ${Xp ? Xp[0] % n : '-'}$ ${okv ? '$= r$ ✅ firma válida' : '$\\neq r$ ❌'}</li>`;
+      html += `<li><b>Firma 2</b> (mensaje 2, $z_2 = ${z2}$, $k = ${k2}$): $(r, s) = (${f2.r}, ${f2.s})$.</li></ol>`;
       if (same) {
         if (mod(f1.s - f2.s, n) === 0) html += `<p class="lw-out">Los dos resúmenes coinciden módulo ${n} (pasa con números tan pequeños): cambia un mensaje.</p>`;
         else {
           const kk = mod((z1 - z2) * inv(f1.s - f2.s, n), n), dd = mod((f1.s * kk - z1) * inv(f1.r, n), n);
-          html += `<div class="lw-alert"><b>Ataque:</b> las dos firmas tienen la misma r (${f1.r}) → el atacante sabe que se repitió k.<br>k = (z₁ − z₂)/(s₁ − s₂) = (${z1} − ${z2})/(${f1.s} − ${f2.s}) mod ${n} = <b>${kk}</b><br>d = (s₁·k − z₁)/r = (${f1.s}·${kk} − ${z1})/${f1.r} mod ${n} = <b>${dd}</b> ${dd === d ? '→ ¡es la clave privada! 🔓' : ''}</div>`;
+          html += `<div class="lw-alert"><b>Ataque:</b> las dos firmas tienen la misma $r$ (${f1.r}) → el atacante sabe que se repitió $k$.<br>$k = \\dfrac{z_1 - z_2}{s_1 - s_2} = \\dfrac{${z1} - ${z2}}{${f1.s} - ${f2.s}} \\bmod ${n} = ${kk}$<br>$d = \\dfrac{s_1 k - z_1}{r} = \\dfrac{${f1.s}\\cdot ${kk} - ${z1}}{${f1.r}} \\bmod ${n} = ${dd}$ ${dd === d ? '→ ¡es la clave privada! 🔓' : ''}</div>`;
         }
-      } else html += `<p class="lw-out">Las dos r son distintas (${f1.r} y ${f2.r}): con nonces distintos, las cuentas del ataque no dan nada útil. Marca la casilla para ver qué pasa si se repite k.</p>`;
+      } else html += `<p class="lw-out">Las dos $r$ son distintas (${f1.r} y ${f2.r}): con nonces distintos, las cuentas del ataque no dan nada útil. Marca la casilla para ver qué pasa si se repite $k$.</p>`;
     }
     steps.innerHTML = html;
   }
@@ -474,6 +474,15 @@ function ecdsaJuguete(host) {
   run();
 }
 
+// Las fórmulas ($…$) de los textos de cada widget se pasan por KaTeX (window.bitTex, de app.js) cada vez que cambian.
+function texWatch(el) {
+  const run = () => { window.bitTex?.(el); };
+  run();
+  if (typeof MutationObserver !== 'function') return;
+  let queued = false;
+  new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (el.isConnected) run(); }); })
+    .observe(el, { childList: true, subtree: true });
+}
 const WIDGETS = { 'mod-reloj': modReloj, 'ec-real': ecReal, 'ec-suma': ecSuma, 'ec-finita': ecFinita, 'ec-clave': ecClave, 'ecdsa-juguete': ecdsaJuguete };
 export const WIDGET_NAMES = Object.keys(WIDGETS);
 export function mount(root = document) {
@@ -481,6 +490,6 @@ export function mount(root = document) {
     el.dataset.mounted = '1';
     const f = WIDGETS[el.dataset.widget];
     if (!f) { el.innerHTML = '<p class="lw-out">Widget no disponible.</p>'; return; }
-    try { f(el); } catch (err) { console.error(err); el.innerHTML = `<p class="lw-out lw-bad">No se ha podido cargar la animación: ${escH(err.message)}</p>`; }
+    try { f(el); texWatch(el); } catch (err) { console.error(err); el.innerHTML = `<p class="lw-out lw-bad">No se ha podido cargar la animación: ${escH(err.message)}</p>`; }
   });
 }

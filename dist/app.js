@@ -267,15 +267,32 @@ function lecturaPage(id){
   if(e.status==='error')return `<a class="back-link" href="#/tfm">← TFM</a>${heading('No se ha podido cargar la lectura.','Comprueba tu conexión y vuelve a intentarlo.')}`;
   const a=e.data;libSeen=new Set();const href=s=>`#/lectura/${esc(id)}?apartado=${encodeURIComponent(s)}`;
   const nav=[...a.sections.map(s=>[s.id,s.title]),...(a.readings?.length?[['para-leer','Para seguir leyendo']]:[])];
-  return `<a class="back-link" href="#/tfm">← TFM · Material para profundizar</a><header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">${esc(a.area||'Lectura')} · para profundizar</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.readings?.length?`<li><b>${a.readings.length}</b> lecturas recomendadas</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p></div></header>
-<div class="tema-layout"><nav class="tema-index" aria-label="Apartados de la lectura"><details open><summary>Apartados</summary><ol>${nav.map(([sid,t],i)=>`<li><a href="${href(sid)}"><span class="tema-index-number">${i+1}</span><span>${esc(t)}</span></a></li>`).join('')}</ol></details></nav>
+  return `<a class="back-link" href="#/tfm">← TFM · Material para profundizar</a><header class="tema-hero" data-math><div class="tema-hero-main"><p class="tema-kicker">${esc(a.area||'Lectura')} · para profundizar</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.readings?.length?`<li><b>${a.readings.length}</b> lecturas recomendadas</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p></div></header>
+<div class="tema-layout" data-math><nav class="tema-index" aria-label="Apartados de la lectura"><details open><summary>Apartados</summary><ol>${nav.map(([sid,t],i)=>`<li><a href="${href(sid)}"><span class="tema-index-number">${i+1}</span><span>${esc(t)}</span></a></li>`).join('')}</ol></details></nav>
 <article class="tema-body">${a.sections.map((s,i)=>`<section class="tema-section" id="apartado-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}"><div class="tema-section-content"><header class="tema-section-head"><span class="tema-section-number" aria-hidden="true">${i+1}</span><div><h2 id="titulo-${esc(s.id)}">${esc(s.title)}</h2></div></header>${s.blocks.map(temaBlock).join('')}</div></section>`).join('')}${readingsBlock(a.readings)}
 <p class="local-note">Material extra para profundizar, fuera del temario oficial: no cae en el examen.</p></article></div>`;
+}
+// Fórmulas en notación LaTeX ($…$ en línea, $$…$$ en bloque) dentro de [data-math], con KaTeX (versión fija, desde
+// jsDelivr) que solo se descarga en las páginas que lo usan. lecturas.js llama a window.bitTex(el) tras cada cambio.
+const KATEX='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+let katexReady=null;
+function loadKatex(){
+  if(katexReady)return katexReady;
+  const css=document.createElement('link');css.rel='stylesheet';css.href=KATEX+'katex.min.css';css.crossOrigin='anonymous';document.head.appendChild(css);
+  const js=src=>new Promise((ok,ko)=>{const el=document.createElement('script');el.src=KATEX+src;el.crossOrigin='anonymous';el.onload=ok;el.onerror=ko;document.head.appendChild(el);});
+  katexReady=js('katex.min.js').then(()=>js('contrib/auto-render.min.js')).catch(()=>{katexReady=null;});
+  return katexReady;
+}
+const TEX_OPTS={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredClasses:['lw-canvas']};
+window.bitTex=el=>{if(el&&window.renderMathInElement)window.renderMathInElement(el,TEX_OPTS);};
+function renderMath(){
+  const roots=document.querySelectorAll?.('[data-math]');if(!roots?.length)return;
+  loadKatex()?.then(()=>roots.forEach(r=>{if(r.isConnected)window.bitTex(r);}));
 }
 let lecMod=null;
 function mountWidgets(){
   if(!document.querySelector?.('[data-widget]:not([data-mounted])'))return;
-  lecMod??=import('./lecturas.js?v=2').catch(()=>{lecMod=null;return null;});
+  lecMod??=import('./lecturas.js?v=4').catch(()=>{lecMod=null;return null;});
   lecMod.then(m=>m?.mount(document));
 }
 // «Experimentos» (content/experimentos → dist/experimentos, scripts/build-resueltas.mjs): laboratorios guiados
@@ -520,6 +537,7 @@ function render(focus=true) {
   markCurrentSection();
   inlineFigures();
   mountWidgets();
+  renderMath();
 }
 // Las figuras SVG propias se insertan en línea para que usen las fuentes y colores de la app.
 const figureCache=new Map();

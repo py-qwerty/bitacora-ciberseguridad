@@ -5,7 +5,7 @@
   "title": "La curva elíptica de Bitcoin: secp256k1, ECDSA y Schnorr",
   "subtitle": "Toda la matemática desde cero, con animaciones",
   "minutes": 60,
-  "intro": "Cómo protege Bitcoin tus monedas, desde la aritmética del reloj hasta las firmas Schnorr: la curva **y² = x³ + 7**, la suma de puntos, por qué **d·G** no se puede deshacer, **ECDSA** paso a paso y cómo un nonce repetido entrega la clave privada. Con animaciones para tocar cada idea y, al final, qué leer para seguir.",
+  "intro": "Cómo protege Bitcoin tus monedas, desde la aritmética del reloj hasta las firmas Schnorr: la curva $y^2 = x^3 + 7$, la suma de puntos, por qué $d\\cdot G$ no se puede deshacer, **ECDSA** paso a paso y cómo un nonce repetido entrega la clave privada. Con animaciones para tocar cada idea y, al final, qué leer para seguir.",
   "sections": [
     {
       "id": "el-problema",
@@ -83,33 +83,33 @@
         },
         {
           "type": "term",
-          "term": "a mod p",
-          "text": "El resto de dividir a entre p. Por ejemplo 14 mod 12 = 2, porque 14 = 1·12 + 2."
+          "term": "$a \\bmod p$",
+          "text": "El resto de dividir $a$ entre $p$. Por ejemplo $14 \\bmod 12 = 2$, porque $14 = 1 \\cdot 12 + 2$."
         },
         {
           "type": "term",
-          "term": "≡ (congruente)",
-          "text": "a ≡ b (mod p) quiere decir que a y b dan el mismo resto al dividir entre p. Se lee «a es congruente con b módulo p»: 14 ≡ 2 (mod 12)."
+          "term": "$\\equiv$ (congruente)",
+          "text": "$a \\equiv b \\pmod{p}$ quiere decir que $a$ y $b$ dan el mismo resto al dividir entre $p$. Se lee «a es congruente con b módulo p»: $14 \\equiv 2 \\pmod{12}$."
         },
         {
           "type": "p",
-          "text": "Sumar y multiplicar módulo p es lo de siempre seguido de quedarse con el resto. Lo interesante es **dividir**: no hay fracciones, así que «dividir entre a» significa **multiplicar por el inverso de a**, el número a⁻¹ que cumple a · a⁻¹ ≡ 1 (mod p)."
+          "text": "Sumar y multiplicar módulo p es lo de siempre seguido de quedarse con el resto. Lo interesante es **dividir**: no hay fracciones, así que «dividir entre $a$» significa **multiplicar por el inverso de $a$**, el número $a^{-1}$ que cumple $$a \\cdot a^{-1} \\equiv 1 \\pmod{p}$$"
         },
         {
           "type": "widget",
           "name": "mod-reloj",
           "title": "El reloj modular",
-          "caption": "Cambia el módulo, los números y la operación. En «inverso de a» verás cómo se busca el número que multiplicado por a cae en el 1."
+          "caption": "Cambia el módulo, los números y la operación. En «inverso de a» verás cómo se busca el número que multiplicado por $a$ cae en el 1."
         },
         {
           "type": "example",
-          "text": "Módulo 97, ¿cuánto es 56⁻¹? Buscamos un x con 56 · x ≡ 1 (mod 97). Resulta que 56 · 26 = 1456 = 15 · 97 + 1, así que **56⁻¹ = 26**. A partir de ahora, «3 / 56» módulo 97 es 3 · 26 = 78. Lo usaremos enseguida. (Los ordenadores no prueban uno a uno: usan el **algoritmo de Euclides extendido**, muy rápido incluso con números de 256 bits.)",
+          "text": "Módulo 97, ¿cuánto es $56^{-1}$? Buscamos un $x$ con $56 \\cdot x \\equiv 1 \\pmod{97}$. Resulta que $56 \\cdot 26 = 1456 = 15 \\cdot 97 + 1$, así que $\\mathbf{56^{-1} = 26}$. A partir de ahora, $\\frac{3}{56}$ módulo 97 es $3 \\cdot 26 = 78$. Lo usaremos enseguida. (Los ordenadores no prueban uno a uno: usan el **algoritmo de Euclides extendido**, muy rápido incluso con números de 256 bits.)",
           "title": "Un inverso de verdad"
         },
         {
           "type": "term",
-          "term": "Campo finito F_p",
-          "text": "El conjunto {0, 1, …, p − 1} con la suma y el producto módulo p, cuando **p es primo**. Al ser primo, todo número salvo el 0 tiene inverso, así que se puede sumar, restar, multiplicar y dividir sin salirse nunca del conjunto. Es el «terreno de juego» de la criptografía de curva elíptica."
+          "term": "Campo finito $\\mathbb{F}_p$",
+          "text": "El conjunto $\\{0, 1, \\dots, p-1\\}$ con la suma y el producto módulo $p$, cuando **$p$ es primo**. Al ser primo, todo número salvo el 0 tiene inverso, así que se puede sumar, restar, multiplicar y dividir sin salirse nunca del conjunto. Es el «terreno de juego» de la criptografía de curva elíptica."
         },
         {
           "type": "key",
@@ -119,17 +119,15 @@
     },
     {
       "id": "la-curva",
-      "title": "La curva: y² = x³ + a·x + b",
+      "title": "La curva: $y^2 = x^3 + ax + b$",
       "blocks": [
         {
           "type": "p",
-          "text": "Una **curva elíptica** es el conjunto de puntos (x, y) que cumplen una ecuación de esta forma (la llamada forma de Weierstrass):"
+          "text": "Una **curva elíptica** es el conjunto de puntos $(x, y)$ que cumplen una ecuación de esta forma (la llamada forma de Weierstrass):"
         },
         {
-          "type": "code",
-          "lang": "text",
-          "title": "La ecuación",
-          "text": "y² = x³ + a·x + b\n\nBitcoin (secp256k1):  a = 0,  b = 7   →   y² = x³ + 7"
+          "type": "p",
+          "text": "$$y^2 = x^3 + a\\,x + b$$ En Bitcoin (la curva secp256k1) $a = 0$ y $b = 7$, así que queda $$y^2 = x^3 + 7$$"
         },
         {
           "type": "p",
@@ -138,9 +136,9 @@
         {
           "type": "list",
           "items": [
-            "**Es simétrica respecto al eje x**: como y aparece al cuadrado, si (x, y) está en la curva, (x, −y) también. Esta simetría será clave para sumar puntos.",
+            "**Es simétrica respecto al eje x**: como y aparece al cuadrado, si $(x, y)$ está en la curva, $(x, -y)$ también. Esta simetría será clave para sumar puntos.",
             "**Una recta corta la curva como mucho en 3 puntos**, porque al sustituir la recta en la ecuación sale un polinomio de grado 3.",
-            "**No puede tener picos ni lazos**. Se exige que 4a³ + 27b² ≠ 0 (el llamado discriminante no se anula). Si vale 0, la curva es «singular» y la criptografía se rompe."
+            "**No puede tener picos ni lazos**. Se exige que $4a^3 + 27b^2 \\neq 0$ (el llamado discriminante no se anula). Si vale 0, la curva es «singular» y la criptografía se rompe."
           ],
           "title": "Tres propiedades que vamos a usar"
         },
@@ -148,11 +146,11 @@
           "type": "widget",
           "name": "ec-real",
           "title": "Juega con a y b",
-          "caption": "Mueve los deslizadores. Prueba «Singular»: aparece un pico y el texto avisa de que 4a³ + 27b² vale 0."
+          "caption": "Mueve los deslizadores. Prueba «Singular»: aparece un pico y el texto avisa de que $4a^3 + 27b^2$ vale 0."
         },
         {
           "type": "key",
-          "text": "Una curva elíptica es y² = x³ + a·x + b con 4a³ + 27b² ≠ 0. Es simétrica respecto al eje x y una recta la corta en 3 puntos como mucho. La de Bitcoin es y² = x³ + 7."
+          "text": "Una curva elíptica es $y^2 = x^3 + ax + b$ con $4a^3 + 27b^2 \\neq 0$. Es simétrica respecto al eje $x$ y una recta la corta en 3 puntos como mucho. La de Bitcoin es $y^2 = x^3 + 7$."
         }
       ]
     },
@@ -168,74 +166,74 @@
           "type": "steps",
           "items": [
             "Traza la recta que pasa por **P** y **Q**.",
-            "Esa recta corta la curva en un **tercer punto**, que llamamos −R.",
-            "Refléjalo respecto al eje x (cambia el signo de su y): ese es **R = P + Q**."
+            "Esa recta corta la curva en un **tercer punto**, que llamamos $-R$.",
+            "Refléjalo respecto al eje $x$ (cambia el signo de su $y$): ese es $\\mathbf{R = P + Q}$."
           ],
           "title": "Para sumar P + Q"
         },
         {
           "type": "p",
-          "text": "¿Y si quieres sumar un punto consigo mismo (P + P = 2P)? No hay «recta por dos puntos», así que se usa la **tangente** a la curva en P: la recta que la roza justo ahí. Por eso se habla de la regla de la **cuerda** (dos puntos distintos) **y la tangente** (doblar)."
+          "text": "¿Y si quieres sumar un punto consigo mismo ($P + P = 2P$)? No hay «recta por dos puntos», así que se usa la **tangente** a la curva en P: la recta que la roza justo ahí. Por eso se habla de la regla de la **cuerda** (dos puntos distintos) **y la tangente** (doblar)."
         },
         {
           "type": "widget",
           "name": "ec-suma",
-          "title": "Suma de puntos en y² = x³ + 7",
-          "caption": "Arrastra P y Q y pulsa «Ver la suma paso a paso». Marca «Doblar» para ver la tangente. Si pones P y Q a la misma altura con signo contrario, la recta es vertical: aparece O."
+          "title": "Suma de puntos en $y^2 = x^3 + 7$",
+          "caption": "Arrastra $P$ y $Q$ y pulsa «Ver la suma paso a paso». Marca «Doblar» para ver la tangente. Si pones $P$ y $Q$ a la misma altura con signo contrario, la recta es vertical: aparece $\\mathcal{O}$."
         },
         {
           "type": "term",
-          "term": "O, el punto en el infinito",
-          "text": "Si P y Q están uno encima del otro (Q = −P), la recta es vertical y no hay tercer punto. Se añade a la curva un punto especial, **O**, que hace de **cero**: P + O = P y P + (−P) = O. Imagínalo «arriba del todo», donde se juntan todas las rectas verticales."
+          "term": "$\\mathcal{O}$, el punto en el infinito",
+          "text": "Si $P$ y $Q$ están uno encima del otro ($Q = -P$), la recta es vertical y no hay tercer punto. Se añade a la curva un punto especial, $\\mathcal{O}$, que hace de **cero**: $P + \\mathcal{O} = P$ y $P + (-P) = \\mathcal{O}$. Imagínalo «arriba del todo», donde se juntan todas las rectas verticales."
         },
         {
           "type": "p",
-          "text": "Con geometría analítica de bachillerato, la construcción se convierte en fórmulas. Si P = (x₁, y₁) y Q = (x₂, y₂):"
+          "text": "Con geometría analítica de bachillerato, la construcción se convierte en fórmulas. Si $P = (x_1, y_1)$ y $Q = (x_2, y_2)$:"
         },
         {
           "type": "table",
           "title": "Las fórmulas de la suma",
           "head": [
             "Paso",
-            "Sumar P + Q (P ≠ Q)",
-            "Doblar P + P"
+            "Sumar $P + Q$ ($P \\neq Q$)",
+            "Doblar $P + P$"
           ],
           "rows": [
             [
-              "Pendiente λ",
-              "λ = (y₂ − y₁) / (x₂ − x₁)",
-              "λ = (3·x₁² + a) / (2·y₁)"
+              "Pendiente $\\lambda$",
+              "$\\lambda = \\dfrac{y_2 - y_1}{x_2 - x_1}$",
+              "$\\lambda = \\dfrac{3x_1^2 + a}{2y_1}$"
             ],
             [
-              "x del resultado",
-              "x₃ = λ² − x₁ − x₂",
-              "x₃ = λ² − 2·x₁"
+              "$x$ del resultado",
+              "$x_3 = \\lambda^2 - x_1 - x_2$",
+              "$x_3 = \\lambda^2 - 2x_1$"
             ],
             [
-              "y del resultado",
-              "y₃ = λ·(x₁ − x₃) − y₁",
-              "y₃ = λ·(x₁ − x₃) − y₁"
+              "$y$ del resultado",
+              "$y_3 = \\lambda\\,(x_1 - x_3) - y_1$",
+              "$y_3 = \\lambda\\,(x_1 - x_3) - y_1$"
             ]
           ]
         },
         {
           "type": "p",
-          "text": "La pendiente de la tangente sale de derivar la ecuación de la curva; la x₃ sale de que, al cortar la recta con la curva, la suma de las tres raíces del polinomio de grado 3 vale λ²; y el signo menos de y₃ es la reflexión."
+          "text": "La pendiente de la tangente sale de derivar la ecuación de la curva; la $x_3$ sale de que, al cortar la recta con la curva, la suma de las tres raíces del polinomio de grado 3 vale $\\lambda^2$ (es decir, $x_1 + x_2 + x_3 = \\lambda^2$); y el signo menos de $y_3$ es la reflexión."
         },
         {
           "type": "list",
           "items": [
-            "**Cerrada**: P + Q siempre está en la curva (o es O).",
-            "**Elemento neutro**: P + O = P.",
-            "**Opuesto**: cada P tiene su −P (el reflejado), con P + (−P) = O.",
-            "**Conmutativa**: P + Q = Q + P (la recta por P y Q es la misma que por Q y P).",
-            "**Asociativa**: (P + Q) + R = P + (Q + R). Es la difícil de demostrar, pero se cumple."
+            "**Cerrada**: $P + Q$ siempre está en la curva (o es $\\mathcal{O}$).",
+            "**Elemento neutro**: $P + \\mathcal{O} = P$.",
+            "**Opuesto**: cada $P$ tiene su $-P$ (el reflejado), con $P + (-P) = \\mathcal{O}$.",
+            "**Conmutativa**: $P + Q = Q + P$ (la recta por $P$ y $Q$ es la misma que por $Q$ y $P$).",
+            "**Asociativa**: $(P + Q) + R = P + (Q + R)$. Es la difícil de demostrar, pero se cumple."
           ],
           "title": "Por qué a esto se le llama «grupo»"
         },
         {
           "type": "key",
-          "text": "P + Q: recta por P y Q, tercer corte, reflejar. 2P: lo mismo con la tangente. Con el punto O como cero, los puntos de la curva forman un grupo: se suman como números, aunque no lo sean."
+          "text": "$P + Q$: recta por $P$ y $Q$, tercer corte, reflejar. $2P$: lo mismo con la tangente. Con el punto $\\mathcal{O}$ como cero, los puntos de la curva forman un grupo: se suman como números, aunque no lo sean."
         }
       ]
     },
@@ -249,22 +247,22 @@
         },
         {
           "type": "p",
-          "text": "El resultado ya no parece una curva: es una **nube de puntos** sin forma aparente. Pero la regla de sumar sigue funcionando exactamente igual, y conserva la simetría: cada punto (x, y) tiene su pareja (x, p − y), que es su −P."
+          "text": "El resultado ya no parece una curva: es una **nube de puntos** sin forma aparente. Pero la regla de sumar sigue funcionando exactamente igual, y conserva la simetría: cada punto $(x, y)$ tiene su pareja $(x, p - y)$, que es su $-P$."
         },
         {
           "type": "widget",
           "name": "ec-finita",
-          "title": "y² ≡ x³ + 7 con números módulo p",
-          "caption": "Cada punto gris cumple la ecuación. Mueve k para ver dónde cae k·G, o pulsa «Recorrer» y mira cómo salta sin orden aparente por toda la nube."
+          "title": "$y^2 \\equiv x^3 + 7$ con números módulo $p$",
+          "caption": "Cada punto gris cumple la ecuación. Mueve $k$ para ver dónde cae $k\\cdot G$, o pulsa «Recorrer» y mira cómo salta sin orden aparente por toda la nube."
         },
         {
           "type": "steps",
           "items": [
-            "Curva de juguete: y² ≡ x³ + 7 (mod 97) con G = (1, 28). Comprobación: 28² = 784 y 784 mod 97 = 8; además 1³ + 7 = 8. ✓",
-            "Pendiente de la tangente: λ = 3·1² / (2·28) = 3 / 56 = 3 · 26 = **78** (mod 97), con el inverso 56⁻¹ = 26 del apartado del reloj.",
-            "x₃ = 78² − 1 − 1 = 6082 ≡ **68** (mod 97).",
-            "y₃ = 78·(1 − 68) − 28 = −5254 ≡ **81** (mod 97).",
-            "Resultado: **2G = (68, 81)**. Compruébalo: 81² y 68³ + 7 dan el mismo resto al dividir entre 97."
+            "Curva de juguete: $y^2 \\equiv x^3 + 7 \\pmod{97}$ con $G = (1, 28)$. Comprobación: $28^2 = 784$ y $784 \\bmod 97 = 8$; además $1^3 + 7 = 8$. ✓",
+            "Pendiente de la tangente, con el inverso $56^{-1} = 26$ del apartado del reloj: $$\\lambda = \\frac{3 \\cdot 1^2}{2 \\cdot 28} = \\frac{3}{56} = 3 \\cdot 26 \\equiv 78 \\pmod{97}$$",
+            "$x_3 = 78^2 - 1 - 1 = 6082 \\equiv 68 \\pmod{97}$",
+            "$y_3 = 78\\,(1 - 68) - 28 = -5254 \\equiv 81 \\pmod{97}$",
+            "Resultado: $\\mathbf{2G = (68,\\ 81)}$. Compruébalo: $81^2$ y $68^3 + 7$ dan el mismo resto al dividir entre 97."
           ],
           "title": "2G a mano, en la curva módulo 97"
         },
@@ -278,17 +276,17 @@
         },
         {
           "type": "term",
-          "term": "Orden del grupo (N)",
-          "text": "Cuántos puntos tiene la curva, contando O. En la curva de juguete módulo 97 son **79**. El **teorema de Hasse** garantiza que N está siempre cerca de p + 1: la diferencia no pasa de 2·√p (aquí, 98 ± 19)."
+          "term": "Orden del grupo ($N$)",
+          "text": "Cuántos puntos tiene la curva, contando $\\mathcal{O}$. En la curva de juguete módulo 97 son **79**. El **teorema de Hasse** garantiza que $N$ está siempre cerca de $p + 1$: $$|N - (p + 1)| \\le 2\\sqrt{p}$$ Aquí, $98 \\pm 19$."
         },
         {
           "type": "term",
-          "term": "Generador G y orden n",
-          "text": "Un punto fijo y público a partir del cual se calcula todo. Sumándolo consigo mismo (G, 2G, 3G…) se recorren n puntos antes de volver a O. Si N es **primo** (como 79), cualquier punto distinto de O recorre el grupo entero. El cociente h = N / n se llama **cofactor**; en Bitcoin h = 1."
+          "term": "Generador $G$ y orden $n$",
+          "text": "Un punto fijo y público a partir del cual se calcula todo. Sumándolo consigo mismo ($G, 2G, 3G, \\dots$) se recorren $n$ puntos antes de volver a $\\mathcal{O}$. Si $N$ es **primo** (como 79), cualquier punto distinto de $\\mathcal{O}$ recorre el grupo entero. El cociente $h = N / n$ se llama **cofactor**; en Bitcoin $h = 1$."
         },
         {
           "type": "key",
-          "text": "Misma ecuación y mismas fórmulas, pero con enteros módulo p: la curva se convierte en una nube de puntos que se suman igual. G es el punto de partida y n cuántos pasos da antes de repetirse."
+          "text": "Misma ecuación y mismas fórmulas, pero con enteros módulo p: la curva se convierte en una nube de puntos que se suman igual. $G$ es el punto de partida y $n$ cuántos pasos da antes de repetirse."
         }
       ]
     },
@@ -298,15 +296,15 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Multiplicar un punto por un número k significa sumarlo consigo mismo k veces: k·G = G + G + … + G. Sumar uno a uno sería eterno con números de 256 bits, pero hay un atajo: **doblar y sumar**, el mismo truco que para calcular potencias rápido."
+          "text": "Multiplicar un punto por un número $k$ significa sumarlo consigo mismo $k$ veces: $$k \\cdot G = \\underbrace{G + G + \\cdots + G}_{k\\ \\text{veces}}$$ Sumar uno a uno sería eterno con números de 256 bits, pero hay un atajo: **doblar y sumar**, el mismo truco que para calcular potencias rápido."
         },
         {
           "type": "steps",
           "items": [
-            "Escribe k en binario. Por ejemplo, 23 = **10111**.",
-            "Empieza con R = G (el primer bit siempre es 1).",
-            "Por cada bit siguiente: **dobla** R; y si el bit es 1, **suma** además G.",
-            "Al acabar los bits, R = k·G."
+            "Escribe $k$ en binario. Por ejemplo, $23 = 10111_2$.",
+            "Empieza con $R = G$ (el primer bit siempre es 1).",
+            "Por cada bit siguiente: **dobla** ($R \\leftarrow 2R$); y si el bit es 1, **suma** además $G$ ($R \\leftarrow R + G$).",
+            "Al acabar los bits, $R = k \\cdot G$. Para 23: $G \\to 2G \\to 4G + G = 5G \\to 10G + G = 11G \\to 22G + G = 23G$."
           ],
           "title": "Doblar y sumar"
         },
@@ -319,12 +317,12 @@
         },
         {
           "type": "p",
-          "text": "Con una clave de 256 bits basta con unas 256 duplicaciones y, como mucho, otras 256 sumas: unos milisegundos. Sumar de uno en uno exigiría del orden de 2²⁵⁶ ≈ 10⁷⁷ sumas, más que átomos tiene la Tierra."
+          "text": "Con una clave de 256 bits basta con unas 256 duplicaciones y, como mucho, otras 256 sumas: unos milisegundos. Sumar de uno en uno exigiría del orden de $2^{256} \\approx 10^{77}$ sumas, más que átomos tiene la Tierra."
         },
         {
           "type": "term",
           "term": "Problema del logaritmo discreto en curva elíptica (ECDLP)",
-          "text": "Dados G y Q = d·G, encontrar d. Como k·G salta por la nube de puntos sin orden aparente, no hay forma de «ir hacia atrás». El mejor ataque general conocido, el **método rho de Pollard**, necesita del orden de √n pasos: con n ≈ 2²⁵⁶, unos **2¹²⁸**, inalcanzables con toda la potencia de cálculo del planeta."
+          "text": "Dados $G$ y $Q = d \\cdot G$, encontrar $d$. Como $k \\cdot G$ salta por la nube de puntos sin orden aparente, no hay forma de «ir hacia atrás». El mejor ataque general conocido, el **método rho de Pollard**, necesita del orden de $\\sqrt{n}$ pasos: con $n \\approx 2^{256}$, unos $2^{128}$, inalcanzables con toda la potencia de cálculo del planeta."
         },
         {
           "type": "analogy",
@@ -362,7 +360,7 @@
         },
         {
           "type": "key",
-          "text": "k·G se calcula en ~256 dobles y sumas; sacar d de Q = d·G (ECDLP) cuesta unos 2¹²⁸ pasos. Esa asimetría es toda la seguridad de las claves de Bitcoin."
+          "text": "$k \\cdot G$ se calcula en unos 256 dobles y sumas; sacar $d$ de $Q = d \\cdot G$ (ECDLP) cuesta unos $2^{128}$ pasos. Esa asimetría es toda la seguridad de las claves de Bitcoin."
         }
       ]
     },
@@ -375,16 +373,20 @@
           "text": "Bitcoin no inventó su curva: usa **secp256k1**, definida en el estándar **SEC 2** del grupo SECG (Standards for Efficient Cryptography Group). El nombre se lee por partes: **sec** (el estándar), **p** (sobre un primo p), **256** (bits), **k** (curva de **Koblitz**) y **1** (la primera de ese tipo)."
         },
         {
+          "type": "p",
+          "text": "La curva es $y^2 = x^3 + 7$ sobre $\\mathbb{F}_p$, con el primo $$p = 2^{256} - 2^{32} - 977$$ El resto de parámetros, en hexadecimal:"
+        },
+        {
           "type": "code",
           "lang": "text",
           "title": "Los parámetros de secp256k1 (SEC 2, en hexadecimal)",
-          "text": "Curva:   y² = x³ + 7   (a = 0, b = 7)\n\np  = 2²⁵⁶ − 2³² − 977\n   = FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE FFFFFC2F\n\nG.x = 79BE667E F9DCBBAC 55A06295 CE870B07 029BFCDB 2DCE28D9 59F2815B 16F81798\nG.y = 483ADA77 26A3C465 5DA4FBFC 0E1108A8 FD17B448 A6855419 9C47D08F FB10D4B8\n\nn  = FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE BAAEDCE6 AF48A03B BFD25E8C D0364141\n     (primo, ≈ 1,158 · 10⁷⁷)\nh  = 1",
+          "text": "p  = FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE FFFFFC2F\n\nG.x = 79BE667E F9DCBBAC 55A06295 CE870B07 029BFCDB 2DCE28D9 59F2815B 16F81798\nG.y = 483ADA77 26A3C465 5DA4FBFC 0E1108A8 FD17B448 A6855419 9C47D08F FB10D4B8\n\nn  = FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE BAAEDCE6 AF48A03B BFD25E8C D0364141\n     (primo, ≈ 1,158 · 10⁷⁷)\nh  = 1",
           "note": "Comprobado al escribir esta lectura: G cumple la ecuación módulo p y n·G = O. Cada clave privada es un número entre 1 y n − 1."
         },
         {
           "type": "list",
           "items": [
-            "**a = 0** permite atajos de cálculo (un «endomorfismo» que acelera la multiplicación de puntos, conocido como GLV).",
+            "**$a = 0$** permite atajos de cálculo (un «endomorfismo» que acelera la multiplicación de puntos, conocido como GLV).",
             "**Parámetros sin misterio**: p, a y b salen de reglas sencillas y visibles. La curva más popular del NIST, la P-256, se generó a partir de una «semilla» que nadie ha explicado, lo que ha alimentado sospechas (nunca demostradas) de puerta trasera.",
             "Satoshi Nakamoto **nunca explicó** por qué la eligió; las dos razones de arriba son las que se suelen dar. En 2009 casi nadie la usaba; hoy es una de las curvas más estudiadas del mundo."
           ],
@@ -394,11 +396,11 @@
           "type": "widget",
           "name": "ec-clave",
           "title": "Calcula una clave pública real de Bitcoin",
-          "caption": "Esto ya no es un juguete: hace d·G en secp256k1 con números de 256 bits (BigInt de JavaScript). Prueba d = 1 (la clave pública es G) y d = 2 (compárala con 2G)."
+          "caption": "Esto ya no es un juguete: hace $d\\cdot G$ en secp256k1 con números de 256 bits (BigInt de JavaScript). Prueba $d = 1$ (la clave pública es $G$) y $d = 2$ (compárala con $2G$)."
         },
         {
           "type": "key",
-          "text": "secp256k1: y² = x³ + 7 módulo p = 2²⁵⁶ − 2³² − 977, con un punto G fijo y un orden n primo de 256 bits. La clave privada es un número entre 1 y n − 1; la pública, d·G."
+          "text": "secp256k1: $y^2 = x^3 + 7$ módulo $p = 2^{256} - 2^{32} - 977$, con un punto $G$ fijo y un orden $n$ primo de 256 bits. La clave privada es un número entre $1$ y $n - 1$; la pública, $d \\cdot G$."
         }
       ]
     },
@@ -409,9 +411,9 @@
         {
           "type": "steps",
           "items": [
-            "**Clave privada**: un número aleatorio d entre 1 y n − 1. Su seguridad depende por completo de que sea realmente aleatorio (32 bytes de una buena fuente de azar).",
-            "**Clave pública**: Q = d·G, un punto (x, y) de 64 bytes.",
-            "**Comprimir**: como para cada x solo hay dos y posibles (y, p − y; una par y otra impar), basta guardar x y un prefijo: **02** si y es par, **03** si es impar. Quedan **33 bytes**. (El formato antiguo sin comprimir empieza por **04** y ocupa 65.)",
+            "**Clave privada**: un número aleatorio $d$ entre $1$ y $n - 1$. Su seguridad depende por completo de que sea realmente aleatorio (32 bytes de una buena fuente de azar).",
+            "**Clave pública**: $Q = d \\cdot G$, un punto $(x, y)$ de 64 bytes.",
+            "**Comprimir**: como para cada $x$ solo hay dos $y$ posibles ($y$ y $p - y$: una par y otra impar), basta guardar $x$ y un prefijo: **02** si y es par, **03** si es impar. Quedan **33 bytes**. (El formato antiguo sin comprimir empieza por **04** y ocupa 65.)",
             "**Resumir**: SHA-256 de la clave pública y, sobre eso, RIPEMD-160. Salen 20 bytes, el llamado HASH160.",
             "**Codificar**: se añade un prefijo de versión y una suma de control y se pasa a Base58 (las direcciones clásicas que empiezan por «1»). Las más modernas (SegWit y Taproot) usan otro formato, bech32, y empiezan por «bc1»."
           ],
@@ -428,7 +430,7 @@
         },
         {
           "type": "key",
-          "text": "Privada (aleatoria) → pública d·G → comprimida (02/03 + x, 33 bytes) → SHA-256 + RIPEMD-160 → dirección. Todos los pasos son de un solo sentido."
+          "text": "Privada (aleatoria) → pública $d \\cdot G$ → comprimida (02/03 + x, 33 bytes) → SHA-256 + RIPEMD-160 → dirección. Todos los pasos son de un solo sentido."
         }
       ]
     },
@@ -438,49 +440,46 @@
       "blocks": [
         {
           "type": "p",
-          "text": "**ECDSA** (Elliptic Curve Digital Signature Algorithm) es el algoritmo de firma que Bitcoin usa desde 2009. Todo se calcula **módulo n** (el orden de G), salvo las operaciones con puntos, que van módulo p."
+          "text": "**ECDSA** (Elliptic Curve Digital Signature Algorithm) es el algoritmo de firma que Bitcoin usa desde 2009. Todo se calcula **módulo $n$** (el orden de $G$), salvo las operaciones con puntos, que van módulo $p$."
         },
         {
           "type": "steps",
           "items": [
-            "Calcula **z**, el resumen (hash) del mensaje, convertido en número.",
-            "Elige un número **k** aleatorio y secreto, distinto para cada firma (el **nonce**).",
-            "Calcula el punto **R = k·G** y quédate con **r = x de R (mod n)**.",
-            "Calcula **s = k⁻¹ · (z + r·d) (mod n)**.",
-            "La firma es la pareja **(r, s)**."
+            "Calcula $z$, el resumen (hash) del mensaje, convertido en número.",
+            "Elige un número $k$ aleatorio y secreto, distinto para cada firma (el **nonce**).",
+            "Calcula el punto $R = k \\cdot G$ y quédate con su coordenada $x$: $\\; r = x_R \\bmod n$.",
+            "Calcula $$s = k^{-1}\\,(z + r\\,d) \\bmod n$$",
+            "La firma es la pareja $(r, s)$."
           ],
           "title": "Firmar (con la clave privada d)"
         },
         {
           "type": "steps",
           "items": [
-            "Calcula **w = s⁻¹ (mod n)**, **u₁ = z·w** y **u₂ = r·w**.",
-            "Calcula el punto **X = u₁·G + u₂·Q** (solo usa la clave pública Q).",
-            "La firma es válida si **la x de X (mod n) es igual a r**."
+            "Calcula $w = s^{-1} \\bmod n$, $\\;u_1 = z\\,w \\bmod n\\;$ y $\\;u_2 = r\\,w \\bmod n$.",
+            "Calcula el punto $X = u_1 \\cdot G + u_2 \\cdot Q$ (solo usa la clave pública $Q$).",
+            "La firma es válida si $x_X \\bmod n = r$."
           ],
           "title": "Verificar (con la clave pública Q)"
         },
         {
-          "type": "code",
-          "lang": "text",
-          "title": "Por qué funciona la verificación",
-          "text": "X = u₁·G + u₂·Q\n  = (z/s)·G + (r/s)·(d·G)        porque Q = d·G\n  = ((z + r·d) / s) · G\n  = k · G                          porque s = (z + r·d)/k  →  (z + r·d)/s = k\n  = R    →   su x es r  ✓",
-          "note": "El verificador llega al mismo punto R que el firmante **sin conocer ni d ni k**. Las divisiones son multiplicaciones por inversos módulo n."
+          "type": "p",
+          "text": "**Por qué funciona la verificación.** Como $Q = d\\,G$ y, despejando la fórmula de la firma, $\\dfrac{z + r\\,d}{s} = k$: $$\\begin{aligned} X &= u_1\\,G + u_2\\,Q = \\frac{z}{s}\\,G + \\frac{r}{s}\\,(d\\,G) \\\\ &= \\frac{z + r\\,d}{s}\\,G = k\\,G = R \\end{aligned}$$ El verificador llega al mismo punto $R$ que el firmante **sin conocer ni $d$ ni $k$**, así que su $x$ tiene que ser $r$. Las divisiones son multiplicaciones por inversos módulo $n$."
         },
         {
           "type": "widget",
           "name": "ecdsa-juguete",
           "title": "ECDSA de juguete sobre la curva módulo 97",
-          "caption": "Mismas fórmulas que en Bitcoin, con números de dos cifras para poder seguirlas. El resumen z es un SHA-256 real reducido módulo 79."
+          "caption": "Mismas fórmulas que en Bitcoin, con números de dos cifras para poder seguirlas. El resumen $z$ es un SHA-256 real reducido módulo 79."
         },
         {
           "type": "term",
           "term": "Maleabilidad de la firma",
-          "text": "Si (r, s) es válida, (r, n − s) también lo es: cualquiera puede «retocar» una firma sin conocer la clave. En los primeros años eso permitía cambiar el identificador de una transacción. Hoy Bitcoin Core solo acepta firmas con la **s pequeña** (s ≤ n/2), una regla descrita en el BIP 146, y SegWit dejó las firmas fuera del identificador."
+          "text": "Si $(r, s)$ es válida, $(r, n - s)$ también lo es: cualquiera puede «retocar» una firma sin conocer la clave. En los primeros años eso permitía cambiar el identificador de una transacción. Hoy Bitcoin Core solo acepta firmas con la **$s$ pequeña** ($s \\le n/2$), una regla descrita en el BIP 146, y SegWit dejó las firmas fuera del identificador."
         },
         {
           "type": "key",
-          "text": "Firmar: R = k·G, r = R.x, s = k⁻¹(z + r·d). Verificar: u₁·G + u₂·Q tiene que dar un punto con x = r. Funciona porque ese punto es justo k·G."
+          "text": "Firmar: $R = kG$, $r = x_R$, $s = k^{-1}(z + rd)$. Verificar: $u_1 G + u_2 Q$ tiene que dar un punto con $x = r$. Funciona porque ese punto es justo $kG$."
         }
       ]
     },
@@ -490,13 +489,11 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Las matemáticas de ECDSA son sólidas, pero tienen una condición durísima: **k tiene que ser secreto, impredecible y distinto en cada firma**. Si se repite, la clave privada se despeja con dos ecuaciones:"
+          "text": "Las matemáticas de ECDSA son sólidas, pero tienen una condición durísima: **$k$ tiene que ser secreto, impredecible y distinto en cada firma**. Si se repite, la clave privada se despeja con dos ecuaciones:"
         },
         {
-          "type": "code",
-          "lang": "text",
-          "title": "Recuperar la clave privada (todo módulo n)",
-          "text": "Dos firmas con el mismo k (y por tanto la misma r):\n  s₁ = (z₁ + r·d) / k\n  s₂ = (z₂ + r·d) / k\n\nRestando:   s₁ − s₂ = (z₁ − z₂) / k   →   k = (z₁ − z₂) / (s₁ − s₂)\nY despejando d de la primera:          d = (s₁·k − z₁) / r"
+          "type": "p",
+          "text": "Dos firmas con el mismo $k$ (y por tanto la misma $r$), todo módulo $n$: $$s_1 = \\frac{z_1 + r\\,d}{k}, \\qquad s_2 = \\frac{z_2 + r\\,d}{k}$$ Restando, $d$ desaparece y queda $k$: $$s_1 - s_2 = \\frac{z_1 - z_2}{k} \\;\\Longrightarrow\\; k = \\frac{z_1 - z_2}{s_1 - s_2}$$ Y despejando $d$ de la primera: $$d = \\frac{s_1\\,k - z_1}{r}$$"
         },
         {
           "type": "code",
@@ -504,25 +501,25 @@
           "title": "El ataque, con los números de la curva de juguete",
           "text": "# Si se repite el nonce k, la clave privada sale con dos restas y una división\nn = 79                     # orden del grupo de la curva de juguete\nr = 65                     # la misma r en las dos firmas (mismo k → mismo R)\nz1, s1 = 50, 4             # firma del mensaje 1\nz2, s2 = 30, 74            # firma del mensaje 2\n\nk = (z1 - z2) * pow(s1 - s2, -1, n) % n\nd = (s1 * k - z1) * pow(r, -1, n) % n\nprint(\"nonce recuperado k =\", k)\nprint(\"clave privada d =\", d)",
           "output": "nonce recuperado k = 11\nclave privada d = 23",
-          "note": "Usa la misma d = 23 y la misma k = 11 que trae por defecto la animación del apartado anterior, con dos resúmenes inventados (z = 50 y z = 30). En la animación, marca «mismo k» y verás el ataque con resúmenes SHA-256 de tus propios mensajes."
+          "note": "Usa la misma $d = 23$ y la misma $k = 11$ que trae por defecto la animación del apartado anterior, con dos resúmenes inventados ($z_1 = 50$ y $z_2 = 30$). En la animación, marca «mismo k» y verás el ataque con resúmenes SHA-256 de tus propios mensajes."
         },
         {
           "type": "list",
           "items": [
-            "**Sony PlayStation 3 (2010)**: Sony firmaba su software con ECDSA usando siempre el mismo k. El grupo fail0verflow lo mostró en el congreso 27C3 y obtuvo la clave privada de Sony.",
-            "**Monederos Bitcoin en Android (2013)**: un fallo del generador de números aleatorios de Android hizo que varias aplicaciones repitieran k; se robaron bitcoins de las direcciones afectadas.",
-            "**Nonces «sesgados»**: no hace falta repetir k entero. Si los k tienen unos pocos bits predecibles, con muchas firmas se recupera la clave mediante ataques de retículos (lattices). Así se encontraron claves débiles en la cadena de bloques de Bitcoin (Breitner y Heninger, 2019)."
+            "**Sony PlayStation 3 (2010)**: Sony firmaba su software con ECDSA usando siempre el mismo $k$. El grupo fail0verflow lo mostró en el congreso 27C3 y obtuvo la clave privada de Sony.",
+            "**Monederos Bitcoin en Android (2013)**: un fallo del generador de números aleatorios de Android hizo que varias aplicaciones repitieran $k$; se robaron bitcoins de las direcciones afectadas.",
+            "**Nonces «sesgados»**: no hace falta repetir $k$ entero. Si los $k$ tienen unos pocos bits predecibles, con muchas firmas se recupera la clave mediante ataques de retículos (lattices). Así se encontraron claves débiles en la cadena de bloques de Bitcoin (Breitner y Heninger, 2019)."
           ],
           "title": "Pasó de verdad"
         },
         {
           "type": "term",
           "term": "Nonce determinista (RFC 6979)",
-          "text": "En lugar de pedir azar en el momento de firmar, k se calcula con una función HMAC a partir de la clave privada y del resumen del mensaje. Es único para cada mensaje e impredecible sin d, y elimina la dependencia de un buen generador aleatorio. Lo usan los monederos serios y la librería libsecp256k1 de Bitcoin Core."
+          "text": "En lugar de pedir azar en el momento de firmar, $k$ se calcula con una función HMAC a partir de la clave privada y del resumen del mensaje. Es único para cada mensaje e impredecible sin $d$, y elimina la dependencia de un buen generador aleatorio. Lo usan los monederos serios y la librería libsecp256k1 de Bitcoin Core."
         },
         {
           "type": "key",
-          "text": "Si se repite k (o es predecible), la clave privada se despeja con dos firmas. La solución estándar es calcular k de forma determinista (RFC 6979)."
+          "text": "Si se repite $k$ (o es predecible), la clave privada se despeja con dos firmas. La solución estándar es calcular $k$ de forma determinista (RFC 6979)."
         }
       ]
     },
@@ -535,14 +532,12 @@
           "text": "Desde la actualización **Taproot**, activada en noviembre de 2021, Bitcoin admite también firmas **Schnorr** sobre la misma curva secp256k1 (BIP 340). Son más simples que ECDSA:"
         },
         {
-          "type": "code",
-          "lang": "text",
-          "title": "Schnorr según BIP 340 (simplificado)",
-          "text": "Firmar:     R = k·G\n            e = hash(R ‖ Q ‖ mensaje)\n            s = k + e·d   (mod n)        → firma (R.x, s), 64 bytes\n\nVerificar:  s·G  =  R + e·Q  ?\n            (porque s·G = k·G + e·d·G = R + e·Q)"
+          "type": "p",
+          "text": "**Firmar** (simplificado del BIP 340): $$R = k\\,G, \\qquad e = H(R \\,\\|\\, Q \\,\\|\\, m), \\qquad s = k + e\\,d \\bmod n$$ La firma es $(x_R, s)$: 64 bytes. **Verificar** es comprobar una sola igualdad: $$s\\,G \\stackrel{?}{=} R + e\\,Q$$ que se cumple porque $s\\,G = k\\,G + e\\,d\\,G = R + e\\,Q$. Aquí $H$ es una función resumen y $\\|$ significa «pegar uno detrás de otro»."
         },
         {
           "type": "p",
-          "text": "Sin inversos modulares y con una ecuación **lineal** en d. Esa linealidad permite **sumar claves y firmas**: varias personas pueden producir juntas una sola clave pública y una sola firma de 64 bytes (protocolos como MuSig2), indistinguible de la de una persona. Ahorra espacio y mejora la privacidad."
+          "text": "Sin inversos modulares y con una ecuación **lineal** en $d$. Esa linealidad permite **sumar claves y firmas**: varias personas pueden producir juntas una sola clave pública y una sola firma de 64 bytes (protocolos como MuSig2), indistinguible de la de una persona. Ahorra espacio y mejora la privacidad."
         },
         {
           "type": "table",
@@ -580,14 +575,14 @@
             ],
             [
               "Maleable",
-              "Sí (s y n − s)",
+              "Sí ($s$ y $n - s$)",
               "No"
             ]
           ]
         },
         {
           "type": "key",
-          "text": "Schnorr: s = k + e·d y se verifica con s·G = R + e·Q. Más corta, demostrablemente segura y lineal, lo que permite combinar claves y firmas. Llegó a Bitcoin con Taproot en 2021."
+          "text": "Schnorr: $s = k + e\\,d$ y se verifica con $sG = R + eQ$. Más corta, demostrablemente segura y lineal, lo que permite combinar claves y firmas. Llegó a Bitcoin con Taproot en 2021."
         }
       ]
     },
@@ -599,7 +594,7 @@
           "type": "list",
           "items": [
             "**Ordenador cuántico**: el algoritmo de Shor resolvería el logaritmo discreto en curva elíptica en tiempo razonable con un ordenador cuántico grande y estable, que hoy no existe. Las claves públicas ya visibles en la cadena (direcciones reutilizadas, salidas Taproot) serían las primeras en caer; hay propuestas de migración a firmas post-cuánticas en discusión.",
-            "**Canales laterales**: si el tiempo o el consumo del cálculo de d·G dependen de los bits de d, un atacante que mida puede deducirla. Por eso libsecp256k1 hace las operaciones en **tiempo constante**. Nuestra animación «doblar y sumar» NO lo es: tarda más con más unos.",
+            "**Canales laterales**: si el tiempo o el consumo del cálculo de $d \\cdot G$ dependen de los bits de $d$, un atacante que mida puede deducirla. Por eso libsecp256k1 hace las operaciones en **tiempo constante**. Nuestra animación «doblar y sumar» NO lo es: tarda más con más unos.",
             "**El azar**: claves privadas generadas con poca entropía («brain wallets» con frases sencillas) se han vaciado en minutos."
           ],
           "title": "Dónde falla en la práctica"
