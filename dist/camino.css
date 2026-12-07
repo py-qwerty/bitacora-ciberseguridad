@@ -28,30 +28,6 @@
 .cm-keys a>span:last-child{display:grid;gap:2px;min-width:0}
 .cm-keys b{font-size:calc(12px*var(--fs,1));font-weight:600;line-height:1.5}.cm-keys small{font-size:calc(10px*var(--fs,1));color:var(--color-muted)}
 
-/* Etapas */
-.cm-etapas{list-style:none;margin:0;padding:0;display:grid;gap:30px}
-.cm-etapa-head{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;margin-bottom:14px}
-.cm-etapa-n{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--color-primary-bg,var(--color-primary));color:#fff;font:700 calc(15px*var(--fs,1)) var(--font-body)}
-.cm-etapa-head h2{font-size:calc(17px*var(--fs,1))}
-.cm-etapa-head p{font-size:calc(12px*var(--fs,1));line-height:1.7;color:var(--color-muted);margin-top:3px}
-.cm-etapa-count{font:600 calc(11px*var(--fs,1)) var(--font-mono);color:var(--color-muted);padding-top:6px}
-.cm-grid{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.cm-card a{display:flex;gap:12px;height:100%;padding:14px;border:1px solid var(--color-border);border-radius:var(--radius-control);text-decoration:none;color:var(--color-text);background:var(--color-surface)}
-.cm-card a:hover{border-color:var(--color-secondary);background:var(--color-tint)}
-.cm-card.is-done a{background:var(--color-background)}
-.cm-pos{display:flex;align-items:center;justify-content:center;flex:0 0 28px;height:28px;border-radius:50%;border:1px solid var(--color-border);font:600 calc(11px*var(--fs,1)) var(--font-mono);color:var(--color-muted)}
-.cm-card.is-done .cm-pos{background:var(--color-success);border-color:var(--color-success);color:#fff}
-.cm-card-body{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
-.cm-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cm-num{font-size:calc(10px*var(--fs,1));color:var(--color-muted);font-weight:600}
-.cm-base{font-size:calc(9px*var(--fs,1));font-weight:700;color:var(--color-warning);border:1px solid currentColor;border-radius:4px;padding:0 5px}
-.cm-title{font-size:calc(13px*var(--fs,1));font-weight:600;line-height:1.5}
-.cm-meta{font-size:calc(10px*var(--fs,1));color:var(--color-muted)}
-.cm-card progress{margin-top:2px}
-.cm-needs{font-size:calc(10px*var(--fs,1));color:var(--color-muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px}
-.cm-needs i{font-style:normal;font-weight:600;color:var(--cm-c)}
-.cm-needs i+i::before{content:"·";color:var(--color-muted);margin-right:4px;font-weight:400}
-
 /* Bloque «Antes de este tema» en el tema digital */
 .cm-antes{margin-bottom:16px;padding:18px 22px;border-radius:var(--radius-panel);background:var(--color-tint)}
 .cm-where{font-size:calc(11.5px*var(--fs,1));color:var(--color-muted);margin-bottom:8px}
@@ -72,18 +48,98 @@
 .cm-conecta .cm-links{margin-top:2px;margin-bottom:6px}
 
 @media(min-width:700px){
-  .cm-summary{grid-template-columns:minmax(220px,1fr) 2fr}
-  .cm-keys ol{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cm-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
   .cm-links{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 }
 @media(min-width:1024px){
-  .cm-keys ol{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cm-etapa{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
-  .cm-etapa-head{position:sticky;top:85px;margin:0}
-  .cm-etapa+.cm-etapa{padding-top:30px;border-top:1px solid var(--color-border)}
-  .cm-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 }
 @media(forced-colors:active){.cm-next,.cm-antes{border:1px solid CanvasText}}
 /* Con «Camino» la barra inferior del móvil tiene seis botones: menos relleno para que ninguna etiqueta se parta. */
 @media(max-width:1023px){.bottom-nav{padding-left:6px;padding-right:6px;gap:2px}.bottom-nav a{min-width:0}.bottom-nav a span{white-space:nowrap}}
+
+/* ===== Camino como sendero de juego (nodos en zigzag, banner por etapa, cofre al final) ===== */
+.cp-layout{display:flex;flex-direction:column;gap:14px}
+.cp-side{display:contents}
+.cp-side>.cp-card:first-child{order:0}.cp-side>.cm-next{order:1}.cp-jump{order:2}.cp-legend{order:3}.cp-trail{order:4}.cp-side>.cm-keys{order:5}.cp-side>.local-note{order:6}
+.cp-card{padding:16px 18px;border:2px solid var(--color-border);border-radius:18px;background:var(--color-surface)}
+.cp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cp-stats b{display:block;font:800 calc(24px*var(--fs,1))/1.1 var(--font-body);color:var(--color-primary)}
+.cp-stats span{font-size:calc(10px*var(--fs,1));color:var(--color-muted)}
+.cp-card progress{display:block;width:100%;height:12px;margin-top:14px;border:0;border-radius:99px;background:var(--color-background);overflow:hidden}
+.cp-card progress::-webkit-progress-bar{background:var(--color-border);border-radius:99px}
+.cp-card progress::-webkit-progress-value{background:linear-gradient(#ffffff55 0 35%,transparent 35%),var(--color-success);border-radius:99px}
+.cp-card progress::-moz-progress-bar{background:var(--color-success);border-radius:99px}
+.cp-page .cm-next{border-radius:18px;box-shadow:0 5px 0 #062a36;transition:transform var(--motion),box-shadow var(--motion)}
+.cp-page .cm-next:active{transform:translateY(4px);box-shadow:0 1px 0 #062a36}
+.cp-jump{align-self:center;font-size:calc(11px*var(--fs,1));font-weight:700;text-decoration:none;padding:6px 10px;border-radius:99px}
+.cp-jump:hover{background:var(--color-tint)}
+.cp-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:calc(11px*var(--fs,1));color:var(--color-muted)}
+.cp-legend li{display:flex;align-items:center;gap:6px}.cp-legend i{width:12px;height:12px;border-radius:50%;background:var(--cm-c);box-shadow:0 2px 0 color-mix(in srgb,var(--cm-c) 60%,#000)}
+.cp-page .cm-keys{margin:0}.cp-page .cm-keys ol{grid-template-columns:1fr}
+
+/* Banner de etapa */
+.cp-trail{--amp:40px;--node:72px;container-type:inline-size;min-width:0}
+.cp-etapa{--eh:calc(186 + var(--h) * 31);margin-bottom:8px;scroll-margin-top:90px}
+.cp-banner{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;color:#fff;background:hsl(var(--eh) 52% 32%);box-shadow:0 5px 0 hsl(var(--eh) 55% 20%)}
+.cp-banner-n{font:800 calc(10px*var(--fs,1)) var(--font-body);letter-spacing:1px;opacity:.8}
+.cp-banner h2{font-size:calc(16px*var(--fs,1));line-height:1.3;margin-top:2px}
+.cp-banner p{font-size:calc(11px*var(--fs,1));line-height:1.6;opacity:.88;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cp-banner-badge{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#ffffff26;border:2px solid #ffffff40;font:800 calc(18px*var(--fs,1)) var(--font-body)}
+.cp-banner-badge svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* Sendero y nodos */
+.cp-path{list-style:none;margin:0;padding:34px 0 30px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.cp-step{position:relative;width:var(--node);height:var(--node);transform:translateX(calc((var(--x) + .9) * var(--amp)))}
+.cp-node{position:absolute;inset:0;display:block;border-radius:50%;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cp-node:focus-visible{outline-offset:8px}
+.cp-disc{position:absolute;inset:6px;display:grid;place-items:center;border-radius:50%;background:var(--cm-c);box-shadow:0 6px 0 color-mix(in srgb,var(--cm-c) 58%,#000),inset 0 -4px 0 #0000001f,inset 0 4px 0 #ffffff33;transition:transform var(--motion),box-shadow var(--motion)}
+.cp-disc svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cp-node:hover .cp-disc{filter:brightness(1.08)}
+.cp-node:active .cp-disc{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--cm-c) 58%,#000),inset 0 -4px 0 #0000001f}
+.cp-step.is-done .cp-disc svg{stroke-width:3.4;width:32px;height:32px}
+.cp-step.is-todo .cp-disc{background:var(--color-border);box-shadow:0 6px 0 color-mix(in srgb,var(--color-border) 72%,#000),inset 0 -4px 0 #0000000d}
+.cp-step.is-todo .cp-disc svg{stroke:color-mix(in srgb,var(--cm-c) 50%,var(--color-muted))}
+/* Anillo de progreso (apartados estudiados) */
+.cp-ring{position:absolute;inset:-7px;border-radius:50%;display:none;background:conic-gradient(var(--cm-c) calc(var(--p) * 1%),var(--color-border) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px))}
+.cp-step.is-started .cp-ring,.cp-step.is-current .cp-ring{display:block}
+.cp-step.is-current{width:calc(var(--node) + 8px);height:calc(var(--node) + 8px);margin-top:42px}
+.cp-step.is-current .cp-disc{animation:cp-glow 2.2s ease-in-out infinite}
+.cp-bubble{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);z-index:2;padding:6px 12px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--cm-c);font:800 calc(12px*var(--fs,1)) var(--font-body);letter-spacing:.8px;white-space:nowrap;animation:cp-bob 1.6s ease-in-out infinite}
+.cp-bubble::after{content:"";position:absolute;left:50%;top:100%;width:10px;height:10px;background:var(--color-surface);border:2px solid var(--color-border);border-top:0;border-left:0;transform:translate(-50%,-5px) rotate(45deg)}
+@keyframes cp-bob{50%{transform:translate(-50%,-5px)}}
+@keyframes cp-glow{50%{box-shadow:0 6px 0 color-mix(in srgb,var(--cm-c) 58%,#000),0 0 0 8px color-mix(in srgb,var(--cm-c) 18%,transparent),inset 0 -4px 0 #0000001f,inset 0 4px 0 #ffffff33}}
+
+/* Etiqueta del nodo */
+.cp-label{position:absolute;top:50%;left:calc(100% + 16px);transform:translateY(-50%);width:max-content;max-width:calc(100cqi - 18px - 1.8 * var(--amp) - var(--node) - 20px);display:grid;gap:2px;pointer-events:none}
+.cp-label-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cp-label b{font-size:calc(12.5px*var(--fs,1));line-height:1.35;font-weight:700;color:var(--color-text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cp-label small{font-size:calc(10px*var(--fs,1));color:var(--color-muted)}
+.cp-step.is-todo .cp-label b{color:var(--color-muted)}
+.cp-step.is-done .cp-label small{color:var(--color-success);font-weight:700}
+.cp-step.is-current .cp-label b{color:var(--cm-c)}
+.cp-base{font-size:calc(9px*var(--fs,1));font-weight:800;color:#a8740b}
+
+/* Cofre / trofeo de fin de etapa */
+.cp-chest{display:grid;place-items:center}
+.cp-chest-icon{display:block;width:64px;height:64px;filter:grayscale(.55) opacity(.75)}
+.cp-chest-icon svg{width:100%;height:100%;stroke:#7a4d0c;stroke-width:1.5;stroke-linejoin:round}
+.cp-chest .ch-lid{fill:#f2b53a}.cp-chest .ch-box{fill:#e09a1f}.cp-chest .ch-band{fill:#9b6512;stroke:#7a4d0c}.cp-chest .ch-lock{fill:#ffe39a}
+.cp-chest.is-open .cp-chest-icon{filter:drop-shadow(0 0 10px #f2b53a88);animation:cp-bob2 2s ease-in-out infinite}
+@keyframes cp-bob2{50%{transform:translateY(-4px) rotate(-3deg)}}
+.cp-end{text-align:center;font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--color-muted);padding:10px 0 4px}
+
+@container (min-width:640px){
+  .cp-path{align-items:center;padding-left:0;gap:30px}
+  .cp-step{--amp:min(140px,22cqi);transform:translateX(calc(var(--x) * var(--amp)))}
+  .cp-label{max-width:min(250px,calc(50cqi - 64px))}
+  .cp-label.is-left{left:auto;right:calc(100% + 16px);text-align:right}
+  .cp-label.is-left .cp-label-top{justify-content:flex-end}
+  .cp-banner{padding:16px 20px}
+  .cp-banner p{-webkit-line-clamp:3}
+}
+@media(min-width:1180px){
+  .cp-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+  .cp-trail{order:0;--node:78px;max-width:900px;width:100%;margin:0 auto}
+  .cp-side{order:1;display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--topbar-h,61px) + 16px);max-height:calc(100dvh - var(--topbar-h,61px) - 32px);overflow:auto;padding:2px 4px 8px}
+}
+@media(prefers-reduced-motion:reduce){.cp-bubble,.cp-step.is-current .cp-disc,.cp-chest.is-open .cp-chest-icon{animation:none}}
+@media(forced-colors:active){.cp-disc,.cp-banner{border:2px solid CanvasText}}

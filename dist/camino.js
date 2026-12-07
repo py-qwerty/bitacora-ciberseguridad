@@ -18,11 +18,31 @@ const isDone = t => t.sections > 0 && studied(t.topic, t.sections) >= t.sections
 const allTemas = () => camino.etapas.flatMap(e => e.temas);
 const byTopic = n => allTemas().find(t => t.topic === n);
 
-function temaCard(t) {
-  const { esc } = ctx; const done = studied(t.topic, t.sections); const full = done >= t.sections; const base = dependents.get(t.topic) || 0;
-  const antes = (t.antes || []).map(byTopic).filter(Boolean);
-  const state = full ? 'Estudiado' : done ? `${done}/${t.sections} apartados` : `${t.sections} apartados${t.minutes ? ` · ${t.minutes} min` : ''}`;
-  return `<li class="cm-card${full ? ' is-done' : ''}"><a href="#/tema/${t.topic}/estudio"><span class="cm-pos" aria-hidden="true">${full ? '✓' : t.pos}</span><span class="cm-card-body"><span class="cm-card-top">${tag(t.course)}<span class="cm-num">Tema ${t.number}</span>${base >= 3 ? `<span class="cm-base" title="Hay ${base} temas que te piden verlo antes">Base de ${base} temas</span>` : ''}</span><b class="cm-title">${esc(t.title)}</b><span class="cm-meta">${state}</span>${t.sections ? `<progress max="${t.sections}" value="${done}" aria-label="Apartados estudiados"></progress>` : ''}${antes.length ? `<span class="cm-needs"><span>Antes:</span> ${antes.map(a => `<i class="cm-${esc(a.course)}">${esc(ref(a))}</i>`).join(' ')}</span>` : ''}</span></a></li>`;
+// Desplazamiento lateral de cada nodo: una curva suave en zigzag, como un sendero.
+const WAVE = [0, .55, .9, .55, 0, -.55, -.9, -.55];
+const ICON = {
+  done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.7-1 5.3-1 8 .8 2.7-1.8 5.3-1.8 8-.8v13c-2.7-1-5.3-1-8 .8-2.7-1.8-5.3-1.8-8-.8zM12 6.3v13"/></svg>',
+  chest: '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="ch-lid" d="M7 20v-5a6 6 0 0 1 6-6h22a6 6 0 0 1 6 6v5z"/><path class="ch-box" d="M7 20h34v15a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z"/><path class="ch-band" d="M7 20h34v4H7zM21 18h6v10h-6z"/><circle class="ch-lock" cx="24" cy="25" r="2"/></svg>',
+  trophy: '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="ch-lid" d="M15 7h18v11a9 9 0 0 1-18 0z"/><path class="ch-band" d="M15 10H9a6 6 0 0 0 6 8m18-8h6a6 6 0 0 1-6 8" fill="none" stroke-width="3"/><path class="ch-box" d="M21 27h6v6h-6zM15 34h18v6H15z"/></svg>'
+};
+
+function pathNode(t, i, nextTopic) {
+  const { esc } = ctx; const done = studied(t.topic, t.sections); const full = done >= t.sections; const current = t.topic === nextTopic;
+  const base = dependents.get(t.topic) || 0; const pct = t.sections ? Math.round(done / t.sections * 100) : 0;
+  const state = full ? 'is-done' : current ? 'is-current' : done ? 'is-started' : 'is-todo';
+  const x = WAVE[i % WAVE.length]; const side = x > 0 ? 'left' : 'right';
+  const meta = full ? 'Estudiado' : done ? `${done}/${t.sections} apartados` : `${t.sections} apartados${t.minutes ? ` · ${t.minutes} min` : ''}`;
+  const icon = full ? ICON.done : base >= 3 ? ICON.star : ICON.book;
+  return `<li class="cp-step ${state} cm-${esc(t.course)}" style="--x:${x}"${current ? ' id="cp-current"' : ''}>
+<a class="cp-node" href="#/tema/${t.topic}/estudio" style="--p:${pct}" aria-label="Paso ${t.pos}: ${esc(t.title)} (${esc(SHORT[t.course] || t.course)}, tema ${t.number}). ${meta}${current ? '. Siguiente en el camino' : ''}">
+${current ? `<span class="cp-bubble" aria-hidden="true">${done ? 'SEGUIR' : 'EMPEZAR'}</span>` : ''}<span class="cp-ring" aria-hidden="true"></span><span class="cp-disc" aria-hidden="true">${icon}</span></a>
+<div class="cp-label is-${side}" aria-hidden="true"><span class="cp-label-top">${tag(t.course)}<span class="cm-num">T${t.number}</span>${base >= 3 ? `<span class="cp-base" title="Lo necesitan ${base} temas">★ base de ${base}</span>` : ''}</span><b>${esc(t.title)}</b><small>${meta}</small></div></li>`;
+}
+function chest(e, i, d) {
+  const full = d === e.temas.length; const x = WAVE[e.temas.length % WAVE.length];
+  return `<li class="cp-step cp-chest${full ? ' is-open' : ''}" style="--x:${x}"><span class="cp-chest-icon" title="${full ? 'Etapa completada' : `Te faltan ${e.temas.length - d} temas para completar la etapa`}">${full ? ICON.trophy : ICON.chest}</span><span class="sr-only">${full ? `Etapa ${i + 1} completada` : `Etapa ${i + 1}: ${d} de ${e.temas.length} temas`}</span></li>`;
 }
 
 export function caminoPage() {
@@ -30,13 +50,27 @@ export function caminoPage() {
   if (!camino) return `${heading('Camino de estudio', 'No se ha podido cargar el camino. Comprueba tu conexión y recarga la página.')}`;
   const list = allTemas(); const doneN = list.filter(isDone).length; const next = list.find(t => !isDone(t));
   const keys = [...dependents].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, c]) => ({ t: byTopic(n), c })).filter(x => x.t);
+  const etapasDone = camino.etapas.filter(e => e.temas.every(isDone)).length;
   const nextBlock = next ? `<a class="cm-next" href="#/tema/${next.topic}/estudio"><span class="cm-next-label">Siguiente en el camino · paso ${next.pos} de ${camino.total}</span><span class="cm-next-title">${tag(next.course)} <b>${esc(next.title)}</b></span><span class="cm-next-go" aria-hidden="true">→</span></a>` : `<p class="cm-next is-finished">Has estudiado todos los temas del camino.</p>`;
-  return `<div class="cm-page">${heading('Camino de estudio', 'Un orden para recorrer las cinco asignaturas en el que cada tema se apoya en lo que ya has visto. Tu calendario manda; usa esto para saber qué repasar antes de cada tema.')}
-<div class="cm-summary"><div class="cm-progress"><p><b>${doneN}</b> de ${camino.total} temas estudiados</p><progress max="${camino.total}" value="${doneN}" aria-label="Temas estudiados del camino"></progress></div>${nextBlock}</div>
-<section class="cm-keys" aria-labelledby="cm-keys-title"><h2 id="cm-keys-title">Los temas que sostienen a otros</h2><p class="small">Cuántos temas de todo el máster te piden haber visto antes cada uno de estos. Si vas a priorizar, empieza por aquí.</p><ol>${keys.map(({ t, c }) => `<li><a href="#/tema/${t.topic}/estudio">${tag(t.course)}<span><b>${esc(t.title)}</b><small>Tema ${t.number} · lo necesitan ${c} temas</small></span></a></li>`).join('')}</ol></section>
-<ol class="cm-etapas">${camino.etapas.map((e, i) => { const d = e.temas.filter(isDone).length; return `<li class="cm-etapa" id="etapa-${esc(e.id)}"><header class="cm-etapa-head"><span class="cm-etapa-n" aria-hidden="true">${i + 1}</span><div><h2><span class="sr-only">Etapa ${i + 1}. </span>${esc(e.titulo)}</h2><p>${esc(e.idea)}</p></div><span class="cm-etapa-count">${d}/${e.temas.length}</span></header><ol class="cm-grid">${e.temas.map(temaCard).join('')}</ol></li>`; }).join('')}</ol>
-<p class="local-note">Orden propuesto a partir del contenido de los temas: cada tema solo pide temas que van antes en el camino. El progreso es el de «He estudiado este apartado» de cada tema digital, guardado en este navegador.</p></div>`;
+  const stats = `<div class="cp-stats"><div><b>${doneN}</b><span>de ${camino.total} temas</span></div><div><b>${etapasDone}</b><span>de ${camino.etapas.length} etapas</span></div><div><b>${Math.round(doneN / camino.total * 100)}%</b><span>del camino</span></div></div><progress max="${camino.total}" value="${doneN}" aria-label="Temas estudiados del camino"></progress>`;
+  const legend = `<ul class="cp-legend" aria-label="Asignaturas">${Object.keys(SHORT).map(c => `<li class="cm-${c}"><i></i>${SHORT[c]}</li>`).join('')}</ul>`;
+  const path = camino.etapas.map((e, i) => {
+    const d = e.temas.filter(isDone).length;
+    return `<section class="cp-etapa" id="etapa-${esc(e.id)}" style="--h:${i}"><header class="cp-banner"><div><span class="cp-banner-n">ETAPA ${i + 1} · ${d}/${e.temas.length}</span><h2>${esc(e.titulo)}</h2><p>${esc(e.idea)}</p></div><span class="cp-banner-badge" aria-hidden="true">${d === e.temas.length ? ICON.done : i + 1}</span></header>
+<ol class="cp-path">${e.temas.map((t, j) => pathNode(t, j, next?.topic)).join('')}${chest(e, i, d)}</ol></section>`;
+  }).join('');
+  return `<div class="cm-page cp-page">${heading('Camino de estudio', 'Un orden para recorrer las cinco asignaturas en el que cada tema se apoya en lo que ya has visto. Toca un nodo para abrir el tema.')}
+<div class="cp-layout"><div class="cp-trail">${path}<p class="cp-end">${next ? 'Sigue avanzando: el trofeo final te espera.' : '¡Camino completado!'}</p></div>
+<aside class="cp-side"><div class="cp-card">${stats}</div>${nextBlock}${next ? `<a class="cp-jump" href="#cp-current" data-cp-jump>Ir a mi posición en el camino ↓</a>` : ''}${legend}
+<section class="cm-keys cp-card" aria-labelledby="cm-keys-title"><h2 id="cm-keys-title">★ Los temas que sostienen a otros</h2><p class="small">Cuántos temas te piden haberlos visto antes. Son los nodos con estrella.</p><ol>${keys.map(({ t, c }) => `<li><a href="#/tema/${t.topic}/estudio">${tag(t.course)}<span><b>${esc(t.title)}</b><small>Tema ${t.number} · lo necesitan ${c} temas</small></span></a></li>`).join('')}</ol></section>
+<p class="local-note">Cada tema solo pide temas que van antes en el camino. El progreso es el de «He estudiado este apartado» de cada tema digital, guardado en este navegador.</p></aside></div></div>`;
 }
+// El enlace «Ir a mi posición» no puede usar el hash (lo usa el router): desplaza a mano.
+if (typeof document !== 'undefined') document.addEventListener('click', ev => {
+  const a = ev.target.closest?.('[data-cp-jump]'); if (!a) return; ev.preventDefault();
+  document.getElementById('cp-current')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  document.querySelector('#cp-current .cp-node')?.focus({ preventScroll: true });
+});
 
 function linkItem(l, withStudy) {
   const { esc, sectionHref } = ctx; const p = ctx.temaProgress(l.topic);
