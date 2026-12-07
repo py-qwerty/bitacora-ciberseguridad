@@ -36376,6 +36376,161 @@
       }
     },
     {
+      "id": "redes-t02-36",
+      "course": "redes",
+      "topic": 12,
+      "test": "Tema 2 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "En una captura de iptables aparece «iptables -P INPUT DROP». ¿Qué hace esta línea?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Borra todas las reglas que había en la cadena INPUT."
+        },
+        {
+          "key": "b",
+          "text": "Descarta solo el primer paquete que llegue al cortafuegos."
+        },
+        {
+          "key": "c",
+          "text": "Fija la política por defecto de INPUT: se descarta lo que no encaje con ninguna regla."
+        },
+        {
+          "key": "d",
+          "text": "Añade al final de INPUT una regla que descarta el tráfico web."
+        }
+      ],
+      "correct": "c",
+      "explanation": "-P fija la política por defecto de una cadena. Con DROP, todo lo que vaya al propio cortafuegos y no cumpla ninguna regla se descarta. Siglas y términos: DROP: Veredicto de descarte sin aviso al emisor en el contexto de reglas de cortafuegos. INPUT: Cadena de filtrado de iptables para tráfico destinado al propio equipo.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de iptables · Tema 2. Seguridad perimetral"
+      },
+      "glossary": {
+        "DROP": "Veredicto de descarte sin aviso al emisor en el contexto de reglas de cortafuegos.",
+        "INPUT": "Cadena de filtrado de iptables para tráfico destinado al propio equipo."
+      }
+    },
+    {
+      "id": "redes-t02-37",
+      "course": "redes",
+      "topic": 12,
+      "test": "Tema 2 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "Una diapositiva muestra «iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j DNAT --to-destination 10.6.7.10:443». ¿Qué consigue?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Que el HTTPS que llega por eth0 se reenvíe al servidor interno 10.6.7.10."
+        },
+        {
+          "key": "b",
+          "text": "Que el servidor 10.6.7.10 no pueda recibir tráfico HTTPS."
+        },
+        {
+          "key": "c",
+          "text": "Que el cortafuegos navegue por HTTPS usando la IP 10.6.7.10."
+        },
+        {
+          "key": "d",
+          "text": "Que se registre en el syslog cada conexión al puerto 443."
+        }
+      ],
+      "correct": "a",
+      "explanation": "DNAT en PREROUTING cambia la IP de destino de lo que entra: el tráfico al 443 que llega por eth0 se manda a 10.6.7.10:443, normalmente un servidor de la DMZ. Siglas y términos: DMZ: Demilitarized Zone, zona desmilitarizada de una red. DNAT: Destination NAT, traducción de la dirección de destino de un paquete. HTTPS: HTTP protegido mediante TLS, seguridad de la capa de transporte. IP: Internet Protocol, protocolo de Internet. PREROUTING: Punto de procesamiento de netfilter anterior a la decisión de encaminamiento.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de iptables · Tema 2. Seguridad perimetral"
+      },
+      "glossary": {
+        "DMZ": "Demilitarized Zone, zona desmilitarizada de una red.",
+        "DNAT": "Destination NAT, traducción de la dirección de destino de un paquete.",
+        "HTTPS": "HTTP protegido mediante TLS, seguridad de la capa de transporte.",
+        "IP": "Internet Protocol, protocolo de Internet.",
+        "PREROUTING": "Punto de procesamiento de netfilter anterior a la decisión de encaminamiento."
+      }
+    },
+    {
+      "id": "redes-t02-38",
+      "course": "redes",
+      "topic": 12,
+      "test": "Tema 2 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "En una captura ves «iptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT». ¿Qué tráfico acepta?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El que va dirigido al propio cortafuegos y abre conexiones nuevas."
+        },
+        {
+          "key": "b",
+          "text": "El que atraviesa el cortafuegos y pertenece a conexiones ya establecidas."
+        },
+        {
+          "key": "c",
+          "text": "Todo el que sale del propio cortafuegos hacia Internet."
+        },
+        {
+          "key": "d",
+          "text": "Solo el que entra por la interfaz de loopback."
+        }
+      ],
+      "correct": "b",
+      "explanation": "FORWARD es el tráfico que cruza el cortafuegos entre redes, y ESTABLISHED limita la regla a conexiones ya abiertas, como las respuestas. Siglas y términos: ACCEPT: Veredicto de aceptación de paquetes en el contexto de reglas de cortafuegos. FORWARD: Cadena de filtrado de iptables para tráfico que atraviesa el equipo.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de iptables · Tema 2. Seguridad perimetral"
+      },
+      "glossary": {
+        "ACCEPT": "Veredicto de aceptación de paquetes en el contexto de reglas de cortafuegos.",
+        "FORWARD": "Cadena de filtrado de iptables para tráfico que atraviesa el equipo."
+      }
+    },
+    {
+      "id": "redes-t02-39",
+      "course": "redes",
+      "topic": 12,
+      "test": "Tema 2 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Una regla de una captura no lleva la opción -t: «iptables -A INPUT -p tcp --dport 80 -j ACCEPT». ¿A qué tabla pertenece?",
+      "options": [
+        {
+          "key": "a",
+          "text": "A la tabla nat, porque cambia el puerto de destino."
+        },
+        {
+          "key": "b",
+          "text": "A la tabla mangle, porque modifica el paquete."
+        },
+        {
+          "key": "c",
+          "text": "A ninguna: sin -t la regla da error."
+        },
+        {
+          "key": "d",
+          "text": "A la tabla filter, que es la que se usa por defecto."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Si no se indica -t, iptables usa la tabla filter, la de filtrar (aceptar o descartar). Las demás tablas hay que nombrarlas. Siglas y términos: ACCEPT: Veredicto de aceptación de paquetes en el contexto de reglas de cortafuegos. INPUT: Cadena de filtrado de iptables para tráfico destinado al propio equipo.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de iptables · Tema 2. Seguridad perimetral"
+      },
+      "glossary": {
+        "ACCEPT": "Veredicto de aceptación de paquetes en el contexto de reglas de cortafuegos.",
+        "INPUT": "Cadena de filtrado de iptables para tráfico destinado al propio equipo."
+      }
+    },
+    {
       "id": "redes-t02-c09",
       "course": "redes",
       "topic": 12,
@@ -42861,6 +43016,82 @@
       }
     },
     {
+      "id": "redes-t04-39",
+      "course": "redes",
+      "topic": 14,
+      "test": "Tema 4 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "En una captura aparece la regla «alert tcp any any -> 192.168.1.0/24 22 (msg:\"Intento SSH\"; flags:S; sid:1000010; rev:1;)». ¿Qué hace?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Bloquea todas las conexiones SSH que salen de la red interna."
+        },
+        {
+          "key": "b",
+          "text": "Genera una alerta cuando llega a la red interna un paquete SYN dirigido al puerto 22."
+        },
+        {
+          "key": "c",
+          "text": "Guarda sin avisar todo el tráfico SSH en ambos sentidos."
+        },
+        {
+          "key": "d",
+          "text": "Responde con un reset TCP a cualquier conexión al puerto 22."
+        }
+      ],
+      "correct": "b",
+      "explanation": "alert solo avisa; tcp any any -> 192.168.1.0/24 22 es tráfico desde cualquier sitio hacia el SSH de la red interna; flags:S restringe a paquetes que abren conexión. Siglas y términos: SSH: Secure Shell, protocolo de acceso remoto seguro. SYN: Synchronize, paquete TCP que inicia una conexión. TCP: Transmission Control Protocol, protocolo de control de transmisión.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de Snort · Tema 4. Herramientas de seguridad. IDS/IPS y sistemas trampa"
+      },
+      "glossary": {
+        "SSH": "Secure Shell, protocolo de acceso remoto seguro.",
+        "SYN": "Synchronize, paquete TCP que inicia una conexión.",
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión."
+      }
+    },
+    {
+      "id": "redes-t04-40",
+      "course": "redes",
+      "topic": 14,
+      "test": "Tema 4 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Snort muestra la alerta «[**] [1:1000001:2] Intento de acceso a /admin [**] [Priority: 0] {TCP} 203.0.113.9:51544 -> 192.168.1.10:80». ¿Qué indica 1000001?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El sid de la regla que ha saltado."
+        },
+        {
+          "key": "b",
+          "text": "El número de paquetes que han disparado la alerta."
+        },
+        {
+          "key": "c",
+          "text": "La prioridad asignada a la alerta."
+        },
+        {
+          "key": "d",
+          "text": "El número de secuencia TCP del paquete."
+        }
+      ],
+      "correct": "a",
+      "explanation": "En [1:1000001:2] el formato es generador : sid : revisión. 1000001 es el identificador de la regla, y el texto de la alerta es su msg. Siglas y términos: TCP: Transmission Control Protocol, protocolo de control de transmisión.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase de Snort · Tema 4. Herramientas de seguridad. IDS/IPS y sistemas trampa"
+      },
+      "glossary": {
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión."
+      }
+    },
+    {
       "id": "redes-t04-c05",
       "course": "redes",
       "topic": 14,
@@ -45991,6 +46222,186 @@
       "glossary": {
         "DLP": "Data Loss Prevention, prevención de pérdida o fuga de datos.",
         "SIEM": "Security Information and Event Management, gestión de información y eventos de seguridad."
+      }
+    },
+    {
+      "id": "redes-t05-35",
+      "course": "redes",
+      "topic": 15,
+      "test": "Tema 5 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "En una captura de squid.conf aparece: «auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/passwords». ¿Qué es /etc/squid/passwords?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El fichero con los usuarios y contraseñas contra el que valida el módulo NCSA."
+        },
+        {
+          "key": "b",
+          "text": "El fichero de contraseñas de los usuarios del sistema operativo Linux."
+        },
+        {
+          "key": "c",
+          "text": "El registro donde Squid anota los intentos de acceso fallidos."
+        },
+        {
+          "key": "d",
+          "text": "La lista de sitios web que exigen contraseña al usuario."
+        }
+      ],
+      "correct": "a",
+      "explanation": "auth_param indica qué programa comprueba las claves (basic_ncsa_auth) y contra qué fichero (/etc/squid/passwords, creado con htpasswd). Son usuarios propios de Squid, no del sistema. Siglas y términos: NCSA: National Center for Supercomputing Applications; da nombre al módulo de autenticación de Squid con fichero de contraseñas.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 nov · Tema 5. Herramientas de seguridad proactivas. DLP, Proxy y SIEM"
+      },
+      "glossary": {
+        "NCSA": "National Center for Supercomputing Applications; da nombre al módulo de autenticación de Squid con fichero de contraseñas."
+      }
+    },
+    {
+      "id": "redes-t05-36",
+      "course": "redes",
+      "topic": 15,
+      "test": "Tema 5 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "Una diapositiva de Squid muestra «acl password proxy_auth REQUIRED» y debajo «http_access allow localnet password». ¿Qué hace esa segunda línea?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Permite navegar a toda la red local, se autentique o no."
+        },
+        {
+          "key": "b",
+          "text": "Permite navegar a los equipos de la red local que además se hayan autenticado."
+        },
+        {
+          "key": "c",
+          "text": "Pide contraseña solo a los equipos que no son de la red local."
+        },
+        {
+          "key": "d",
+          "text": "Deniega la navegación a los usuarios que ya se han autenticado."
+        }
+      ],
+      "correct": "b",
+      "explanation": "Las acl de una misma línea http_access se cumplen a la vez (un «y»): red local Y usuario autenticado. Si falta una de las dos, esa regla no se aplica.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 nov · Tema 5. Herramientas de seguridad proactivas. DLP, Proxy y SIEM"
+      }
+    },
+    {
+      "id": "redes-t05-37",
+      "course": "redes",
+      "topic": 15,
+      "test": "Tema 5 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En la captura, tras las reglas de la red local aparece «http_access allow localhost» y luego «http_access deny all». ¿Qué ocurre con el propio servidor del proxy?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Se le deniega todo, porque deny all está al final."
+        },
+        {
+          "key": "b",
+          "text": "Debe autenticarse como cualquier equipo de la red local."
+        },
+        {
+          "key": "c",
+          "text": "Navega sin autenticarse, porque su regla no exige la acl password."
+        },
+        {
+          "key": "d",
+          "text": "Solo puede navegar en el horario definido en el fichero de claves."
+        }
+      ],
+      "correct": "c",
+      "explanation": "Squid aplica la primera regla que encaja. allow localhost encaja antes de deny all y no incluye la acl de contraseña, así que localhost entra sin clave. Por eso el profesor preguntó si es buena práctica (no lo es).",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 nov · Tema 5. Herramientas de seguridad proactivas. DLP, Proxy y SIEM"
+      }
+    },
+    {
+      "id": "redes-t05-38",
+      "course": "redes",
+      "topic": 15,
+      "test": "Tema 5 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "Una captura de squid.conf termina con «sudo systemctl restart squid». ¿Para qué sirve esa línea?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Para crear el fichero de usuarios del proxy."
+        },
+        {
+          "key": "b",
+          "text": "Para borrar la caché antes de que entren los usuarios."
+        },
+        {
+          "key": "c",
+          "text": "Para generar los informes de navegación con SARG."
+        },
+        {
+          "key": "d",
+          "text": "Para aplicar los cambios de squid.conf reiniciando el servicio."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Tras editar squid.conf hay que aplicar los cambios: el temario usa service squid reload y la diapositiva systemctl restart squid. Las dos sirven para lo mismo. Siglas y términos: SARG: Squid Analysis Report Generator, herramienta que genera informes a partir de los logs del proxy Squid.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 nov · Tema 5. Herramientas de seguridad proactivas. DLP, Proxy y SIEM"
+      },
+      "glossary": {
+        "SARG": "Squid Analysis Report Generator, herramienta que genera informes a partir de los logs del proxy Squid."
+      }
+    },
+    {
+      "id": "redes-t05-39",
+      "course": "redes",
+      "topic": 15,
+      "test": "Tema 5 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "En una captura de squid.conf ves «acl bloqueo urlpath_regex \"/etc/squid/restrict-extensiones\"» y el fichero contiene «\\.exe$». ¿Qué se está filtrando?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Las descargas de ficheros que terminan en .exe."
+        },
+        {
+          "key": "b",
+          "text": "Los dominios que contienen la palabra exe."
+        },
+        {
+          "key": "c",
+          "text": "Los equipos con una dirección MAC concreta."
+        },
+        {
+          "key": "d",
+          "text": "El acceso fuera del horario laboral."
+        }
+      ],
+      "correct": "a",
+      "explanation": "urlpath_regex compara la ruta de la URL con expresiones regulares; \\.exe$ significa «termina en .exe». Dominios serían dstdomain, MAC sería arp y horario sería time. Siglas y términos: MAC: Media Access Control, dirección física que identifica una tarjeta de red. URL: Uniform Resource Locator, localizador uniforme de recurso.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 nov · Tema 5. Herramientas de seguridad proactivas. DLP, Proxy y SIEM"
+      },
+      "glossary": {
+        "MAC": "Media Access Control, dirección física que identifica una tarjeta de red.",
+        "URL": "Uniform Resource Locator, localizador uniforme de recurso."
       }
     },
     {

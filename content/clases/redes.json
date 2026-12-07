@@ -137,6 +137,58 @@
           "explanation": "Como solo se aplica la primera regla que coincide, añadir una regla contraria genera un lío. Lo correcto es borrar la regla anterior, por ejemplo con -D.",
           "difficulty": "media",
           "clase": "Clase del 5 oct"
+        },
+        {
+          "question": "En una captura de iptables aparece «iptables -P INPUT DROP». ¿Qué hace esta línea?",
+          "options": [
+            "Borra todas las reglas que había en la cadena INPUT.",
+            "Descarta solo el primer paquete que llegue al cortafuegos.",
+            "Fija la política por defecto de INPUT: se descarta lo que no encaje con ninguna regla.",
+            "Añade al final de INPUT una regla que descarta el tráfico web."
+          ],
+          "correct": 2,
+          "explanation": "-P fija la política por defecto de una cadena. Con DROP, todo lo que vaya al propio cortafuegos y no cumpla ninguna regla se descarta.",
+          "difficulty": "media",
+          "clase": "Clase de iptables"
+        },
+        {
+          "question": "Una diapositiva muestra «iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j DNAT --to-destination 10.6.7.10:443». ¿Qué consigue?",
+          "options": [
+            "Que el HTTPS que llega por eth0 se reenvíe al servidor interno 10.6.7.10.",
+            "Que el servidor 10.6.7.10 no pueda recibir tráfico HTTPS.",
+            "Que el cortafuegos navegue por HTTPS usando la IP 10.6.7.10.",
+            "Que se registre en el syslog cada conexión al puerto 443."
+          ],
+          "correct": 0,
+          "explanation": "DNAT en PREROUTING cambia la IP de destino de lo que entra: el tráfico al 443 que llega por eth0 se manda a 10.6.7.10:443, normalmente un servidor de la DMZ.",
+          "difficulty": "media",
+          "clase": "Clase de iptables"
+        },
+        {
+          "question": "En una captura ves «iptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT». ¿Qué tráfico acepta?",
+          "options": [
+            "El que va dirigido al propio cortafuegos y abre conexiones nuevas.",
+            "El que atraviesa el cortafuegos y pertenece a conexiones ya establecidas.",
+            "Todo el que sale del propio cortafuegos hacia Internet.",
+            "Solo el que entra por la interfaz de loopback."
+          ],
+          "correct": 1,
+          "explanation": "FORWARD es el tráfico que cruza el cortafuegos entre redes, y ESTABLISHED limita la regla a conexiones ya abiertas, como las respuestas.",
+          "difficulty": "media",
+          "clase": "Clase de iptables"
+        },
+        {
+          "question": "Una regla de una captura no lleva la opción -t: «iptables -A INPUT -p tcp --dport 80 -j ACCEPT». ¿A qué tabla pertenece?",
+          "options": [
+            "A la tabla nat, porque cambia el puerto de destino.",
+            "A la tabla mangle, porque modifica el paquete.",
+            "A ninguna: sin -t la regla da error.",
+            "A la tabla filter, que es la que se usa por defecto."
+          ],
+          "correct": 3,
+          "explanation": "Si no se indica -t, iptables usa la tabla filter, la de filtrar (aceptar o descartar). Las demás tablas hay que nombrarlas.",
+          "difficulty": "media",
+          "clase": "Clase de iptables"
         }
       ]
     },
@@ -316,6 +368,32 @@
           "explanation": "La detección por anomalías vigila el estado del sistema y alerta cuando se aleja de lo normal, sin importar qué lo causa; por eso puede detectar ataques aún no descubiertos.",
           "difficulty": "media",
           "clase": "Clase del 28 oct"
+        },
+        {
+          "question": "En una captura aparece la regla «alert tcp any any -> 192.168.1.0/24 22 (msg:\"Intento SSH\"; flags:S; sid:1000010; rev:1;)». ¿Qué hace?",
+          "options": [
+            "Bloquea todas las conexiones SSH que salen de la red interna.",
+            "Genera una alerta cuando llega a la red interna un paquete SYN dirigido al puerto 22.",
+            "Guarda sin avisar todo el tráfico SSH en ambos sentidos.",
+            "Responde con un reset TCP a cualquier conexión al puerto 22."
+          ],
+          "correct": 1,
+          "explanation": "alert solo avisa; tcp any any -> 192.168.1.0/24 22 es tráfico desde cualquier sitio hacia el SSH de la red interna; flags:S restringe a paquetes que abren conexión.",
+          "difficulty": "media",
+          "clase": "Clase de Snort"
+        },
+        {
+          "question": "Snort muestra la alerta «[**] [1:1000001:2] Intento de acceso a /admin [**] [Priority: 0] {TCP} 203.0.113.9:51544 -> 192.168.1.10:80». ¿Qué indica 1000001?",
+          "options": [
+            "El sid de la regla que ha saltado.",
+            "El número de paquetes que han disparado la alerta.",
+            "La prioridad asignada a la alerta.",
+            "El número de secuencia TCP del paquete."
+          ],
+          "correct": 0,
+          "explanation": "En [1:1000001:2] el formato es generador : sid : revisión. 1000001 es el identificador de la regla, y el texto de la alerta es su msg.",
+          "difficulty": "media",
+          "clase": "Clase de Snort"
         }
       ]
     },
@@ -371,6 +449,71 @@
           ],
           "correct": 2,
           "explanation": "Cada señal por separado dice poco; el SIEM las relaciona (descarga y posterior salida) y detecta algo crítico, como un posible malware que roba datos.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "En una captura de squid.conf aparece: «auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/passwords». ¿Qué es /etc/squid/passwords?",
+          "options": [
+            "El fichero con los usuarios y contraseñas contra el que valida el módulo NCSA.",
+            "El fichero de contraseñas de los usuarios del sistema operativo Linux.",
+            "El registro donde Squid anota los intentos de acceso fallidos.",
+            "La lista de sitios web que exigen contraseña al usuario."
+          ],
+          "correct": 0,
+          "explanation": "auth_param indica qué programa comprueba las claves (basic_ncsa_auth) y contra qué fichero (/etc/squid/passwords, creado con htpasswd). Son usuarios propios de Squid, no del sistema.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "Una diapositiva de Squid muestra «acl password proxy_auth REQUIRED» y debajo «http_access allow localnet password». ¿Qué hace esa segunda línea?",
+          "options": [
+            "Permite navegar a toda la red local, se autentique o no.",
+            "Permite navegar a los equipos de la red local que además se hayan autenticado.",
+            "Pide contraseña solo a los equipos que no son de la red local.",
+            "Deniega la navegación a los usuarios que ya se han autenticado."
+          ],
+          "correct": 1,
+          "explanation": "Las acl de una misma línea http_access se cumplen a la vez (un «y»): red local Y usuario autenticado. Si falta una de las dos, esa regla no se aplica.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "En la captura, tras las reglas de la red local aparece «http_access allow localhost» y luego «http_access deny all». ¿Qué ocurre con el propio servidor del proxy?",
+          "options": [
+            "Se le deniega todo, porque deny all está al final.",
+            "Debe autenticarse como cualquier equipo de la red local.",
+            "Navega sin autenticarse, porque su regla no exige la acl password.",
+            "Solo puede navegar en el horario definido en el fichero de claves."
+          ],
+          "correct": 2,
+          "explanation": "Squid aplica la primera regla que encaja. allow localhost encaja antes de deny all y no incluye la acl de contraseña, así que localhost entra sin clave. Por eso el profesor preguntó si es buena práctica (no lo es).",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "Una captura de squid.conf termina con «sudo systemctl restart squid». ¿Para qué sirve esa línea?",
+          "options": [
+            "Para crear el fichero de usuarios del proxy.",
+            "Para borrar la caché antes de que entren los usuarios.",
+            "Para generar los informes de navegación con SARG.",
+            "Para aplicar los cambios de squid.conf reiniciando el servicio."
+          ],
+          "correct": 3,
+          "explanation": "Tras editar squid.conf hay que aplicar los cambios: el temario usa service squid reload y la diapositiva systemctl restart squid. Las dos sirven para lo mismo.",
+          "difficulty": "media",
+          "clase": "Clase del 11 nov"
+        },
+        {
+          "question": "En una captura de squid.conf ves «acl bloqueo urlpath_regex \"/etc/squid/restrict-extensiones\"» y el fichero contiene «\\.exe$». ¿Qué se está filtrando?",
+          "options": [
+            "Las descargas de ficheros que terminan en .exe.",
+            "Los dominios que contienen la palabra exe.",
+            "Los equipos con una dirección MAC concreta.",
+            "El acceso fuera del horario laboral."
+          ],
+          "correct": 0,
+          "explanation": "urlpath_regex compara la ruta de la URL con expresiones regulares; \\.exe$ significa «termina en .exe». Dominios serían dstdomain, MAC sería arp y horario sería time.",
           "difficulty": "media",
           "clase": "Clase del 11 nov"
         }
