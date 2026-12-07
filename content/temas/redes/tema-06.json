@@ -3,13 +3,14 @@
   "number": 6,
   "title": "Criptografía aplicada a la seguridad en redes",
   "minutes": 50,
+  "math": true,
   "intro": {
     "why": "Cada vez que abres una web con el candado de HTTPS, te conectas a una wifi con contraseña o descargas una actualización firmada, están trabajando a la vez los tres bloques de este tema: un cifrado simétrico (normalmente AES) que oculta los datos a toda velocidad, una función hash que comprueba que nada se ha alterado y un algoritmo de clave pública (RSA o Diffie-Hellman) que permite acordar la clave y firmar. Si entiendes cómo encajan estas piezas, entenderás casi todos los protocolos seguros que verás en el resto de la asignatura.",
     "before": [
       "**Cifrar** es transformar un mensaje legible (el **texto en claro**) en algo ilegible (el **criptograma** o texto cifrado) usando un secreto llamado **clave**. **Descifrar** es el camino de vuelta.",
       "Un **bit** es un 0 o un 1; un **byte** u **octeto** son 8 bits. Las claves y los bloques se miden en bits: «AES-128» significa clave de 128 bits.",
       "Un **algoritmo** es una receta de pasos. En criptografía moderna el algoritmo es público; lo único secreto es la clave.",
-      "La operación **módulo** (mod) es el resto de una división: 17 mod 5 = 2, porque 17 = 3·5 + 2. Funciona como las horas de un reloj: a las 23 h más 3 h son las 2.",
+      "La operación **módulo** (mod) es el resto de una división: $17 \\bmod 5 = 2$, porque $17 = 3 \\cdot 5 + 2$. Funciona como las horas de un reloj: a las 23 h más 3 h son las 2.",
       "Un **número primo** solo se divide entre 1 y sí mismo (2, 3, 5, 7, 11, 13…)."
     ],
     "goals": [
@@ -101,24 +102,26 @@
         },
         {
           "type": "p",
-          "text": "En la **cifra en flujo** el texto en claro se cifra **bit a bit o byte a byte**. No se usa la clave tal cual, sino una **secuencia cifrante Si** binaria y pseudoaleatoria (parece azar, pero se genera de forma determinista) que se obtiene a partir de una clave secreta K y un algoritmo generador. Cada bit del mensaje se combina con un bit distinto de esa secuencia."
+          "text": "En la **cifra en flujo** el texto en claro se cifra **bit a bit o byte a byte**. No se usa la clave tal cual, sino una **secuencia cifrante** $S_i$ binaria y pseudoaleatoria (parece azar, pero se genera de forma determinista) que se obtiene a partir de una clave secreta $K$ y un algoritmo generador. Cada bit del mensaje se combina con un bit distinto de esa secuencia."
         },
         {
           "type": "term",
           "term": "XOR (o exclusivo)",
-          "text": "Operación lógica entre dos bits: da 1 si los bits son distintos y 0 si son iguales. Se escribe ⊕. Su propiedad estrella es que es **involutiva**: si aplicas XOR dos veces con el mismo valor, vuelves al dato original. Por eso **cifrar y descifrar son la misma operación**."
+          "text": "Operación lógica entre dos bits: da 1 si los bits son distintos y 0 si son iguales. Se escribe $\\oplus$. Su propiedad estrella es que es **involutiva**: si aplicas XOR dos veces con el mismo valor, vuelves al dato original: $(X \\oplus K) \\oplus K = X$. Por eso **cifrar y descifrar son la misma operación**."
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "XOR cifra y descifra con la misma operación",
-          "text": "Texto en claro M : 1 0 1 1 0 0 1 0\nSecuencia Si    : 0 1 1 0 1 0 1 1\nCifrado C = M⊕Si: 1 1 0 1 1 0 0 1\n\nDescifrado C⊕Si : 1 0 1 1 0 0 1 0   <- vuelve M\n\n(Aplicarlo dos veces NO da cero: da el dato original.\n Lo que da cero es X⊕X, un valor consigo mismo.)"
+          "text": "\\begin{array}{r|cccccccc} M & 1&0&1&1&0&0&1&0 \\\\ S_i & 0&1&1&0&1&0&1&1 \\\\ \\hline C = M \\oplus S_i & 1&1&0&1&1&0&0&1 \\\\ C \\oplus S_i & 1&0&1&1&0&0&1&0 \\end{array}",
+          "note": "$M$ es el texto en claro y $S_i$ la secuencia cifrante. La última fila vuelve a ser $M$. Aplicar XOR dos veces con la misma secuencia **no da cero**: da el dato original. Lo que da cero es un valor consigo mismo, $X \\oplus X = 0$."
         },
         {
           "type": "list",
           "title": "Tres rasgos de un sistema de cifra en flujo",
           "items": [
             "Cifra y descifra con la función **XOR**.",
-            "Usa una **secuencia cifrante pseudoaleatoria Si** generada a partir de una clave secreta K.",
+            "Usa una **secuencia cifrante pseudoaleatoria** $S_i$ generada a partir de una clave secreta $K$.",
             "La **misma operación** sirve para cifrar y para descifrar, por el carácter involutivo de XOR."
           ]
         },
@@ -132,10 +135,10 @@
           "type": "p",
           "text": "RC4 fue muy popular por ser **muy rápido** (casi el doble que AES) y muy sencillo de implementar en hardware y software. Se usó en SSL/TLS (los protocolos del candado HTTPS) hasta 2014 y en el cifrado wifi **WEP** (Wired Equivalent Privacy) y **WPA** (Wi-Fi Protected Access). Hoy se considera inseguro."
         },
-        {"type":"code","lang":"python","title":"Cifra en flujo con XOR y el peligro de repetir la secuencia","text":"import hashlib\n\ndef secuencia(clave, n):\n    \"\"\"Generador de juguete: estira la clave con SHA-256.\n    (Un cifrador real como RC4 hace lo mismo: clave -> Si)\"\"\"\n    s, i = b\"\", 0\n    while len(s) < n:\n        s += hashlib.sha256(clave + i.to_bytes(4, \"big\")).digest()\n        i += 1\n    return s[:n]\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\nclave = b\"clave-secreta\"  # fija solo para que el ejemplo se repita\nm1 = b\"Transferir 500 a Ana\"\nsi = secuencia(clave, len(m1))\nc1 = xor(m1, si)\nprint(\"C1          :\", c1.hex())\nprint(\"C1 xor Si   :\", xor(c1, si))  # misma operación: descifra\n\n# ERROR: cifrar otro mensaje con la MISMA secuencia\nm2 = b\"Clave del wifi: Sol8\"\nc2 = xor(m2, si)\nprint(\"C1 xor C2   :\", xor(c1, c2).hex())\nprint(\"M1 xor M2   :\", xor(m1, m2).hex())\n# Si el espía conoce o adivina M1, recupera M2 sin la clave\nprint(\"C1^C2^M1    :\", xor(xor(c1, c2), m1))","output":"C1          : 3070ab4d0b26e1f74d2d830d006d1d5351f94b7a\nC1 xor Si   : b'Transferir 500 a Ana'\nC1 xor C2   : 171e0018164601170552575c56591a41732e0259\nM1 xor M2   : 171e0018164601170552575c56591a41732e0259\nC1^C2^M1    : b'Clave del wifi: Sol8'","note":"La misma función `xor` cifra y descifra (XOR es **involutiva**). Lo grave viene después: al cifrar dos mensajes con la **misma secuencia Si**, C1 ⊕ C2 da exactamente M1 ⊕ M2 (las dos líneas hex son idénticas): la clave **se cancela**. Si el espía conoce o adivina un mensaje, recupera el otro sin saber la clave. Por eso un cifrador en flujo nunca debe reutilizar su secuencia cifrante."},
+        {"type":"code","lang":"python","title":"Cifra en flujo con XOR y el peligro de repetir la secuencia","text":"import hashlib\n\ndef secuencia(clave, n):\n    \"\"\"Generador de juguete: estira la clave con SHA-256.\n    (Un cifrador real como RC4 hace lo mismo: clave -> Si)\"\"\"\n    s, i = b\"\", 0\n    while len(s) < n:\n        s += hashlib.sha256(clave + i.to_bytes(4, \"big\")).digest()\n        i += 1\n    return s[:n]\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\nclave = b\"clave-secreta\"  # fija solo para que el ejemplo se repita\nm1 = b\"Transferir 500 a Ana\"\nsi = secuencia(clave, len(m1))\nc1 = xor(m1, si)\nprint(\"C1          :\", c1.hex())\nprint(\"C1 xor Si   :\", xor(c1, si))  # misma operación: descifra\n\n# ERROR: cifrar otro mensaje con la MISMA secuencia\nm2 = b\"Clave del wifi: Sol8\"\nc2 = xor(m2, si)\nprint(\"C1 xor C2   :\", xor(c1, c2).hex())\nprint(\"M1 xor M2   :\", xor(m1, m2).hex())\n# Si el espía conoce o adivina M1, recupera M2 sin la clave\nprint(\"C1^C2^M1    :\", xor(xor(c1, c2), m1))","output":"C1          : 3070ab4d0b26e1f74d2d830d006d1d5351f94b7a\nC1 xor Si   : b'Transferir 500 a Ana'\nC1 xor C2   : 171e0018164601170552575c56591a41732e0259\nM1 xor M2   : 171e0018164601170552575c56591a41732e0259\nC1^C2^M1    : b'Clave del wifi: Sol8'","note":"La misma función `xor` cifra y descifra (XOR es **involutiva**). Lo grave viene después: al cifrar dos mensajes con la **misma secuencia** $S_i$, $C_1 \\oplus C_2$ da exactamente $M_1 \\oplus M_2$ (las dos líneas hex son idénticas): la clave **se cancela**. Si el espía conoce o adivina un mensaje, recupera el otro sin saber la clave. Por eso un cifrador en flujo nunca debe reutilizar su secuencia cifrante."},
         {
           "type": "p",
-          "text": "**Nunca repitas la secuencia cifrante (clase del 27 nov).** El profesor lo demostró con las propiedades del XOR. Si cifras dos mensajes A y B con la misma secuencia S: C1 = A ⊕ S y C2 = B ⊕ S. Un espía que capture ambos calcula C1 ⊕ C2 = A ⊕ S ⊕ B ⊕ S = A ⊕ B ⊕ (S ⊕ S) = A ⊕ B, porque S ⊕ S = 0. La secuencia **desaparece** y queda la mezcla de los dos mensajes en claro, que es fácil de atacar. Por eso cada mensaje necesita una secuencia distinta: se combina la clave con un **nonce** (un número aleatorio de un solo uso), idealmente pasando ambos por un hash."
+          "text": "**Nunca repitas la secuencia cifrante (clase del 27 nov).** El profesor lo demostró con las propiedades del XOR. Si cifras dos mensajes $A$ y $B$ con la misma secuencia $S$: $C_1 = A \\oplus S$ y $C_2 = B \\oplus S$. Un espía que capture ambos calcula $$\\begin{aligned} C_1 \\oplus C_2 &= A \\oplus S \\oplus B \\oplus S \\\\ &= A \\oplus B \\oplus (S \\oplus S) = A \\oplus B \\end{aligned}$$ porque $S \\oplus S = 0$. La secuencia **desaparece** y queda la mezcla de los dos mensajes en claro, que es fácil de atacar. Por eso cada mensaje necesita una secuencia distinta: se combina la clave con un **nonce** (un número aleatorio de un solo uso), idealmente pasando ambos por un hash."
         },
         {
           "type": "p",
@@ -143,11 +146,11 @@
         },
         {
           "type": "exam",
-          "text": "Si preguntan qué pasa al aplicar XOR dos veces con la misma secuencia, la respuesta es que **se recupera el dato**. Las trampas: «produce siempre cero» (confunde con X⊕X) o «hace falta una operación inversa distinta para descifrar» (justo lo contrario de involutiva)."
+          "text": "Si preguntan qué pasa al aplicar XOR dos veces con la misma secuencia, la respuesta es que **se recupera el dato**. Las trampas: «produce siempre cero» (confunde con $X \\oplus X$) o «hace falta una operación inversa distinta para descifrar» (justo lo contrario de involutiva)."
         },
         {
           "type": "key",
-          "text": "Cifra en flujo = texto ⊕ secuencia pseudoaleatoria derivada de la clave; como XOR es involutiva, la misma operación cifra y descifra. RC4 es el ejemplo: rápido, byte a byte, hoy obsoleto."
+          "text": "Cifra en flujo = $C = M \\oplus S_i$, con $S_i$ una secuencia pseudoaleatoria derivada de la clave; como XOR es involutiva, la misma operación cifra y descifra. RC4 es el ejemplo: rápido, byte a byte, hoy obsoleto."
         }
       ]
     },
@@ -162,7 +165,7 @@
         },
         {
           "type": "p",
-          "text": "En la **cifra en bloque** el texto en claro se trocea en **bloques de n bits** (típicamente 128 bits, es decir, 16 octetos; los diseños antiguos usaban 64). Cada bloque de texto en claro produce un bloque de texto cifrado del mismo tamaño. Aquí se usa **una única clave**, compartida por emisor y receptor, que no cambia durante el cifrado."
+          "text": "En la **cifra en bloque** el texto en claro se trocea en **bloques de** $n$ **bits** (típicamente 128 bits, es decir, 16 octetos; los diseños antiguos usaban 64). Cada bloque de texto en claro produce un bloque de texto cifrado del mismo tamaño. Aquí se usa **una única clave**, compartida por emisor y receptor, que no cambia durante el cifrado."
         },
         {
           "type": "term",
@@ -177,7 +180,7 @@
         {
           "type": "term",
           "term": "Vueltas o rondas",
-          "text": "Repeticiones de esas operaciones de sustitución y permutación. En cada ronda se usa una **subclave** distinta, calculada a partir de la clave K mediante la **expansión de clave**."
+          "text": "Repeticiones de esas operaciones de sustitución y permutación. En cada ronda se usa una **subclave** distinta, calculada a partir de la clave $K$ mediante la **expansión de clave**."
         },
         {
           "type": "term",
@@ -220,7 +223,7 @@
         {
           "type": "term",
           "term": "ECB (Electronic Codebook, libro electrónico de códigos)",
-          "text": "Cada bloque se cifra **de forma independiente** con la clave K. Problema: **bloques de entrada iguales dan bloques cifrados iguales**, así que se revelan patrones. Es vulnerable a ataques por inicios y finales iguales entre documentos y a la repetición, sustitución o modificación de bloques. **No se recomienda.**"
+          "text": "Cada bloque se cifra **de forma independiente** con la clave $K$. Problema: **bloques de entrada iguales dan bloques cifrados iguales**, así que se revelan patrones. Es vulnerable a ataques por inicios y finales iguales entre documentos y a la repetición, sustitución o modificación de bloques. **No se recomienda.**"
         },
         {
           "type": "term",
@@ -235,12 +238,14 @@
         {
           "type": "term",
           "term": "CTR (Counter, contador)",
-          "text": "Se cifra un **contador** (IV, IV+1, IV+2…) y el resultado se combina con XOR con cada bloque de texto en claro. Como cada bloque usa su propio contador, se puede **paralelizar** y un error de transmisión **solo afecta a su bloque**."
+          "text": "Se cifra un **contador** ($\\mathit{IV},\\ \\mathit{IV}+1,\\ \\mathit{IV}+2, \\dots$) y el resultado se combina con XOR con cada bloque de texto en claro. Como cada bloque usa su propio contador, se puede **paralelizar** y un error de transmisión **solo afecta a su bloque**."
         },
         {
           "type": "code",
-          "title": "Esquema de los tres modos (E = cifrar con K)",
-          "text": "ECB:  C[i] = E(P[i])\nCBC:  C[1] = E(P[1] ⊕ IV)\n      C[i] = E(P[i] ⊕ C[i-1])\nCTR:  C[i] = P[i] ⊕ E(IV + i - 1)"
+          "lang": "tex",
+          "title": "Esquema de los tres modos",
+          "text": "\\begin{aligned} \\textbf{ECB:}\\quad & C_i = E_K(P_i) \\\\ \\textbf{CBC:}\\quad & C_1 = E_K(P_1 \\oplus \\mathit{IV}) \\\\ & C_i = E_K(P_i \\oplus C_{i-1}) \\\\ \\textbf{CTR:}\\quad & C_i = P_i \\oplus E_K(\\mathit{IV} + i - 1) \\end{aligned}",
+          "note": "$E_K$ = cifrar un bloque con la clave $K$; $P_i$ = bloque $i$ del texto en claro; $C_i$ = bloque $i$ cifrado."
         },
         {"type":"figure","src":"figuras/redes/t06-modos-cbc-ctr.svg","title":"Los modos CBC y CTR dibujados","caption":"Redibujado de las figuras del tema. En CBC cada bloque depende del anterior; en CTR cada bloque usa su propio contador.","alt":"Arriba, CBC: el bloque P1 se combina con XOR con el IV y se cifra con K para dar C1; C1 se combina con XOR con P2 antes de cifrarlo para dar C2, y así hasta Cn. Abajo, CTR: se cifran con K los contadores IV, IV+1 hasta IV+n−1, y cada resultado se combina con XOR con su bloque P para dar su bloque C, sin depender de los demás."},
         {
@@ -258,7 +263,7 @@
           "title": "El pingüino de ECB",
           "text": "Un ejemplo famoso: si cifras con ECB una imagen con grandes zonas de un solo color, se sigue viendo la silueta en la imagen cifrada, porque cada zona igual produce bloques cifrados iguales. Con CBC o CTR la imagen parece ruido."
         },
-        {"type":"code","lang":"python","title":"AES en ECB, CBC y CTR con dos bloques iguales","text":"from cryptography.hazmat.primitives.ciphers import (\n    Cipher, algorithms, modes)\n\n# Clave e IV fijos solo para que el ejemplo sea reproducible;\n# en la realidad, aleatorios (y el IV distinto en cada mensaje)\nclave = bytes(range(16))   # AES-128: clave de 16 bytes\niv = bytes(16)\n\n# 3 bloques de 16 bytes: el 1.º y el 3.º son IDÉNTICOS\ntexto = b\"PAGAR 100 EUROS.\" + b\"A CUENTA ES1234.\" + b\"PAGAR 100 EUROS.\"\n\nfor nombre, modo in [(\"ECB\", modes.ECB()),\n                     (\"CBC\", modes.CBC(iv)),\n                     (\"CTR\", modes.CTR(iv))]:\n    cif = Cipher(algorithms.AES(clave), modo).encryptor()\n    c = cif.update(texto) + cif.finalize()\n    bloques = [c[i:i + 16].hex()[:12] for i in range(0, 48, 16)]\n    igual = \"SÍ\" if bloques[0] == bloques[2] else \"no\"\n    print(f\"{nombre}: {' | '.join(bloques)}  1.º=3.º? {igual}\")","output":"ECB: 3759cd98e868 | 322e2689cf7c | 3759cd98e868  1.º=3.º? SÍ\nCBC: 3759cd98e868 | 136da889fae6 | dec62122463e  1.º=3.º? no\nCTR: 96e07c76d5af | 326650c0d08e | 1997c012cbbb  1.º=3.º? no","note":"Se muestran los 6 primeros bytes de cada bloque cifrado. En **ECB** el bloque 1 y el 3 salen **iguales** porque el texto en claro lo era: el espía ve que hay un patrón repetido sin descifrar nada (el «pingüino»). En **CBC** el encadenamiento con el bloque anterior y en **CTR** el contador lo evitan. Curiosidad: el primer bloque de CBC coincide con el de ECB porque aquí el IV es todo ceros (P1 ⊕ 0 = P1); por eso el IV debe ser **aleatorio** en cada mensaje."},
+        {"type":"code","lang":"python","title":"AES en ECB, CBC y CTR con dos bloques iguales","text":"from cryptography.hazmat.primitives.ciphers import (\n    Cipher, algorithms, modes)\n\n# Clave e IV fijos solo para que el ejemplo sea reproducible;\n# en la realidad, aleatorios (y el IV distinto en cada mensaje)\nclave = bytes(range(16))   # AES-128: clave de 16 bytes\niv = bytes(16)\n\n# 3 bloques de 16 bytes: el 1.º y el 3.º son IDÉNTICOS\ntexto = b\"PAGAR 100 EUROS.\" + b\"A CUENTA ES1234.\" + b\"PAGAR 100 EUROS.\"\n\nfor nombre, modo in [(\"ECB\", modes.ECB()),\n                     (\"CBC\", modes.CBC(iv)),\n                     (\"CTR\", modes.CTR(iv))]:\n    cif = Cipher(algorithms.AES(clave), modo).encryptor()\n    c = cif.update(texto) + cif.finalize()\n    bloques = [c[i:i + 16].hex()[:12] for i in range(0, 48, 16)]\n    igual = \"SÍ\" if bloques[0] == bloques[2] else \"no\"\n    print(f\"{nombre}: {' | '.join(bloques)}  1.º=3.º? {igual}\")","output":"ECB: 3759cd98e868 | 322e2689cf7c | 3759cd98e868  1.º=3.º? SÍ\nCBC: 3759cd98e868 | 136da889fae6 | dec62122463e  1.º=3.º? no\nCTR: 96e07c76d5af | 326650c0d08e | 1997c012cbbb  1.º=3.º? no","note":"Se muestran los 6 primeros bytes de cada bloque cifrado. En **ECB** el bloque 1 y el 3 salen **iguales** porque el texto en claro lo era: el espía ve que hay un patrón repetido sin descifrar nada (el «pingüino»). En **CBC** el encadenamiento con el bloque anterior y en **CTR** el contador lo evitan. Curiosidad: el primer bloque de CBC coincide con el de ECB porque aquí el IV es todo ceros ($P_1 \\oplus 0 = P_1$); por eso el IV debe ser **aleatorio** en cada mensaje."},
         {
           "type": "exam",
           "text": "El problema de ECB es que **cifra los bloques de forma independiente y puede revelar patrones**. Trampas: «encadena cada bloque con el anterior» (CBC), «usa un contador» (CTR) o «elimina la igualdad entre bloques idénticos» (justo lo que ECB no hace)."
@@ -367,7 +372,7 @@
         },
         {
           "type": "p",
-          "text": "Una **función hash** (o función resumen) recibe un mensaje M de cualquier tamaño y devuelve un resumen **h(M)** de un número **fijo** de bits. Ese número actúa como huella digital del documento, en principio única."
+          "text": "Una **función hash** (o función resumen) recibe un mensaje $M$ de cualquier tamaño y devuelve un resumen $h(M)$ de un número **fijo** de bits. Ese número actúa como huella digital del documento, en principio única."
         },
         {
           "type": "list",
@@ -426,9 +431,9 @@
           "title": "Cómo trabaja MD5",
           "items": [
             "Rellena el mensaje con un bit 1 y los ceros necesarios hasta quedar 64 bits por debajo de un múltiplo de 512; esos últimos 64 bits indican la longitud del mensaje.",
-            "Parte de cuatro vectores iniciales públicos A, B, C, D de 32 bits cada uno (4 × 32 = 128 bits).",
+            "Parte de cuatro vectores iniciales públicos A, B, C, D de 32 bits cada uno ($4 \\times 32 = 128$ bits).",
             "A cada bloque de 512 bits le aplica **64 vueltas**: 4 rondas (funciones F, G, H, I) de 16 operaciones cada una, con constantes y desplazamientos tabulados.",
-            "Los ABCD resultantes son la entrada del siguiente bloque. Al acabar el último bloque, ABCD es el resumen h(M) de 128 bits."
+            "Los ABCD resultantes son la entrada del siguiente bloque. Al acabar el último bloque, ABCD es el resumen $h(M)$ de 128 bits."
           ]
         },
         {"type":"figure","src":"figuras/redes/t06-md5.svg","title":"Cómo trabaja MD5","caption":"Redibujado de la figura del tema: relleno, bloques de 512 bits y una cadena que acaba en el resumen de 128 bits.","alt":"Arriba, el mensaje original se completa con un relleno (un 1 y ceros) y 64 bits con la longitud, hasta un múltiplo exacto de 512 bits. Abajo, el mensaje se procesa en bloques de 512 bits: los valores iniciales ABCD (4 por 32 bits) entran en la función H junto con el bloque 1; la salida entra en la siguiente H con el bloque 2, y así hasta el último bloque, cuya salida es el resumen de 128 bits."},
@@ -570,28 +575,30 @@
         },
         {
           "type": "p",
-          "text": "En 1976 Diffie y Hellman propusieron un método para que dos personas **acuerden una clave secreta compartida** a través de un canal público, sin enviarla nunca. Se basa en una **función de un solo sentido**: fácil de calcular, pero muy difícil de deshacer. En concreto, el **problema del logaritmo discreto**: calcular α^x mod p es rápido, pero conociendo el resultado, α y p, averiguar x es intratable si p tiene más de mil bits."
+          "text": "En 1976 Diffie y Hellman propusieron un método para que dos personas **acuerden una clave secreta compartida** a través de un canal público, sin enviarla nunca. Se basa en una **función de un solo sentido**: fácil de calcular, pero muy difícil de deshacer. En concreto, el **problema del logaritmo discreto**: calcular $\\alpha^x \\bmod p$ es rápido, pero conociendo el resultado, $\\alpha$ y $p$, averiguar $x$ es intratable si $p$ tiene más de mil bits."
         },
         {
           "type": "steps",
           "title": "El protocolo",
           "items": [
-            "Alicia y Bernardo acuerdan dos valores **públicos**: un primo grande p y un **generador** α (una raíz primitiva de p: un número cuyas potencias módulo p recorren todos los restos menos el 0).",
-            "Alicia elige un secreto a; Bernardo, un secreto b. No se los dicen a nadie.",
-            "Alicia calcula A = α^a mod p y se lo envía a Bernardo.",
-            "Bernardo calcula B = α^b mod p y se lo envía a Alicia.",
-            "Alicia calcula B^a mod p; Bernardo calcula A^b mod p. Ambos obtienen el mismo valor K = α^(a·b) mod p, que usan como clave de sesión."
+            "Alicia y Bernardo acuerdan dos valores **públicos**: un primo grande $p$ y un **generador** $\\alpha$ (una raíz primitiva de $p$: un número cuyas potencias módulo $p$ recorren todos los restos menos el 0).",
+            "Alicia elige un secreto $a$; Bernardo, un secreto $b$. No se los dicen a nadie.",
+            "Alicia calcula $A = \\alpha^a \\bmod p$ y se lo envía a Bernardo.",
+            "Bernardo calcula $B = \\alpha^b \\bmod p$ y se lo envía a Alicia.",
+            "Alicia calcula $B^a \\bmod p$; Bernardo calcula $A^b \\bmod p$. Ambos obtienen el mismo valor $K = \\alpha^{a \\cdot b} \\bmod p$, que usan como clave de sesión."
           ]
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "Ejemplo con números de juguete",
-          "text": "Públicos: p = 23, α = 5\nAlicia: a = 6   ->  A = 5^6  mod 23 = 8   (envía 8)\nBernardo: b = 15 ->  B = 5^15 mod 23 = 19  (envía 19)\n\nAlicia:   19^6  mod 23 = 2\nBernardo:  8^15 mod 23 = 2\nClave compartida K = 2  (nunca viajó por la red)"
+          "text": "\\begin{aligned} \\text{Públicos:}\\quad & p = 23,\\ \\ \\alpha = 5 \\\\ \\text{Alicia } (a = 6)\\text{:}\\quad & A = 5^{6} \\bmod 23 = 8 \\\\ \\text{Bernardo } (b = 15)\\text{:}\\quad & B = 5^{15} \\bmod 23 = 19 \\\\[4pt] \\text{Alicia:}\\quad & B^{a} = 19^{6} \\bmod 23 = 2 \\\\ \\text{Bernardo:}\\quad & A^{b} = 8^{15} \\bmod 23 = 2 \\end{aligned}",
+          "note": "Por la red solo viajan $8$ y $19$. La clave compartida $K = 2$ **nunca viajó**."
         },
         {"type":"diagram","kind":"sequence","title":"Diffie-Hellman: quién envía qué","caption":"Con los números de juguete: viajan 8 y 19, y ambos obtienen K = 2.","actors":[{"icon":"user","title":"Alicia"},{"icon":"user-check","title":"Bernardo"},{"icon":"spy","title":"Intruso","text":"escucha el canal"}],"steps":[{"from":0,"to":1,"text":"Acuerdan públicos: p y α","tone":"accent"},{"note":"Elige secreto a","at":0},{"note":"Elige secreto b","at":1},{"from":0,"to":1,"text":"A = α^a mod p","tone":"good"},{"from":1,"to":0,"text":"B = α^b mod p","reply":true,"tone":"good"},{"note":"Ve p, α, A y B","at":2},{"note":"B^a mod p = K","at":0},{"note":"A^b mod p = K","at":1},{"note":"Sin a ni b no saca K","at":2}]},
         {
           "type": "p",
-          "text": "Un intruso ve p, α, A y B, pero para obtener K tendría que sacar a o b, es decir, resolver el logaritmo discreto. Fíjate en lo que **no** hace Diffie-Hellman por sí solo: no cifra un documento, no firma y no verifica la identidad de los extremos; solo **acuerda un secreto**."
+          "text": "Un intruso ve $p$, $\\alpha$, $A$ y $B$, pero para obtener $K$ tendría que sacar $a$ o $b$, es decir, resolver el logaritmo discreto. Fíjate en lo que **no** hace Diffie-Hellman por sí solo: no cifra un documento, no firma y no verifica la identidad de los extremos; solo **acuerda un secreto**."
         },
         {
           "type": "table",
@@ -600,23 +607,25 @@
           "rows": [
             ["Familia", "Clave pública", "Clave pública"],
             ["Para qué sirve", "Acordar un secreto compartido", "Cifrar valores pequeños y firmar"],
-            ["Problema matemático", "Logaritmo discreto", "Factorizar n = p·q"],
+            ["Problema matemático", "Logaritmo discreto", "Factorizar $n = p \\cdot q$"],
             ["Año", "1976", "1978"]
           ]
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "El ejemplo de la clase (para hacer sin calculadora)",
-          "text": "Públicos: α = 3, p = 17\nAlicia:   a = 2  ->  X1 = 3^2 mod 17 = 9          (envía 9)\nBernardo: b = 4  ->  X2 = 3^4 mod 17 = 81 mod 17 = 13  (envía 13)\n\nAlicia:   13^2 mod 17 = 169 mod 17 = 16\nBernardo:  9^4 mod 17 = 6561 mod 17 = 16\nClave compartida K = 16   (es 3^(2·4) = 3^8 mod 17)"
+          "text": "\\begin{aligned} \\text{Públicos:}\\quad & \\alpha = 3,\\ \\ p = 17 \\\\ \\text{Alicia } (a = 2)\\text{:}\\quad & X_1 = 3^{2} \\bmod 17 = 9 \\\\ \\text{Bernardo } (b = 4)\\text{:}\\quad & X_2 = 3^{4} \\bmod 17 = 13 \\\\[4pt] \\text{Alicia:}\\quad & 13^{2} \\bmod 17 = 16 \\\\ \\text{Bernardo:}\\quad & 9^{4} \\bmod 17 = 16 \\end{aligned}",
+          "note": "Cuentas a mano: $81 \\bmod 17 = 13$, $169 \\bmod 17 = 16$ y $6561 \\bmod 17 = 16$. Clave compartida $K = 16$, que es $3^{2 \\cdot 4} = 3^{8} \\bmod 17$."
         },
         {
           "type": "term",
           "term": "Aritmética modular («la aritmética del reloj»)",
-          "text": "«x mod p» es el **resto** de dividir x entre p. En un reloj de 12 horas, 12 + 1 da la 1: eso es sumar módulo 12. Otro ejemplo de clase: 18 + 4 = 22, y 22 mod 20 = 2. Elevar y quedarse con el resto es rápido incluso con números de miles de bits; lo difícil es el camino inverso, porque **infinitos números** dan el mismo resto (14, 26, 38… dan todos 2 módulo 12)."
+          "text": "$x \\bmod p$ es el **resto** de dividir $x$ entre $p$. En un reloj de 12 horas, 12 + 1 da la 1: eso es sumar módulo 12, $(12 + 1) \\bmod 12 = 1$. Otro ejemplo de clase: $18 + 4 = 22$ y $22 \\bmod 20 = 2$. Elevar y quedarse con el resto es rápido incluso con números de miles de bits; lo difícil es el camino inverso, porque **infinitos números** dan el mismo resto ($14, 26, 38, \\dots$ dan todos 2 módulo 12)."
         },
         {
           "type": "exam",
-          "text": "Pistas de examen de la clase: 1) Te pueden dar α, p, a y b **pequeños** y pedirte la clave que obtienen ambos (no hay calculadora, así que los números serán manejables): calcula X1 = α^a mod p, X2 = α^b mod p y K = X2^a mod p = X1^b mod p. 2) Diffie-Hellman **no permite cifrar** información ni **autenticar** a los extremos, y además **no controlas qué clave sale**: ambos llegan al mismo valor, pero ninguno lo elige. En RSA, en cambio, sí cifras el valor que tú decides."
+          "text": "Pistas de examen de la clase: 1) Te pueden dar $\\alpha$, $p$, $a$ y $b$ **pequeños** y pedirte la clave que obtienen ambos (no hay calculadora, así que los números serán manejables): calcula $X_1 = \\alpha^a \\bmod p$, $X_2 = \\alpha^b \\bmod p$ y $K = X_2^{\\,a} \\bmod p = X_1^{\\,b} \\bmod p$. 2) Diffie-Hellman **no permite cifrar** información ni **autenticar** a los extremos, y además **no controlas qué clave sale**: ambos llegan al mismo valor, pero ninguno lo elige. En RSA, en cambio, sí cifras el valor que tú decides."
         },
         {
           "type": "exam",
@@ -635,7 +644,7 @@
       "blocks": [
         {
           "type": "analogy",
-          "text": "Multiplicar 7 × 17 es inmediato; adivinar que 119 sale de 7 × 17 ya cuesta un poco más. Con primos de más de mil bits, multiplicar sigue siendo inmediato pero deshacer la multiplicación llevaría más tiempo que la edad del universo. RSA es un candado construido sobre esa asimetría."
+          "text": "Multiplicar $7 \\times 17$ es inmediato; adivinar que $119$ sale de $7 \\times 17$ ya cuesta un poco más. Con primos de más de mil bits, multiplicar sigue siendo inmediato pero deshacer la multiplicación llevaría más tiempo que la edad del universo. RSA es un candado construido sobre esa asimetría."
         },
         {
           "type": "p",
@@ -645,49 +654,53 @@
           "type": "steps",
           "title": "Generar las claves (Alicia)",
           "items": [
-            "Elige dos primos secretos p y q (de 1024 bits o más).",
-            "Calcula el **módulo** n = p · q y lo hace público.",
-            "Calcula el **indicador de Euler** Φ(n) = (p − 1)(q − 1). Es el «cuerpo trampa»: solo lo conoce ella, porque requiere saber p y q.",
-            "Elige la **clave pública e**, con 1 < e < Φ(n) y mcd(e, Φ(n)) = 1 (coprimos). En la práctica casi todo el mundo usa e = 65 537 (el número de Fermat F4 = 2^16 + 1), que acelera el cifrado.",
-            "Calcula la **clave privada d**, inversa de e módulo Φ(n), con el algoritmo extendido de Euclides: e · d mod Φ(n) = 1.",
-            "Clave pública: (n, e). Clave privada: d. También guarda en secreto p y q, que aceleran el descifrado con el Teorema Chino del Resto."
+            "Elige dos primos secretos $p$ y $q$ (de 1024 bits o más).",
+            "Calcula el **módulo** $n = p \\cdot q$ y lo hace público.",
+            "Calcula el **indicador de Euler** $\\Phi(n) = (p - 1)(q - 1)$. Es el «cuerpo trampa»: solo lo conoce ella, porque requiere saber $p$ y $q$.",
+            "Elige la **clave pública** $e$, con $1 < e < \\Phi(n)$ y $\\operatorname{mcd}(e, \\Phi(n)) = 1$ (coprimos). En la práctica casi todo el mundo usa $e = 65\\,537$ (el número de Fermat $F_4 = 2^{16} + 1$), que acelera el cifrado.",
+            "Calcula la **clave privada** $d$, inversa de $e$ módulo $\\Phi(n)$, con el algoritmo extendido de Euclides: $e \\cdot d \\bmod \\Phi(n) = 1$.",
+            "Clave pública: $(n, e)$. Clave privada: $d$. También guarda en secreto $p$ y $q$, que aceleran el descifrado con el Teorema Chino del Resto."
           ]
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "Ejemplo de generación con números pequeños",
-          "text": "p = 7, q = 17\nn = 7 · 17 = 119\nΦ(n) = 6 · 16 = 96\ne = 5          (mcd(5, 96) = 1)\nd = inv(5, 96) = 77   (5 · 77 = 385 = 4·96 + 1)\nPública: (n=119, e=5)   Privada: d=77"
+          "text": "\\begin{aligned} p &= 7, \\quad q = 17 \\\\ n &= 7 \\cdot 17 = 119 \\\\ \\Phi(n) &= 6 \\cdot 16 = 96 \\\\ e &= 5 \\\\ d &= 5^{-1} \\bmod 96 = 77 \\end{aligned}",
+          "note": "$e = 5$ vale porque $\\operatorname{mcd}(5, 96) = 1$. Comprobación de $d$: $5 \\cdot 77 = 385 = 4 \\cdot 96 + 1$. Clave pública: $(n = 119,\\ e = 5)$. Clave privada: $d = 77$."
         },
         {
           "type": "p",
-          "text": "Para **cifrar con confidencialidad** un número N dirigido a Bernardo, Alicia usa la **clave pública de Bernardo** (n, e) y calcula **C = N^e mod n**. Bernardo, el único que conoce d, calcula **C^d mod n = N**: los exponentes e y d se anulan porque son inversos en Φ(n)."
+          "text": "Para **cifrar con confidencialidad** un número $N$ dirigido a Bernardo, Alicia usa la **clave pública de Bernardo** $(n, e)$ y calcula $$C = N^e \\bmod n$$ Bernardo, el único que conoce $d$, calcula $$C^d \\bmod n = N$$ Los exponentes $e$ y $d$ se anulan porque son inversos en $\\Phi(n)$."
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "Cifrado y descifrado (ejemplo del temario)",
-          "text": "Clave pública de Bernardo: n = 143 (= 11·13), e = 7\nClave privada de Bernardo: d = 103\nSecreto de Alicia: N = 75\n\nCifrar:    75^7   mod 143 = 114   -> envía 114\nDescifrar: 114^103 mod 143 = 75    -> Bernardo recupera 75"
+          "text": "\\begin{aligned} \\text{Cifrar:}\\quad & C = 75^{7} \\bmod 143 = 114 \\\\ \\text{Descifrar:}\\quad & 114^{103} \\bmod 143 = 75 \\end{aligned}",
+          "note": "Clave pública de Bernardo: $n = 143 = 11 \\cdot 13$, $e = 7$; privada: $d = 103$. Alicia cifra su secreto $N = 75$, envía $114$, y Bernardo recupera $75$."
         },
         {"type":"diagram","kind":"sequence","title":"RSA: Alicia envía un secreto a Bernardo","caption":"Solo Bernardo, que conoce d, puede deshacer el cifrado.","actors":[{"icon":"user","title":"Alicia"},{"icon":"user-check","title":"Bernardo"}],"steps":[{"from":1,"to":0,"text":"Clave pública (n = 143, e = 7)","tone":"accent"},{"note":"C = 75^7 mod 143 = 114","at":0},{"from":0,"to":1,"text":"Envía C = 114","tone":"good"},{"note":"114^103 mod 143 = 75","at":1},{"note":"Recupera el secreto N = 75","at":1}]},
         {
           "type": "example",
           "title": "Leer la fórmula en una pregunta",
-          "text": "Si te dicen «RSA con e = 5 y n = 35, cifra el número 3», sustituye en C = N^e mod n: **3^5 mod 35** = 243 mod 35 = 33. La base es siempre el mensaje, el exponente es e y el módulo es n."
+          "text": "Si te dicen «RSA con e = 5 y n = 35, cifra el número 3», sustituye en $C = N^e \\bmod n$: $3^5 \\bmod 35 = 243 \\bmod 35 = 33$. La base es siempre el mensaje, el exponente es e y el módulo es n."
         },
         {
           "type": "p",
-          "text": "**La clave del truco: e y d son inversos.** El profesor insistió en una propiedad que conviene entender más que memorizar: para cualquier número X, **X^(e·d) mod n = X**. La idea es la misma que en los números de toda la vida: 2^(3·⅓) = 2^1 = 2. Como e·d «vale 1» en el mundo de Φ(n), elevar a e y luego a d te devuelve el número original. El inverso se obtiene de la definición: d es el número que cumple e·d mod Φ(n) = 1, es decir, d = (1 + x·Φ(n)) / e para algún número natural x que haga la división exacta. En el ejemplo de juguete, con e = 5 y Φ(n) = 96: x = 4 da (1 + 384) / 5 = 77. Para e se suele usar **65 537**, que es primo y por tanto coprimo de casi cualquier Φ(n)."
+          "text": "**La clave del truco: e y d son inversos.** El profesor insistió en una propiedad que conviene entender más que memorizar: para cualquier número $X$, $$X^{e \\cdot d} \\bmod n = X$$ La idea es la misma que en los números de toda la vida: $2^{3 \\cdot \\frac{1}{3}} = 2^1 = 2$. Como $e \\cdot d$ «vale 1» en el mundo de $\\Phi(n)$, elevar a $e$ y luego a $d$ te devuelve el número original. El inverso se obtiene de la definición: $d$ es el número que cumple $e \\cdot d \\bmod \\Phi(n) = 1$, es decir, $$d = \\frac{1 + x \\cdot \\Phi(n)}{e}$$ para algún número natural $x$ que haga la división exacta. En el ejemplo de juguete, con $e = 5$ y $\\Phi(n) = 96$: $x = 4$ da $\\frac{1 + 384}{5} = 77$. Para $e$ se suele usar $65\\,537$, que es primo y por tanto coprimo de casi cualquier Φ(n)."
         },
         {
           "type": "exam",
-          "text": "Tipo de pregunta que anunció el profesor: **«explica matemáticamente la generación de claves de RSA»**. Guion: dos primos secretos p y q; n = p·q (público); Φ(n) = (p − 1)(q − 1) (secreto); e coprimo de Φ(n) (público); d inverso de e módulo Φ(n) (privado); clave pública (e, n), privada d. Después, cifrado C = N^e mod n y descifrado C^d mod n = N, que funciona porque X^(e·d) mod n = X. Si hay ejemplo numérico, será con números pequeños."
+          "text": "Tipo de pregunta que anunció el profesor: **«explica matemáticamente la generación de claves de RSA»**. Guion: dos primos secretos $p$ y $q$; $n = p \\cdot q$ (público); $\\Phi(n) = (p - 1)(q - 1)$ (secreto); $e$ coprimo de $\\Phi(n)$ (público); $d$ inverso de $e$ módulo $\\Phi(n)$ (privado); clave pública $(e, n)$, privada $d$. Después, cifrado $C = N^e \\bmod n$ y descifrado $C^d \\bmod n = N$, que funciona porque $X^{e \\cdot d} \\bmod n = X$. Si hay ejemplo numérico, será con números pequeños."
         },
         {
           "type": "exam",
-          "text": "Base de la seguridad de RSA: **factorizar un número grande producto de dos primos**. Trampas: «factorizar números grandes primos» (un primo no se puede factorizar: no tiene sentido) y «el logaritmo discreto» (eso es Diffie-Hellman). En los ejercicios, no inviertas el orden: «5^3 mod 35» o «3^35 mod 5» son incorrectos."
+          "text": "Base de la seguridad de RSA: **factorizar un número grande producto de dos primos**. Trampas: «factorizar números grandes primos» (un primo no se puede factorizar: no tiene sentido) y «el logaritmo discreto» (eso es Diffie-Hellman). En los ejercicios, no inviertas el orden: $5^3 \\bmod 35$ o $3^{35} \\bmod 5$ son incorrectos."
         },
         {
           "type": "key",
-          "text": "RSA: n = p·q público, Φ(n) secreto, e público, d = inverso de e en Φ(n) privado. Cifrar: C = N^e mod n con la pública del receptor; descifrar: C^d mod n. Su seguridad es la factorización de n."
+          "text": "RSA: $n = p \\cdot q$ público, $\\Phi(n)$ secreto, $e$ público, $d = e^{-1} \\bmod \\Phi(n)$ privado. Cifrar: $C = N^e \\bmod n$ con la pública del receptor; descifrar: $C^d \\bmod n$. Su seguridad es la factorización de $n$."
         }
       ]
     },
@@ -702,25 +715,27 @@
         },
         {
           "type": "p",
-          "text": "La **firma digital** usa la clave **privada** del emisor sobre el **hash** del documento. Se firma el hash y no el documento porque RSA es muy lento y solo trabaja con números de unos cientos de bits: el hash **adapta** un documento de cualquier tamaño a esa operación. Con RSA, firmar un valor H es calcular **S = H^d mod n**; verificarlo es calcular **S^e mod n** con la clave pública del firmante."
+          "text": "La **firma digital** usa la clave **privada** del emisor sobre el **hash** del documento. Se firma el hash y no el documento porque RSA es muy lento y solo trabaja con números de unos cientos de bits: el hash **adapta** un documento de cualquier tamaño a esa operación. Con RSA, firmar un valor $H$ es calcular $S = H^d \\bmod n$; verificarlo es calcular $S^e \\bmod n$ con la clave pública del firmante."
         },
         {
           "type": "steps",
           "title": "Firma y verificación paso a paso",
           "items": [
-            "Alicia calcula el hash del archivo: H = h(M).",
-            "Alicia firma ese hash con su clave privada: S = H^d mod n.",
-            "Alicia envía a Bernardo el par (M, S).",
-            "Bernardo recibe (M', S): no sabe todavía si M' es el original o uno alterado.",
-            "Con la **clave pública de Alicia** recupera el hash firmado: S^e mod n = H.",
-            "Calcula por su cuenta h(M') del documento recibido.",
-            "Si h(M') = H, **acepta** la firma: el documento es íntegro y viene de Alicia. Si no coinciden, **rechaza** la firma."
+            "Alicia calcula el hash del archivo: $H = h(M)$.",
+            "Alicia firma ese hash con su clave privada: $S = H^d \\bmod n$.",
+            "Alicia envía a Bernardo el par $(M, S)$.",
+            "Bernardo recibe $(M', S)$: no sabe todavía si $M'$ es el original o uno alterado.",
+            "Con la **clave pública de Alicia** recupera el hash firmado: $S^e \\bmod n = H$.",
+            "Calcula por su cuenta $h(M')$ del documento recibido.",
+            "Si $h(M') = H$, **acepta** la firma: el documento es íntegro y viene de Alicia. Si no coinciden, **rechaza** la firma."
           ]
         },
         {
           "type": "code",
+          "lang": "tex",
           "title": "Ejemplo numérico del temario",
-          "text": "Clave de Alicia: n = 119, e = 5 (pública), d = 77 (privada)\nHash del documento: h(M) = 46\n\nFirmar:    46^77 mod 119 = 65   -> envía (M, 65)\nVerificar: 65^5  mod 119 = 46   -> coincide con h(M): firma válida"
+          "text": "\\begin{aligned} \\text{Firmar:}\\quad & S = 46^{77} \\bmod 119 = 65 \\\\ \\text{Verificar:}\\quad & S^{e} = 65^{5} \\bmod 119 = 46 \\end{aligned}",
+          "note": "Clave de Alicia: $n = 119$, $e = 5$ (pública), $d = 77$ (privada); hash del documento $h(M) = 46$. Alicia envía $(M, 65)$ y, como la verificación devuelve $46 = h(M)$, la firma es **válida**."
         },
         {
           "type": "example",
@@ -732,7 +747,7 @@
           "text": "¿Y cifrar un mensaje largo directamente con RSA? Se podría convertir el texto en números (por ejemplo con su código ASCII) y cifrarlos, pero no tiene sentido por la lentitud: la cifra asimétrica va por cientos de kilobytes por segundo y la simétrica, por cientos de megabytes. Por eso se usa el esquema híbrido."
         },
         {"type":"diagram","kind":"flow","title":"Firma digital: firmar y verificar","caption":"Si los dos resúmenes no coinciden, la firma se rechaza.","items":[{"icon":"hash","title":"Alicia calcula el hash","text":"H = h(M)"},{"icon":"key","title":"Lo firma con su privada","text":"S = H^d mod n"},{"icon":"send","title":"Envía (M, S)","text":"Bernardo recibe M' y S"},{"icon":"lock-open","title":"Bernardo recupera H","text":"Con la clave pública de Alicia"},{"icon":"refresh","title":"Recalcula h(M')","text":"Hash del documento recibido"},{"icon":"check","title":"¿h(M') = H?","text":"Sí: acepta. No: rechaza","tone":"good"}],"links":["firma","envía","verifica","recalcula","compara"]},
-        {"type":"code","lang":"python","title":"Firmar y verificar con RSA: el contrato alterado se rechaza","text":"from cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# 1) Los números del temario: n=119, e=5, d=77, h(M)=46\nS = pow(46, 77, 119)\nprint(\"Firma S =\", S, \"| verificar S^e mod n =\", pow(S, 5, 119))\n\n# 2) Lo mismo con RSA de verdad (2048 bits) y SHA-256. La clave sale\n# al azar en cada ejecución, pero la salida no depende de ella\nprivada = rsa.generate_private_key(public_exponent=65537,\n                                   key_size=2048)\npublica = privada.public_key()          # la que se reparte\nrelleno = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),\n                      salt_length=padding.PSS.MAX_LENGTH)\n\ncontrato = \"Alicia pagará 1.000 € a Bernardo\".encode()\nfirma = privada.sign(contrato, relleno, hashes.SHA256())\nprint(\"Bytes de la firma:\", len(firma))\n\nfor doc in [contrato, contrato.replace(b\"1.000\", b\"9.000\")]:\n    try:   # sign/verify calculan el hash SHA-256 por dentro\n        publica.verify(firma, doc, relleno, hashes.SHA256())\n        print(\"ACEPTADA :\", doc.decode())\n    except InvalidSignature:\n        print(\"RECHAZADA:\", doc.decode())","output":"Firma S = 65 | verificar S^e mod n = 46\nBytes de la firma: 256\nACEPTADA : Alicia pagará 1.000 € a Bernardo\nRECHAZADA: Alicia pagará 9.000 € a Bernardo","note":"Primero, los números del temario: 46^77 mod 119 = **65** y 65^5 mod 119 = **46**, el hash original. Después, lo mismo con RSA de 2048 bits: la firma ocupa **256 bytes** (2048 bits). Se firma con la clave **privada** de Alicia y cualquiera verifica con la **pública**. Al cambiar «1.000» por «9.000», el hash recalculado ya no coincide con el firmado y `verify` lanza `InvalidSignature`: la firma se **rechaza**, aunque la clave siga siendo válida."},
+        {"type":"code","lang":"python","title":"Firmar y verificar con RSA: el contrato alterado se rechaza","text":"from cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# 1) Los números del temario: n=119, e=5, d=77, h(M)=46\nS = pow(46, 77, 119)\nprint(\"Firma S =\", S, \"| verificar S^e mod n =\", pow(S, 5, 119))\n\n# 2) Lo mismo con RSA de verdad (2048 bits) y SHA-256. La clave sale\n# al azar en cada ejecución, pero la salida no depende de ella\nprivada = rsa.generate_private_key(public_exponent=65537,\n                                   key_size=2048)\npublica = privada.public_key()          # la que se reparte\nrelleno = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),\n                      salt_length=padding.PSS.MAX_LENGTH)\n\ncontrato = \"Alicia pagará 1.000 € a Bernardo\".encode()\nfirma = privada.sign(contrato, relleno, hashes.SHA256())\nprint(\"Bytes de la firma:\", len(firma))\n\nfor doc in [contrato, contrato.replace(b\"1.000\", b\"9.000\")]:\n    try:   # sign/verify calculan el hash SHA-256 por dentro\n        publica.verify(firma, doc, relleno, hashes.SHA256())\n        print(\"ACEPTADA :\", doc.decode())\n    except InvalidSignature:\n        print(\"RECHAZADA:\", doc.decode())","output":"Firma S = 65 | verificar S^e mod n = 46\nBytes de la firma: 256\nACEPTADA : Alicia pagará 1.000 € a Bernardo\nRECHAZADA: Alicia pagará 9.000 € a Bernardo","note":"Primero, los números del temario: $46^{77} \\bmod 119 = 65$ y $65^5 \\bmod 119 = 46$, el hash original. Después, lo mismo con RSA de 2048 bits: la firma ocupa **256 bytes** (2048 bits). Se firma con la clave **privada** de Alicia y cualquiera verifica con la **pública**. Al cambiar «1.000» por «9.000», el hash recalculado ya no coincide con el firmado y `verify` lanza `InvalidSignature`: la firma se **rechaza**, aunque la clave siga siendo válida."},
         {
           "type": "exam",
           "text": "El profesor avisó de que **explicar el procedimiento de firma digital puede ser una pregunta de desarrollo**. Cuéntalo en dos mitades: **creación** (hash del documento, cifrado de ese hash con la clave **privada** del remitente y envío del paquete documento + hash cifrado por un canal inseguro) y **verificación** (el receptor descifra el hash con la clave **pública** del remitente y, en paralelo, recalcula el hash del documento recibido; si coinciden, el documento está íntegro y solo pudo firmarlo quien tiene esa clave privada). Explica también **por qué** se usa la privada para firmar: para que **cualquiera** pueda comprobarlo con la pública."
@@ -871,7 +886,7 @@
     "Un hash da una huella de longitud fija, sin clave e irreversible; sirve para firmar, comprobar integridad y guardar contraseñas.",
     "MD5 (128 bits, 64 vueltas) está roto; SHA-1 (160 bits, 80 vueltas) está debilitado; se recomiendan SHA-2 o SHA-3.",
     "Confidencialidad: se cifra con la clave pública del destinatario. Firma: con la clave privada del emisor; se verifica con su pública.",
-    "Diffie-Hellman acuerda un secreto compartido (logaritmo discreto); RSA cifra y firma (factorización de n = p·q).",
+    "Diffie-Hellman acuerda un secreto compartido (logaritmo discreto); RSA cifra y firma (factorización de $n = p \\cdot q$).",
     "En la práctica se usa el esquema híbrido: simétrica para los datos y asimétrica para la clave de sesión y la firma del hash."
   ],
   "glossary": [
@@ -890,7 +905,7 @@
     { "term": "MD5 (Message Digest 5)", "text": "Función hash de 128 bits, 64 vueltas por bloque, obsoleta desde 2005." },
     { "term": "NIST", "text": "National Institute of Standards and Technology: organismo de normalización de EE. UU. que publica AES y SHA." },
     { "term": "RC4 (Ron's Code 4)", "text": "Cifrador en flujo byte a byte de Ron Rivest (1987), rápido pero hoy inseguro." },
-    { "term": "RSA", "text": "Algoritmo de clave pública de Rivest, Shamir y Adleman (1978) para cifrar y firmar; su seguridad depende de factorizar n = p·q." },
+    { "term": "RSA", "text": "Algoritmo de clave pública de Rivest, Shamir y Adleman (1978) para cifrar y firmar; su seguridad depende de factorizar $n = p \\cdot q$." },
     { "term": "SHA (Secure Hash Algorithm)", "text": "Familia de funciones hash: SHA-1 (160 bits), SHA-2 (224-512 bits) y SHA-3 (Keccak, tipo esponja)." },
     { "term": "XOR (o exclusivo)", "text": "Operación que da 1 si los bits son distintos; es involutiva: aplicada dos veces con el mismo valor recupera el dato." }
   ],
@@ -932,7 +947,7 @@
         "a": "Correcta. Con algoritmos asimétricos se cifran valores de pocos bits, como claves de sesión o resúmenes hash.",
         "b": "Incorrecta. Técnicamente podría hacerse, pero no se suele hacer por su lentitud; para mensajes grandes se usa la cifra simétrica.",
         "c": "Incorrecta. Es al contrario: la asimétrica es unas mil veces más lenta que la simétrica.",
-        "d": "Incorrecta. Sí permiten cifrar datos (por ejemplo, RSA cifra N^e mod n); lo que ocurre es que se limitan a valores pequeños."
+        "d": "Incorrecta. Sí permiten cifrar datos (por ejemplo, RSA cifra $N^e \\bmod n$); lo que ocurre es que se limitan a valores pequeños."
       }
     },
     "redes-t06-05": {
@@ -947,7 +962,7 @@
     },
     "redes-t06-06": {
       "section": "md5-sha",
-      "reasoning": "MD5 aplica a cada bloque de 512 bits cuatro rondas (funciones F, G, H, I) de 16 operaciones cada una: 4 × 16 = 64 vueltas. Hay que distinguirlo de las 16 operaciones por ronda y de las 80 vueltas de SHA-1.",
+      "reasoning": "MD5 aplica a cada bloque de 512 bits cuatro rondas (funciones F, G, H, I) de 16 operaciones cada una: $4 \\times 16 = 64$ vueltas. Hay que distinguirlo de las 16 operaciones por ronda y de las 80 vueltas de SHA-1.",
       "options": {
         "a": "Correcta. MD5 hace 64 vueltas por bloque (4 rondas de 16).",
         "b": "Incorrecta. 16 son las operaciones de cada una de las cuatro rondas, no el total.",
@@ -957,7 +972,7 @@
     },
     "redes-t06-07": {
       "section": "md5-sha",
-      "reasoning": "MD5 tiene cuatro vectores de 32 bits (ABCD): 4 × 32 = 128 bits. SHA-1 tiene cinco (ABCDE): 5 × 32 = 160 bits. Con esta multiplicación se descartan los valores inventados.",
+      "reasoning": "MD5 tiene cuatro vectores de 32 bits (ABCD): $4 \\times 32 = 128$ bits. SHA-1 tiene cinco (ABCDE): $5 \\times 32 = 160$ bits. Con esta multiplicación se descartan los valores inventados.",
       "options": {
         "a": "Incorrecta. MD5 produce 128 bits, no 124.",
         "b": "Incorrecta. SHA-1 produce 160 bits, no 164.",
@@ -967,17 +982,17 @@
     },
     "redes-t06-08": {
       "section": "rsa",
-      "reasoning": "En RSA se cifra un número N con la clave pública (n, e) calculando C = N^e mod n. Aquí N = 3, e = 5 y n = 35, así que C = 3^5 mod 35 (= 243 mod 35 = 33). La base es el mensaje, el exponente es e y el módulo es n.",
+      "reasoning": "En RSA se cifra un número $N$ con la clave pública $(n, e)$ calculando $C = N^e \\bmod n$. Aquí $N = 3$, $e = 5$ y $n = 35$, así que $C = 3^5 \\bmod 35$ ($= 243 \\bmod 35 = 33$). La base es el mensaje, el exponente es $e$ y el módulo es $n$.",
       "options": {
         "a": "Incorrecta. Pone e como base, n como exponente y el mensaje como módulo: todo cambiado de sitio.",
         "b": "Incorrecta. Usa n como exponente y e como módulo; el exponente debe ser e y el módulo n.",
         "c": "Incorrecta. Invierte base y exponente: la base es el mensaje (3), no la clave e (5).",
-        "d": "Correcta. C = N^e mod n = 3^5 mod 35."
+        "d": "Correcta. $C = N^e \\bmod n = 3^5 \\bmod 35$."
       }
     },
     "redes-t06-09": {
       "section": "rsa",
-      "reasoning": "RSA publica n = p · q, donde p y q son primos grandes y secretos. Quien consiga factorizar n obtiene p y q, calcula Φ(n) y de ahí la clave privada d. Como factorizar un número grande producto de dos primos es computacionalmente inabordable, la clave privada queda protegida.",
+      "reasoning": "RSA publica $n = p \\cdot q$, donde $p$ y $q$ son primos grandes y secretos. Quien consiga factorizar $n$ obtiene $p$ y $q$, calcula $\\Phi(n)$ y de ahí la clave privada $d$. Como factorizar un número grande producto de dos primos es computacionalmente inabordable, la clave privada queda protegida.",
       "options": {
         "a": "Correcta. La seguridad de RSA se basa en la dificultad de factorizar un número grande que es producto de dos primos.",
         "b": "Incorrecta. El logaritmo discreto es la base de Diffie-Hellman, no de RSA.",
@@ -991,8 +1006,8 @@
       "options": {
         "a": "Incorrecta. Ninguno es simétrico ni de flujo: ambos pertenecen a la criptografía de clave pública.",
         "b": "Correcta. RSA cifra o firma; Diffie-Hellman acuerda un secreto compartido.",
-        "c": "Incorrecta. En Diffie-Hellman cada parte se queda su secreto (a o b) y solo envía α^a mod p o α^b mod p; nunca se transmite una clave privada.",
-        "d": "Incorrecta. RSA se basa justamente en una clave pública (n, e)."
+        "c": "Incorrecta. En Diffie-Hellman cada parte se queda su secreto ($a$ o $b$) y solo envía $\\alpha^a \\bmod p$ o $\\alpha^b \\bmod p$; nunca se transmite una clave privada.",
+        "d": "Incorrecta. RSA se basa justamente en una clave pública $(n, e)$."
       }
     },
     "redes-t06-11": {
@@ -1027,7 +1042,7 @@
     },
     "redes-t06-14": {
       "section": "aes",
-      "reasoning": "AES procesa siempre bloques completos de 128 bits (matriz de estado de 4×4 bytes). El tamaño de la clave puede ser 128, 192 o 256 bits, pero eso no cambia el bloque.",
+      "reasoning": "AES procesa siempre bloques completos de 128 bits (matriz de estado de $4 \\times 4$ bytes). El tamaño de la clave puede ser 128, 192 o 256 bits, pero eso no cambia el bloque.",
       "options": {
         "a": "Incorrecta. 256 bits es uno de los tamaños de clave posibles, no el del bloque.",
         "b": "Incorrecta. 192 bits es otro tamaño de clave, no el del bloque.",
@@ -1037,7 +1052,7 @@
     },
     "redes-t06-15": {
       "section": "diffie-hellman",
-      "reasoning": "En Diffie-Hellman cada parte elige un secreto, envía α elevado a ese secreto módulo p y, con lo que recibe del otro, calcula el mismo valor K. El resultado es un secreto compartido acordado mediante valores intercambiados en público, que luego se usa como clave de sesión.",
+      "reasoning": "En Diffie-Hellman cada parte elige un secreto, envía $\\alpha$ elevado a ese secreto módulo $p$ y, con lo que recibe del otro, calcula el mismo valor $K$. El resultado es un secreto compartido acordado mediante valores intercambiados en público, que luego se usa como clave de sesión.",
       "options": {
         "a": "Incorrecta. Diffie-Hellman no cifra documentos; solo genera la clave que luego usará un cifrado simétrico.",
         "b": "Incorrecta. No produce firmas digitales; para firmar se usa, por ejemplo, RSA con la clave privada.",
@@ -1097,7 +1112,7 @@
     },
     "redes-t06-21": {
       "section": "firma-digital",
-      "reasoning": "Alicia firma con su clave privada (S = H^d mod n). Cualquiera que conozca su clave pública (n, e) puede calcular S^e mod n y recuperar el hash firmado para compararlo. La verificación usa, por tanto, la parte pública del par del firmante.",
+      "reasoning": "Alicia firma con su clave privada ($S = H^d \\bmod n$). Cualquiera que conozca su clave pública $(n, e)$ puede calcular $S^e \\bmod n$ y recuperar el hash firmado para compararlo. La verificación usa, por tanto, la parte pública del par del firmante.",
       "options": {
         "a": "Incorrecta. La clave privada de Bernardo no tiene relación con el par de claves de Alicia.",
         "b": "Correcta. La firma hecha con la privada de Alicia se verifica con la pública de Alicia.",
@@ -1107,10 +1122,10 @@
     },
     "redes-t06-22": {
       "section": "cifra-flujo",
-      "reasoning": "XOR es involutiva: (M ⊕ S) ⊕ S = M. En la cifra en flujo se cifra con M ⊕ Si y se descifra aplicando otra vez XOR con la misma secuencia Si, que devuelve el texto en claro. Por eso la misma operación sirve para cifrar y descifrar.",
+      "reasoning": "XOR es involutiva: $(M \\oplus S) \\oplus S = M$. En la cifra en flujo se cifra con $M \\oplus S_i$ y se descifra aplicando otra vez XOR con la misma secuencia $S_i$, que devuelve el texto en claro. Por eso la misma operación sirve para cifrar y descifrar.",
       "options": {
         "a": "Correcta. Aplicar XOR dos veces con la misma secuencia recupera el dato original.",
-        "b": "Incorrecta. Lo que da cero es hacer XOR de un valor consigo mismo (X ⊕ X), no aplicar dos veces la secuencia a un dato.",
+        "b": "Incorrecta. Lo que da cero es hacer XOR de un valor consigo mismo ($X \\oplus X = 0$), no aplicar dos veces la secuencia a un dato.",
         "c": "Incorrecta. Precisamente la misma secuencia es la que permite recuperar el dato.",
         "d": "Incorrecta. No hace falta una operación inversa distinta: XOR es su propia inversa."
       }
@@ -1219,10 +1234,10 @@
       "section": "diffie-hellman",
       "reasoning": "Es el ejemplo de la clase; el profesor dijo que en el examen podría pedirse un cálculo así con números pequeños, sin calculadora.",
       "options": {
-        "a": "Incorrecta. 9 es el valor público que envía Alicia (3² mod 17), no la clave.",
-        "b": "Incorrecta. 13 es el valor público que envía Bernardo (3⁴ mod 17), no la clave.",
-        "c": "Correcta. Ambos llegan a 3⁸ mod 17 = 16.",
-        "d": "Incorrecta. 81 es 3⁴ sin aplicar el módulo; además no es la clave compartida."
+        "a": "Incorrecta. 9 es el valor público que envía Alicia ($3^2 \\bmod 17$), no la clave.",
+        "b": "Incorrecta. 13 es el valor público que envía Bernardo ($3^4 \\bmod 17$), no la clave.",
+        "c": "Correcta. Ambos llegan a $3^8 \\bmod 17 = 16$.",
+        "d": "Incorrecta. 81 es $3^4$ sin aplicar el módulo; además no es la clave compartida."
       }
     },
     "redes-t06-34": {
@@ -1241,7 +1256,7 @@
       "options": {
         "a": "Incorrecta. La secuencia se cancela, no se revela directamente.",
         "b": "Incorrecta. Solo se anula la secuencia; los mensajes, distintos, no dan ceros.",
-        "c": "Correcta. Al anularse S ⊕ S queda A ⊕ B, que es fácil de atacar.",
+        "c": "Correcta. Al anularse $S \\oplus S$ queda $A \\oplus B$, que es fácil de atacar.",
         "d": "Incorrecta. El resultado no es aleatorio: contiene información de los dos mensajes."
       }
     },
@@ -1308,31 +1323,31 @@
     },
     "redes-t06-e04": {
       "section": "cifra-flujo",
-      "reasoning": "El apartado explica que cada bit del mensaje se combina con un bit distinto de la secuencia cifrante Si.",
+      "reasoning": "El apartado explica que cada bit del mensaje se combina con un bit distinto de la secuencia cifrante $S_i$.",
       "options": {
         "a": "Incorrecta. Combinar con el bloque cifrado anterior es lo que hace el modo CBC de la cifra en bloque.",
         "b": "Incorrecta. La clave pública pertenece a la cifra asimétrica, no a la cifra en flujo.",
         "c": "Incorrecta. El hash no interviene en el cifrado en flujo.",
-        "d": "Correcta. Cada bit se combina con un bit de la secuencia cifrante Si."
+        "d": "Correcta. Cada bit se combina con un bit de la secuencia cifrante $S_i$."
       }
     },
     "redes-t06-e05": {
       "section": "cifra-flujo",
-      "reasoning": "El apartado define Si como binaria y pseudoaleatoria: parece azar pero se genera de forma determinista desde K.",
+      "reasoning": "El apartado define $S_i$ como binaria y pseudoaleatoria: parece azar pero se genera de forma determinista desde $K$.",
       "options": {
         "a": "Correcta. Parece aleatoria, pero se genera de forma determinista desde la clave.",
         "b": "Incorrecta. Si no se pudiera regenerar, el receptor no podría descifrar.",
         "c": "Incorrecta. La secuencia no se envía: cada extremo la genera con la clave secreta.",
-        "d": "Incorrecta. Se genera desde la clave K, no desde el mensaje."
+        "d": "Incorrecta. Se genera desde la clave $K$, no desde el mensaje."
       }
     },
     "redes-t06-e06": {
       "section": "cifra-flujo",
-      "reasoning": "El apartado define XOR (distintos dan 1, iguales dan 0) y lo aplica bit a bit entre M y Si.",
+      "reasoning": "El apartado define XOR (distintos dan 1, iguales dan 0) y lo aplica bit a bit entre $M$ y $S_i$.",
       "options": {
-        "a": "Incorrecta. El tercer bit es 1⊕1, que da 0, no 1.",
-        "b": "Incorrecta. El primer bit es 1⊕0, que da 1, no 0.",
-        "c": "Correcta. Bit a bit: 1⊕0=1, 0⊕1=1, 1⊕1=0, 0⊕0=0.",
+        "a": "Incorrecta. El tercer bit es $1 \\oplus 1$, que da 0, no 1.",
+        "b": "Incorrecta. El primer bit es $1 \\oplus 0$, que da 1, no 0.",
+        "c": "Correcta. Bit a bit: $1 \\oplus 0 = 1$, $0 \\oplus 1 = 1$, $1 \\oplus 1 = 0$, $0 \\oplus 0 = 0$.",
         "d": "Incorrecta. Parece haber invertido el resultado: los dos primeros bits son 1."
       }
     },
@@ -1378,12 +1393,12 @@
     },
     "redes-t06-e11": {
       "section": "cifra-bloque",
-      "reasoning": "El apartado explica que las rondas usan subclaves distintas derivadas de K por expansión de clave.",
+      "reasoning": "El apartado explica que las rondas usan subclaves distintas derivadas de $K$ por expansión de clave.",
       "options": {
-        "a": "Incorrecta. Las subclaves no se envían: se derivan de K en ambos extremos.",
+        "a": "Incorrecta. Las subclaves no se envían: se derivan de $K$ en ambos extremos.",
         "b": "Incorrecta. La cifra en bloque es simétrica: no usa clave pública.",
         "c": "Incorrecta. Cada ronda usa una subclave distinta, no la misma clave.",
-        "d": "Correcta. Las subclaves salen de K por expansión de clave."
+        "d": "Correcta. Las subclaves salen de $K$ por expansión de clave."
       }
     },
     "redes-t06-e12": {
@@ -1408,7 +1423,7 @@
     },
     "redes-t06-e14": {
       "section": "modos-bloque",
-      "reasoning": "El apartado define CBC: C[i] = E(P[i] ⊕ C[i-1]) y C[1] = E(P[1] ⊕ IV).",
+      "reasoning": "El apartado define CBC: $C_i = E_K(P_i \\oplus C_{i-1})$ y $C_1 = E_K(P_1 \\oplus \\mathit{IV})$.",
       "options": {
         "a": "Incorrecta. Cifrar un contador es lo que hace el modo CTR.",
         "b": "Correcta. CBC encadena cada bloque con el cifrado anterior.",
@@ -1498,11 +1513,11 @@
     },
     "redes-t06-e23": {
       "section": "aes",
-      "reasoning": "La tabla de cifras de AES indica matriz de estado 4×4 bytes y que no es de tipo Feistel.",
+      "reasoning": "La tabla de cifras de AES indica matriz de estado de $4 \\times 4$ bytes y que no es de tipo Feistel.",
       "options": {
         "a": "Incorrecta. AES no es de tipo Feistel; esa estructura era la de DES.",
         "b": "Incorrecta. La esponja es el diseño de SHA-3 (Keccak).",
-        "c": "Correcta. El estado de AES es una matriz de 4×4 bytes.",
+        "c": "Correcta. El estado de AES es una matriz de $4 \\times 4$ bytes.",
         "d": "Incorrecta. Los cinco vectores ABCDE son de SHA-1."
       }
     },
@@ -1591,7 +1606,7 @@
       "reasoning": "El apartado explica que el tamaño del resumen sale del número de vectores de 32 bits: cuatro en MD5 y cinco en SHA-1.",
       "options": {
         "a": "Incorrecta. Ambos procesan bloques de 512 bits.",
-        "b": "Correcta. 5 × 32 = 160 y 4 × 32 = 128.",
+        "b": "Correcta. $5 \\times 32 = 160$ y $4 \\times 32 = 128$.",
         "c": "Incorrecta. Ninguna de las dos funciones hash usa clave.",
         "d": "Incorrecta. SHA-1 hace 80 vueltas, pero eso no fija el tamaño del resumen."
       }
@@ -1651,129 +1666,129 @@
       "reasoning": "El apartado identifica el problema del logaritmo discreto como base de Diffie-Hellman.",
       "options": {
         "a": "Correcta. Su seguridad se basa en el logaritmo discreto.",
-        "b": "Incorrecta. La factorización de n = p · q es la base de RSA.",
+        "b": "Incorrecta. La factorización de $n = p \\cdot q$ es la base de RSA.",
         "c": "Incorrecta. Las colisiones afectan a las funciones hash, no a DH.",
         "d": "Incorrecta. La avalancha es una propiedad de la cifra en bloque."
       }
     },
     "redes-t06-e39": {
       "section": "diffie-hellman",
-      "reasoning": "Los pasos del protocolo indican que Alicia calcula A = α^a mod p y se lo envía a Bernardo.",
+      "reasoning": "Los pasos del protocolo indican que Alicia calcula $A = \\alpha^a \\bmod p$ y se lo envía a Bernardo.",
       "options": {
-        "a": "Incorrecta. La base es el generador α y el exponente el secreto a, no al revés.",
+        "a": "Incorrecta. La base es el generador $\\alpha$ y el exponente el secreto $a$, no al revés.",
         "b": "Incorrecta. Es una exponenciación, no un producto.",
-        "c": "Correcta. A = α^a mod p.",
-        "d": "Incorrecta. El módulo es p y la base α; aquí están intercambiados."
+        "c": "Correcta. $A = \\alpha^a \\bmod p$.",
+        "d": "Incorrecta. El módulo es $p$ y la base $\\alpha$; aquí están intercambiados."
       }
     },
     "redes-t06-e40": {
       "section": "diffie-hellman",
-      "reasoning": "Los pasos del protocolo definen α como raíz primitiva de p, acordada públicamente.",
+      "reasoning": "Los pasos del protocolo definen $\\alpha$ como raíz primitiva de $p$, acordada públicamente.",
       "options": {
-        "a": "Incorrecta. α es público; los secretos son a y b.",
-        "b": "Correcta. α es una raíz primitiva de p.",
+        "a": "Incorrecta. $\\alpha$ es público; los secretos son $a$ y $b$.",
+        "b": "Correcta. $\\alpha$ es una raíz primitiva de $p$.",
         "c": "Incorrecta. El producto de dos primos es el módulo n de RSA.",
-        "d": "Incorrecta. El inverso de e en Φ(n) es la clave privada d de RSA."
+        "d": "Incorrecta. El inverso de $e$ en $\\Phi(n)$ es la clave privada $d$ de RSA."
       }
     },
     "redes-t06-e41": {
       "section": "diffie-hellman",
-      "reasoning": "El diagrama y el texto del apartado indican que el intruso ve p, α, A y B, pero no a, b ni K.",
+      "reasoning": "El diagrama y el texto del apartado indican que el intruso ve $p$, $\\alpha$, $A$ y $B$, pero no $a$, $b$ ni $K$.",
       "options": {
         "a": "Correcta. Son los únicos valores que viajan por el canal.",
-        "b": "Incorrecta. a y b son secretos y K nunca viaja por la red.",
+        "b": "Incorrecta. $a$ y $b$ son secretos y $K$ nunca viaja por la red.",
         "c": "Incorrecta. a y b no se envían nunca.",
-        "d": "Incorrecta. b es secreto de Bernardo y K no se transmite."
+        "d": "Incorrecta. $b$ es secreto de Bernardo y $K$ no se transmite."
       }
     },
     "redes-t06-e42": {
       "section": "diffie-hellman",
-      "reasoning": "El último paso del protocolo muestra que ambos llegan a K = α^(a·b) mod p.",
+      "reasoning": "El último paso del protocolo muestra que ambos llegan a $K = \\alpha^{a \\cdot b} \\bmod p$.",
       "options": {
         "a": "Incorrecta. Elevar una potencia a otra multiplica los exponentes, no los suma.",
-        "b": "Incorrecta. La base sigue siendo α, no el producto de los secretos.",
+        "b": "Incorrecta. La base sigue siendo $\\alpha$, no el producto de los secretos.",
         "c": "Incorrecta. Base y módulo están intercambiados.",
-        "d": "Correcta. Ambos obtienen α^(a·b) mod p."
+        "d": "Correcta. Ambos obtienen $\\alpha^{a \\cdot b} \\bmod p$."
       }
     },
     "redes-t06-e43": {
       "section": "rsa",
-      "reasoning": "El ejemplo de generación del apartado RSA calcula n = 119 y Φ(n) = 96 con p = 7 y q = 17.",
+      "reasoning": "El ejemplo de generación del apartado RSA calcula $n = 119$ y $\\Phi(n) = 96$ con $p = 7$ y $q = 17$.",
       "options": {
         "a": "Incorrecta. Los valores están intercambiados.",
-        "b": "Incorrecta. Φ(n) es (7 − 1)(17 − 1) = 96, no 112.",
-        "c": "Correcta. n = 7 · 17 = 119 y Φ(n) = 6 · 16 = 96.",
-        "d": "Incorrecta. n es el producto 7 · 17, no la suma de ambos."
+        "b": "Incorrecta. $\\Phi(n) = (7 - 1)(17 - 1) = 96$, no 112.",
+        "c": "Correcta. $n = 7 \\cdot 17 = 119$ y $\\Phi(n) = 6 \\cdot 16 = 96$.",
+        "d": "Incorrecta. $n$ es el producto $7 \\cdot 17$, no la suma de ambos."
       }
     },
     "redes-t06-e44": {
       "section": "rsa",
-      "reasoning": "El último paso de generación de claves RSA indica: clave pública (n, e), clave privada d.",
+      "reasoning": "El último paso de generación de claves RSA indica: clave pública $(n, e)$, clave privada $d$.",
       "options": {
         "a": "Incorrecta. d es la clave privada y nunca se publica.",
         "b": "Incorrecta. p y q se guardan en secreto.",
-        "c": "Correcta. La clave pública es (n, e).",
-        "d": "Incorrecta. Φ(n) es secreto: solo lo conoce quien sabe p y q."
+        "c": "Correcta. La clave pública es $(n, e)$.",
+        "d": "Incorrecta. $\\Phi(n)$ es secreto: solo lo conoce quien sabe $p$ y $q$."
       }
     },
     "redes-t06-e45": {
       "section": "rsa",
-      "reasoning": "Los pasos de generación de RSA definen d como inversa de e módulo Φ(n).",
+      "reasoning": "Los pasos de generación de RSA definen $d$ como inversa de $e$ módulo $\\Phi(n)$: $e \\cdot d \\bmod \\Phi(n) = 1$.",
       "options": {
-        "a": "Incorrecta. La relación es módulo Φ(n) y da 1, no 0 módulo n.",
+        "a": "Incorrecta. La relación es módulo $\\Phi(n)$ y da 1, no 0 módulo $n$.",
         "b": "Incorrecta. Es una relación multiplicativa, no una suma.",
         "c": "Incorrecta. d no se obtiene reduciendo e módulo n.",
-        "d": "Correcta. d es el inverso de e módulo Φ(n)."
+        "d": "Correcta. $d$ es el inverso de $e$ módulo $\\Phi(n)$."
       }
     },
     "redes-t06-e46": {
       "section": "rsa",
       "reasoning": "El paso de elegir la clave pública e menciona 65 537 (F4) como valor habitual que acelera el cifrado.",
       "options": {
-        "a": "Incorrecta. 65 537 es 2^16 + 1, un número pequeño, no de 1024 bits.",
-        "b": "Correcta. Es F4 = 2^16 + 1 y acelera el cifrado.",
-        "c": "Incorrecta. d es el inverso de e módulo Φ(n), no al revés y no módulo n.",
+        "a": "Incorrecta. $65\\,537 = 2^{16} + 1$, un número pequeño, no de 1024 bits.",
+        "b": "Correcta. Es $F_4 = 2^{16} + 1$ y acelera el cifrado.",
+        "c": "Incorrecta. $d$ es el inverso de $e$ módulo $\\Phi(n)$, no al revés y no módulo $n$.",
         "d": "Incorrecta. El módulo n es público, sea cual sea e."
       }
     },
     "redes-t06-e47": {
       "section": "rsa",
-      "reasoning": "El apartado RSA describe el cifrado con la pública del receptor como C = N^e mod n.",
+      "reasoning": "El apartado RSA describe el cifrado con la pública del receptor como $C = N^e \\bmod n$.",
       "options": {
-        "a": "Correcta. Se cifra con la pública del receptor: C = N^e mod n.",
+        "a": "Correcta. Se cifra con la pública del receptor: $C = N^e \\bmod n$.",
         "b": "Incorrecta. Cifrar con la privada de Alicia sería firmar, no dar confidencialidad.",
         "c": "Incorrecta. La base es el mensaje N y el exponente e, no al revés.",
-        "d": "Incorrecta. El módulo es n; Φ(n) es secreto y Alicia no lo conoce."
+        "d": "Incorrecta. El módulo es $n$; $\\Phi(n)$ es secreto y Alicia no lo conoce."
       }
     },
     "redes-t06-e48": {
       "section": "firma-digital",
-      "reasoning": "El apartado de firma digital define firmar un valor H como S = H^d mod n.",
+      "reasoning": "El apartado de firma digital define firmar un valor $H$ como $S = H^d \\bmod n$.",
       "options": {
         "a": "Incorrecta. Elevar a e es la operación de verificación, con la pública.",
         "b": "Incorrecta. La base es el hash H y el exponente d, no al revés.",
         "c": "Incorrecta. El módulo es n y el exponente d; aquí están intercambiados.",
-        "d": "Correcta. S = H^d mod n, con la privada del firmante."
+        "d": "Correcta. $S = H^d \\bmod n$, con la privada del firmante."
       }
     },
     "redes-t06-e49": {
       "section": "firma-digital",
-      "reasoning": "El ejemplo numérico del apartado verifica la firma calculando 65^5 mod 119 = 46.",
+      "reasoning": "El ejemplo numérico del apartado verifica la firma calculando $65^5 \\bmod 119 = 46$.",
       "options": {
-        "a": "Incorrecta. Usar d = 77 es firmar, y el verificador no conoce la privada.",
-        "b": "Correcta. S^e mod n = 65^5 mod 119.",
+        "a": "Incorrecta. Usar $d = 77$ es firmar, y el verificador no conoce la privada.",
+        "b": "Correcta. $S^e \\bmod n = 65^5 \\bmod 119$.",
         "c": "Incorrecta. La base es la firma S y el exponente e, no al revés.",
-        "d": "Incorrecta. El módulo es n = 119, no la firma."
+        "d": "Incorrecta. El módulo es $n = 119$, no la firma."
       }
     },
     "redes-t06-e50": {
       "section": "firma-digital",
-      "reasoning": "Los pasos de firma y verificación del apartado describen recuperar H con la pública del emisor y compararlo con h(M').",
+      "reasoning": "Los pasos de firma y verificación del apartado describen recuperar $H$ con la pública del emisor y compararlo con $h(M')$.",
       "options": {
         "a": "Incorrecta. El documento no está cifrado; se verifica con la pública de Alicia.",
         "b": "Incorrecta. Bernardo no tiene la clave privada de Alicia.",
         "c": "Incorrecta. La clave pública de Bernardo no interviene en verificar la firma de Alicia.",
-        "d": "Correcta. Recupera H con la pública de Alicia y lo compara con h(M')."
+        "d": "Correcta. Recupera $H$ con la pública de Alicia y lo compara con $h(M')$."
       }
     }
   }

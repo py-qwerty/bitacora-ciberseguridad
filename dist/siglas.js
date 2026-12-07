@@ -29,7 +29,8 @@ export function sgApply(html, mode) {
   const textAfter = i => parts.slice(i + 1).filter(p => p[0] !== '<').join('').slice(0, 4);
   return parts.map((part, i) => {
     if (!part || part[0] === '<') return part;
-    return part.replace(re, (m, key, plural, offset, whole) => {
+    // Las fórmulas LaTeX ($…$ y $$…$$) se dejan intactas para que KaTeX las pinte (dentro no se marcan siglas).
+    return part.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/).map((piece, j) => j % 2 ? piece : piece.replace(re, (m, key, plural, offset, whole) => {
       const text = map[key];
       const before = (textBefore(i) + whole.slice(0, offset)).slice(-2);
       const after = (whole.slice(offset + m.length) + textAfter(i)).slice(0, 4);
@@ -40,7 +41,7 @@ export function sgApply(html, mode) {
       if (first && (inline || explainedHere || mode === 'define')) seen.add(key);
       const tag = `<abbr class="sg" tabindex="0" data-sg="${escAttr(key)}" data-tip="${escAttr(text)}">${key}</abbr>${plural}`;
       return first && inline && !explainedHere ? `${tag}<span class="sg-exp"> (${escAttr(short(text))})</span>` : tag;
-    });
+    })).join('');
   }).join('');
 }
 
