@@ -1,0 +1,506 @@
+{
+ "id": "redes-act2",
+ "course": "redes",
+ "topic": 14,
+ "title": "Actividad 2: reglas de Snort (IDS)",
+ "subtitle": "Sistema de detección de intrusos · Snort 2.9",
+ "intro": "Resolución comentada de la actividad 2 de Seguridad en Redes: cuatro variables y tres reglas de Snort. Para cada una, la regla, las alertas reales de Snort y lo que dijo el profesor en la corrección. Incluye el fallo de la regla 3 y cómo se arregla.",
+ "sections": [
+  {
+   "id": "enunciado",
+   "title": "El encargo y la red",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Example vuelve a llamarte. Ya tiene el cortafuegos de la actividad 1, pero aceptó tu consejo de **defensa en profundidad** (varias capas de protección, por si una falla) y quiere añadir un **IDS**, un sistema de detección de intrusos: un programa que **mira** el tráfico y **avisa** cuando ve algo sospechoso, sin bloquearlo. El elegido es **Snort 2.9** y va instalado en el propio cortafuegos **fw**, que es por donde pasa todo el tráfico entre las tres zonas. La red es la misma de la actividad 1."
+    },
+    {
+     "type": "figure",
+     "src": "figuras/resueltas/act2-mapa.svg",
+     "title": "La red, el IDS y lo que vigila cada regla",
+     "alt": "Tres zonas alrededor del cortafuegos fw, que lleva dentro Snort 2.9. A la izquierda, la red interna 10.5.2.0/24 con inta (variable RED_LOCAL), unida por eth2. Arriba, la DMZ 10.5.1.0/24 (variable RED_DMZ) con el servidor dmza 10.5.1.10, que tiene Tomcat en el puerto 8180 (variable SERV_WEB), unida por eth1. A la derecha, Internet con exta 10.5.0.10 y un servidor IRC en los puertos 6800 a 7000 (variable RED_EXTERNA, todo lo que no es ni local ni DMZ), unida por eth0. Una flecha roja discontinua marcada R2·R3 va de Internet al servidor web; otra marcada R4 va de la red interna a Internet.",
+     "caption": "Redibujado a partir de la figura 3 del enunciado, con las variables y las reglas encima."
+    },
+    {
+     "type": "table",
+     "title": "Las 4 acciones de un vistazo",
+     "head": [
+      "#",
+      "Qué pide",
+      "De dónde → a dónde",
+      "Puntos"
+     ],
+     "rows": [
+      [
+       "1",
+       "Cuatro **variables**: RED_LOCAL, SERV_WEB, RED_DMZ y RED_EXTERNA",
+       "—",
+       "2,5"
+      ],
+      [
+       "2",
+       "Avisar de `GET /manager/html` **al principio** del paquete",
+       "RED_EXTERNA → SERV_WEB:8180",
+       "2,5"
+      ],
+      [
+       "3",
+       "Avisar de `PUT` al principio y **tres textos** en los 256 caracteres siguientes",
+       "RED_EXTERNA → SERV_WEB:8180",
+       "2,5"
+      ],
+      [
+       "4",
+       "Avisar de los comandos IRC **JOIN, NICK o SERVER**",
+       "RED_LOCAL → RED_EXTERNA:6800-7000",
+       "2,5"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "**Qué se entrega.** Un único fichero de texto, `actividad2_nombre_apellido1_apellido2.rules`, con las variables y las tres reglas. Solo se corrige ese fichero. Cada acción tiene que hacerse con **una sola regla**. Cada parámetro que falta o está mal resta 0,75, y **tres fallos en una misma regla la dejan a 0**."
+    },
+    {
+     "type": "p",
+     "text": "**Cómo se ha comprobado.** No se usó NETinVM. Se instaló o\"  )~   la versión 2.9.15.1 GRE (Build 15125) de Snort en un contenedor Docker con Ubuntu 22.04. Con **Scapy** (una librería de Python que fabrica paquetes) se crearon conversaciones TCP completas con las IP de NETinVM y se guardaron en ficheros `.pcap`. Snort los leyó con `-r` como si fuera tráfico real. **Todas las salidas de abajo son reales.**"
+    },
+    {
+     "type": "key",
+     "text": "Una regla de Snort contesta dos preguntas. La **cabecera** dice qué paquetes mirar (protocolo, quién habla con quién y por qué puerto). Las **opciones** dicen qué buscar dentro del paquete y qué aviso dar."
+    }
+   ]
+  },
+  {
+   "id": "leer-regla",
+   "title": "Antes de empezar: cómo se lee una regla de Snort",
+   "blocks": [
+    {
+     "type": "analogy",
+     "text": "Snort es como un vigilante de aduana con una lista de órdenes. Cada orden dice: «de los camiones que vengan **de este país** hacia **este almacén** por **esta puerta**, abre la caja y, si dentro pone **tal cosa**, da la voz de alarma con **este mensaje**». No detiene el camión (eso haría un IPS): solo avisa."
+    },
+    {
+     "type": "figure",
+     "src": "figuras/resueltas/act2-anatomia.svg",
+     "title": "Las piezas de una regla, con la regla 2",
+     "alt": "Arriba, la cabecera en siete cajas: alert (acción), tcp (protocolo), $RED_EXTERNA (IP de origen), any (puerto de origen), -> (sentido), $SERV_WEB (IP de destino) y 8180 (puerto de destino). Debajo, las opciones entre paréntesis: msg con el texto de la alerta; content con el texto que se busca, offset:0 (empieza en el byte 0) y depth:17 (mira solo 17 bytes); sid:1000001 (número de regla propia) y rev:1 (versión)."
+    },
+    {
+     "type": "table",
+     "title": "Las opciones que salen en esta actividad",
+     "head": [
+      "Opción",
+      "Qué hace",
+      "Ejemplo"
+     ],
+     "rows": [
+      [
+       "`msg`",
+       "Texto que aparece en la alerta",
+       "`msg:\"Detectada conexión a servidores IRC\";`"
+      ],
+      [
+       "`content`",
+       "Busca ese texto **literal** dentro de los datos del paquete",
+       "`content:\"WEB-INF\";`"
+      ],
+      [
+       "`offset`",
+       "En qué byte **empieza** a buscar el `content` anterior, contando desde el principio de los datos",
+       "`offset:0;` = desde el primer carácter"
+      ],
+      [
+       "`depth`",
+       "**Cuántos bytes** mira desde ese `offset`",
+       "`depth:3;` = solo los 3 primeros"
+      ],
+      [
+       "`distance`",
+       "Como `offset`, pero contado desde **donde acabó el `content` anterior**",
+       "`distance:0;` = justo detrás"
+      ],
+      [
+       "`within`",
+       "Como `depth`, pero también contado desde el `content` anterior",
+       "`within:256;`"
+      ],
+      [
+       "`pcre`",
+       "Busca con una **expresión regular**, que permite decir «esto o esto o esto»",
+       "`pcre:\"/(JOIN|NICK|SERVER)/\";`"
+      ],
+      [
+       "`sid`, `rev`",
+       "Número único de la regla y su versión. Del 1 000 000 en adelante es para reglas propias",
+       "`sid:1000001; rev:1;`"
+      ]
+     ]
+    },
+    {
+     "type": "key",
+     "text": "Van por parejas: **offset con depth** (posiciones absolutas, desde el principio de los datos) y **distance con within** (posiciones relativas al `content` anterior). Mezclarlas, o usar la pareja que no toca, cambia lo que detecta la regla. Ahí es justo donde se juega la regla 3."
+    }
+   ]
+  },
+  {
+   "id": "accion-1",
+   "title": "Acción 1: las cuatro variables",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Una variable es un **nombre que sustituye a unas direcciones**. Las reglas usan el nombre con `$` delante. Así se leen mejor y, si mañana cambia la red, solo hay que tocar una línea. En Snort 2.9 las variables de direcciones IP se declaran con **`ipvar`** (las de puertos usarían `portvar`)."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "Acción 1: ipvar para cada zona",
+     "text": "ipvar RED_LOCAL 10.5.2.0/24\nipvar SERV_WEB 10.5.1.10\nipvar RED_DMZ 10.5.1.0/24\nipvar RED_EXTERNA ![$RED_LOCAL,$RED_DMZ]",
+     "note": "Las direcciones son las de NETinVM, las mismas de la actividad 1: red interna **10.5.2.0/24**, DMZ **10.5.1.0/24** y el servidor web **dmza = 10.5.1.10**. La más interesante es la última: **`!`** significa «no» y los corchetes agrupan una lista. `![$RED_LOCAL,$RED_DMZ]` es «cualquier dirección que no sea ni de la red interna ni de la DMZ», o sea, Internet. Es la forma que dio el profesor en la corrección."
+    },
+    {
+     "type": "p",
+     "text": "**Por qué RED_EXTERNA no es 10.5.0.0/24.** exta tiene la 10.5.0.10, pero en el enunciado es solo «un equipo en Internet». Un atacante real podría venir de cualquier IP del mundo. La negación cubre todas; un /24 dejaría fuera a casi todo Internet. En las pruebas, la IP de documentación 203.0.113.20 también hace saltar las reglas (caso 2)."
+    }
+   ]
+  },
+  {
+   "id": "accion-2",
+   "title": "Acción 2: alguien entra al Manager de Tomcat",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "**Tomcat** es un servidor que ejecuta aplicaciones web hechas en Java. Trae una página de administración, el **Manager** (`/manager/html`), desde la que se pueden instalar y borrar aplicaciones. Si un atacante adivina la contraseña, puede subir su propio programa y controlar el servidor. Por eso interesa saber quién la visita desde Internet."
+    },
+    {
+     "type": "p",
+     "text": "Una petición HTTP **empieza** por el método y la ruta: `GET /manager/html HTTP/1.1`. El enunciado pide buscar el patrón «en los primeros caracteres», así que la búsqueda se ata al principio con `offset:0` y se limita a la longitud del patrón con `depth:17` (`GET /manager/html` tiene 17 caracteres, espacio incluido)."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "Acción 2: la regla, una opción por línea",
+     "text": "alert tcp $RED_EXTERNA any -> $SERV_WEB 8180 (\n  msg:\"Detectado acceso al Manager de Tomcat\";\n  content:\"GET /manager/html\";\n  offset:0;\n  depth:17;\n  sid:1000001;\n  rev:1;\n)",
+     "output": "# caso 01: R2 GET manager desde Internet (10.5.0.10 -> 10.5.1.10:8180)\n11/23-19:36:33.156523  [**] [1:1000001:1] Detectado acceso al Manager de Tomcat [**] [Priority: 0] {TCP} 10.5.0.10:40000 -> 10.5.1.10:8180\n\n# caso 02: R2 GET manager desde otra IP externa (203.0.113.20 -> 10.5.1.10:8180)\n11/23-19:36:34.209503  [**] [1:1000001:1] Detectado acceso al Manager de Tomcat [**] [Priority: 0] {TCP} 203.0.113.20:40000 -> 10.5.1.10:8180\n\n# caso 03: R2 patrón no al principio (10.5.0.10 -> 10.5.1.10:8180)\n(sin alertas)\n\n# caso 05: R2 desde la red local (10.5.2.10 -> 10.5.1.10:8180)\n(sin alertas)\n\n# caso 06: R2 otro puerto (10.5.0.10 -> 10.5.1.10:80)\n(sin alertas)",
+     "note": "Los casos 1 y 2 vienen de Internet y saltan. El 3 lleva el texto pero **no al principio** (una «X» delante) y no salta, gracias a `offset:0; depth:17`. El 5 viene de la red interna y el 6 va al puerto 80: no encajan con la cabecera y Snort ni mira dentro."
+    },
+    {
+     "type": "list",
+     "title": "Lo que dijo el profesor al corregirla",
+     "items": [
+      "`offset:0` **hay que escribirlo**, aunque 0 sea el valor por defecto: en esta asignatura se piden todos los parámetros, igual que con iptables. Quien no lo puso perdió puntos.",
+      "`depth` es opcional. Uno ajustado (17, 19, 20…) está bien. Uno absurdo, como `depth:200`, resta.",
+      "No hace falta `flow:to_server,established` ni `classtype`. Si se pone, ni suma ni resta.",
+      "El texto de `msg` no se ha mirado al detalle, pero lo seguro es copiar el del enunciado."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "accion-3",
+   "title": "Acción 3: el exploit que sube una aplicación (la difícil)",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Un **exploit** es un programa que aprovecha un fallo. **Metasploit** es una herramienta muy conocida que trae exploits ya hechos. Uno de ellos entra en el Manager de Tomcat y **sube una aplicación maliciosa** con una petición `PUT` a `/manager/deploy/?path=/…`. Esa aplicación es un paquete `.war`, que por dentro lleva una carpeta `WEB-INF`, y el código de Metasploit lleva la palabra `metasploit`. Por eso el enunciado pide: `PUT` al principio y, **en los 256 caracteres siguientes**, los tres textos."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "Acción 3, como se entregó: distance:0 y within:256",
+     "text": "alert tcp $RED_EXTERNA any -> $SERV_WEB 8180 (\n  msg:\"Detectado exploit de Apache Tomcat Manager Application Deployer\";\n  content:\"PUT\";\n  offset:0;\n  depth:3;\n  content:\"/manager/deploy/?path=/\";\n  distance:0;\n  within:256;\n  content:\"WEB-INF\";\n  distance:0;\n  within:256;\n  content:\"metasploit\";\n  distance:0;\n  within:256;\n  sid:1000002;\n  rev:1;\n)",
+     "note": "Con esta regla pasaron las 21 pruebas, pero **las pruebas no buscaron sus puntos débiles**. El profesor la corrigió en clase el 2 de diciembre: era el error más repetido y **esta forma puntúa 0**. Abajo se explica por qué."
+    },
+    {
+     "type": "figure",
+     "src": "figuras/resueltas/act2-ventanas.svg",
+     "title": "Dónde mira cada versión",
+     "alt": "Dos paneles sobre una regla de bytes del 0 al 500. Arriba, la versión entregada: tras PUT, la ventana 1 busca la ruta; la ventana 2 empieza donde acabó la ruta y encuentra WEB-INF; la ventana 3 empieza tras WEB-INF y encuentra metasploit en el byte 380. Texto: salta con metasploit en el byte 380, puede mirar casi 3 por 256 bytes, y exige orden. Abajo, la versión corregida: una sola ventana de los bytes 3 a 259 contiene metasploit, WEB-INF y la ruta en cualquier orden; otro metasploit en el byte 380 queda fuera y no cuenta."
+    },
+    {
+     "type": "steps",
+     "title": "Los tres problemas de distance + within",
+     "items": [
+      "**Obliga a un orden.** `distance:0` significa «justo después del `content` anterior». La ruta tiene que ir antes que `WEB-INF` y `WEB-INF` antes que `metasploit`. El enunciado no pide ningún orden.",
+      "**Mira demasiado.** Cada `within:256` abre una ventana nueva de 256 bytes a partir del texto anterior. Encadenadas, la regla puede llegar a casi 3 × 256 bytes, y el enunciado dice «los 256 siguientes» a PUT.",
+      "**Tres parámetros mal = regla a 0.** Cada uno de los tres `content` lleva la pareja equivocada. Son tres fallos y, por la rúbrica (criterio 4), la regla entera vale 0."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "**La forma correcta** es que los tres `content` miren **la misma ventana fija** con `offset` y `depth`. Así es un «Y» de condiciones: Snort solo avisa si están los tres, en cualquier orden. `offset:3` empieza justo detrás de `PUT` (bytes 0, 1 y 2) y `depth:256` mira los 256 bytes siguientes."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "Acción 3, corregida: offset y depth en los tres contenidos",
+     "text": "alert tcp $RED_EXTERNA any -> $SERV_WEB 8180 (\n  msg:\"Detectado exploit de Apache Tomcat Manager Application Deployer\";\n  content:\"PUT\";\n  offset:0;\n  depth:3;\n  content:\"/manager/deploy/?path=/\";\n  offset:3;\n  depth:256;\n  content:\"WEB-INF\";\n  offset:3;\n  depth:256;\n  content:\"metasploit\";\n  offset:3;\n  depth:256;\n  sid:1000002;\n  rev:1;\n)",
+     "note": "En la clase quedó claro que la pareja es **offset/depth** con **depth:256** en los tres textos, y que `depth:3` para PUT está bien. El número exacto del offset de los tres textos no se oye con claridad en la grabación. `offset:3` es la lectura literal de «los 256 caracteres **siguientes**». Sin offset (desde el byte 0) la ventana sería casi la misma. El profesor también dijo que valdría una `pcre`, siempre que equivalga a este «Y»."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "La prueba: las dos versiones contra el mismo tráfico",
+     "text": "python3 comparar_regla3.py entregada.rules corregida.rules salida/",
+     "output": "caso                                                                    debe  entregada  corregida\nA. En orden y juntos                                                   ALERTA     ALERTA     ALERTA\nB. Orden cambiado: WEB-INF y metasploit antes de la ruta               ALERTA          -     ALERTA\nC. Desperdigados: cada uno a <256 del anterior, el último a ~420 del PUT     -     ALERTA          -\nD. Falta metasploit                                                        -          -          -",
+     "note": "**Caso B:** el exploit con los textos en otro orden. La versión entregada **no avisa**: es un ataque que se escapa. **Caso C:** los textos desperdigados más allá de los 256 bytes. La entregada **avisa cuando no debe**. La corregida acierta en los cuatro casos. Después, la corregida también pasó las 21 pruebas originales."
+    },
+    {
+     "type": "exam",
+     "text": "Si en el examen preguntan qué diferencia hay entre `depth` y `within`: **depth** cuenta desde el `offset` (posición fija desde el principio de los datos). **within** cuenta desde donde acabó el `content` anterior (posición relativa), así que encadena búsquedas y fuerza un orden."
+    }
+   ]
+  },
+  {
+   "id": "accion-4",
+   "title": "Acción 4: equipos de la red interna hablando por IRC",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "**IRC** es un sistema de chat muy antiguo. Las **botnets** (redes de ordenadores infectados que un delincuente maneja a distancia) lo han usado mucho para recibir órdenes: el equipo infectado se conecta a un servidor IRC, se pone un nombre con `NICK`, entra a un canal con `JOIN` y espera instrucciones. `SERVER` lo usan los servidores IRC para enlazarse entre sí. Ver esos comandos saliendo de la red interna es mala señal."
+    },
+    {
+     "type": "p",
+     "text": "Hay que avisar si aparece **cualquiera** de los tres, con **una sola regla**. Con `content` no se puede. Tres `content` serían un «Y» (los tres a la vez) y `content:\"JOIN|NICK|SERVER\"` buscaría ese texto literal, con las barras incluidas. Hace falta una **expresión regular** (`pcre`), un pequeño lenguaje para describir patrones de texto. En ella, `|` significa «o», y `(JOIN|NICK|SERVER)` encaja con cualquiera de las tres palabras."
+    },
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "Acción 4: un pcre con tres alternativas",
+     "text": "alert tcp $RED_LOCAL any -> $RED_EXTERNA 6800:7000 (\n  msg:\"Detectada conexión a servidores IRC\";\n  pcre:\"/(JOIN|NICK|SERVER)/\";\n  sid:1000003;\n  rev:1;\n)",
+     "output": "# caso 14: R4 NICK a 6900 (10.5.2.10 -> 203.0.113.20:6900)\n11/23-19:36:46.712768  [**] [1:1000003:1] Detectada conexión a servidores IRC [**] [Priority: 0] {TCP} 10.5.2.10:40000 -> 203.0.113.20:6900\n\n# caso 15: R4 JOIN a 6800 (10.5.2.10 -> 203.0.113.20:6800)\n11/23-19:36:47.746086  [**] [1:1000003:1] Detectada conexión a servidores IRC [**] [Priority: 0] {TCP} 10.5.2.10:40000 -> 203.0.113.20:6800\n\n# caso 16: R4 SERVER a 7000 (10.5.2.10 -> 10.5.0.10:7000)\n11/23-19:36:48.775808  [**] [1:1000003:1] Detectada conexión a servidores IRC [**] [Priority: 0] {TCP} 10.5.2.10:40000 -> 10.5.0.10:7000\n\n# caso 17: R4 otro comando (10.5.2.10 -> 203.0.113.20:6900)\n(sin alertas)\n\n# caso 18: R4 puerto 6667 fuera de rango (10.5.2.10 -> 203.0.113.20:6667)\n(sin alertas)\n\n# caso 20: R4 desde la DMZ (10.5.1.10 -> 203.0.113.20:6900)\n(sin alertas)",
+     "note": "Saltan NICK, JOIN y SERVER en los puertos 6900, 6800 y 7000: el rango `6800:7000` incluye los extremos. No saltan un mensaje normal (`PRIVMSG`), el puerto **6667** (el clásico de IRC, pero fuera del rango que pide el enunciado) ni el mismo tráfico si sale de la DMZ."
+    },
+    {
+     "type": "list",
+     "title": "Lo que dijo el profesor al corregirla",
+     "items": [
+      "La forma correcta con una sola regla es **`pcre`**. Quien la hizo con `content` la tuvo entera mal, porque busca la cadena literal y la regla no sirve.",
+      "No hace falta poner los saltos de línea (`\\r\\n`) en la expresión.",
+      "**No** hay que anclarla al principio de los datos (`^`), porque el enunciado no lo pide. Hacerlo resta como error menor.",
+      "En el examen no se pedirán expresiones regulares de memoria más allá de lo básico."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entrega",
+   "title": "El fichero entregado y la nota esperada",
+   "blocks": [
+    {
+     "type": "code",
+     "lang": "text",
+     "title": "actividad2_nombre_apellido1_apellido2.rules (lo que se subió el 23/11/2026)",
+     "text": "# Actividad 2: Sistema de detección de intrusos (Snort 2.9)\n# Seguridad en redes y Análisis Inteligente de Amenazas\n\n# 1. Variables de red\nipvar RED_LOCAL 10.5.2.0/24\nipvar SERV_WEB 10.5.1.10\nipvar RED_DMZ 10.5.1.0/24\nipvar RED_EXTERNA ![$RED_LOCAL,$RED_DMZ]\n\n# 2. Acceso al Manager de Tomcat desde Internet al servidor web (puerto 8180)\nalert tcp $RED_EXTERNA any -> $SERV_WEB 8180 (msg:\"Detectado acceso al Manager de Tomcat\"; content:\"GET /manager/html\"; offset:0; depth:17; sid:1000001; rev:1;)\n\n# 3. Exploit de Apache Tomcat Manager Application Deployer desde Internet al servidor web (puerto 8180)\nalert tcp $RED_EXTERNA any -> $SERV_WEB 8180 (msg:\"Detectado exploit de Apache Tomcat Manager Application Deployer\"; content:\"PUT\"; offset:0; depth:3; content:\"/manager/deploy/?path=/\"; distance:0; within:256; content:\"WEB-INF\"; distance:0; within:256; content:\"metasploit\"; distance:0; within:256; sid:1000002; rev:1;)\n\n# 4. Conexión a servidores IRC de Internet (puertos 6800 a 7000) desde la red local\nalert tcp $RED_LOCAL any -> $RED_EXTERNA 6800:7000 (msg:\"Detectada conexión a servidores IRC\"; pcre:\"/(JOIN|NICK|SERVER)/\"; sid:1000003; rev:1;)",
+     "output": "$ snort -T -c pruebas-snort.conf\ncódigo de salida: 0",
+     "note": "`snort -T` comprueba la sintaxis sin arrancar: salida 0 = el fichero es válido. `pruebas-snort.conf` tiene una sola línea, `include` de este fichero, como sugiere el enunciado. Válido no quiere decir correcto: la regla 3 pasa la sintaxis y aun así está mal planteada."
+    },
+    {
+     "type": "table",
+     "title": "Las 21 pruebas con Snort (fichero entregado)",
+     "head": [
+      "#",
+      "Caso",
+      "Origen → destino",
+      "Esperado",
+      "OK"
+     ],
+     "rows": [
+      [
+       "1",
+       "GET manager desde Internet",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "alerta",
+       "✓"
+      ],
+      [
+       "2",
+       "GET manager desde otra IP externa",
+       "203.0.113.20 → 10.5.1.10:8180",
+       "alerta",
+       "✓"
+      ],
+      [
+       "3",
+       "patrón no al principio",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "4",
+       "otra ruta",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "5",
+       "desde la red local",
+       "10.5.2.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "6",
+       "otro puerto",
+       "10.5.0.10 → 10.5.1.10:80",
+       "nada",
+       "✓"
+      ],
+      [
+       "7",
+       "otro equipo de la DMZ",
+       "10.5.0.10 → 10.5.1.11:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "8",
+       "exploit completo",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "alerta",
+       "✓"
+      ],
+      [
+       "9",
+       "sin metasploit",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "10",
+       "sin WEB-INF",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "11",
+       "PUT no al principio",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "12",
+       "contenido más allá de 256",
+       "10.5.0.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "13",
+       "desde la red local",
+       "10.5.2.10 → 10.5.1.10:8180",
+       "nada",
+       "✓"
+      ],
+      [
+       "14",
+       "NICK a 6900",
+       "10.5.2.10 → 203.0.113.20:6900",
+       "alerta",
+       "✓"
+      ],
+      [
+       "15",
+       "JOIN a 6800",
+       "10.5.2.10 → 203.0.113.20:6800",
+       "alerta",
+       "✓"
+      ],
+      [
+       "16",
+       "SERVER a 7000",
+       "10.5.2.10 → 10.5.0.10:7000",
+       "alerta",
+       "✓"
+      ],
+      [
+       "17",
+       "otro comando",
+       "10.5.2.10 → 203.0.113.20:6900",
+       "nada",
+       "✓"
+      ],
+      [
+       "18",
+       "puerto 6667 fuera de rango",
+       "10.5.2.10 → 203.0.113.20:6667",
+       "nada",
+       "✓"
+      ],
+      [
+       "19",
+       "puerto 7001 fuera de rango",
+       "10.5.2.10 → 203.0.113.20:7001",
+       "nada",
+       "✓"
+      ],
+      [
+       "20",
+       "desde la DMZ",
+       "10.5.1.10 → 203.0.113.20:6900",
+       "nada",
+       "✓"
+      ],
+      [
+       "21",
+       "hacia la DMZ",
+       "10.5.2.10 → 10.5.1.10:6900",
+       "nada",
+       "✓"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Previsión de nota según la corrección en clase",
+     "head": [
+      "Parte",
+      "Máximo",
+      "Previsión",
+      "Por qué"
+     ],
+     "rows": [
+      [
+       "Variables",
+       "2,5",
+       "2,5",
+       "Las cuatro como las definió el profesor"
+      ],
+      [
+       "Regla 2",
+       "2,5",
+       "2,5",
+       "`offset:0` escrito y `depth` ajustado"
+      ],
+      [
+       "Regla 3",
+       "2,5",
+       "0",
+       "Tres `content` con `distance`/`within`: tres fallos"
+      ],
+      [
+       "Regla 4",
+       "2,5",
+       "2,5",
+       "`pcre` con las tres alternativas y sin `^`"
+      ],
+      [
+       "**Total**",
+       "**10**",
+       "**7,5**",
+       "Es una previsión: la nota oficial la pone el profesor"
+      ]
+     ]
+    },
+    {
+     "type": "key",
+     "text": "Variables con `ipvar` y la externa como negación. «En los primeros caracteres» = `offset:0` + `depth`. Varios textos dentro de la misma zona y en cualquier orden = `offset`/`depth` en todos. «Esto o esto o esto» = `pcre` con `|`. Y siempre se escriben todos los parámetros, aunque tengan valor por defecto."
+    }
+   ]
+  }
+ ]
+}
