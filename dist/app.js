@@ -171,10 +171,17 @@ function temaBlock(b){
 // ◆ = materia de examen (temario original o remarcado en clase); el resto es contexto añadido.
 let rbOn=false;
 function rbBlock(b){if(!rbOn)return temaBlock(b);return b.rombo?`<div class="rb rb-on"><button type="button" class="rb-mark" data-action="rb-why" aria-label="Entra en el examen. Ver de dónde sale" title="${esc(b.rombo)}">◆</button>${temaBlock(b)}<p class="rb-why" hidden>◆ ${esc(b.rombo)}</p></div>`:`<div class="rb rb-ctx">${temaBlock(b)}</div>`}
+function rbTopButton(show){
+  let b=document.querySelector('.rb-topbtn');
+  if(!b){const tools=document.querySelector('.topbar-tools');if(!tools){if(show)setTimeout(()=>rbTopButton(show),300);return;}
+    b=document.createElement('button');b.type='button';b.className='rb-topbtn';b.dataset.action='rb-dim';
+    b.innerHTML='<b aria-hidden="true">◆</b><span class="rb-toptxt">Atenuar contexto</span>';b.title='Atenuar lo que no lleva rombo (contexto añadido)';tools.prepend(b);}
+  b.hidden=!show;b.setAttribute('aria-pressed',document.body.classList.contains('rb-dim'));
+}
 function rbLegend(t){
-  let on=0,all=0;t.sections.forEach(s=>s.blocks.forEach(b=>{all++;if(b.rombo)on++;}));rbOn=on>0;if(!rbOn)return '';
+  let on=0,all=0;t.sections.forEach(s=>s.blocks.forEach(b=>{all++;if(b.rombo)on++;}));rbOn=on>0;setTimeout(()=>rbTopButton(rbOn));if(!rbOn)return '';
   const solo=document.body.classList.contains('solo-rombo');
-  return `<div class="rb-legend"><p><span class="rb-dot">◆</span> <b>Entra en el examen</b>: está en el temario original (Ideas clave) o el profesor lo remarcó en clase. Toca el rombo para ver de dónde sale. <span class="rb-ctx-sample">Lo que va en gris</span> es contexto añadido para entenderlo (analogías, ejemplos, laboratorios, trucos de test).</p><p class="small">${on} de ${all} bloques llevan rombo.</p><button type="button" class="btn secondary rb-toggle" data-action="rb-solo" aria-pressed="${solo}">${solo?'Ver también el contexto':'Ver solo lo que entra ◆'}</button></div>`;
+  return `<div class="rb-legend"><p><span class="rb-dot">◆</span> <b>Entra en el examen</b>: está en el temario original (Ideas clave) o el profesor lo remarcó en clase. Toca el rombo para ver de dónde sale. Lo que no lleva rombo es contexto añadido para entenderlo (analogías, ejemplos, laboratorios, trucos de test). Con el botón <b>◆ Atenuar contexto</b> de arriba puedes apagarlo un poco para ver de un vistazo lo que entra.</p><p class="small">${on} de ${all} bloques llevan rombo.</p><button type="button" class="btn secondary rb-toggle" data-action="rb-solo" aria-pressed="${solo}">${solo?'Ver también el contexto':'Ver solo lo que entra ◆'}</button></div>`;
 }
 function arguedOptions(q,arg,selected){
   return `<ol class="argued-options">${q.options.map(o=>{const ok=o.key===q.correct;return `<li class="${ok?'is-correct':'is-wrong'}${selected===o.key?' is-selected':''}"><span class="option-letter">${o.key.toUpperCase()}</span><div><p class="argued-option-text">${esc(o.text)} <strong class="answer-label">${ok?'✓ Correcta':'✕ Incorrecta'}${selected===o.key?' · Tu respuesta':''}</strong></p><p>${rich(arg.options[o.key])}</p></div></li>`;}).join('')}</ol>`;
@@ -523,6 +530,8 @@ function render(focus=true) {
   document.body.classList.toggle('route-wide',wide);
   document.body.classList.toggle('hide-questions',read('tema:hideQ',false)===true);
   document.body.classList.toggle('solo-rombo',read('tema:soloRombo',false)===true);
+  document.body.classList.toggle('rb-dim',read('tema:rbDim',false)===true);
+  rbTopButton(false);
   document.body.classList.toggle('in-exam',path==='/examen'||path==='/examen-real/en-curso');
   if(path==='/examen')renderExam();
   else if(path==='/temas'||path==='/')main.innerHTML=home();
@@ -743,6 +752,7 @@ document.addEventListener('click',e=>{
   if(a==='tq-pick'){const id=button.dataset.q;if(!tqPicked.has(id)){tqPicked.set(id,button.dataset.key);tqRefresh(id);}return;}
   if(a==='tq-retry'){const id=button.dataset.q;tqPicked.delete(id);tqRefresh(id);return;}
   if(a==='rb-why'){const w=button.parentElement.querySelector(':scope > .rb-why');if(w)w.hidden=!w.hidden;return;}
+  if(a==='rb-dim'){const on=!document.body.classList.contains('rb-dim');write('tema:rbDim',on);document.body.classList.toggle('rb-dim',on);button.setAttribute('aria-pressed',on);return;}
   if(a==='rb-solo'){const solo=!document.body.classList.contains('solo-rombo');write('tema:soloRombo',solo);document.body.classList.toggle('solo-rombo',solo);document.querySelectorAll('.rb-toggle').forEach(x=>{x.setAttribute('aria-pressed',solo);x.textContent=solo?'Ver también el contexto':'Ver solo lo que entra ◆';});return;}
   if(a==='tq-panel'){
     // Oculta o muestra los paneles de preguntas de todos los apartados, conservando el apartado que se está leyendo.
