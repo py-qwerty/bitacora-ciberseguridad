@@ -71,21 +71,25 @@
           "text": "Piensa en enviar un regalo por mensajería. Tú solo te preocupas del regalo y de escribir la dirección. La empresa de mensajería decide la ruta entre ciudades. El repartidor se ocupa de la furgoneta y de las carreteras. Nadie hace el trabajo de todos: cada nivel resuelve **una parte** y confía en que los demás hagan la suya. Las redes funcionan igual, por **capas**."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Los protocolos de red se desarrollan en capas: cada capa es responsable de una parte de la comunicación y ofrece sus servicios a la capa de encima. Una **familia de protocolos** es la combinación de distintos protocolos en distintas capas. La más usada del mundo es **TCP/IP**, que es la base de Internet y de casi todas las redes de empresa."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "OSI (Open Systems Interconnection, interconexión de sistemas abiertos)",
           "text": "Modelo de referencia de **7 capas** diseñado por la ISO (Organización Internacional de Normalización). Es un modelo teórico que sirve para describir cualquier red: física, enlace, red, transporte, sesión, presentación y aplicación."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "TCP/IP",
           "text": "Arquitectura de red real, inspirada en las capas de OSI, que toma su nombre de sus dos protocolos estrella: TCP (Transmission Control Protocol) e IP (Internet Protocol). Proporciona conectividad **de extremo a extremo**: define cómo se formatean, direccionan, transmiten, encaminan y reciben los datos, y permite conectar ordenadores de cualquier tamaño, fabricante o sistema operativo."
         },
-        {"type":"figure","src":"figuras/redes/osi-tcpip.svg","title":"OSI y TCP/IP, capa a capa","caption":"Redibujado de la diapositiva de clase: las 7 capas de OSI y cómo se agrupan en las 4 de TCP/IP.","alt":"Dos columnas. A la izquierda, OSI con siete capas de arriba abajo: aplicación, presentación, sesión, transporte, red, enlace de datos y física. A la derecha, TCP/IP con cuatro: aplicación (agrupa aplicación, presentación y sesión), transporte, internet y acceso a red (agrupa enlace y física)."},
+        {"rombo":"Temario p. 7 (figura 1) · diapositivas «TCP/IP y OSI» · clase 30/09","type":"figure","src":"figuras/redes/osi-tcpip.svg","title":"OSI y TCP/IP, capa a capa","caption":"Redibujado de la diapositiva de clase: las 7 capas de OSI y cómo se agrupan en las 4 de TCP/IP.","alt":"Dos columnas. A la izquierda, OSI con siete capas de arriba abajo: aplicación, presentación, sesión, transporte, red, enlace de datos y física. A la derecha, TCP/IP con cuatro: aplicación (agrupa aplicación, presentación y sesión), transporte, internet y acceso a red (agrupa enlace y física)."},
         {
+          "rombo": "Temario p. 7-8 · clase 30/09: «como la Biblia»",
           "type": "table",
           "title": "Correspondencia entre las 4 capas de TCP/IP y las 7 de OSI",
           "head": ["Capa TCP/IP (según el tema)", "Capas OSI que agrupa", "Ejemplos de protocolos"],
@@ -96,13 +100,15 @@
             ["Física", "Enlace de datos y física (2 y 1)", "Ethernet (IEEE 802.3), wifi (IEEE 802.11), ARP, RARP"]
           ]
         },
-        {"type":"p","text":"Al bajar por la pila, cada capa mete lo que recibe de arriba en su parte de datos y le añade su **cabecera** (la capa física añade además una cola, el CRC). Por eso la unidad que viaja cambia de nombre según la capa: **datos** o mensaje en aplicación, **segmento** en TCP (datagrama en UDP), **paquete** o datagrama en IP y **trama** en la capa física (Ethernet). Al recibir se hace al revés: cada capa quita su cabecera y entrega el resto a la de arriba."},
-        {"type":"figure","src":"figuras/redes/t01c-encapsulado-pdu.svg","title":"Cada capa añade su cabecera y cambia el nombre","caption":"Redibujado del material complementario de clase: ejemplo de encapsulado en un contexto TCP/IP: segmento, datagrama IP y trama.","alt":"Cuatro filas escalonadas, de arriba abajo. Aplicación: solo los datos (el mensaje, por ejemplo la petición HTTP). Transporte: cabecera TCP más los datos, el segmento TCP (con UDP, datagrama UDP). Red: cabecera IP más el segmento, el paquete IP. Física: cabecera Ethernet, el paquete IP y una cola CRC, la trama Ethernet. Una flecha baja por la izquierda (al enviar, cada capa añade su cabecera) y otra sube por la derecha (al recibir, cada capa quita la suya)."},
+        {"rombo":"Clase 30/09 (encapsulado) · test del tema, pregunta 1","type":"p","text":"Al bajar por la pila, cada capa mete lo que recibe de arriba en su parte de datos y le añade su **cabecera** (la capa física añade además una cola, el CRC). Por eso la unidad que viaja cambia de nombre según la capa: **datos** o mensaje en aplicación, **segmento** en TCP (datagrama en UDP), **paquete** o datagrama en IP y **trama** en la capa física (Ethernet). Al recibir se hace al revés: cada capa quita su cabecera y entrega el resto a la de arriba."},
+        {"rombo":"Clase 30/09 (encapsulado) · test del tema, pregunta 1","type":"figure","src":"figuras/redes/t01c-encapsulado-pdu.svg","title":"Cada capa añade su cabecera y cambia el nombre","caption":"Redibujado del material complementario de clase: ejemplo de encapsulado en un contexto TCP/IP: segmento, datagrama IP y trama.","alt":"Cuatro filas escalonadas, de arriba abajo. Aplicación: solo los datos (el mensaje, por ejemplo la petición HTTP). Transporte: cabecera TCP más los datos, el segmento TCP (con UDP, datagrama UDP). Red: cabecera IP más el segmento, el paquete IP. Física: cabecera Ethernet, el paquete IP y una cola CRC, la trama Ethernet. Una flecha baja por la izquierda (al enviar, cada capa añade su cabecera) y otra sube por la derecha (al recibir, cada capa quita la suya)."},
         {
+          "rombo": "Temario p. 6-8 · clase 30/09: equivalencias «de memoria»",
           "type": "exam",
           "text": "El tema llama a la capa más baja de TCP/IP «capa física», aunque otros libros la llaman «acceso a red» o «enlace». Si el test pregunta cuántas capas tiene cada modelo: **OSI 7, TCP/IP 4**. Y cuidado: la capa de aplicación de TCP/IP absorbe **tres** capas OSI (sesión, presentación y aplicación)."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "key",
           "text": "Cada capa resuelve una parte del problema de comunicar. OSI es el modelo de referencia de 7 capas; TCP/IP es la arquitectura real de 4 capas sobre la que funciona Internet."
         }
@@ -118,6 +124,7 @@
           "text": "Veamos qué hace cada capa de TCP/IP, de abajo arriba, siguiendo el viaje de un correo electrónico desde tu portátil hasta el servidor."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "list",
           "title": "Qué hace cada capa",
           "items": [
@@ -134,6 +141,7 @@
           "text": "La capa de red es como el servicio de correos que decide la ruta entre ciudades (Madrid → Zaragoza → Barcelona). La capa de transporte es como el acuerdo entre remitente y destinatario: «te mando 10 cajas numeradas y me avisas si falta alguna». Una mira el camino; la otra, la conversación entre los extremos."
         },
         {
+          "rombo": "Temario p. 7 (figura 2: TCP frente a UDP)",
           "type": "table",
           "title": "TCP frente a UDP",
           "head": ["Característica", "TCP (Transmission Control Protocol)", "UDP (User Datagram Protocol)"],
@@ -148,12 +156,14 @@
         {"type":"p","text":"Las cabeceras de transporte muestran la diferencia de un vistazo. Las dos empiezan con el **puerto de origen** y el **puerto de destino** (16 bits cada uno: por eso llegan hasta 65535). TCP añade el **número de secuencia** y el de **reconocimiento** (ACK) para numerar y confirmar los bytes, los **flags** (SYN, ACK, FIN, RST…) que abren, confirman y cierran la conexión, y la **ventana**, que indica cuántos bytes más acepta el receptor. UDP se queda en 8 bytes: puertos, longitud y suma de verificación."},
         {"type":"figure","src":"figuras/redes/t01c-cabeceras-tcp-udp.svg","title":"Cabecera TCP frente a cabecera UDP","caption":"Redibujado del material complementario de clase: formato de la cabecera TCP y del mensaje UDP.","alt":"Dos cabeceras en filas de 32 bits. TCP (20 bytes fijos): puerto de origen y de destino; número de secuencia; número de reconocimiento (ACK); longitud de cabecera, bits reservados, flags y ventana; suma de verificación y puntero de urgencia; opciones; datos. Notas: los puertos indican el programa de cada extremo; secuencia y ACK numeran y confirman; los flags SYN, FIN, ACK y RST abren, cierran, confirman y cortan; la ventana dice cuántos bytes acepta aún el receptor. UDP (8 bytes): puertos de origen y destino, longitud y suma de verificación, y los datos; no tiene secuencia, ACK ni flags."},
         {
+          "rombo": "Clase 30/09 · test del tema, pregunta 1",
           "type": "term",
           "term": "Encapsulado",
           "text": "Cada capa mete los datos de la capa superior en su propia «parte de datos» y les añade su cabecera. Como unas muñecas rusas: el mensaje HTTP va dentro de un segmento TCP, el segmento va dentro de un paquete IP, y el paquete va dentro de una trama Ethernet."
         },
-        {"type":"diagram","kind":"layers","title":"Encapsulado: cada capa va dentro de la de abajo","caption":"Como muñecas rusas: cada capa viaja en la parte de datos de la inferior.","items":[{"icon":"network","title":"Trama Ethernet","text":"Capa física: viaja por el cable"},{"icon":"router","title":"Paquete IP","text":"Capa de red: direcciones y ruta"},{"icon":"arrows-exchange","title":"Segmento TCP","text":"Capa de transporte: entre los extremos"},{"icon":"world-www","title":"Mensaje HTTP","text":"Capa de aplicación: la petición web","tone":"accent"}]},
+        {"rombo":"Clase 30/09 · test del tema, pregunta 1","type":"diagram","kind":"layers","title":"Encapsulado: cada capa va dentro de la de abajo","caption":"Como muñecas rusas: cada capa viaja en la parte de datos de la inferior.","items":[{"icon":"network","title":"Trama Ethernet","text":"Capa física: viaja por el cable"},{"icon":"router","title":"Paquete IP","text":"Capa de red: direcciones y ruta"},{"icon":"arrows-exchange","title":"Segmento TCP","text":"Capa de transporte: entre los extremos"},{"icon":"world-www","title":"Mensaje HTTP","text":"Capa de aplicación: la petición web","tone":"accent"}]},
         {
+          "rombo": "Test del tema, pregunta 1 (datagrama UDP)",
           "type": "steps",
           "title": "Ejemplo: un datagrama UDP viajando por una red Ethernet",
           "items": [
@@ -168,15 +178,17 @@
         {"type":"p","text":"En código se ve igual: Scapy apila las capas con el operador / y, al recorrer el paquete, va abriendo una «muñeca» tras otra."},
         {"type":"code","lang":"python","title":"El encapsulado, capa a capa","text":"from scapy.all import Ether, IP, TCP, Raw\n\n# El operador / significa «mete dentro de» (encapsula)\nhttp = Raw(b\"GET / HTTP/1.1\\r\\nHost: unir.net\\r\\n\\r\\n\")\npkt = (Ether(src=\"aa:aa:aa:aa:aa:01\", dst=\"bb:bb:bb:bb:bb:02\")\n       / IP(src=\"192.168.1.10\", dst=\"203.0.113.10\")\n       / TCP(sport=51000, dport=80, flags=\"PA\")\n       / http)\n\nprint(pkt.summary())\n# Recorremos las capas de fuera adentro (muñecas rusas)\ncapa = pkt\nwhile capa.name != \"NoPayload\":\n    print(f\"{capa.name:<9} {len(capa):>3} bytes (con su contenido)\")\n    capa = capa.payload","output":"Ether / IP / TCP 192.168.1.10:51000 > 203.0.113.10:http PA / Raw\nEthernet   88 bytes (con su contenido)\nIP         74 bytes (con su contenido)\nTCP        54 bytes (con su contenido)\nRaw        34 bytes (con su contenido)","note":"La cabecera Ethernet son **14 bytes** (88 − 74), la IP **20** (74 − 54) y la TCP **20** (54 − 34); los 34 restantes son la petición HTTP. Cada capa va **dentro** de la de abajo: por eso la longitud de cada una incluye todo lo que lleva dentro."},
         {
+          "rombo": "Clase 30/09 · diapositiva «Cómo fluye el tráfico»",
           "type": "p",
           "text": "**¿Cómo viaja de verdad un paquete por Internet?** El profesor lo explicó con un dibujo sencillo. Tu equipo se conecta a tu router; el router a un **ISP** (Internet Service Provider, el proveedor de Internet que te da el servicio); ese ISP, a su vez, se conecta a otro más grande, y así sucesivamente, como las ramas de un árbol. El tráfico **salta** de un ISP a otro, por enlaces físicos (fibra, ADSL…), hasta llegar al ISP del destino y, por fin, al equipo de la otra persona."
         },
-        {"type":"figure","src":"figuras/redes/viaje-paquete.svg","title":"El viaje de un paquete, capa a capa","caption":"Redibujado del esquema de clase: la línea roja sube y baja por las capas en cada aparato del camino.","alt":"Arriba, el camino: tu equipo, el router de tu casa, los routers del proveedor, el router del destino y el servidor web. Abajo, la pila de capas de cada uno: los extremos tienen HTTP, TCP, IP y Ethernet; los routers solo IP y la capa física. Una línea roja baja por la pila de tu equipo, sube hasta IP en cada router y vuelve a subir hasta HTTP en el servidor."},
+        {"rombo":"Clase 30/09 · diapositiva «Cómo fluye el tráfico»","type":"figure","src":"figuras/redes/viaje-paquete.svg","title":"El viaje de un paquete, capa a capa","caption":"Redibujado del esquema de clase: la línea roja sube y baja por las capas en cada aparato del camino.","alt":"Arriba, el camino: tu equipo, el router de tu casa, los routers del proveedor, el router del destino y el servidor web. Abajo, la pila de capas de cada uno: los extremos tienen HTTP, TCP, IP y Ethernet; los routers solo IP y la capa física. Una línea roja baja por la pila de tu equipo, sube hasta IP en cada router y vuelve a subir hasta HTTP en el servidor."},
         {
           "type": "analogy",
           "text": "Es una carta que pasa por varias oficinas de correos: cada una solo sabe a qué oficina entregársela a continuación, y todas pueden ver el sobre (la cabecera). Cada paquete que sale de tu equipo lleva, de fuera adentro: la dirección física (capa de red/enlace), las IP de origen y destino, el segmento TCP y, dentro, el mensaje de la aplicación (por ejemplo, una petición web)."
         },
         {
+          "rombo": "Clase 30/09: «las capas las tenéis que saber como la Biblia»",
           "type": "list",
           "title": "Ideas del profesor para pensar «en capas»",
           "items": [
@@ -187,14 +199,17 @@
           ]
         },
         {
+          "rombo": "Clase 30/09 · diapositiva «Nuestro amigo Tor»",
           "type": "p",
           "text": "Un adelanto: el navegador **Tor** (tema 9) oculta por qué saltos pasa tu tráfico y a quién te conectas, haciendo saltos aleatorios y cifrando por capas; sirve justo para que un observador situado en medio de ese «árbol» de ISP no pueda trazar el camino de origen a destino."
         },
         {
+          "rombo": "Test del tema, pregunta 1",
           "type": "exam",
           "text": "Pregunta clásica: «un datagrama UDP se encapsula…». Razona con las capas: va justo **en la capa inmediatamente inferior**, es decir, en la parte de datos de un paquete IP. Trampas: «dentro de un segmento TCP» (TCP y UDP están en la misma capa, uno no va dentro del otro), «en la cabecera de una trama Ethernet» (las cabeceras llevan control, no los datos de arriba) y «en una trama SMTP» (SMTP es de aplicación, está por encima)."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "Red = encaminar paquetes entre redes (IP). Transporte = comunicar los dos extremos (TCP fiable y con conexión; UDP simple y sin garantías). Cada capa se encapsula en la parte de datos de la inferior."
         }
@@ -210,21 +225,25 @@
           "text": "Para hablar de salud, los médicos usan un vocabulario común: enfermedad, síntoma, tratamiento. Si cada hospital usara palabras distintas, nadie se entendería. En seguridad de redes, ese vocabulario común lo da la recomendación X.800."
         },
         {
+          "rombo": "Temario p. 4 y 10",
           "type": "term",
           "term": "ITU (International Telecommunication Union, Unión Internacional de Telecomunicaciones)",
           "text": "Organismo de Naciones Unidas que publica normas («recomendaciones») sobre telecomunicaciones."
         },
         {
+          "rombo": "Temario p. 4 y 10",
           "type": "term",
           "term": "X.800: Arquitectura de seguridad OSI",
           "text": "Recomendación de la ITU que describe de forma sistemática los requisitos de seguridad para proteger la comunicación entre sistemas. **No es una especificación de implementación** (no dice cómo programarlo), sino una descripción de los servicios de seguridad básicos, de en qué capa OSI puede aplicarse cada uno y de los mecanismos que pueden ofrecerlos. Ayuda a los responsables de seguridad a analizar necesidades y evaluar productos y políticas."
         },
         {
+          "rombo": "Temario p. 4 y 10",
           "type": "term",
           "term": "RFC 4949",
           "text": "Un RFC (Request for Comments) es un documento técnico de los que definen los estándares de Internet. El RFC 4949 es un glosario de seguridad de Internet; junto con X.800 sirve para definir términos y clasificar los ataques en activos y pasivos."
         },
         {
+          "rombo": "Temario p. 10 (figura 3)",
           "type": "table",
           "title": "Los tres pilares de la arquitectura de seguridad OSI",
           "head": ["Concepto", "Qué es", "Pregunta que responde"],
@@ -234,8 +253,9 @@
             ["Mecanismo de seguridad", "Técnica implementada para reforzar la seguridad: prevenir ataques, detectarlos o recuperarse de ellos", "¿Con qué herramienta lo consigo?"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t01-x800-pilares.svg","title":"Los tres pilares de X.800 y el **modelo OSI**","caption":"Cadena ataque → servicio → mecanismo. X.800 indica en qué capa OSI puede aplicarse cada servicio; el tema no detalla cuál va en cada capa.","alt":"A la izquierda, el modelo OSI con sus siete capas de arriba abajo: 7 aplicación, 6 presentación, 5 sesión, 4 transporte, 3 red, 2 enlace y 1 física. A la derecha, tres tarjetas unidas por flechas: ataque (¿qué me pueden hacer?, por ejemplo escuchar el tráfico), que lo frena un servicio de seguridad (¿qué propiedad quiero garantizar?, por ejemplo confidencialidad), que se ofrece con un mecanismo de seguridad (¿con qué herramienta lo consigo?, por ejemplo cifrado). Una flecha discontinua va del servicio a la pila OSI con la pregunta «¿en qué capa?». Abajo: X.800 no dice cómo programarlo; describe los servicios, en qué capa OSI puede aplicarse cada uno y qué mecanismos pueden ofrecerlos."},
+        {"rombo":"Temario p. 4 y 10 (figura 3)","type":"figure","src":"figuras/redes/t01-x800-pilares.svg","title":"Los tres pilares de X.800 y el **modelo OSI**","caption":"Cadena ataque → servicio → mecanismo. X.800 indica en qué capa OSI puede aplicarse cada servicio; el tema no detalla cuál va en cada capa.","alt":"A la izquierda, el modelo OSI con sus siete capas de arriba abajo: 7 aplicación, 6 presentación, 5 sesión, 4 transporte, 3 red, 2 enlace y 1 física. A la derecha, tres tarjetas unidas por flechas: ataque (¿qué me pueden hacer?, por ejemplo escuchar el tráfico), que lo frena un servicio de seguridad (¿qué propiedad quiero garantizar?, por ejemplo confidencialidad), que se ofrece con un mecanismo de seguridad (¿con qué herramienta lo consigo?, por ejemplo cifrado). Una flecha discontinua va del servicio a la pila OSI con la pregunta «¿en qué capa?». Abajo: X.800 no dice cómo programarlo; describe los servicios, en qué capa OSI puede aplicarse cada uno y qué mecanismos pueden ofrecerlos."},
         {
+          "rombo": "Temario p. 4 y 10",
           "type": "key",
           "text": "X.800 es un marco descriptivo (no un manual de implementación) que organiza la seguridad en tres ideas: ataques, servicios y mecanismos."
         }
@@ -247,10 +267,12 @@
       "pages": [10, 11],
       "blocks": [
         {
+          "rombo": "Clase 30/09: ejemplo de la puerta del profesor",
           "type": "analogy",
           "text": "Tu casa tiene una ventana que no cierra bien: eso es una **vulnerabilidad**. Que en tu barrio haya ladrones que podrían aprovecharla es una **amenaza**. Que una noche alguien entre de verdad por esa ventana es un **ataque**."
         },
         {
+          "rombo": "Temario p. 10-11 (RFC 4949)",
           "type": "table",
           "title": "Definiciones del RFC 4949",
           "head": ["Término", "Definición sencilla", "Palabra clave"],
@@ -260,17 +282,19 @@
             ["Ataque", "Asalto deliberado derivado de una amenaza inteligente que intenta evadir los servicios de seguridad y violar las políticas del sistema", "Acto deliberado"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/vulnerabilidad-amenaza-ataque.svg","title":"Vulnerabilidad, amenaza y ataque","caption":"Redibujado del triángulo de clase: de la debilidad a la posibilidad y de la posibilidad al acto.","alt":"Triángulo con tres círculos. Vulnerabilidad: debilidad del sistema. Amenaza: posibilidad de que alguien explote la debilidad. Ataque: acto deliberado que intenta explotarla. Flechas de vulnerabilidad a amenaza, de amenaza a ataque y de vulnerabilidad a ataque."},
+        {"rombo":"Temario p. 10-11 · diapositivas de clase 30/09","type":"figure","src":"figuras/redes/vulnerabilidad-amenaza-ataque.svg","title":"Vulnerabilidad, amenaza y ataque","caption":"Redibujado del triángulo de clase: de la debilidad a la posibilidad y de la posibilidad al acto.","alt":"Triángulo con tres círculos. Vulnerabilidad: debilidad del sistema. Amenaza: posibilidad de que alguien explote la debilidad. Ataque: acto deliberado que intenta explotarla. Flechas de vulnerabilidad a amenaza, de amenaza a ataque y de vulnerabilidad a ataque."},
         {
           "type": "example",
           "title": "Caso práctico",
           "text": "Un servidor web usa una versión antigua con un fallo conocido (vulnerabilidad). Existen grupos criminales que buscan servidores con ese fallo (amenaza). Un día uno de ellos lanza un programa que lo explota y se cuela (ataque)."
         },
         {
+          "rombo": "Clase 30/09: matiz del profesor",
           "type": "p",
           "text": "**Una vulnerabilidad sin amenaza todavía.** El profesor insistió en un matiz: la vulnerabilidad existe aunque nadie la conozca. Si tu puerta tiene una cerradura muy sencilla de forzar y durante diez años nadie lo descubre, tienes una vulnerabilidad pero **todavía no una amenaza activa**. En cuanto alguien se entera, hay amenaza (puede aprovecharla). Cuando la fuerza y entra, hay **ataque**."
         },
         {
+          "rombo": "Clase 30/09: ejemplos del profesor",
           "type": "list",
           "title": "Tres ejemplos de la clase",
           "items": [
@@ -280,15 +304,18 @@
           ]
         },
         {
+          "rombo": "Clase 30/09: pregunta resuelta en clase",
           "type": "term",
           "term": "Vector de ataque",
           "text": "**La vía o el camino concreto** por el que se realiza un ataque (un correo con un enlace malicioso, un puerto expuesto, una wifi falsa…). No es un sinónimo de «ataque»: el ataque es el acto; el vector es por dónde se hace."
         },
         {
+          "rombo": "Temario p. 10-11 · clase 30/09: «si os pregunto la definición…»",
           "type": "exam",
           "text": "Si el enunciado habla de **debilidad** o fallo explotable → vulnerabilidad. Si habla de **evento potencialmente dañino** → amenaza. Si habla de **acción que explota** una debilidad → ataque. Un «control que impide accesos» no es ninguna de las tres: es una medida de protección."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "key",
           "text": "Vulnerabilidad = la debilidad; amenaza = la posibilidad de que se aproveche; ataque = el acto deliberado de aprovecharla."
         }
@@ -300,6 +327,7 @@
       "pages": [12, 13],
       "blocks": [
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "La gran clasificación de ataques es **pasivos frente a activos**. La diferencia está en si el atacante **interviene** en el flujo de datos o se limita a observarlo. Un ataque pasivo no altera la comunicación: **escucha y analiza** el tráfico sin afectar a los recursos, normalmente para capturar contraseñas u otra información y usarla después."
         },
@@ -307,8 +335,9 @@
           "type": "analogy",
           "text": "Un ataque pasivo es como alguien que se sienta en la mesa de al lado en una cafetería y escucha tu conversación. No te interrumpe ni cambia lo que dices, por eso es tan difícil darte cuenta."
         },
-        {"type":"figure","src":"figuras/redes/ataque-pasivo.svg","title":"Ataque pasivo: David solo escucha","caption":"Redibujado de la imagen de clase: Bob escribe a Alice y David observa sin tocar nada.","alt":"Bob envía a Alice el mensaje Quedamos a las 9 por Internet. Una flecha discontinua sale hacia David, que copia el mensaje o mira el patrón de los mensajes. El mensaje llega intacto a Alice."},
+        {"rombo":"Temario p. 12-13 (figuras 4 y 5)","type":"figure","src":"figuras/redes/ataque-pasivo.svg","title":"Ataque pasivo: David solo escucha","caption":"Redibujado de la imagen de clase: Bob escribe a Alice y David observa sin tocar nada.","alt":"Bob envía a Alice el mensaje Quedamos a las 9 por Internet. Una flecha discontinua sale hacia David, que copia el mensaje o mira el patrón de los mensajes. El mensaje llega intacto a Alice."},
         {
+          "rombo": "Temario p. 12-13 · diapositivas de clase 30/09",
           "type": "table",
           "title": "Los dos tipos de ataque pasivo",
           "head": ["Tipo", "Qué obtiene el atacante", "Ejemplo"],
@@ -318,11 +347,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 13 y 18 (patrón: origen, destino, frecuencia, longitud)",
           "type": "term",
           "term": "Metadatos",
           "text": "Datos sobre los datos: origen, destino, hora, frecuencia y longitud de los mensajes. El cifrado oculta el contenido, pero estos datos siguen siendo visibles y revelan mucho."
         },
         {
+          "rombo": "Temario p. 13 · clase 30/09",
           "type": "list",
           "title": "Cómo se combaten",
           "items": [
@@ -332,10 +363,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 13",
           "type": "exam",
           "text": "Trampa frecuente: «si cifro, ya no hay análisis de tráfico». **Falso**: el cifrado protege el contenido, no los patrones (frecuencia, longitud, horarios). Contra el análisis de tráfico hace falta además relleno de tráfico. Otra trampa: atribuir a un ataque pasivo modificar mensajes o bloquear máquinas; eso es propio de ataques activos."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "key",
           "text": "Pasivo = observar sin alterar. Obtención de contenido se frena con cifrado; análisis de tráfico, con cifrado más relleno de tráfico. Se previenen más que se detectan."
         }
@@ -347,6 +380,7 @@
       "pages": [13, 16],
       "blocks": [
         {
+          "rombo": "Temario p. 13",
           "type": "p",
           "text": "En un ataque activo el intruso **interfiere** con el tráfico legítimo, interactuando de forma engañosa con el protocolo de comunicación. Su objetivo es **alterar los recursos** del sistema o su funcionamiento."
         },
@@ -354,8 +388,9 @@
           "type": "analogy",
           "text": "Si el ataque pasivo era escuchar la conversación de la mesa de al lado, el activo es sentarse en tu mesa haciéndose pasar por tu amigo, repetir lo que dijiste ayer, cambiar las palabras de una nota que le pasas a alguien o ponerse a gritar para que nadie pueda hablar."
         },
-        {"type":"figure","src":"figuras/redes/ataque-activo.svg","title":"Ataque activo: David cambia el mensaje","caption":"Redibujado de la imagen de clase: el mensaje pasa por David, que lo modifica antes de que llegue a Alice.","alt":"Bob envía Paga 100 euros a Ana. El mensaje va a David, que lo cambia por Paga 900 euros a David y se lo reenvía a Alice."},
+        {"rombo":"Temario p. 15 (figura 8)","type":"figure","src":"figuras/redes/ataque-activo.svg","title":"Ataque activo: David cambia el mensaje","caption":"Redibujado de la imagen de clase: el mensaje pasa por David, que lo modifica antes de que llegue a Alice.","alt":"Bob envía Paga 100 euros a Ana. El mensaje va a David, que lo cambia por Paga 900 euros a David y se lo reenvía a Alice."},
         {
+          "rombo": "Temario p. 14-15 · diapositivas de clase 30/09",
           "type": "table",
           "title": "Los cuatro tipos de ataque activo",
           "head": ["Tipo", "Qué hace", "Ejemplo"],
@@ -367,25 +402,30 @@
           ]
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "p",
           "text": "**Prevenir** los ataques activos es muy difícil, porque las vías de entrada son enormes. Por eso las medidas preventivas se combinan con herramientas que permitan **detectarlos** y **recuperarse** si llegan a producirse. Fíjate en el contraste: los pasivos se previenen pero se detectan mal; los activos se detectan mejor pero se previenen mal."
         },
         {
+          "rombo": "Clase 30/09: regla del profesor",
           "type": "p",
           "text": "**Cómo decidir si un ataque es pasivo o activo (regla del profesor).** Pregúntate si el atacante **modifica el flujo de la información**. Si solo escucha (olfatear el tráfico, *sniffing*), es pasivo. Si altera, inyecta, interfiere o impide, es activo. Por eso el **hombre en el medio** (man in the middle) y la **denegación de servicio** son **siempre ataques activos**: para ponerse entre dos equipos hay que modificar algo (por ejemplo, la tabla ARP o la tabla de rutas), y eso ya es intervenir. El profesor lo marcó como pregunta típica de test."
         },
-        {"type":"diagram","kind":"tree","title":"¿Ataque pasivo o activo?","caption":"El hombre en el medio y la denegación de servicio son siempre activos.","question":{"icon":"help-circle","title":"¿Modifica el flujo de información?","text":"Altera, inyecta, interfiere o impide"},"branches":[{"label":"No, solo escucha","tree":{"question":{"icon":"eye","title":"¿Qué obtiene el atacante?"},"branches":[{"label":"El contenido","result":{"icon":"file-text","title":"Pasivo: obtención de contenido","text":"Se frena con cifrado","tone":"warn"}},{"label":"Los patrones","result":{"icon":"chart-bar","title":"Pasivo: análisis de tráfico","text":"Cifrado más relleno de tráfico","tone":"warn"}}]}},{"label":"Sí","result":{"icon":"bomb","title":"Activo","text":"Suplantación, repetición, modificación o DoS","tone":"bad"}}]},
+        {"rombo":"Clase 30/09: regla del profesor","type":"diagram","kind":"tree","title":"¿Ataque pasivo o activo?","caption":"El hombre en el medio y la denegación de servicio son siempre activos.","question":{"icon":"help-circle","title":"¿Modifica el flujo de información?","text":"Altera, inyecta, interfiere o impide"},"branches":[{"label":"No, solo escucha","tree":{"question":{"icon":"eye","title":"¿Qué obtiene el atacante?"},"branches":[{"label":"El contenido","result":{"icon":"file-text","title":"Pasivo: obtención de contenido","text":"Se frena con cifrado","tone":"warn"}},{"label":"Los patrones","result":{"icon":"chart-bar","title":"Pasivo: análisis de tráfico","text":"Cifrado más relleno de tráfico","tone":"warn"}}]}},{"label":"Sí","result":{"icon":"bomb","title":"Activo","text":"Suplantación, repetición, modificación o DoS","tone":"bad"}}]},
         {
+          "rombo": "Clase 30/09: «puede ser una pregunta de test»",
           "type": "term",
           "term": "Hombre en el medio (man in the middle, MitM)",
           "text": "Ataque en el que el intruso se coloca **entre dos extremos** que creen hablar directamente entre sí, y puede leer y alterar lo que pasa. Es un ataque **activo**, aunque su objetivo sea solo espiar, porque para colocarse en medio debe modificar el flujo."
         },
         {"type":"diagram","kind":"sequence","title":"Hombre en el medio, paso a paso","caption":"Los dos extremos creen hablar entre sí, pero todo pasa por el atacante.","actors":[{"icon":"device-desktop","title":"Equipo A"},{"icon":"spy","title":"Atacante","text":"en medio"},{"icon":"server","title":"Equipo B"}],"steps":[{"note":"Modifica la tabla ARP o de rutas","at":1},{"from":0,"to":1,"text":"Mensaje para B","tone":"bad"},{"note":"Lee o altera el mensaje","at":1},{"from":1,"to":2,"text":"Reenvía el mensaje (quizá cambiado)","tone":"bad"},{"from":2,"to":1,"text":"Respuesta para A","reply":true,"tone":"bad"},{"from":1,"to":0,"text":"Reenvía la respuesta","reply":true,"tone":"bad"},{"note":"Cree hablar directamente con B","at":0}]},
         {
+          "rombo": "Temario p. 14 y 20 · test del tema, preguntas 8 y 9",
           "type": "exam",
           "text": "La suplantación es **siempre activa**: el atacante actúa, no solo observa. La confidencialidad no la evita, porque ocultar el contenido no demuestra quién está al otro lado; lo que la frena es la **autenticación** y el **control de acceso**. La DoS ataca la **disponibilidad**, no la confidencialidad ni la integridad: si te preguntan si amenaza a cualquiera de estas dos, la respuesta es «ninguna de las anteriores». Repetición ≠ modificación: en la repetición el mensaje se reenvía tal cual."
         },
         {
+          "rombo": "Temario p. 14-15",
           "type": "key",
           "text": "Activo = interferir. Cuatro tipos: suplantación (fingir ser otro), repetición (reenviar lo capturado), modificación (cambiar el contenido) y denegación de servicio (impedir el uso)."
         }
@@ -397,9 +437,10 @@
       "blocks": [
         {
           "type": "p",
-          "text": "En clase el profesor hizo una demostración con **Scapy** para que entendieras cómo se construye un paquete capa a capa. No es materia de test, pero convierte el encapsulado del tema en algo que puedes tocar. **Hazlo solo en tu propio laboratorio** (tu máquina o una máquina virtual tuya): fabricar y enviar paquetes contra equipos ajenos es un delito."
+          "text": "En clase el profesor hizo una demostración con **Scapy** para que entendieras cómo se construye un paquete capa a capa. Como se hizo en clase y el profesor dijo que el examen es de los temas y de las clases, conviene entender la idea (no memorizar el código): convierte el encapsulado del tema en algo que puedes tocar. **Hazlo solo en tu propio laboratorio** (tu máquina o una máquina virtual tuya): fabricar y enviar paquetes contra equipos ajenos es un delito."
         },
         {
+          "rombo": "Clase 30/09: demo de Scapy",
           "type": "term",
           "term": "Scapy",
           "text": "Biblioteca del lenguaje **Python** (un lenguaje de programación sencillo) que permite **fabricar, enviar, capturar y examinar paquetes a medida**, de la capa más baja a la más alta. Los profesionales la usan mucho para probar redes y protocolos, incluidos los industriales, que a menudo son raros y exigen paquetes personalizados."
@@ -432,6 +473,7 @@
         },
         {"type":"figure","src":"figuras/redes/t01-scapy-land-capas.svg","title":"El paquete Land **capa a capa**","caption":"Lo que fabrica el código de abajo, con la capa Ethernet que la demo de clase crea primero (en el código se omite y Scapy la pone por defecto).","alt":"Arriba, la línea de Scapy Ether() / IP(src=v, dst=v) / TCP(sport=80, dport=80, flags=\"S\"). Debajo, el paquete troceado en cuatro piezas: 1, Ethernet con valores por defecto; 2, IP con origen 10.0.0.5 y destino 10.0.0.5; 3, TCP con puerto 80 a 80 y flag SYN; 4, contenido o payload, encima del cual iría por ejemplo HTTP. La barra de Scapy encapsula cada capa dentro de la anterior. Dos corchetes rojos señalan lo que delata el ataque: en IP, origen igual a destino, la propia víctima; en TCP, el mismo puerto en origen y destino. Abajo: parece que el equipo se habla a sí mismo y, si no está preparado, entra en bucle; la función es_land mira justo esas dos cabeceras."},
         {
+          "rombo": "Clase 30/09: ataque Land en la demo",
           "type": "term",
           "term": "Ataque Land (ataque «Tierra»)",
           "text": "Ataque de denegación de servicio en el que se envían paquetes TCP SYN cuya **IP de origen y de destino son la misma, la de la víctima**, y con el mismo puerto de origen y destino. El equipo recibe peticiones que parecen venir de sí mismo y, si no está preparado, puede entrar en un bucle y dejar de responder. Es una **suplantación de IP** (activa)."
@@ -439,6 +481,7 @@
         {"type":"code","lang":"python","title":"Fabricar (sin enviar) un paquete Land y detectarlo","text":"from scapy.all import IP, TCP\n\ndef es_land(p):\n    \"\"\"Misma IP y mismo puerto en origen y destino.\"\"\"\n    ip, tcp = p[IP], p[TCP]\n    return ip.src == ip.dst and tcp.sport == tcp.dport\n\nv = \"10.0.0.5\"  # la víctima\nland = IP(src=v, dst=v) / TCP(sport=80, dport=80, flags=\"S\")\nnormal = IP(src=\"10.0.0.9\", dst=v) / TCP(sport=51000, dport=80)\n\nfor nombre, p in [(\"land\", land), (\"normal\", normal)]:\n    print(f\"{nombre:<7} {p[IP].src}:{p[TCP].sport} -> \"\n          f\"{p[IP].dst}:{p[TCP].dport}  ¿Land? {es_land(p)}\")\n# Enviarlo sería send(land): solo con root y en TU laboratorio.","output":"land    10.0.0.5:80 -> 10.0.0.5:80  ¿Land? True\nnormal  10.0.0.9:51000 -> 10.0.0.5:80  ¿Land? False","note":"La función `es_land` hace la misma comprobación que un sistema operativo moderno (o un IDS) antes de descartar el paquete: **misma IP y mismo puerto** en origen y destino. Fabricar el paquete no es delito; enviarlo contra equipos ajenos, sí."},
         {"type":"diagram","kind":"sequence","title":"El ataque Land, paso a paso","caption":"Los sistemas operativos actuales descartan estos paquetes; algunos equipos industriales, no.","actors":[{"icon":"spy","title":"Atacante"},{"icon":"server","title":"Víctima"}],"steps":[{"note":"Fabrica un TCP SYN con Scapy","at":0},{"from":0,"to":1,"text":"SYN: origen = destino = víctima","tone":"bad"},{"note":"Parece venir de sí misma","at":1},{"note":"Sin preparación: bucle, deja de responder","at":1},{"note":"Ya no contesta SYN-ACK a los SYN","at":1}]},
         {
+          "rombo": "Clase 30/09: lo que contó el profesor en la demo",
           "type": "list",
           "title": "Qué conviene recordar (enfoque defensivo)",
           "items": [
@@ -460,6 +503,7 @@
       "pages": [17, 18],
       "blocks": [
         {
+          "rombo": "Temario p. 17",
           "type": "p",
           "text": "Según X.800, un **servicio de seguridad** es un servicio que proporciona una capa de los sistemas que se comunican para garantizar la seguridad adecuada de los sistemas y de la transferencia de datos. Hay **cinco categorías** con **catorce servicios específicos** (más la disponibilidad, que se trata aparte). Empezamos por los dos que responden a «¿quién eres?» y «¿qué puedes hacer?»."
         },
@@ -468,11 +512,13 @@
           "text": "En un hotel, en recepción te piden el DNI para comprobar que eres quien dices ser: eso es **autenticación**. Después te dan una tarjeta que abre tu habitación, pero no la de los demás ni el almacén: eso es **control de acceso**. Primero va la recepción y después la tarjeta."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "term",
           "term": "Autenticación",
           "text": "Confirma que la identidad declarada por una entidad (persona, máquina, programa) es **verdadera**, y que la información recibida procede de quien dice proceder. En una comunicación continuada hay que asegurar dos cosas: que al iniciar la conexión cada extremo es auténtico y que nadie intercepta luego la comunicación para suplantar a uno de ellos. El tema usa indistintamente «autenticación» y «autentificación»."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "table",
           "title": "Los dos servicios específicos de autenticación",
           "head": ["Servicio", "Cuándo se usa", "Qué verifica"],
@@ -482,6 +528,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 18",
           "type": "term",
           "term": "Control de acceso",
           "text": "Protege a una entidad contra el **uso no autorizado de sus recursos**. Para aplicarlo, quien intenta acceder debe **identificarse y autenticarse antes**, de modo que se le apliquen sus derechos de acceso particulares. Por eso la autenticación es el **paso previo** al control de acceso."
@@ -492,10 +539,12 @@
           "text": "Ana entra en la intranet con su usuario y contraseña (autenticación correcta). Después intenta abrir las nóminas de sus compañeros. Que se haya identificado bien no le da permiso para todo: es el **control de acceso** el que comprueba sus derechos y le deniega esas nóminas."
         },
         {
+          "rombo": "Test del tema, pregunta 4",
           "type": "exam",
           "text": "Trampas: decir que la autenticación sirve para que «solo los usuarios adecuados lean la información confidencial» (eso mezcla confidencialidad y control de acceso) o que no se puede usar si el usuario está lejos del sistema (falso: precisamente se autentica a entidades remotas por la red). Lo correcto: autenticación = comprobar que la identidad declarada es verdadera, y es el paso previo al control de acceso."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "key",
           "text": "Autenticación = ¿eres quien dices ser? Control de acceso = ¿qué te dejo hacer? Primero se autentica y después se aplican los permisos."
         }
@@ -511,11 +560,13 @@
           "text": "Un sobre opaco protege la **confidencialidad** de una carta: nadie ve lo que hay dentro. Un precinto de seguridad que se rompe al abrirlo protege la **integridad**: no impide que alguien lo abra, pero si lo hace, **lo notarás**."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "term",
           "term": "Confidencialidad",
           "text": "Protección contra la **revelación**, deliberada o accidental, de datos a entidades no autorizadas. Puede aplicarse a todo el mensaje, a un solo mensaje o a ciertos campos. También incluye protegerse del análisis de tráfico: origen, destino, frecuencia o longitud no deberían ser visibles."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "table",
           "title": "Servicios específicos de confidencialidad",
           "head": ["Servicio", "Qué protege"],
@@ -527,11 +578,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 19",
           "type": "term",
           "term": "Integridad de los datos",
           "text": "Permite **detectar** si los datos transferidos han sido modificados. Fíjate en el verbo: **detectar**, no evitar. Nadie puede impedir físicamente que un atacante toque un paquete en tránsito, pero sí puede descubrir que lo ha hecho y descartarlo."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "table",
           "title": "Servicios específicos de integridad",
           "head": ["Servicio", "Detalle"],
@@ -549,10 +602,12 @@
           "text": "Un atacante cambia el importe de una orden de pago de 100 € a 10.000 € mientras viaja. El canal sigue funcionando (disponibilidad intacta) y quizá ni siquiera ha leído nada más (la confidencialidad no es el problema): lo afectado es la **integridad**, y el servicio de integridad es el que permite detectarlo."
         },
         {
+          "rombo": "Test del tema, pregunta 5",
           "type": "exam",
           "text": "Pregunta trampa: «el servicio de integridad permite: a) detectar cambios; b) evitar cambios; c) evitar y detectar». La respuesta es **solo detectar**. Y no confundas: confidencialidad = que no se lea; integridad = que no se cambie sin que se note."
         },
         {
+          "rombo": "Temario p. 18-19",
           "type": "key",
           "text": "Confidencialidad impide que se revele el contenido (y, en su variante de flujo, los patrones). Integridad detecta modificaciones; no las impide."
         }
@@ -568,11 +623,13 @@
           "text": "Cuando mandas un burofax, Correos certifica qué enviaste y cuándo, de modo que luego no puedas decir «yo no mandé eso». Si además pides acuse de recibo, el destinatario firma al recibirlo y no puede decir «nunca me llegó». Eso es exactamente el **no repudio** en origen y en destino."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "term",
           "term": "No repudio",
           "text": "Asegura que los extremos de una comunicación **no puedan negar falsamente** haber enviado o recibido un mensaje. «Repudiar» significa rechazar o negar algo propio."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "table",
           "title": "Las dos caras del no repudio",
           "head": ["Servicio", "Quién recibe la prueba", "De qué es la prueba", "Quién ya no puede negar"],
@@ -586,11 +643,13 @@
           "text": "¿En qué se diferencia el no repudio en origen de la simple autenticación? La autenticación me convence a mí, ahora, de quién me habla. El no repudio va más allá: me da una **prueba** que puedo enseñar a un tercero (un juez, por ejemplo) para que el emisor no pueda negar el envío más adelante."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "Disponibilidad",
           "text": "Propiedad de un sistema o recurso de estar **accesible y utilizable** cuando lo pide una entidad autorizada, con el rendimiento previsto. El servicio de disponibilidad protege el sistema para asegurar esto y evitar los problemas de los ataques de denegación de servicio."
         },
         {
+          "rombo": "Temario p. 20 (tabla 1)",
           "type": "table",
           "title": "Qué servicio frena cada ataque (Tabla 1 del tema)",
           "head": ["Ataque", "Servicio que lo contrarresta"],
@@ -604,10 +663,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 19-20 · test del tema, preguntas 6 y 9",
           "type": "exam",
           "text": "Lee bien «origen» y «destino»: en **origen** la prueba es de que alguien **envió**; en **destino**, de que alguien **recibió**. Si la pregunta habla de un servicio que deja de responder por saturación, el objetivo afectado es la **disponibilidad**. En la Tabla 1, el no repudio no aparece asociado a ninguno de los seis ataques: protege frente a la negación de los propios participantes, no frente a un intruso."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "key",
           "text": "No repudio en origen = prueba de envío para el receptor; en destino = prueba de recepción para el emisor. Disponibilidad = poder usar el recurso cuando toca; la ataca la denegación de servicio."
         }
@@ -623,10 +684,12 @@
           "text": "El servicio es el **objetivo** («quiero que mi casa esté protegida contra robos»); el mecanismo es la **herramienta** concreta (cerradura, alarma, cámara). Una misma herramienta puede servir a varios objetivos: la cámara disuade, detecta y además sirve de prueba."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Los **mecanismos de seguridad** son lo que se implementa para proporcionar los servicios. Su finalidad es reforzar la seguridad para **prevenir, detectar o recuperarse** de los ataques. Hay dos familias: **específicos** (se incorporan en una capa concreta del protocolo) y **generales** (no ligados a ninguna capa)."
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "table",
           "title": "Mecanismos específicos",
           "head": ["Mecanismo", "En qué consiste"],
@@ -642,6 +705,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 22",
           "type": "table",
           "title": "Mecanismos generales",
           "head": ["Mecanismo", "En qué consiste"],
@@ -653,8 +717,9 @@
             ["Recuperación segura", "Acciones previamente establecidas para recuperarse tras un fallo de seguridad"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t01-mecanismos-capas.svg","title":"Mecanismos **específicos** (dentro de una capa) y **generales** (sin capa)","caption":"Esquema simplificado: el tema dice que los específicos se incorporan en una capa concreta del protocolo, pero no en cuál.","alt":"A la izquierda, tres franjas apiladas: capa de encima, una capa concreta del protocolo (resaltada) y capa de debajo. Dentro de la capa resaltada están los ocho mecanismos específicos: cifrado, firma digital, control de acceso, integridad de datos, intercambio de autentificación, relleno de tráfico, control de enrutamiento y notarización. A la derecha, una columna aparte con los cinco mecanismos generales, que no están ligados a ninguna capa: funcionalidad fiable, etiquetas de seguridad, detección de eventos, informe para auditoría y recuperación segura."},
+        {"rombo":"Temario p. 21-22 (específicos frente a generales)","type":"figure","src":"figuras/redes/t01-mecanismos-capas.svg","title":"Mecanismos **específicos** (dentro de una capa) y **generales** (sin capa)","caption":"Esquema simplificado: el tema dice que los específicos se incorporan en una capa concreta del protocolo, pero no en cuál.","alt":"A la izquierda, tres franjas apiladas: capa de encima, una capa concreta del protocolo (resaltada) y capa de debajo. Dentro de la capa resaltada están los ocho mecanismos específicos: cifrado, firma digital, control de acceso, integridad de datos, intercambio de autentificación, relleno de tráfico, control de enrutamiento y notarización. A la derecha, una columna aparte con los cinco mecanismos generales, que no están ligados a ninguna capa: funcionalidad fiable, etiquetas de seguridad, detección de eventos, informe para auditoría y recuperación segura."},
         {
+          "rombo": "Temario p. 23 (tabla 2)",
           "type": "table",
           "title": "Qué mecanismos sirven a cada servicio (Tabla 2 del tema)",
           "head": ["Servicio", "Mecanismos"],
@@ -675,10 +740,12 @@
           "text": "Un proveedor envía una factura firmada digitalmente. Al verificar la firma, el cliente sabe quién la envió (autenticación del origen), que nadie ha cambiado el importe (integridad) y tiene una prueba para que el proveedor no pueda negar haberla enviado (no repudio). Pero la firma **no oculta** la factura: si alguien la intercepta, la puede leer. Para eso haría falta **cifrado** (confidencialidad)."
         },
         {
+          "rombo": "Test del tema, preguntas 2 y 10",
           "type": "exam",
           "text": "Trampas típicas: «la confidencialidad se consigue con firma digital» (no: con **cifrado**); «todo mecanismo proporciona varios servicios» o «todo mecanismo impide todos los ataques» (generalizaciones falsas: algunos, como la firma digital, sirven a varios, pero no es una regla); «el servicio es el algoritmo» (al revés: el servicio es el objetivo y el mecanismo lo **implementa**). Si te piden ocultar ritmos y tamaños del tráfico además de cifrar: **relleno de tráfico**. Si hablan de un tercero de confianza que da fe: **notarización**."
         },
         {
+          "rombo": "Temario p. 21-23",
           "type": "key",
           "text": "El mecanismo implementa o refuerza el servicio. Cifrado → confidencialidad; firma digital → autenticación, integridad y no repudio; relleno → contra análisis de tráfico; notarización → tercero de confianza que da fe."
         }
@@ -690,10 +757,12 @@
       "pages": [24, 25],
       "blocks": [
         {
+          "rombo": "Temario p. 24",
           "type": "p",
           "text": "Cuando dos entidades se comunican se establece un **canal de información**: una ruta por la red del emisor al receptor, sobre la que intercambian mensajes con TCP/IP. En ese canal puede haber un **oponente** (el atacante). Para proteger lo que viaja se usan técnicas basadas en dos componentes:"
         },
         {
+          "rombo": "Temario p. 24",
           "type": "list",
           "items": [
             "Una **transformación del mensaje** antes de enviarlo (cifrado, firma digital…), que lo convierte en un «mensaje seguro».",
@@ -701,15 +770,17 @@
           ]
         },
         {
+          "rombo": "Temario p. 24",
           "type": "p",
           "text": "A veces hace falta además una **tercera parte confiable** que distribuya la información secreta a los participantes y actúe de **árbitro** para verificar su identidad."
         },
-        {"type":"diagram","kind":"flow","title":"Cómo viaja protegido un mensaje por el canal","caption":"A veces una tercera parte confiable reparte el secreto y hace de árbitro.","items":[{"icon":"user","title":"Emisor","text":"Tiene el mensaje y la clave"},{"icon":"lock","title":"Transformación","text":"Cifrado o firma con el secreto"},{"icon":"spy","title":"Canal","text":"Puede haber un oponente","tone":"bad"},{"icon":"user-check","title":"Receptor","text":"Usa el mismo secreto compartido","tone":"good"}],"links":["transforma","envía el mensaje seguro","recibe"]},
+        {"rombo":"Temario p. 24 (figura 10)","type":"diagram","kind":"flow","title":"Cómo viaja protegido un mensaje por el canal","caption":"A veces una tercera parte confiable reparte el secreto y hace de árbitro.","items":[{"icon":"user","title":"Emisor","text":"Tiene el mensaje y la clave"},{"icon":"lock","title":"Transformación","text":"Cifrado o firma con el secreto"},{"icon":"spy","title":"Canal","text":"Puede haber un oponente","tone":"bad"},{"icon":"user-check","title":"Receptor","text":"Usa el mismo secreto compartido","tone":"good"}],"links":["transforma","envía el mensaje seguro","recibe"]},
         {
           "type": "analogy",
           "text": "Dos amigos quieren mandarse notas en clase sin que el profesor (el oponente) las entienda. Inventan un código (la transformación), acuerdan la clave para descifrarlo (el secreto compartido) y, como no pueden quedar antes, le piden a un amigo común de confianza que les pase a los dos la clave (la tercera parte confiable)."
         },
         {
+          "rombo": "Temario p. 25",
           "type": "steps",
           "title": "Cuatro tareas para diseñar un servicio de seguridad",
           "items": [
@@ -720,10 +791,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 25",
           "type": "p",
           "text": "Proteger el canal no basta: también hay que proteger los **extremos**, porque un atacante puede introducir software que explote sus debilidades."
         },
         {
+          "rombo": "Temario p. 25",
           "type": "table",
           "title": "Amenazas a los extremos y cómo se combaten",
           "head": ["Concepto", "Descripción"],
@@ -735,6 +808,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "key",
           "text": "Una comunicación segura combina transformación del mensaje + secreto compartido (+ a veces un tercero de confianza), y además exige proteger los extremos con vigilancia y monitorización."
         }

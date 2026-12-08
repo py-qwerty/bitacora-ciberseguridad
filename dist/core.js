@@ -143,6 +143,7 @@ export function validateTema(tema, bank) {
     for (const b of s.blocks) {
       if (!b || !TEMA_BLOCKS.includes(b.type)) fail(`bloque ${b?.type} en ${s.id}`);
       if (b.title !== undefined && !text(b.title)) fail(`título de bloque en ${s.id}`);
+      if (b.rombo !== undefined && !text(b.rombo)) fail(`rombo vacío en ${s.id}`);
       if (b.type === 'diagram') { validateDiagram(b, s.id, fail); continue; }
       if (b.type === 'figure') { if (!validFigure(b)) fail(`figura en ${s.id}`); continue; }
       if (['list','steps'].includes(b.type) ? !texts(b.items) : b.type === 'table' ? !(texts(b.head) && Array.isArray(b.rows) && b.rows.length && b.rows.every(r => texts(r) && r.length === b.head.length)) : !text(b.text)) fail(`contenido de bloque ${b.type} en ${s.id}`);

@@ -34,16 +34,19 @@
           "text": "Un ordenador sin conexión es como una casa en mitad del campo sin caminos: para robar, el ladrón tiene que ir hasta allí en persona. En cuanto conectas la casa a una red de carreteras, cualquiera puede llegar a tu puerta desde cualquier sitio, y además pasan por delante coches que no sabes de quién son. Necesitas una **garita en la entrada** que mire quién llega y decida si pasa."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "p",
           "text": "Un equipo aislado tiene una primera línea de defensa natural: hace falta **acceso físico** para atacarlo. Un equipo conectado pierde esa ventaja: se le puede atacar **en remoto**, y el ataque puede extenderse a los demás equipos de la misma red. Además, el tráfico que llega por la red **no siempre es fiable**."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "p",
           "text": "El problema es que no se puede cerrar todo: muchas organizaciones necesitan que ciertos servicios, como la web (HTTP) o el DNS (Domain Name System, el servicio que traduce nombres como unir.net en direcciones IP), sean accesibles desde fuera. Cada servicio abierto es una puerta por la que puede entrar un atacante."
         },
-        {"type":"p","text":"**El problema de partida (ejercicio de la clase).** Una empresa tiene una **oficina principal**, una **sucursal** (con su LAN y una red inalámbrica), un **socio comercial** con el que trabaja y un **usuario remoto** que se conecta desde fuera. Todos se unen por Internet y algunas sedes, además, por enlaces directos. La pregunta del ejercicio fue: «¿dónde colocas los cortafuegos?». La respuesta: en **cada punto por el que una red se une a Internet o a otra red**, también en los enlaces directos, porque cada sede debe proteger su propia entrada. En el caso del usuario remoto, que no tiene una red detrás, el cortafuegos es el de su propio equipo."},
-        {"type":"figure","src":"figuras/redes/t02c-ubicar-cortafuegos.svg","title":"Dónde colocar los cortafuegos","caption":"Redibujado de las diapositivas de clase: problema inicial y ejercicio «Coloca el cortafuegos».","alt":"Cuatro sitios unidos con líneas rojas: socio comercial (LAN y servicios de Internet) y oficina principal (LAN y servicios de Internet) arriba, unidos entre sí por un enlace directo y cada uno a una nube central, Internet; abajo, el usuario remoto (persona con portátil) unido a Internet, y la sucursal (wifi y LAN) unida a Internet y, por un enlace directo, a la oficina principal. En cada extremo de cada enlace, justo en la entrada de cada sitio, hay un icono de cortafuegos. Una leyenda explica que cada red protege su propia entrada, también en los enlaces directos."},
+        {"rombo":"Clase 07/10: ejercicio «Coloca el cortafuegos»","type":"p","text":"**El problema de partida (ejercicio de la clase).** Una empresa tiene una **oficina principal**, una **sucursal** (con su LAN y una red inalámbrica), un **socio comercial** con el que trabaja y un **usuario remoto** que se conecta desde fuera. Todos se unen por Internet y algunas sedes, además, por enlaces directos. La pregunta del ejercicio fue: «¿dónde colocas los cortafuegos?». La respuesta: en **cada punto por el que una red se une a Internet o a otra red**, también en los enlaces directos, porque cada sede debe proteger su propia entrada. En el caso del usuario remoto, el cortafuegos es el de **su router de casa** (el profesor puso su propio ejemplo: «estoy en remoto y tengo el firewall en el router»), y además puede llevar un cortafuegos de host en su equipo."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» · clase 07/10","type":"figure","src":"figuras/redes/t02c-ubicar-cortafuegos.svg","title":"Dónde colocar los cortafuegos","caption":"Redibujado de las diapositivas de clase: problema inicial y ejercicio «Coloca el cortafuegos».","alt":"Cuatro sitios unidos con líneas rojas: socio comercial (LAN y servicios de Internet) y oficina principal (LAN y servicios de Internet) arriba, unidos entre sí por un enlace directo y cada uno a una nube central, Internet; abajo, el usuario remoto (persona con portátil) unido a Internet, y la sucursal (wifi y LAN) unida a Internet y, por un enlace directo, a la oficina principal. En cada extremo de cada enlace, justo en la entrada de cada sitio, hay un icono de cortafuegos. Una leyenda explica que cada red protege su propia entrada, también en los enlaces directos."},
         {
+          "rombo": "Temario p. 4-5",
           "type": "term",
           "term": "Cortafuegos (firewall)",
           "text": "Sistema que se coloca normalmente **entre Internet y la red local** para filtrar el tráfico en **los dos sentidos**: el que entra desde fuera hacia la red interna y el que sale desde dentro hacia fuera. Su misión es que solo pase el tráfico legítimo y evitar que usuarios no autorizados de Internet accedan a redes privadas, en especial a las **intranets** (redes internas de una organización)."
@@ -59,10 +62,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 4 · remarcado en clase (07/10): «ambas direcciones»",
           "type": "exam",
           "text": "Si una pregunta dice que el cortafuegos controla «solo el tráfico de Internet hacia la red local» o «solo el de la red local hacia Internet», desconfía: controla **ambos sentidos**. Filtrar solo lo que entra no impediría que un equipo infectado se conecte hacia fuera para hablar con el atacante."
         },
         {
+          "rombo": "Temario p. 4-5",
           "type": "key",
           "text": "Conectarse a una red multiplica las vías de ataque; el cortafuegos es la garita que filtra el tráfico entrante y saliente para dejar pasar solo lo legítimo."
         }
@@ -74,11 +79,13 @@
       "pages": [6, 6],
       "blocks": [
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "La definición clásica: un cortafuegos es un **sistema confiable y seguro situado entre dos redes**, por el que pasa **todo** el tráfico que se intercambian, y que sirve para **prevenir accesos no autorizados** a una red local."
         },
-        {"type":"figure","src":"figuras/redes/t02-cortafuegos-perimetral.svg","title":"El cortafuegos, entre Internet y tu red","caption":"Redibujado de la figura del tema: todo el tráfico entre las dos redes pasa por el cortafuegos y sus **reglas de filtrado**.","alt":"A la izquierda, la nube de Internet; en el centro, un cortafuegos unido a un cuadro de reglas de filtrado; a la derecha, una red local con tres ordenadores. Debajo, una flecha verde atraviesa el cortafuegos hasta la red local (tráfico permitido) y una flecha roja se detiene en el cortafuegos con una cruz (tráfico descartado)."},
+        {"rombo":"Temario p. 9 (figura 1)","type":"figure","src":"figuras/redes/t02-cortafuegos-perimetral.svg","title":"El cortafuegos, entre Internet y tu red","caption":"Redibujado de la figura del tema: todo el tráfico entre las dos redes pasa por el cortafuegos y sus **reglas de filtrado**.","alt":"A la izquierda, la nube de Internet; en el centro, un cortafuegos unido a un cuadro de reglas de filtrado; a la derecha, una red local con tres ordenadores. Debajo, una flecha verde atraviesa el cortafuegos hasta la red local (tráfico permitido) y una flecha roja se detiene en el cortafuegos con una cruz (tráfico descartado)."},
         {
+          "rombo": "Temario p. 6 · clase 07/10: «pregunta de tipo test»",
           "type": "table",
           "title": "Dos ubicaciones posibles",
           "head": ["Tipo", "Dónde está", "Qué filtra"],
@@ -88,16 +95,19 @@
           ]
         },
         {
+          "rombo": "Clase 07/10: ejemplo del profesor (Windows Defender, ufw)",
           "type": "example",
           "title": "Cortafuegos de host en tu día a día",
           "text": "El Firewall de Windows o ufw en Ubuntu son cortafuegos de host: protegen tu portátil aunque estés en la wifi de una cafetería, donde no hay ningún cortafuegos de empresa delante."
         },
         {
+          "rombo": "Temario p. 6 · clase 07/10: «separa zonas con políticas distintas»",
           "type": "term",
           "term": "Política de seguridad del cortafuegos",
           "text": "El conjunto de decisiones que dice qué servicios y accesos están permitidos, expresado en términos de red (direcciones, puertos, protocolos, sentido del tráfico). El cortafuegos es la herramienta que **aplica** esa política. Por eso sirve para fijar condiciones de interconexión entre redes que tienen necesidades o políticas distintas (por ejemplo, la red de oficinas y la de producción)."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "list",
           "title": "Funcionalidades de un cortafuegos",
           "items": [
@@ -110,22 +120,26 @@
           ]
         },
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "IP spoofing (suplantación de IP)",
           "text": "Falsificar la dirección IP de **origen** de un paquete para que parezca que viene de otro equipo, por ejemplo de uno de confianza de la red interna. Engaña a las reglas que solo miran la dirección de origen. Un cortafuegos bien colocado puede frenar casos típicos: si por la interfaz de Internet llega un paquete que dice venir de una IP interna, es falso y se descarta."
         },
         {
+          "rombo": "Temario p. 6 · clase 07/10: «lo tenéis que conocer»",
           "type": "term",
           "term": "NAT (Network Address Translation, traducción de direcciones de red)",
           "text": "Técnica que cambia las direcciones de los paquetes al pasar por un equipo. El caso típico: todos los ordenadores de casa, con IP privadas, salen a Internet con la única IP pública del router."
         },
-        {"type":"p","text":"**NAT dinámica (ejemplo de la clase).** El router NAT dispone de un **rango de IP públicas** (en el ejemplo, de la 206.245.160.5 a la 206.245.160.10). Cuando un equipo interno con IP privada sale a Internet, el router le asigna una IP pública libre del rango, **cambia la IP de origen** del paquete y apunta la pareja «dentro → fuera» en su **tabla NAT dinámica**. Cuando llega la respuesta a esa IP pública, consulta la tabla y se la entrega al equipo interno correcto. Desde fuera solo se ven las IP públicas: los equipos internos quedan ocultos."},
-        {"type":"figure","src":"figuras/redes/t02c-nat-dinamica.svg","title":"NAT dinámica: el router cambia la IP de origen","caption":"Redibujado de las diapositivas de clase: NAT.","alt":"Arriba a la izquierda, dos clientes de la red local, 192.168.0.2 y 192.168.0.3, conectados al router NAT (interfaz interna 192.168.0.1, externa 206.245.160.1), que sale a Internet. A la derecha, un servidor web 207.29.194.84 y un servidor FTP 205.197.101.111. Junto al router, su tabla NAT dinámica con el rango libre 206.245.160.5 a 10: 192.168.0.2 dentro corresponde a 206.245.160.5 fuera, y 192.168.0.3 a 206.245.160.6. Dos líneas rojas muestran los paquetes y las dos pasan por el router: la de arriba va del primer cliente al servidor web y la de abajo, del segundo al servidor FTP. Antes del router, el primero lleva origen 192.168.0.2:1108 y destino 207.29.194.84:80; después, origen 206.245.160.5:1108. El segundo lleva origen 192.168.0.3:1108 hacia 205.197.101.111:21 y, después del router, origen 206.245.160.6:1108. El destino no cambia."},
+        {"rombo":"Clase 07/10: ejemplo de NAT del profesor","type":"p","text":"**NAT dinámica (ejemplo de la clase).** El router NAT dispone de un **rango de IP públicas** (en el ejemplo, de la 206.245.160.5 a la 206.245.160.10). Cuando un equipo interno con IP privada sale a Internet, el router le asigna una IP pública libre del rango, **cambia la IP de origen** del paquete y apunta la pareja «dentro → fuera» en su **tabla NAT dinámica**. Cuando llega la respuesta a esa IP pública, consulta la tabla y se la entrega al equipo interno correcto. Desde fuera solo se ven las IP públicas: los equipos internos quedan ocultos."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» (NAT) · clase 07/10","type":"figure","src":"figuras/redes/t02c-nat-dinamica.svg","title":"NAT dinámica: el router cambia la IP de origen","caption":"Redibujado de las diapositivas de clase: NAT.","alt":"Arriba a la izquierda, dos clientes de la red local, 192.168.0.2 y 192.168.0.3, conectados al router NAT (interfaz interna 192.168.0.1, externa 206.245.160.1), que sale a Internet. A la derecha, un servidor web 207.29.194.84 y un servidor FTP 205.197.101.111. Junto al router, su tabla NAT dinámica con el rango libre 206.245.160.5 a 10: 192.168.0.2 dentro corresponde a 206.245.160.5 fuera, y 192.168.0.3 a 206.245.160.6. Dos líneas rojas muestran los paquetes y las dos pasan por el router: la de arriba va del primer cliente al servidor web y la de abajo, del segundo al servidor FTP. Antes del router, el primero lleva origen 192.168.0.2:1108 y destino 207.29.194.84:80; después, origen 206.245.160.5:1108. El segundo lleva origen 192.168.0.3:1108 hacia 205.197.101.111:21 y, después del router, origen 206.245.160.6:1108. El destino no cambia."},
         {
+          "rombo": "Temario p. 6 · clase 07/10 (separar redes con políticas distintas)",
           "type": "exam",
           "text": "Pregunta clásica: «El uso del cortafuegos permite bloquear la totalidad de las comunicaciones» y «establecer condiciones de interconexión para redes con distintas políticas». **Ambas son ciertas**: si se configura así, puede bloquearlo todo (no suele interesar, pero es posible), y su razón de ser es aplicar condiciones entre redes."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "key",
           "text": "El cortafuegos aplica una política de seguridad en el punto de paso entre redes (o en un equipo, si es de host): controla quién entra y sale, oculta lo interno, frena suplantaciones de IP y registra lo que pasa."
         }
@@ -141,10 +155,12 @@
           "text": "La garita de la entrada de una urbanización no ve lo que pasa entre vecinos dentro de la urbanización, ni puede evitar que un vecino deje entrar a un desconocido por la puerta de su jardín, ni sabe que la bolsa que trae un vecino de la calle está llena de termitas."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Un cortafuegos solo controla el tráfico **que pasa por él**. De esa idea salen todas sus limitaciones:"
         },
         {
+          "rombo": "Temario p. 6-7",
           "type": "table",
           "title": "Limitaciones del cortafuegos perimetral",
           "head": ["Limitación", "Ejemplo"],
@@ -155,7 +171,7 @@
             ["Dispositivos portátiles", "Un portátil o un móvil se infecta fuera de la empresa (en casa, en un hotel) y luego se conecta a la red interna, ya dentro del perímetro."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t02-limitaciones-rodeos.svg","title":"Cinco formas de **rodear** el cortafuegos perimetral","caption":"Las limitaciones de la tabla, dibujadas: nada de esto pasa por el cortafuegos.","alt":"Internet a la izquierda, unido por un cortafuegos a una red local dibujada como un recuadro discontinuo. Cinco flechas rojas: 1, un equipo infectado ataca a un compañero dentro de la red (movimiento lateral); 2, una flecha va de Internet directamente a un equipo con módem 4G propio, sin cruzar el cortafuegos; 3, un empleado abre una conexión autorizada hacia fuera que aprovecha el atacante (amenaza interna); 4, una persona en el aparcamiento se conecta a la wifi de la LAN; 5, un portátil infectado en un hotel vuelve a la oficina y se conecta dentro."},
+        {"rombo":"Temario p. 6-7 (esquema de las limitaciones)","type":"figure","src":"figuras/redes/t02-limitaciones-rodeos.svg","title":"Cinco formas de **rodear** el cortafuegos perimetral","caption":"Las limitaciones de la tabla, dibujadas: nada de esto pasa por el cortafuegos.","alt":"Internet a la izquierda, unido por un cortafuegos a una red local dibujada como un recuadro discontinuo. Cinco flechas rojas: 1, un equipo infectado ataca a un compañero dentro de la red (movimiento lateral); 2, una flecha va de Internet directamente a un equipo con módem 4G propio, sin cruzar el cortafuegos; 3, un empleado abre una conexión autorizada hacia fuera que aprovecha el atacante (amenaza interna); 4, una persona en el aparcamiento se conecta a la wifi de la LAN; 5, un portátil infectado en un hotel vuelve a la oficina y se conecta dentro."},
         {
           "type": "example",
           "title": "El portátil del comercial",
@@ -166,6 +182,7 @@
           "text": "Trampas típicas: que el cortafuegos perimetral «inspecciona las acciones locales», «valida la integridad del software del portátil» o que las conexiones internas son confiables. Ninguna es cierta: lo que no cruza el perímetro, el perímetro no lo ve."
         },
         {
+          "rombo": "Temario p. 6-7",
           "type": "key",
           "text": "El cortafuegos no ve lo que no pasa por él: tráfico interno, amenazas internas, wifi y portátiles comprometidos fuera lo esquivan."
         }
@@ -177,6 +194,7 @@
       "pages": [8, 9],
       "blocks": [
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "Los cortafuegos se clasifican según **la capa de la pila TCP/IP en la que trabajan** y la **complejidad del filtrado**. Cuanto más arriba miran, más entienden del tráfico y más controles distintos pueden hacer, pero más trabajo les cuesta."
         },
@@ -184,8 +202,9 @@
           "type": "analogy",
           "text": "Piensa en el control de correo de una empresa. Un empleado solo mira el **sobre** (remitente y destinatario): es rápido, pero no sabe qué hay dentro. Otro **abre la carta y la lee**: puede detectar contenido peligroso, pero tarda mucho más. El primero es el filtrado de paquetes; el segundo, la pasarela de aplicación."
         },
-        {"type":"figure","src":"figuras/redes/t02-paquete-que-lee.svg","title":"Qué parte del paquete **lee** cada cortafuegos","caption":"El sobre (cabeceras) frente a la carta (datos) de la analogía.","alt":"Un paquete de una petición web dividido en cuatro trozos seguidos: Ethernet (MAC de origen y destino), cabecera IP (de 192.168.1.20 a 203.0.113.10), cabecera TCP (puerto 51000 a 80, flag ACK) y datos HTTP (GET /login.php, Host: tienda.example). Debajo, cuatro corchetes: el filtrado de paquetes abarca solo las cabeceras IP y TCP (IPs, puertos y protocolo); el cortafuegos de estado abarca las mismas cabeceras y además recuerda la conexión; la pasarela de circuito abarca la cabecera TCP cuando se abre la conexión; la pasarela de aplicación o proxy abarca desde la cabecera IP hasta los datos, así que ve «GET /login.php»."},
+        {"rombo":"Temario p. 8 · clase 07/10 (cabeceras frente a contenido)","type":"figure","src":"figuras/redes/t02-paquete-que-lee.svg","title":"Qué parte del paquete **lee** cada cortafuegos","caption":"El sobre (cabeceras) frente a la carta (datos) de la analogía.","alt":"Un paquete de una petición web dividido en cuatro trozos seguidos: Ethernet (MAC de origen y destino), cabecera IP (de 192.168.1.20 a 203.0.113.10), cabecera TCP (puerto 51000 a 80, flag ACK) y datos HTTP (GET /login.php, Host: tienda.example). Debajo, cuatro corchetes: el filtrado de paquetes abarca solo las cabeceras IP y TCP (IPs, puertos y protocolo); el cortafuegos de estado abarca las mismas cabeceras y además recuerda la conexión; la pasarela de circuito abarca la cabecera TCP cuando se abre la conexión; la pasarela de aplicación o proxy abarca desde la cabecera IP hasta los datos, así que ve «GET /login.php»."},
         {
+          "rombo": "Temario p. 8",
           "type": "table",
           "title": "Los tres tipos clásicos",
           "head": ["Tipo", "Qué mira", "Idea clave"],
@@ -195,17 +214,20 @@
             ["Pasarela a nivel de circuito", "La conexión inicial; después solo cabeceras", "Hace de proxy al establecer la conexión y luego reenvía **sin** filtrar a nivel de aplicación."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t02-tipos-por-capa.svg","title":"Los tres tipos de cortafuegos sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese cortafuegos examina; debajo, la pregunta que se hace ante un paquete.","alt":"Tabla dibujada. Filas: las cuatro capas TCP/IP de arriba abajo (aplicación con HTTP, SMTP y DNS; transporte con TCP, UDP y puertos; internet o red con IP; acceso a la red con Ethernet, wifi y MAC). Columnas: los tres tipos de cortafuegos. El filtrado de paquetes cubre red y transporte: lee la cabecera (IP de origen y destino, puerto y protocolo) y, si es de estado, además recuerda cada conexión. La pasarela de circuito cubre solo transporte: vigila el saludo TCP al abrir la conexión. La pasarela de aplicación o proxy cubre de red a aplicación: lee la petición entera (URL, comandos y contenido) y rehace la conexión en tu nombre. Ninguno decide por la capa de acceso a la red. Debajo, un ejemplo de lo que se pregunta cada uno: «¿10.0.0.5 al puerto 22, sí o no?», «¿se abrió bien la conexión?» y «¿se permite pedir GET /login.php?». Una flecha final indica el compromiso: hacia la derecha entienden más del tráfico pero son más lentos."},
+        {"rombo":"Temario p. 8 (tipos según la capa)","type":"figure","src":"figuras/redes/t02-tipos-por-capa.svg","title":"Los tres tipos de cortafuegos sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese cortafuegos examina; debajo, la pregunta que se hace ante un paquete.","alt":"Tabla dibujada. Filas: las cuatro capas TCP/IP de arriba abajo (aplicación con HTTP, SMTP y DNS; transporte con TCP, UDP y puertos; internet o red con IP; acceso a la red con Ethernet, wifi y MAC). Columnas: los tres tipos de cortafuegos. El filtrado de paquetes cubre red y transporte: lee la cabecera (IP de origen y destino, puerto y protocolo) y, si es de estado, además recuerda cada conexión. La pasarela de circuito cubre solo transporte: vigila el saludo TCP al abrir la conexión. La pasarela de aplicación o proxy cubre de red a aplicación: lee la petición entera (URL, comandos y contenido) y rehace la conexión en tu nombre. Ninguno decide por la capa de acceso a la red. Debajo, un ejemplo de lo que se pregunta cada uno: «¿10.0.0.5 al puerto 22, sí o no?», «¿se abrió bien la conexión?» y «¿se permite pedir GET /login.php?». Una flecha final indica el compromiso: hacia la derecha entienden más del tráfico pero son más lentos."},
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "Proxy",
           "text": "Un intermediario: el cliente no habla directamente con el servidor, sino con el proxy, que a su vez habla con el servidor en su nombre. Así puede revisar lo que pasa en medio."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "La guía del NIST (National Institute of Standards and Technology, el instituto de normalización de EE. UU.) **SP 800-41-1**, «Guidelines on Firewalls and Firewall Policy» (Scarfone y Hoffman, 2009), propone en qué características puede basarse la política de acceso de un cortafuegos:"
         },
         {
+          "rombo": "Temario p. 8-9 (NIST SP 800-41-1)",
           "type": "table",
           "title": "Criterios de control de acceso (NIST SP 800-41-1)",
           "head": ["Criterio", "En qué se basa", "Quién lo usa / ejemplo"],
@@ -217,10 +239,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 8",
           "type": "exam",
           "text": "«Dependiendo de la capa donde se establezcan los controles…» la respuesta es que **a la vez** se pueden aplicar controles distintos y la seguridad resultante será mejor o peor. Un filtro de puertos no distingue una descarga legítima de una maliciosa por el mismo puerto; un control de aplicación sí."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "key",
           "text": "Cuanto más alta la capa que analiza el cortafuegos, más tipos de control puede hacer (de direcciones y puertos a contenido y usuarios), a cambio de más carga."
         }
@@ -232,10 +256,12 @@
       "pages": [8, 10],
       "blocks": [
         {
+          "rombo": "Temario p. 9",
           "type": "p",
           "text": "Es el tipo más sencillo. Funciona con **reglas** escritas por el administrador: para cada paquete, mira unos datos de su cabecera y decide **aceptarlo o descartarlo**."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "list",
           "title": "Datos que pueden comprobar las reglas",
           "items": [
@@ -247,16 +273,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "p",
           "text": "Filtra sobre todo en la **capa de red**, con algo de enlace y transporte. Lo que **no** mira es el contenido de aplicación: no sabe qué página web se pide, qué usuario hay detrás ni qué hay dentro de un archivo."
         },
-        {"type":"figure","src":"figuras/redes/t02-filtro-campos.svg","title":"Los campos que mira el filtro, **capa por capa**","caption":"Lo que dice el párrafo de arriba: sobre todo red, algo de enlace y transporte, nada de aplicación.","alt":"Un paquete que llega a un servidor web troceado en cuatro piezas: enlace (llega por la interfaz conectada a Internet), cabecera IP (origen 203.0.113.7, destino 192.168.1.10, más el protocolo TCP y el tamaño), cabecera TCP (puerto origen 51000, puerto destino 443) y datos de aplicación (qué web se pide, qué usuario, qué archivo). Las tres primeras llevan una marca verde y un corchete: el filtro mira sobre todo la capa de red, con algo de transporte y de enlace. Los datos llevan una cruz roja: no los mira. Abajo, la regla «aceptar TCP con destino 192.168.1.10, puerto 443»: puede dejar llegar el tráfico a la web HTTPS, pero no puede distinguir a Ana de Luis ni bloquear las apuestas, porque eso va en los datos."},
+        {"rombo":"Temario p. 9 (campos que mira el filtro)","type":"figure","src":"figuras/redes/t02-filtro-campos.svg","title":"Los campos que mira el filtro, **capa por capa**","caption":"Lo que dice el párrafo de arriba: sobre todo red, algo de enlace y transporte, nada de aplicación.","alt":"Un paquete que llega a un servidor web troceado en cuatro piezas: enlace (llega por la interfaz conectada a Internet), cabecera IP (origen 203.0.113.7, destino 192.168.1.10, más el protocolo TCP y el tamaño), cabecera TCP (puerto origen 51000, puerto destino 443) y datos de aplicación (qué web se pide, qué usuario, qué archivo). Las tres primeras llevan una marca verde y un corchete: el filtro mira sobre todo la capa de red, con algo de transporte y de enlace. Los datos llevan una cruz roja: no los mira. Abajo, la regla «aceptar TCP con destino 192.168.1.10, puerto 443»: puede dejar llegar el tráfico a la web HTTPS, pero no puede distinguir a Ana de Luis ni bloquear las apuestas, porque eso va en los datos."},
         {
           "type": "example",
           "title": "Una regla de verdad",
           "text": "«Aceptar paquetes TCP con destino 192.168.1.10, puerto 443». Esa regla deja llegar a tu servidor web HTTPS. Pero el filtro no puede decir «deja pasar a Ana pero no a Luis» ni «bloquea las páginas de apuestas»: ni el usuario ni el contenido aparecen en la cabecera IP/TCP."
         },
         {
+          "rombo": "Temario p. 8 y 10 · clase 07/10",
           "type": "term",
           "term": "Cortafuegos de estado (stateful)",
           "text": "Filtro de paquetes avanzado que guarda una **tabla de estado**: una lista de las **conexiones abiertas**. Así sabe si un paquete es el inicio de una conexión nueva o la respuesta a una que ya se había permitido, y maneja mejor protocolos como TCP. El filtro sin estado (stateless) juzga cada paquete aislado, sin memoria."
@@ -267,6 +295,7 @@
         },
         {"type":"figure","src":"figuras/redes/t02-tabla-estado.svg","title":"La **tabla de estado** en acción","caption":"Los tres paquetes del código de abajo; el filtro sin estado del código acepta todo lo que venga del puerto 80.","alt":"Tu equipo 192.168.1.10 a la izquierda, un cortafuegos en el centro y, a la derecha, un servidor web 203.0.113.10 y un atacante 198.51.100.66. Paquete 1: petición que sale de tu equipo, puerto 51000, hacia 203.0.113.10 puerto 80; se acepta y se anota. Paquete 2: la respuesta de 203.0.113.10 puerto 80 a tu puerto 51000; está en la tabla y pasa. Paquete 3: un paquete del atacante desde su puerto 80 hacia tu puerto 3389; no está en la tabla y se descarta. Abajo, la tabla de estado con una sola conexión abierta: 192.168.1.10:51000 con 203.0.113.10:80. Nota: un filtro sin estado habría dejado pasar el 3 porque viene del puerto 80."},
         {
+          "rombo": "Temario p. 10",
           "type": "table",
           "title": "Balance del filtrado de paquetes",
           "head": ["Ventajas", "Desventajas"],
@@ -278,10 +307,12 @@
         },
         {"type":"code","lang":"python","title":"Sin estado frente a con estado: el paquete falso","text":"from scapy.all import IP, TCP\n# Cortafuegos de juguete (muy simplificado): solo mira la cabecera\nLAN = \"192.168.1.\"\ntabla = set()  # tabla de estado: conexiones abiertas desde dentro\n\ndef sin_estado(p):\n    # Sin memoria: para dejar entrar las respuestas web hay que\n    # aceptar todo lo que llegue con puerto de ORIGEN 80\n    return p[IP].src.startswith(LAN) or p[TCP].sport == 80\n\ndef con_estado(p):\n    ip, tcp = p[IP], p[TCP]\n    if ip.src.startswith(LAN):           # sale de dentro: se anota\n        tabla.add((ip.src, tcp.sport, ip.dst, tcp.dport))\n        return True\n    # Entra: solo si es la respuesta a una conexión anotada\n    return (ip.dst, tcp.dport, ip.src, tcp.sport) in tabla\n\npaquetes = [\n    (\"petición\", IP(src=\"192.168.1.10\", dst=\"203.0.113.10\")\n                 / TCP(sport=51000, dport=80, flags=\"S\")),\n    (\"respuesta\", IP(src=\"203.0.113.10\", dst=\"192.168.1.10\")\n                  / TCP(sport=80, dport=51000, flags=\"SA\")),\n    (\"ataque\", IP(src=\"198.51.100.66\", dst=\"192.168.1.10\")\n               / TCP(sport=80, dport=3389, flags=\"S\"))]\nver = {True: \"ACCEPT\", False: \"DROP\"}\nprint(f\"{'paquete':<10}{'sin estado':<12}con estado\")\nfor nombre, p in paquetes:\n    print(f\"{nombre:<10}{ver[sin_estado(p)]:<12}{ver[con_estado(p)]}\")\nprint(\"tabla de estado:\", tabla)","output":"paquete   sin estado  con estado\npetición  ACCEPT      ACCEPT\nrespuesta ACCEPT      ACCEPT\nataque    ACCEPT      DROP\ntabla de estado: {('192.168.1.10', 51000, '203.0.113.10', 80)}","note":"Para que vuelvan las respuestas web, el filtro **sin estado** tiene que aceptar todo lo que llegue con puerto de origen 80, y el atacante solo tiene que **falsear ese puerto** para alcanzar el 3389 (escritorio remoto): pasa. El filtro **con estado** consulta su **tabla de estado**: solo acepta la respuesta porque coincide, al revés, con la conexión `('192.168.1.10', 51000, '203.0.113.10', 80)` abierta desde dentro; el «ataque» no corresponde a ninguna y se descarta. Eso es lo que aporta la tabla: **seguimiento de conexiones abiertas**."},
         {
+          "rombo": "Temario p. 8-10",
           "type": "exam",
           "text": "Si te preguntan si un filtro de paquetes permite decidir **qué usuarios** acceden a una web o **qué contenidos** se ven, la respuesta es **ninguna de las anteriores**: eso pertenece a capas superiores. Y si te preguntan qué aporta la tabla de estado: **seguimiento de conexiones abiertas**, no firmas de malware ni listas de usuarios."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "key",
           "text": "El filtrado de paquetes decide con la cabecera (IP, puertos, protocolo, interfaz): es rápido y simple, pero ciego al contenido y al usuario; el de estado añade memoria de las conexiones."
         }
@@ -293,6 +324,7 @@
       "pages": [10, 10],
       "blocks": [
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "Ningún conjunto de reglas cubre todos los casos. ¿Qué pasa con un paquete que no coincide con ninguna regla? Lo decide la **política por defecto**."
         },
@@ -301,6 +333,7 @@
           "text": "Una fiesta con **lista de invitados** (solo entra quien está apuntado) frente a una fiesta con **lista negra** (entra todo el mundo salvo los vetados). La primera es la política restrictiva; la segunda, la permisiva."
         },
         {
+          "rombo": "Temario p. 10 · remarcado en clase (07/10)",
           "type": "table",
           "title": "Las dos políticas",
           "head": ["Aspecto", "Restrictiva", "Permisiva"],
@@ -313,10 +346,11 @@
           ]
         },
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "La elección depende de cuántos equipos externos deben acceder, cuántos servicios hay abiertos, etc. Con muchos servicios, la restrictiva cuesta más de mantener, pero sigue siendo la recomendada."
         },
-        {"type":"diagram","kind":"compare","title":"Política restrictiva frente a permisiva","columns":[{"icon":"lock","title":"Restrictiva","text":"Lista de invitados","tone":"good","items":["Se descarta lo no permitido","Las reglas abren excepciones","La más segura","Más difícil de mantener","Servicio nuevo: bloqueado"]},{"icon":"lock-open","title":"Permisiva","text":"Lista negra","tone":"warn","items":["Se acepta lo no prohibido","Las reglas cierran excepciones","Seguridad más baja","Más cómoda para los usuarios","Servicio nuevo: funciona sin revisar"]}]},
+        {"rombo":"Temario p. 10","type":"diagram","kind":"compare","title":"Política restrictiva frente a permisiva","columns":[{"icon":"lock","title":"Restrictiva","text":"Lista de invitados","tone":"good","items":["Se descarta lo no permitido","Las reglas abren excepciones","La más segura","Más difícil de mantener","Servicio nuevo: bloqueado"]},{"icon":"lock-open","title":"Permisiva","text":"Lista negra","tone":"warn","items":["Se acepta lo no prohibido","Las reglas cierran excepciones","Seguridad más baja","Más cómoda para los usuarios","Servicio nuevo: funciona sin revisar"]}]},
         {
           "type": "example",
           "title": "El servicio olvidado",
@@ -324,10 +358,12 @@
         },
         {"type":"code","lang":"python","title":"Restrictiva o permisiva: el servicio olvidado","text":"from scapy.all import IP, TCP\n\n# Mismo servidor, dos filosofías. Una regla = (puerto destino, acción)\nrestrictiva = {\"reglas\": [(443, \"ACCEPT\"), (25, \"ACCEPT\")],\n               \"defecto\": \"DROP\"}     # lista de invitados\npermisiva = {\"reglas\": [(23, \"DROP\"), (3389, \"DROP\")],\n             \"defecto\": \"ACCEPT\"}     # lista negra\n\ndef decide(politica, p):\n    for puerto, accion in politica[\"reglas\"]:\n        if p[TCP].dport == puerto:\n            return accion\n    return politica[\"defecto\"] + \" (por defecto)\"\n\nservicios = {443: \"web HTTPS\", 23: \"telnet\", 25: \"correo\",\n             5432: \"BD de pruebas olvidada\"}\nfor puerto, nombre in servicios.items():\n    p = IP(src=\"203.0.113.7\", dst=\"192.168.1.10\") / TCP(dport=puerto)\n    print(f\"{puerto:>5} {nombre}\")\n    print(f\"      restrictiva: {decide(restrictiva, p)}\")\n    print(f\"      permisiva:   {decide(permisiva, p)}\")","output":"  443 web HTTPS\n      restrictiva: ACCEPT\n      permisiva:   ACCEPT (por defecto)\n   23 telnet\n      restrictiva: DROP (por defecto)\n      permisiva:   DROP\n   25 correo\n      restrictiva: ACCEPT\n      permisiva:   ACCEPT (por defecto)\n 5432 BD de pruebas olvidada\n      restrictiva: DROP (por defecto)\n      permisiva:   ACCEPT (por defecto)","note":"Las dos políticas coinciden en lo que se ha pensado (HTTPS y correo pasan, telnet no), pero fíjate en **cómo** lo deciden: en la restrictiva, lo bueno pasa por una regla y lo demás cae en el **DROP por defecto**; en la permisiva es al revés. La diferencia aparece con lo que nadie ha pensado: la **BD de pruebas en el 5432** queda bloqueada con la restrictiva y **expuesta** con la permisiva, sin que nadie lo haya decidido."},
         {
+          "rombo": "Temario p. 10",
           "type": "exam",
           "text": "Trampa frecuente: «una política restrictiva impide cualquier comunicación» o «no permite más de un servicio». **Falso**: permite todo lo que se haya autorizado explícitamente, sean uno o veinte servicios. Lo que bloquea es lo **no** autorizado. Y en la permisiva no hay «lista permitida»: se acepta todo lo que no esté vetado."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "key",
           "text": "Restrictiva = por defecto se deniega y las reglas abren excepciones (más segura); permisiva = por defecto se acepta y las reglas cierran excepciones (más cómoda)."
         }
@@ -339,15 +375,17 @@
       "pages": [10, 12],
       "blocks": [
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "La pasarela a nivel de aplicación se coloca **en medio** de todas las conversaciones: el usuario habla con la pasarela, y la pasarela habla con el servidor de destino. Ofrece servicio de proxy para aplicaciones concretas (Telnet, HTTP, FTP, IMAP, POP…). El proceso es **transparente**: el usuario cree que habla directamente con el destino."
         },
-        {"type":"diagram","kind":"sequence","title":"Pasarela de aplicación: en medio de la conversación","caption":"El usuario cree hablar con el destino, pero la pasarela entiende y filtra cada petición.","actors":[{"icon":"user","title":"Usuario"},{"icon":"shield","title":"Pasarela de aplicación"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Petición (p. ej. HTTP)","tone":"accent"},{"note":"Entiende los datos y decide","at":1},{"note":"Puede autenticar y registrar (log)","at":1},{"from":1,"to":2,"text":"Repite la petición permitida","tone":"accent"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Entrega la respuesta","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 10-11 (figura 2, proxy transparente)","type":"diagram","kind":"sequence","title":"Pasarela de aplicación: en medio de la conversación","caption":"El usuario cree hablar con el destino, pero la pasarela entiende y filtra cada petición.","actors":[{"icon":"user","title":"Usuario"},{"icon":"shield","title":"Pasarela de aplicación"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Petición (p. ej. HTTP)","tone":"accent"},{"note":"Entiende los datos y decide","at":1},{"note":"Puede autenticar y registrar (log)","at":1},{"from":1,"to":2,"text":"Repite la petición permitida","tone":"accent"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Entrega la respuesta","reply":true,"tone":"good"}]},
         {
           "type": "analogy",
           "text": "Es como un traductor-intérprete en una reunión: tú hablas con él, él lo repite al otro lado. Como entiende cada palabra, puede negarse a transmitir algo inapropiado. Pero si llegan cien reuniones a la vez, el intérprete se colapsa, y si alguien habla un idioma que no conoce, no puede trabajar."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "table",
           "title": "Ventajas e inconvenientes",
           "head": ["Ventajas", "Inconvenientes"],
@@ -358,20 +396,23 @@
           ]
         },
         {
+          "rombo": "Temario p. 11-12",
           "type": "p",
           "text": "En la práctica se combinan: es habitual una **topología de defensa** con una pasarela de aplicación **y** un cortafuegos de filtrado de paquetes, para sumar las ventajas de ambos."
         },
-        {"type":"figure","src":"figuras/redes/t02-topologia-defensa.svg","title":"Topología de defensa: filtro de paquetes y proxy","caption":"Redibujado de la figura del tema: primero un filtro de paquetes y, detrás, una pasarela de aplicación.","alt":"De izquierda a derecha: Internet, la red externa, un router con reglas de filtrado (filtro de paquetes que mira cabeceras: IP y puerto), la red interna, un servidor proxy (pasarela de aplicación) con una pila de aplicaciones que conoce: FTP, TELNET, HTTP y otras, y por último la red interna con dos ordenadores."},
+        {"rombo":"Temario p. 12 (figura 3, topología de defensa)","type":"figure","src":"figuras/redes/t02-topologia-defensa.svg","title":"Topología de defensa: filtro de paquetes y proxy","caption":"Redibujado de la figura del tema: primero un filtro de paquetes y, detrás, una pasarela de aplicación.","alt":"De izquierda a derecha: Internet, la red externa, un router con reglas de filtrado (filtro de paquetes que mira cabeceras: IP y puerto), la red interna, un servidor proxy (pasarela de aplicación) con una pila de aplicaciones que conoce: FTP, TELNET, HTTP y otras, y por último la red interna con dos ordenadores."},
         {
           "type": "p",
           "text": "Fíjate en que la pasarela de aplicación no «pierde» la información de red: la conexión le llega desde una IP concreta y la reenvía a otra, así que puede tenerla en cuenta y registrarla. Lo que **añade** es la capacidad de entender los datos de aplicación."
         },
-        {"type":"figure","src":"figuras/redes/t02-pasarela-aplicacion-pilas.svg","title":"La pasarela de aplicación, **capa por capa**","caption":"Esquema simplificado con la pila TCP/IP en los tres equipos.","alt":"Tres pilas TCP/IP de cuatro capas (aplicación, transporte, internet y acceso a la red): usuario, pasarela (proxy) y servidor de destino. Una línea roja muestra el recorrido de una petición: baja por la pila del usuario, viaja por el cable, sube por la pila de la pasarela hasta la capa de aplicación (marcada con un punto), vuelve a bajar, viaja por el cable y sube por la pila del servidor. Abajo: en la pasarela la petición llega a la aplicación, que la entiende (HTTP, FTP, Telnet), decide, autentica y registra, y luego la repite hacia el servidor; hay dos conversaciones, usuario con pasarela y pasarela con servidor."},
+        {"rombo":"Temario p. 8 y 10-11 (esquema)","type":"figure","src":"figuras/redes/t02-pasarela-aplicacion-pilas.svg","title":"La pasarela de aplicación, **capa por capa**","caption":"Esquema simplificado con la pila TCP/IP en los tres equipos.","alt":"Tres pilas TCP/IP de cuatro capas (aplicación, transporte, internet y acceso a la red): usuario, pasarela (proxy) y servidor de destino. Una línea roja muestra el recorrido de una petición: baja por la pila del usuario, viaja por el cable, sube por la pila de la pasarela hasta la capa de aplicación (marcada con un punto), vuelve a bajar, viaja por el cable y sube por la pila del servidor. Abajo: en la pasarela la petición llega a la aplicación, que la entiende (HTTP, FTP, Telnet), decide, autentica y registra, y luego la repite hacia el servidor; hay dos conversaciones, usuario con pasarela y pasarela con servidor."},
         {
+          "rombo": "Temario p. 11",
           "type": "exam",
           "text": "Dos preguntas típicas. Primera: el gran inconveniente de la pasarela de aplicación es que **necesita muchos recursos** (y la afirmación de que «no permite controles con información de red (IP)» es falsa). Segunda: si un proxy de aplicación se satura con mucha demanda, la explicación es el **procesamiento adicional por cada conexión**, no el ancho de banda ni la lectura de cabeceras."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "key",
           "text": "La pasarela de aplicación entiende el contenido, autentica usuarios y registra bien, pero es costosa, puede saturarse y necesita soporte para cada aplicación."
         }
@@ -383,10 +424,12 @@
       "pages": [8, 12],
       "blocks": [
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "La pasarela a nivel de circuito es un **híbrido** entre el filtrado de paquetes y la pasarela de aplicación."
         },
         {
+          "rombo": "Temario p. 12 · clase 07/10",
           "type": "steps",
           "title": "Cómo funciona",
           "items": [
@@ -395,13 +438,14 @@
             "Durante ese reenvío **no analiza el contenido** a nivel de aplicación; solo mira cabeceras."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"Pasarela de circuito: identificarse y después reenviar","caption":"Al principio hace de proxy; después solo reenvía, sin abrir el contenido.","actors":[{"icon":"user","title":"Usuario"},{"icon":"shield-half","title":"Pasarela de circuito"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Establece conexión con la pasarela","tone":"accent"},{"from":0,"to":1,"text":"Se autentica","tone":"accent"},{"note":"Conexión establecida: pasa a filtro","at":1},{"from":0,"to":1,"text":"Tráfico del usuario","tone":"good"},{"note":"Solo mira cabeceras, no el contenido","at":1},{"from":1,"to":2,"text":"Reenvía el tráfico","tone":"good"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Reenvía la respuesta","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 12","type":"diagram","kind":"sequence","title":"Pasarela de circuito: identificarse y después reenviar","caption":"Al principio hace de proxy; después solo reenvía, sin abrir el contenido.","actors":[{"icon":"user","title":"Usuario"},{"icon":"shield-half","title":"Pasarela de circuito"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Establece conexión con la pasarela","tone":"accent"},{"from":0,"to":1,"text":"Se autentica","tone":"accent"},{"note":"Conexión establecida: pasa a filtro","at":1},{"from":0,"to":1,"text":"Tráfico del usuario","tone":"good"},{"note":"Solo mira cabeceras, no el contenido","at":1},{"from":1,"to":2,"text":"Reenvía el tráfico","tone":"good"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Reenvía la respuesta","reply":true,"tone":"good"}]},
         {
           "type": "analogy",
           "text": "Como el control de acceso de un edificio: en la entrada te identificas y te dan un pase; después, nadie abre tu maletín en cada pasillo."
         },
-        {"type":"figure","src":"figuras/redes/t02-pasarela-circuito-pilas.svg","title":"La pasarela de circuito, **capa por capa**","caption":"Compárala con la de la pasarela de aplicación: aquí la línea roja no llega arriba. Esquema simplificado.","alt":"Tres pilas TCP/IP de cuatro capas: usuario, pasarela de circuito y servidor de destino. En la pasarela la capa de aplicación aparece atenuada. La línea roja baja por la pila del usuario, viaja por el cable, sube por la pasarela solo hasta la capa de transporte, donde se da la vuelta, baja y sube por la pila del servidor. Abajo: al principio el usuario abre la conexión con la pasarela y se autentica; después solo reenvía mirando cabeceras y los datos de aplicación pasan sin abrirse."},
+        {"rombo":"Temario p. 8 y 12 (esquema)","type":"figure","src":"figuras/redes/t02-pasarela-circuito-pilas.svg","title":"La pasarela de circuito, **capa por capa**","caption":"Compárala con la de la pasarela de aplicación: aquí la línea roja no llega arriba. Esquema simplificado.","alt":"Tres pilas TCP/IP de cuatro capas: usuario, pasarela de circuito y servidor de destino. En la pasarela la capa de aplicación aparece atenuada. La línea roja baja por la pila del usuario, viaja por el cable, sube por la pasarela solo hasta la capa de transporte, donde se da la vuelta, baja y sube por la pila del servidor. Abajo: al principio el usuario abre la conexión con la pasarela y se autentica; después solo reenvía mirando cabeceras y los datos de aplicación pasan sin abrirse."},
         {
+          "rombo": "Temario p. 8-12 (comparación de los tres tipos)",
           "type": "table",
           "title": "Comparación rápida de los tres tipos",
           "head": ["Aspecto", "Filtrado de paquetes", "Pasarela de circuito", "Pasarela de aplicación"],
@@ -413,10 +457,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 12",
           "type": "exam",
           "text": "Si preguntan qué reduce la carga de la pasarela de circuito tras autenticar, la respuesta es que **redirige el tráfico sin analizar su contenido de aplicación**. Las opciones que hablan de «inspeccionar todo el contenido» o «análisis profundo» describen justo lo contrario."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "key",
           "text": "Pasarela de circuito: proxy para abrir la conexión (y autenticar), luego simple reenvío mirando solo cabeceras, lo que la hace ligera."
         }
@@ -428,6 +474,7 @@
       "pages": [13, 14],
       "blocks": [
         {
+          "rombo": "Temario p. 13",
           "type": "p",
           "text": "Simplificando mucho, el cortafuegos «tradicional» es hoy el **cortafuegos de estado**: controla el acceso por puertos y protocolos. El **NGFW** (Next-Generation Firewall, cortafuegos de nueva generación) incluye **todo** lo de un cortafuegos de estado **más** capacidades a nivel de aplicación, detección de intrusiones e inteligencia externa."
         },
@@ -436,11 +483,12 @@
           "text": "Si el cortafuegos de estado es un portero con lista, el NGFW es un equipo de seguridad completo: portero, escáner de equipaje, cámaras con reconocimiento de sospechosos y conexión directa con la policía para saber quién está en busca y captura."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "DPI (Deep Packet Inspection, inspección profunda de paquetes)",
           "text": "Revisar no solo la cabecera, sino también el contenido del paquete, para ir más allá de bloquear por puerto y protocolo. Según la definición de Gartner (consultora tecnológica), un NGFW hace DPI y añade, como mínimo, **información de nivel de aplicación** y **prevención de intrusiones**."
         },
-        {"type":"figure","src":"figuras/redes/t02-ngfw-capas.svg","title":"Cortafuegos de estado frente a NGFW sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que es capaz de examinar; debajo, la pregunta que se hace ante un paquete.","alt":"Tabla con la pila TCP/IP a la izquierda (aplicación, OSI 5 a 7; transporte, OSI 4; internet o red, OSI 3; acceso a la red, OSI 1 y 2) y dos columnas, con una franja guía por capa. Cortafuegos de estado: una barra cubre transporte y red (puertos y protocolos; recuerda las conexiones abiertas y hace NAT); en aplicación y en acceso a la red no mira. NGFW: una barra cubre aplicación, transporte y red; en aplicación hace DPI, mira el contenido y sabe qué aplicación es; en transporte y red hace todo lo del cortafuegos de estado; en acceso a la red no mira. Debajo, la pregunta de ejemplo: el de estado, «¿se permite el puerto 443? Sí: pasa»; el NGFW, «por el 443 va una red social: ¿se permite?». Al pie: además, el NGFW suma detección de intrusiones (IDS/IPS) e inteligencia de amenazas, y no sustituye al cortafuegos de estado, sino que lo incluye."},
+        {"rombo":"Temario p. 13","type":"figure","src":"figuras/redes/t02-ngfw-capas.svg","title":"Cortafuegos de estado frente a NGFW sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que es capaz de examinar; debajo, la pregunta que se hace ante un paquete.","alt":"Tabla con la pila TCP/IP a la izquierda (aplicación, OSI 5 a 7; transporte, OSI 4; internet o red, OSI 3; acceso a la red, OSI 1 y 2) y dos columnas, con una franja guía por capa. Cortafuegos de estado: una barra cubre transporte y red (puertos y protocolos; recuerda las conexiones abiertas y hace NAT); en aplicación y en acceso a la red no mira. NGFW: una barra cubre aplicación, transporte y red; en aplicación hace DPI, mira el contenido y sabe qué aplicación es; en transporte y red hace todo lo del cortafuegos de estado; en acceso a la red no mira. Debajo, la pregunta de ejemplo: el de estado, «¿se permite el puerto 443? Sí: pasa»; el NGFW, «por el 443 va una red social: ¿se permite?». Al pie: además, el NGFW suma detección de intrusiones (IDS/IPS) e inteligencia de amenazas, y no sustituye al cortafuegos de estado, sino que lo incluye."},
         {
           "type": "term",
           "term": "IDS / IPS",
@@ -452,6 +500,7 @@
           "text": "Un «túnel» cifrado a través de Internet que conecta, por ejemplo, a un teletrabajador con la red de su empresa como si estuviera dentro."
         },
         {
+          "rombo": "Temario p. 13-14 (figura 4)",
           "type": "list",
           "title": "Componentes lógicos posibles de un NGFW",
           "items": [
@@ -463,34 +512,38 @@
             "Correlación de toda esa información para decidir el control de acceso."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t02-ngfw-componentes.svg","title":"Las piezas de un NGFW","caption":"Un NGFW parte de un cortafuegos de estado y le suma capas que se combinan para decidir el acceso.","alt":"Abajo, una base: cortafuegos de estado, que filtra por puertos y protocolos, recuerda las conexiones y hace NAT. De ella sale una flecha hacia cada uno de los cuatro bloques de encima: control de aplicaciones (DPI), IDS/IPS, VPN e inteligencia de amenazas. Los cuatro envían su información a una franja superior que la correlaciona y decide qué conexiones se permiten."},
+        {"rombo":"Temario p. 13 (figura 4)","type":"figure","src":"figuras/redes/t02-ngfw-componentes.svg","title":"Las piezas de un NGFW","caption":"Un NGFW parte de un cortafuegos de estado y le suma capas que se combinan para decidir el acceso.","alt":"Abajo, una base: cortafuegos de estado, que filtra por puertos y protocolos, recuerda las conexiones y hace NAT. De ella sale una flecha hacia cada uno de los cuatro bloques de encima: control de aplicaciones (DPI), IDS/IPS, VPN e inteligencia de amenazas. Los cuatro envían su información a una franja superior que la correlaciona y decide qué conexiones se permiten."},
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "Una red puede tener o no un NGFW, pero siempre tendrá sus piezas principales por separado: cortafuegos de estado, de aplicación, IDS/IPS y VPN. Fabricantes destacados por Gartner (2021): Palo Alto Networks, Fortinet, Check Point y Cisco Secure Firewall."
         },
-        {"type":"p","text":"**Todo integrado (esquema de la clase).** Un NGFW reúne en un solo equipo funciones que antes iban en aparatos separados: cortafuegos, NAT, VPN, IDS e IPS, monitorización de la red, análisis de malware, **sandbox** (ejecutar un archivo sospechoso en un entorno aislado para ver qué hace), **DLP** (Data Loss Prevention: impedir que salgan datos sensibles de la organización), **SIEM** (sistema que recoge y correlaciona los registros de seguridad de muchos equipos) e inteligencia artificial."},
-        {"type":"figure","src":"figuras/redes/t02c-ngfw-integracion.svg","title":"Todo lo que integra un NGFW","caption":"Redibujado de las diapositivas de clase: integración de funciones en un NGFW.","alt":"Once cajas en anillo alrededor de la palabra NGFW (todo integrado en un equipo): cortafuegos, NAT y VPN (funciones del cortafuegos clásico, en azul); IDS, IPS, análisis de malware y sandbox (detectar y frenar ataques, en rojo); monitor de red, SIEM y DLP (vigilar la red y proteger los datos, en morado); e IA, inteligencia artificial (en verde)."},
-        {"type":"p","text":"**Por dentro de un NGFW (ejemplo de la clase: un equipo de Palo Alto Networks).** Se divide en dos partes. El **plano de control** gestiona el equipo (configuración, registros e informes) con su propio procesador, memoria y disco. El **plano de datos** procesa el tráfico en tres etapas, cada una con hardware dedicado: la **búsqueda de firmas** (exploits para el IPS, virus, spyware y datos sensibles como números de tarjeta), el **procesado de seguridad** (identificar la aplicación y el usuario, filtrar URL, aplicar la política, descifrar SSL/IPSec y descomprimir) y el **procesado de red** (control de flujos, rutas, direcciones MAC, calidad de servicio y NAT)."},
-        {"type":"figure","src":"figuras/redes/t02c-ngfw-planos.svg","title":"Por dentro de un NGFW: plano de control y plano de datos","caption":"Redibujado de las diapositivas de clase: arquitectura de un NGFW de Palo Alto Networks.","alt":"Dos franjas. Arriba, el plano de control (gestionar el equipo): gestión, con configuración, registros e informes, sobre hardware propio (CPU, RAM, disco). Abajo, el plano de datos (procesar el tráfico que pasa), con tres bloques: búsqueda de firmas (exploits para el IPS, virus, spyware, datos sensibles como tarjetas o números de identidad) sobre chips FPGA y RAM; procesado de seguridad (qué aplicación y qué usuario, filtro de URL, aplicar la política, descifrar SSL/IPSec, descomprimir) sobre una CPU de muchos núcleos y RAM; y procesado de red (control de flujos, rutas, direcciones MAC, QoS, NAT) sobre chips FPGA y RAM. Debajo, las interfaces de red. Nota: la gestión va separada del tráfico y FPGA es un chip programable muy rápido para una tarea fija."},
+        {"rombo":"Clase 07/10: NGFW «todo integrado»","type":"p","text":"**Todo integrado (esquema de la clase).** Un NGFW reúne en un solo equipo funciones que antes iban en aparatos separados: cortafuegos, NAT, VPN, IDS e IPS, monitorización de la red, análisis de malware, **sandbox** (ejecutar un archivo sospechoso en un entorno aislado para ver qué hace), **DLP** (Data Loss Prevention: impedir que salgan datos sensibles de la organización), **SIEM** (sistema que recoge y correlaciona los registros de seguridad de muchos equipos) e inteligencia artificial."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» (NGFW) · clase 07/10","type":"figure","src":"figuras/redes/t02c-ngfw-integracion.svg","title":"Todo lo que integra un NGFW","caption":"Redibujado de las diapositivas de clase: integración de funciones en un NGFW.","alt":"Once cajas en anillo alrededor de la palabra NGFW (todo integrado en un equipo): cortafuegos, NAT y VPN (funciones del cortafuegos clásico, en azul); IDS, IPS, análisis de malware y sandbox (detectar y frenar ataques, en rojo); monitor de red, SIEM y DLP (vigilar la red y proteger los datos, en morado); e IA, inteligencia artificial (en verde)."},
+        {"rombo":"Clase 07/10: ejemplo de Palo Alto (diapositiva)","type":"p","text":"**Por dentro de un NGFW (ejemplo de la clase: un equipo de Palo Alto Networks).** Se divide en dos partes. El **plano de control** gestiona el equipo (configuración, registros e informes) con su propio procesador, memoria y disco. El **plano de datos** procesa el tráfico en tres etapas, cada una con hardware dedicado: la **búsqueda de firmas** (exploits para el IPS, virus, spyware y datos sensibles como números de tarjeta), el **procesado de seguridad** (identificar la aplicación y el usuario, filtrar URL, aplicar la política, descifrar SSL/IPSec y descomprimir) y el **procesado de red** (control de flujos, rutas, direcciones MAC, calidad de servicio y NAT)."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» (Palo Alto) · clase 07/10","type":"figure","src":"figuras/redes/t02c-ngfw-planos.svg","title":"Por dentro de un NGFW: plano de control y plano de datos","caption":"Redibujado de las diapositivas de clase: arquitectura de un NGFW de Palo Alto Networks.","alt":"Dos franjas. Arriba, el plano de control (gestionar el equipo): gestión, con configuración, registros e informes, sobre hardware propio (CPU, RAM, disco). Abajo, el plano de datos (procesar el tráfico que pasa), con tres bloques: búsqueda de firmas (exploits para el IPS, virus, spyware, datos sensibles como tarjetas o números de identidad) sobre chips FPGA y RAM; procesado de seguridad (qué aplicación y qué usuario, filtro de URL, aplicar la política, descifrar SSL/IPSec, descomprimir) sobre una CPU de muchos núcleos y RAM; y procesado de red (control de flujos, rutas, direcciones MAC, QoS, NAT) sobre chips FPGA y RAM. Debajo, las interfaces de red. Nota: la gestión va separada del tráfico y FPGA es un chip programable muy rápido para una tarea fija."},
         {
+          "rombo": "Temario p. 14",
           "type": "term",
           "term": "Defensa en profundidad",
           "text": "Concepto de origen militar: hay que **dar por hecho** que habrá ataques en distintos niveles y que **algunos tendrán éxito**. Por eso se ponen defensas en **varias capas**: si un ataque supera una, la siguiente puede frenarlo o mitigar sus efectos."
         },
-        {"type":"p","text":"En clase se dibujó la defensa en profundidad como una **diana de capas**, de fuera hacia dentro: directivas, procedimientos y concienciación; seguridad física; perímetro; red interna; equipo (host); aplicación; y, en el centro, los **datos**, que son lo que se quiere proteger."},
-        {"type":"figure","src":"figuras/redes/t02c-defensa-capas.svg","title":"Defensa en profundidad: capas alrededor de los datos","caption":"Redibujado de las diapositivas de clase: defensa en profundidad.","alt":"Siete círculos concéntricos de colores. De fuera hacia dentro: directivas, procedimientos y concienciación; seguridad física; perímetro; red interna; equipo (host); aplicación; y en el centro, un círculo oscuro, los datos. Nota: si un atacante supera una capa, la siguiente puede frenarlo."},
+        {"rombo":"Clase 07/10: diana de la defensa en profundidad","type":"p","text":"En clase se dibujó la defensa en profundidad como una **diana de capas**, de fuera hacia dentro: directivas, procedimientos y concienciación; seguridad física; perímetro; red interna; equipo (host); aplicación; y, en el centro, los **datos**, que son lo que se quiere proteger."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» · clase 07/10","type":"figure","src":"figuras/redes/t02c-defensa-capas.svg","title":"Defensa en profundidad: capas alrededor de los datos","caption":"Redibujado de las diapositivas de clase: defensa en profundidad.","alt":"Siete círculos concéntricos de colores. De fuera hacia dentro: directivas, procedimientos y concienciación; seguridad física; perímetro; red interna; equipo (host); aplicación; y en el centro, un círculo oscuro, los datos. Nota: si un atacante supera una capa, la siguiente puede frenarlo."},
         {
           "type": "example",
           "title": "Capas en un caso real",
           "text": "Un atacante encuentra una vulnerabilidad en la web de la empresa y la explota: el cortafuegos perimetral no lo para porque el puerto 443 está abierto. Pero el IPS reconoce el patrón del exploit, el servidor web está en una zona separada sin acceso a la base de datos de clientes y el antivirus del servidor detecta el archivo que intenta dejar. Una barrera falló; las otras contuvieron el daño."
         },
-        {"type":"p","text":"**Un ejemplo de red por zonas (clase, montado en el simulador Packet Tracer).** Un **cortafuegos externo** da a Internet. Detrás, por un lado, hay una **DMZ** (zona desmilitarizada: la subred de los servidores que deben verse desde fuera), con servidores web HTTP y HTTPS y de correo; por otro, la **LAN**, con su wifi. Entre la LAN y la **intranet** (empleados, administración y los servidores DNS e intranet internos) hay un segundo **cortafuegos interno**: es la defensa en profundidad aplicada al diseño de la red."},
-        {"type":"figure","src":"figuras/redes/t02c-ejemplo-zonas.svg","title":"Una red por zonas con dos cortafuegos","caption":"Redibujado de las diapositivas de clase: ejemplos de cortafuegos (DMZ, LAN e intranet).","alt":"A la izquierda, Internet conectada al cortafuegos externo. De él sale una rama hacia arriba, a la DMZ: router DMZ, switch DMZ y tres servidores (web HTTP, web HTTPS y correo). La línea principal sigue a la derecha hasta la red LAN: un switch con un router wifi (portátiles, tablet, móvil) y un servidor web sin acceso desde fuera. Después está el cortafuegos interno y, tras él, la intranet: un switch con los equipos empleado 1, empleado 2 y administración, y los servidores DNS e intranet. Nota: dos cortafuegos en cadena; para llegar a la intranet hay que pasar los dos."},
+        {"rombo":"Diapositivas «Cortafuegos» (ejemplos de cortafuegos) · clase 07/10","type":"p","text":"**Un ejemplo de red por zonas (clase, montado en el simulador Packet Tracer).** Un **cortafuegos externo** da a Internet. Detrás, por un lado, hay una **DMZ** (zona desmilitarizada: la subred de los servidores que deben verse desde fuera), con servidores web HTTP y HTTPS y de correo; por otro, la **LAN**, con su wifi. Entre la LAN y la **intranet** (empleados, administración y los servidores DNS e intranet internos) hay un segundo **cortafuegos interno**: es la defensa en profundidad aplicada al diseño de la red."},
+        {"rombo":"Diapositivas «Cortafuegos» (ejemplos de cortafuegos) · clase 07/10","type":"figure","src":"figuras/redes/t02c-ejemplo-zonas.svg","title":"Una red por zonas con dos cortafuegos","caption":"Redibujado de las diapositivas de clase: ejemplos de cortafuegos (DMZ, LAN e intranet).","alt":"A la izquierda, Internet conectada al cortafuegos externo. De él sale una rama hacia arriba, a la DMZ: router DMZ, switch DMZ y tres servidores (web HTTP, web HTTPS y correo). La línea principal sigue a la derecha hasta la red LAN: un switch con un router wifi (portátiles, tablet, móvil) y un servidor web sin acceso desde fuera. Después está el cortafuegos interno y, tras él, la intranet: un switch con los equipos empleado 1, empleado 2 y administración, y los servidores DNS e intranet. Nota: dos cortafuegos en cadena; para llegar a la intranet hay que pasar los dos."},
         {
+          "rombo": "Temario p. 13-14",
           "type": "exam",
           "text": "Un NGFW **no** es «un cortafuegos de estado actual» ni «un modelo comercial concreto»: es un **cortafuegos tradicional integrado con otras funcionalidades de seguridad** (inspección profunda, aplicación, IPS). Y ante «una defensa puede fallar, ¿qué diseño evita que todo quede expuesto?», la respuesta es **defensas adicionales en varios niveles**, nunca concentrar todo en una barrera ni confiar en lo que ya pasó el perímetro."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "key",
           "text": "NGFW = cortafuegos de estado + inspección profunda, conocimiento de aplicaciones, IPS e inteligencia; encaja con la defensa en profundidad: varias capas porque alguna fallará."
         }
@@ -502,6 +555,7 @@
       "pages": [16, 17],
       "blocks": [
         {
+          "rombo": "Temario p. 16",
           "type": "p",
           "text": "En Linux, la pieza del núcleo (kernel) que procesa los paquetes de red se llama **Netfilter**. **iptables** es la herramienta que pone esa funcionalidad en manos del usuario: con ella se escriben las reglas. Es un **cortafuegos de estado**, forma parte del núcleo desde la versión 2.4 (2001), tiene funciones comparables a las de un cortafuegos comercial y casi todas las distribuciones lo incluyen."
         },
@@ -510,6 +564,7 @@
           "text": "Piensa en iptables como un edificio de oficinas. Las **tablas** son los departamentos (cada uno con una función: filtrar, traducir direcciones, modificar paquetes). Las **cadenas** son los mostradores de cada departamento, situados en distintos puntos del recorrido del paquete. Las **reglas** son las instrucciones que tiene cada empleado del mostrador."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "list",
           "title": "Los tres componentes",
           "items": [
@@ -518,8 +573,9 @@
             "**Reglas**: condiciones que debe cumplir un paquete y la acción que se le aplica si las cumple."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t02c-jerarquia-iptables.svg","title":"Tablas, cadenas y reglas, una dentro de otra","caption":"Redibujado de las diapositivas de clase: componentes de iptables.","alt":"Dos cajas grandes. La tabla filter (filtrar: aceptar o descartar) contiene tres cadenas, INPUT, FORWARD y OUTPUT; cada cadena tiene una lista de reglas (regla 1, 2, 3) y abajo su política por defecto. Una flecha roja baja por las reglas de INPUT hasta la política por defecto. La tabla nat (traducir direcciones) contiene las cadenas PREROUTING y POSTROUTING, cada una con sus reglas y su política por defecto. Nota: las reglas de una cadena se leen en orden hasta la primera que coincide; si ninguna coincide se aplica la política por defecto; también existen las tablas mangle y raw."},
+        {"rombo":"Diapositivas de clase «IPTables» · clase 14/10","type":"figure","src":"figuras/redes/t02c-jerarquia-iptables.svg","title":"Tablas, cadenas y reglas, una dentro de otra","caption":"Redibujado de las diapositivas de clase: componentes de iptables.","alt":"Dos cajas grandes. La tabla filter (filtrar: aceptar o descartar) contiene tres cadenas, INPUT, FORWARD y OUTPUT; cada cadena tiene una lista de reglas (regla 1, 2, 3) y abajo su política por defecto. Una flecha roja baja por las reglas de INPUT hasta la política por defecto. La tabla nat (traducir direcciones) contiene las cadenas PREROUTING y POSTROUTING, cada una con sus reglas y su política por defecto. Nota: las reglas de una cadena se leen en orden hasta la primera que coincide; si ninguna coincide se aplica la política por defecto; también existen las tablas mangle y raw."},
         {
+          "rombo": "Temario p. 17",
           "type": "table",
           "title": "Las tablas de iptables",
           "head": ["Tabla", "Para qué sirve", "Ejemplo"],
@@ -542,14 +598,17 @@
           ]
         },
         {
+          "rombo": "Temario p. 17 · clase 14/10",
           "type": "p",
           "text": "**Qué tablas importan de verdad.** Según la clase, las dos que vas a usar casi siempre son **filter** (aceptar o descartar; es la tabla por defecto, la que se usa si no escribes -t) y **nat** (traducir direcciones). **mangle** se usa para modificar cabeceras (por ejemplo, el TTL), **raw** actúa antes del seguimiento de conexiones y es raro verla, y **security** solo aparece con SELinux y es todavía más rara."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "exam",
           "text": "Asocia verbo y tabla: **aceptar/descartar → filter**; **cambiar direcciones → nat**; **cambiar campos de cabecera como el TTL → mangle**; **sacar del seguimiento de estado → raw**. Las opciones incorrectas suelen ser las descripciones de las otras tablas."
         },
         {
+          "rombo": "Temario p. 16-17",
           "type": "key",
           "text": "iptables (sobre Netfilter) organiza su trabajo en tablas → cadenas → reglas; filter filtra, nat traduce direcciones, mangle modifica cabeceras y raw actúa antes del seguimiento de estado."
         }
@@ -561,10 +620,12 @@
       "pages": [17, 18],
       "blocks": [
         {
+          "rombo": "Temario p. 17-18 · clase 14/10: «lo más importante»",
           "type": "p",
           "text": "Cada cadena es un **momento** del recorrido del paquete por el equipo. Para elegir la cadena correcta, hazte una sola pregunta: **¿el paquete es para mí, sale de mí o solo pasa por mí?**"
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "table",
           "title": "Las cinco cadenas",
           "head": ["Cadena", "Qué paquetes afecta", "Tablas donde aparece (según el tema)"],
@@ -577,6 +638,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 18 · clase 14/10",
           "type": "steps",
           "title": "Los tres recorridos posibles",
           "items": [
@@ -586,12 +648,14 @@
           ]
         },
         {
+          "rombo": "Temario p. 17-18 · clase 14/10",
           "type": "example",
           "title": "Tres casos prácticos",
           "text": "1) El propio equipo con iptables es el servidor web y recibe una conexión al puerto 80: **INPUT**. 2) El equipo es el cortafuegos de la empresa y el servidor web es otra máquina detrás de él: los paquetes de Internet al servidor lo **atraviesan**, así que **FORWARD**. 3) El cortafuegos descarga actualizaciones de su sistema: los paquetes los crea un proceso local, así que **OUTPUT**."
         },
-        {"type":"diagram","kind":"tree","title":"¿Qué cadena uso para filtrar?","caption":"Para filtrar (tabla filter) solo existen estas tres cadenas.","question":{"icon":"help-circle","title":"¿Qué relación tiene el paquete conmigo?","text":"Para mí, desde mí o a través de mí"},"branches":[{"label":"Es para mí","result":{"icon":"door-enter","title":"INPUT","text":"Destino: el propio cortafuegos","tone":"good"}},{"label":"Sale de mí","result":{"icon":"door-exit","title":"OUTPUT","text":"Lo genera un proceso local","tone":"good"}},{"label":"Pasa por mí","result":{"icon":"arrows-exchange","title":"FORWARD","text":"Lo atraviesa hacia otro equipo","tone":"good"}}]},
+        {"rombo":"Temario p. 18","type":"diagram","kind":"tree","title":"¿Qué cadena uso para filtrar?","caption":"Para filtrar (tabla filter) solo existen estas tres cadenas.","question":{"icon":"help-circle","title":"¿Qué relación tiene el paquete conmigo?","text":"Para mí, desde mí o a través de mí"},"branches":[{"label":"Es para mí","result":{"icon":"door-enter","title":"INPUT","text":"Destino: el propio cortafuegos","tone":"good"}},{"label":"Sale de mí","result":{"icon":"door-exit","title":"OUTPUT","text":"Lo genera un proceso local","tone":"good"}},{"label":"Pasa por mí","result":{"icon":"arrows-exchange","title":"FORWARD","text":"Lo atraviesa hacia otro equipo","tone":"good"}}]},
         {
+          "rombo": "Clase 14/10: orden de tablas y cadenas",
           "type": "steps",
           "title": "El orden de las tablas en el viaje del paquete (según la clase)",
           "items": [
@@ -602,22 +666,26 @@
             "Antes de salir por la interfaz: **POSTROUTING** (mangle y nat), donde todavía se puede, por ejemplo, cambiar la dirección de origen."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t02-cadenas-iptables.svg","title":"El viaje de un paquete por las cadenas","caption":"Las cadenas en verde (INPUT, FORWARD y OUTPUT) son las únicas donde se filtra.","alt":"El paquete llega por la tarjeta de red y entra en PREROUTING (tablas raw, mangle y nat). En la decisión de enrutado, si es para el equipo va a INPUT (mangle, filter) y de ahí a un proceso local; si solo pasa por el equipo va a FORWARD (mangle, filter). Lo que genera un proceso local va a OUTPUT (raw, mangle, nat, filter). FORWARD y OUTPUT terminan en POSTROUTING (mangle, nat), y el paquete sale por la tarjeta de red."},
+        {"rombo":"Diapositivas de clase «IPTables» (ruta de un paquete) · clase 14/10","type":"figure","src":"figuras/redes/t02-cadenas-iptables.svg","title":"El viaje de un paquete por las cadenas","caption":"Las cadenas en verde (INPUT, FORWARD y OUTPUT) son las únicas donde se filtra.","alt":"El paquete llega por la tarjeta de red y entra en PREROUTING (tablas raw, mangle y nat). En la decisión de enrutado, si es para el equipo va a INPUT (mangle, filter) y de ahí a un proceso local; si solo pasa por el equipo va a FORWARD (mangle, filter). Lo que genera un proceso local va a OUTPUT (raw, mangle, nat, filter). FORWARD y OUTPUT terminan en POSTROUTING (mangle, nat), y el paquete sale por la tarjeta de red."},
         {
+          "rombo": "Clase 14/10: «el orden es siempre raw, mangle, nat, filter»",
           "type": "p",
           "text": "**Regla para recordarlo:** el orden de las tablas dentro de un mismo punto es siempre **raw, mangle, nat, filter**. Y la pregunta clave antes de escribir una regla es: **¿cuál es el origen y el destino del paquete?** Si el destino es el propio cortafuegos usa INPUT; si el origen es el cortafuegos, OUTPUT; si ninguno de los dos es el cortafuegos (solo lo atraviesa), FORWARD."
         },
         {
+          "rombo": "Clase 14/10: ejemplo del profesor (REDIRECT y DNAT)",
           "type": "example",
           "title": "Redirigir y traducir: por qué NAT va en PREROUTING",
           "text": "Si quieres **cambiar el destino** de un paquete (por ejemplo, mandar el tráfico web entrante a otro puerto del equipo, o el tráfico HTTPS hacia un servidor de una zona desmilitarizada), la decisión de enrutado todavía no se ha tomado: usas la tabla **nat** y la cadena **PREROUTING**. En clase se puso como ejemplo desviar el puerto 80 a otro puerto (el 3128, típico de un proxy) y reenviar el 443 a un servidor interno concreto. Al traducir hay que indicar **siempre a qué IP y a qué puerto** se envía: iptables no puede adivinarlo."
         },
         {"type":"code","lang":"python","title":"¿INPUT, FORWARD u OUTPUT? Decídelo por las IP","text":"from scapy.all import IP, TCP\n\n# Las IP del propio cortafuegos: una hacia la LAN y otra hacia fuera\nMIS_IP = {\"192.168.1.1\", \"203.0.113.1\"}\n\ndef cadena(p):\n    # La pregunta clave: ¿el paquete es para mí, sale de mí o pasa?\n    if p[IP].dst in MIS_IP:\n        return \"INPUT   (es para mí)\"\n    if p[IP].src in MIS_IP:\n        return \"OUTPUT  (lo genero yo)\"\n    return \"FORWARD (solo me atraviesa)\"\n\ncasos = [\n    IP(src=\"198.51.100.20\", dst=\"203.0.113.1\") / TCP(dport=22),\n    IP(src=\"198.51.100.20\", dst=\"192.168.1.10\") / TCP(dport=443),\n    IP(src=\"203.0.113.1\", dst=\"198.51.100.80\") / TCP(dport=443),\n    IP(src=\"192.168.1.10\", dst=\"198.51.100.80\") / TCP(dport=80),\n]\nfor p in casos:\n    print(f\"{p[IP].src:>13} -> {p[IP].dst:<14}:{p[TCP].dport:<4}\"\n          f\" {cadena(p)}\")","output":"198.51.100.20 -> 203.0.113.1   :22   INPUT   (es para mí)\n198.51.100.20 -> 192.168.1.10  :443  FORWARD (solo me atraviesa)\n  203.0.113.1 -> 198.51.100.80 :443  OUTPUT  (lo genero yo)\n 192.168.1.10 -> 198.51.100.80 :80   FORWARD (solo me atraviesa)","note":"La función solo hace la pregunta del apartado: ¿el destino es una IP **del propio cortafuegos**? → **INPUT** (el SSH al 203.0.113.1). ¿El origen es el cortafuegos? → **OUTPUT** (él mismo descarga algo). ¿Ninguna de las dos? → **FORWARD**: tanto el HTTPS que va al servidor interno 192.168.1.10 como la navegación de un equipo de la LAN **atraviesan** el cortafuegos. (Simplificado: el iptables real decide tras PREROUTING, así que una DNAT allí puede cambiar el destino antes de esta pregunta.)"},
         {
+          "rombo": "Temario p. 17-18",
           "type": "exam",
           "text": "PREROUTING aparece como distractor porque todos los paquetes entrantes pasan por él, pero en la tabla filter no existe: para **filtrar** se usan INPUT, FORWARD y OUTPUT. Lee bien el enunciado: «servidor web de mi red» detrás del cortafuegos es FORWARD; «el servidor recibe conexiones destinadas a él mismo» es INPUT."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "key",
           "text": "Para mí → INPUT; a través de mí → FORWARD; desde mí → OUTPUT. PREROUTING y POSTROUTING marcan la llegada y la salida por la interfaz."
         }
@@ -629,10 +697,12 @@
       "pages": [18, 21],
       "blocks": [
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "Una regla dice: «si el paquete cumple **estas condiciones**, haz **esta acción**». Por ejemplo, en FORWARD: «si el destino es el puerto 80, ACCEPT»."
         },
         {
+          "rombo": "Temario p. 18-19",
           "type": "table",
           "title": "Acciones (targets)",
           "head": ["Acción", "Qué hace", "Analogía"],
@@ -644,6 +714,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 19",
           "type": "steps",
           "title": "Cómo se evalúa una cadena",
           "items": [
@@ -658,16 +729,19 @@
           "title": "El orden importa",
           "text": "Regla 1: ACCEPT todo lo que vaya al puerto 22. Regla 2: DROP todo lo que venga de 203.0.113.5. Si esa IP intenta conectarse al puerto 22, **entra**: cumple la regla 1 y la regla 2 ya ni se mira. Para bloquearla habría que poner la DROP **antes**."
         },
-        {"type":"diagram","kind":"flow","title":"Cómo recorre un paquete las reglas de una cadena","caption":"Gana la primera coincidencia terminante (ACCEPT, DROP, REJECT); LOG registra y sigue.","items":[{"icon":"box","title":"Llega el paquete","text":"Entra en la cadena"},{"icon":"list-check","title":"Regla 1","text":"Si cumple, se aplica y acaba"},{"icon":"list-check","title":"Reglas 2, 3…","text":"Solo si no cumplió las anteriores"},{"icon":"shield","title":"Política por defecto","text":"Se fija con -P","tone":"accent"}],"links":["se compara en orden","si no cumple","si no cumple ninguna"]},
+        {"rombo":"Temario p. 19","type":"diagram","kind":"flow","title":"Cómo recorre un paquete las reglas de una cadena","caption":"Gana la primera coincidencia terminante (ACCEPT, DROP, REJECT); LOG registra y sigue.","items":[{"icon":"box","title":"Llega el paquete","text":"Entra en la cadena"},{"icon":"list-check","title":"Regla 1","text":"Si cumple, se aplica y acaba"},{"icon":"list-check","title":"Reglas 2, 3…","text":"Solo si no cumplió las anteriores"},{"icon":"shield","title":"Política por defecto","text":"Se fija con -P","tone":"accent"}],"links":["se compara en orden","si no cumple","si no cumple ninguna"]},
         {
+          "rombo": "Temario p. 19",
           "type": "p",
           "text": "El tema afirma que, por seguridad, la política por defecto de la cadena se establece como **DROP**. Ojo en la práctica: en una instalación limpia de Linux las cadenas de iptables vienen con **ACCEPT** y es el administrador quien la cambia a DROP con -P para tener una política restrictiva."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "p",
           "text": "Formato general de un comando: **iptables [-t tabla] comando [condición] [acción]**. Si no se indica tabla con -t, se usa filter."
         },
         {
+          "rombo": "Temario p. 20-21",
           "type": "table",
           "title": "Comandos básicos",
           "head": ["Comando", "Qué hace"],
@@ -678,8 +752,9 @@
             ["iptables -P [cadena] [acción]", "Fija la **política por defecto** de la cadena: qué hacer con lo que no cumpla ninguna regla"]
           ]
         },
-        {"type":"code","lang":"bash","title":"Comandos de gestión, tal como se escriben","text":"# Ver el manual completo (el profesor lo recomienda para la sintaxis)\nman iptables\n\n# Listar las reglas de una cadena (o de todas si no pones cadena)\niptables -L INPUT\n# Ver las reglas escritas como comandos: útil para revisarlas\niptables -S\n\n# Borrar una regla concreta: se escribe igual que cuando se añadió\niptables -D INPUT -p tcp --dport 3306 -j DROP\n\n# Limpieza inicial de los scripts de clase\niptables -F          # vacía las reglas de filter\niptables -X          # borra las cadenas creadas por el usuario\niptables -Z          # pone a cero los contadores de paquetes\niptables -t nat -F   # vacía también la tabla nat\n\n# Volcar todas las reglas a un fichero (así se entrega la ACT1)\niptables-save > reglas.csv","note":"**`-F` no cambia la política por defecto**: borra las reglas, pero si la política es DROP, todo sigue cerrado. Por eso los scripts de clase empiezan con `-F`, `-X`, `-Z` y `-t nat -F`, y fijan después la política con `-P`. `-t nat -F` hace falta porque `-F` solo vacía la tabla filter. **`-D`** quita una regla concreta. **`-S`** enseña las reglas tal como se escribieron, cómodo para comparar con lo que pide el enunciado."},
+        {"rombo":"Temario p. 20-21 · clase 14/10","type":"code","lang":"bash","title":"Comandos de gestión, tal como se escriben","text":"# Ver el manual completo (el profesor lo recomienda para la sintaxis)\nman iptables\n\n# Listar las reglas de una cadena (o de todas si no pones cadena)\niptables -L INPUT\n# Ver las reglas escritas como comandos: útil para revisarlas\niptables -S\n\n# Borrar una regla concreta: se escribe igual que cuando se añadió\niptables -D INPUT -p tcp --dport 3306 -j DROP\n\n# Limpieza inicial de los scripts de clase\niptables -F          # vacía las reglas de filter\niptables -X          # borra las cadenas creadas por el usuario\niptables -Z          # pone a cero los contadores de paquetes\niptables -t nat -F   # vacía también la tabla nat\n\n# Volcar todas las reglas a un fichero (así se entrega la ACT1)\niptables-save > reglas.csv","note":"**`-F` no cambia la política por defecto**: borra las reglas, pero si la política es DROP, todo sigue cerrado. Por eso los scripts de clase empiezan con `-F`, `-X`, `-Z` y `-t nat -F`, y fijan después la política con `-P`. `-t nat -F` hace falta porque `-F` solo vacía la tabla filter. **`-D`** quita una regla concreta. **`-S`** enseña las reglas tal como se escribieron, cómodo para comparar con lo que pide el enunciado."},
         {
+          "rombo": "Temario p. 19-20 (tablas 2-4) · clase 14/10",
           "type": "list",
           "title": "Condiciones habituales (complemento: las tablas 2-4 del PDF son imágenes)",
           "items": [
@@ -696,17 +771,20 @@
           "text": "iptables -P FORWARD DROP (por defecto, nada atraviesa). iptables -A FORWARD -p tcp -d 192.168.1.10 --dport 443 -j ACCEPT (excepción: HTTPS hacia el servidor web interno). iptables -L FORWARD (comprobar). Si algo sale mal, iptables -F FORWARD borra las reglas y se empieza de nuevo. Para probar las reglas se puede usar **netcat** (nc), una herramienta que abre conexiones a un puerto para ver si pasan."
         },
         {
+          "rombo": "Clase 14/10: opciones de iptables",
           "type": "p",
           "text": "**Cómo se leen los comandos que ves en los ejemplos.** El profesor repasó las opciones más habituales: -p protocolo, -s IP de origen, -d IP de destino, -i interfaz de entrada, -o interfaz de salida, --sport puerto de origen, --dport puerto de destino, -t tabla, -j acción (jump). Además, -A añade al final, -D borra una regla concreta, -L lista, -S muestra las reglas como comandos y -F vacía una cadena."
         },
         {
+          "rombo": "Clase 14/10: NEW, ESTABLISHED y RELATED",
           "type": "term",
           "term": "Estado de la conexión (módulo state)",
           "text": "Se usa con -m state --state y permite decidir según el momento de la conexión. **NEW**: primer paquete de una conexión nueva. **ESTABLISHED**: paquetes de una conexión que ya está en marcha. **RELATED**: conexiones nuevas pero **relacionadas** con otra ya existente. Ejemplo de la clase: FTP abre primero una conexión de control y luego otras para transferir los datos; esas segundas son RELATED, no solo ESTABLISHED."
         },
-        {"type":"p","text":"**Cómo sigue el cortafuegos las conexiones (clase).** Se vio con el saludo inicial de TCP: el primer paquete del cliente (SYN) hace que la conexión quede anotada como **NEW**; cuando pasa la respuesta del servidor (SYN/ACK), pasa a **ESTABLISHED**, y así sigue con el ACK y el resto de paquetes. En Linux esta tabla de conexiones la mantiene el núcleo con el módulo **conntrack** (connection tracking, seguimiento de conexiones). El comando **conntrack -L** la lista: una línea por conexión con su protocolo, su estado, las IP y los puertos de origen y destino."},
-        {"type":"figure","src":"figuras/redes/t02c-estados-conexion.svg","title":"Estados de una conexión y la tabla conntrack","caption":"Redibujado de las diapositivas de clase: estados de una conexión y conntrack.","alt":"Arriba, tres columnas: cliente, cortafuegos y servidor. 1: el cliente envía SYN (quiero conectar) y el cortafuegos marca la conexión como NEW. 2: el servidor responde SYN/ACK (de acuerdo) y el cortafuegos la marca ESTABLISHED. 3: el cliente envía ACK (confirmado) y sigue ESTABLISHED. Abajo, una tabla simplificada de la salida de conntrack -L con columnas protocolo, estado, origen, destino y puertos: tcp ESTABLISHED de 10.0.2.15 a 203.0.113.10, puertos 51000 a 443; tcp TIME_WAIT (la conexión se está cerrando) a 198.51.100.7, puertos 35878 a 80; udp, sin estado TCP, a 192.0.2.53, puertos 46401 a 53. Una nota explica que UDP no tiene conexión, pero también se sigue."},
+        {"rombo":"Clase 07/10: estados de una conexión y conntrack","type":"p","text":"**Cómo sigue el cortafuegos las conexiones (clase).** Se vio con el saludo inicial de TCP: el primer paquete del cliente (SYN) hace que la conexión quede anotada como **NEW**; cuando pasa la respuesta del servidor (SYN/ACK), pasa a **ESTABLISHED**, y así sigue con el ACK y el resto de paquetes. En Linux esta tabla de conexiones la mantiene el núcleo con el módulo **conntrack** (connection tracking, seguimiento de conexiones). El comando **conntrack -L** la lista: una línea por conexión con su protocolo, su estado, las IP y los puertos de origen y destino."},
+        {"rombo":"Diapositivas de clase «Cortafuegos» (conntrack) · clase 07/10","type":"figure","src":"figuras/redes/t02c-estados-conexion.svg","title":"Estados de una conexión y la tabla conntrack","caption":"Redibujado de las diapositivas de clase: estados de una conexión y conntrack.","alt":"Arriba, tres columnas: cliente, cortafuegos y servidor. 1: el cliente envía SYN (quiero conectar) y el cortafuegos marca la conexión como NEW. 2: el servidor responde SYN/ACK (de acuerdo) y el cortafuegos la marca ESTABLISHED. 3: el cliente envía ACK (confirmado) y sigue ESTABLISHED. Abajo, una tabla simplificada de la salida de conntrack -L con columnas protocolo, estado, origen, destino y puertos: tcp ESTABLISHED de 10.0.2.15 a 203.0.113.10, puertos 51000 a 443; tcp TIME_WAIT (la conexión se está cerrando) a 198.51.100.7, puertos 35878 a 80; udp, sin estado TCP, a 192.0.2.53, puertos 46401 a 53. Una nota explica que UDP no tiene conexión, pero también se sigue."},
         {
+          "rombo": "Clase 14/10: ejemplos de la diapositiva",
           "type": "list",
           "title": "Cómo traducir un enunciado a una regla (ejemplos de la clase)",
           "items": [
@@ -716,29 +794,34 @@
             "«**Reenvía el tráfico HTTPS a un servidor de la DMZ**»: es traducción de destino; va en la tabla **nat**, cadena **PREROUTING**, indicando IP y puerto del servidor."
           ]
         },
-        {"type":"code","lang":"bash","title":"Los ejemplos de la clase, uno a uno","text":"# 1) Política de entrada al cortafuegos: descartar todo por defecto\niptables -P INPUT DROP\n\n# 2) Aceptar NUEVAS conexiones entrantes al puerto 80 (TCP)\niptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT\n\n# 3) Permitir el tráfico local (interfaz de loopback, lo)\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# 4) Aceptar las conexiones YA ESTABLECIDAS entre otras máquinas\niptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT\n\n# 5) Desviar el tráfico del puerto 80 al 3128 (mismo equipo)\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 \\\n  -j REDIRECT --to-port 3128\n\n# 6) DNAT: mandar el HTTPS entrante a un servidor de la DMZ\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 \\\n  -j DNAT --to-destination 10.6.7.10:443","note":"**(1)** Es la **P**olítica de la cadena INPUT: lo que va dirigido al propio cortafuegos y no cumpla ninguna regla se descarta. **(2)** No lleva `-t filter` porque es la tabla por defecto, **pero en la actividad hay que escribirla**: no se da nada por supuesto. Lee bien el enunciado: «nuevas» es NEW, no todas las conexiones. **(4)** No es INPUT ni OUTPUT porque el tráfico va de una máquina a otra y solo **atraviesa** el cortafuegos: FORWARD. «Ya establecidas» es ESTABLISHED; cuidado con estos matices en la práctica. **(5) y (6)** Van en nat y PREROUTING porque el paquete aún no se ha enrutado. REDIRECT cambia solo el **puerto**, en el mismo equipo. DNAT cambia la **IP** de destino (y el puerto). **Indica siempre la IP y el puerto** en `--to-destination`: iptables no adivina a qué puerto mandarlo, sobre todo si el servidor no usa el estándar. La interfaz eth0 de estos ejemplos la eligió el profesor; el enunciado de la diapositiva no la daba. La `\\` final solo parte la línea en dos."},
+        {"rombo":"Diapositivas de clase «IPTables» · clase 14/10","type":"code","lang":"bash","title":"Los ejemplos de la clase, uno a uno","text":"# 1) Política de entrada al cortafuegos: descartar todo por defecto\niptables -P INPUT DROP\n\n# 2) Aceptar NUEVAS conexiones entrantes al puerto 80 (TCP)\niptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT\n\n# 3) Permitir el tráfico local (interfaz de loopback, lo)\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# 4) Aceptar las conexiones YA ESTABLECIDAS entre otras máquinas\niptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT\n\n# 5) Desviar el tráfico del puerto 80 al 3128 (mismo equipo)\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 \\\n  -j REDIRECT --to-port 3128\n\n# 6) DNAT: mandar el HTTPS entrante a un servidor de la DMZ\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 \\\n  -j DNAT --to-destination 10.6.7.10:443","note":"**(1)** Es la **P**olítica de la cadena INPUT: lo que va dirigido al propio cortafuegos y no cumpla ninguna regla se descarta. **(2)** No lleva `-t filter` porque es la tabla por defecto, **pero en la actividad hay que escribirla**: no se da nada por supuesto. Lee bien el enunciado: «nuevas» es NEW, no todas las conexiones. **(4)** No es INPUT ni OUTPUT porque el tráfico va de una máquina a otra y solo **atraviesa** el cortafuegos: FORWARD. «Ya establecidas» es ESTABLISHED; cuidado con estos matices en la práctica. **(5) y (6)** Van en nat y PREROUTING porque el paquete aún no se ha enrutado. REDIRECT cambia solo el **puerto**, en el mismo equipo. DNAT cambia la **IP** de destino (y el puerto). **Indica siempre la IP y el puerto** en `--to-destination`: iptables no adivina a qué puerto mandarlo, sobre todo si el servidor no usa el estándar. La interfaz eth0 de estos ejemplos la eligió el profesor; el enunciado de la diapositiva no la daba. La `\\` final solo parte la línea en dos."},
         {
+          "rombo": "Clase 14/10: errores que señaló el profesor",
           "type": "p",
-          "text": "**Errores que el profesor señaló.** (1) **Reglas redundantes**: si la política por defecto ya es ACCEPT, añadir reglas ACCEPT sobra. Las que sí aportan son las de DROP, por ejemplo cerrar los puertos privilegiados (del 1 al 1024, los que requieren permisos de administrador). (2) **No añadas una regla contraria para deshacer otra**: solo se aplica la primera que coincide, así que acabarás con un lío; **borra la regla anterior** (con -D) y ya está. (3) **Ante la duda, usa ESTABLISHED y RELATED** juntas, salvo que el enunciado diga lo contrario."
+          "text": "**Errores que el profesor señaló.** (1) **Reglas redundantes**: si la política por defecto ya es ACCEPT, añadir reglas ACCEPT sobra. Las que sí aportan son las de DROP, por ejemplo cerrar los puertos privilegiados (del 1 al 1024, los que requieren permisos de administrador). (2) **No añadas una regla contraria para deshacer otra**: solo se aplica la primera que coincide, así que acabarás con un lío; **borra la regla anterior** (con -D) y ya está. (3) Para las respuestas, **lo académico es poner solo ESTABLISHED** (conexiones establecidas), salvo que el enunciado pida también RELATED: así lo dijo el profesor al corregir la actividad (clase 18/11), avisando de que en el examen puede caer una pregunta parecida."
         },
-        {"type":"p","text":"**Los dos scripts completos de la clase.** El profesor enseñó dos ficheros de reglas enteros, uno con política permisiva y otro con política restrictiva, para ver cómo cambia la forma de pensar. Abajo están los dos, con las IP públicas cambiadas por direcciones de documentación (203.0.113.x, 198.51.100.x, 192.0.2.x)."},
-        {"type":"code","lang":"bash","title":"Script 1: política ACCEPT (y por qué le sobran reglas)","text":"## FLUSH de reglas\niptables -F\niptables -X\niptables -Z\niptables -t nat -F\n\n## Política por defecto: aceptar todo\niptables -P INPUT ACCEPT\niptables -P OUTPUT ACCEPT\niptables -P FORWARD ACCEPT\niptables -t nat -P PREROUTING ACCEPT\niptables -t nat -P POSTROUTING ACCEPT\n\n## Empezamos a filtrar\n# localhost se deja (p. ej., conexiones locales a mysql)\niptables -A INPUT -i lo -j ACCEPT\n# A nuestra IP le dejamos todo\niptables -A INPUT -s 203.0.113.234 -j ACCEPT\n# A un colega le dejamos entrar al mysql (3306) para mantener la BBDD\niptables -A INPUT -s 198.51.100.23 -p tcp --dport 3306 -j ACCEPT\n# A un diseñador le dejamos usar el FTP (puertos 20 y 21)\niptables -A INPUT -s 198.51.100.194 -p tcp --dport 20:21 -j ACCEPT\n# El puerto 80 debe estar abierto: es un servidor web\niptables -A INPUT -p tcp --dport 80 -j ACCEPT\n\n# Cerramos los puertos privilegiados. Cuidado con estas barreras:\n# antes hay que abrir a los que sí tienen acceso\niptables -A INPUT -p tcp --dport 1:1024 -j DROP\niptables -A INPUT -p udp --dport 1:1024 -j DROP\n# Cerramos otros puertos abiertos (3306 mysql, 10000)\niptables -A INPUT -p tcp --dport 3306 -j DROP\niptables -A INPUT -p tcp --dport 10000 -j DROP\niptables -A INPUT -p udp --dport 10000 -j DROP","note":"El profesor lo puso como ejemplo de lo que **no** hay que hacer. Con la política en ACCEPT, todas las reglas ACCEPT **son redundantes**: eso ya se aceptaba. Las únicas que aportan son las DROP. Cierran los **puertos privilegiados** (del 1 al 1024, los que necesitan permisos de administrador: telnet, ssh, http…) y el 3306 de MySQL. **El orden importa**: las reglas se leen de arriba abajo y la primera que coincide gana. Por eso el colega puede usar MySQL aunque más abajo se cierre el 3306: su ACCEPT está antes. Si quieres volver a abrir algo que cerraste, **no añadas una regla contraria**: borra la DROP con `-D`. Si no, acabarás con reglas que se pisan y no sabrás cuál manda. Ojo: esta política es insegura; en producción se usa DROP."},
-        {"type":"p","text":"**Con política DROP todo cambia: no se filtra, se abre.** Si todo está denegado por defecto, el script tiene que decir de forma explícita qué se permite. Y como OUTPUT también está en DROP, casi cada servicio necesita **dos reglas**: una para los paquetes que entran y otra para los que salen. Por eso en la actividad algunas acciones se resuelven con dos reglas."},
-        {"type":"code","lang":"bash","title":"Script 2: política DROP, abriendo solo lo necesario","text":"## FLUSH de reglas\niptables -F\niptables -X\niptables -Z\niptables -t nat -F\n\n## Política por defecto: DROP\niptables -P INPUT DROP\niptables -P OUTPUT DROP\niptables -P FORWARD DROP\n\n## ¿Empezamos a filtrar? ¡No! Empezamos a ABRIR: ahora está\n## todo denegado y hay que decir qué queremos permitir\n\n# Operar en localhost sin limitaciones\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# A nuestra IP le dejamos todo (en los dos sentidos)\niptables -A INPUT -s 203.0.113.234 -j ACCEPT\niptables -A OUTPUT -d 203.0.113.234 -j ACCEPT\n\n# Servidor web: entra todo lo que va al 80; sale solo la respuesta\niptables -A INPUT -p tcp -m tcp --dport 80 -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --sport 80 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\n\n# La máquina puede navegar: sale al 80, vuelve la respuesta\niptables -A INPUT -p tcp -m tcp --sport 80 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 80 -j ACCEPT\n\n# Y también webs seguras (HTTPS, puerto 443)\niptables -A INPUT -p tcp -m tcp --sport 443 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 443 -j ACCEPT\n\n# FTP pasivo y activo: entran solo conexiones YA establecidas\niptables -A INPUT -p tcp -m tcp --sport 20:21 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 20:21 -j ACCEPT\niptables -A INPUT -p tcp -m tcp --sport 1024:65535 \\\n  --dport 1024:65535 -m state --state ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 1024:65535 -m state \\\n  --state NEW,RELATED,ESTABLISHED -j ACCEPT\n\n# Consultas a dos servidores DNS (UDP, puerto 53)\niptables -A INPUT -s 192.0.2.39 -p udp -m udp --sport 53 -j ACCEPT\niptables -A OUTPUT -d 192.0.2.39 -p udp -m udp --dport 53 -j ACCEPT\niptables -A INPUT -s 192.0.2.109 -p udp -m udp --sport 53 -j ACCEPT\niptables -A OUTPUT -d 192.0.2.109 -p udp -m udp --dport 53 -j ACCEPT","note":"Fíjate en las **parejas**. Si esta máquina es el **servidor** web, entra lo que va **al** 80 (`--dport 80`) y sale la respuesta **desde** el 80 (`--sport 80`). Si es **cliente** y navega, es al revés. **ESTABLISHED** son paquetes de una conexión que ya está abierta. **RELATED** son conexiones nuevas pero ligadas a otra: FTP abre una conexión de control y luego otras para los datos, que son RELATED. Por eso el profesor aconseja: **ante la duda, pon las dos** (RELATED,ESTABLISHED), salvo que el enunciado diga otra cosa. Para saber cuál toca hay que conocer el protocolo que filtras. `-m tcp` / `-m udp` cargan el módulo del protocolo para poder usar `--sport` y `--dport`; con `-p` ya basta, pero así aparece en el script de clase."},
+        {"rombo":"Clase 14/10: scripts de la diapositiva","type":"p","text":"**Los dos scripts completos de la clase.** El profesor enseñó dos ficheros de reglas enteros, uno con política permisiva y otro con política restrictiva, para ver cómo cambia la forma de pensar. Abajo están los dos, con las IP públicas cambiadas por direcciones de documentación (203.0.113.x, 198.51.100.x, 192.0.2.x)."},
+        {"rombo":"Clase 14/10: script de la diapositiva («¿por qué sobran reglas?»)","type":"code","lang":"bash","title":"Script 1: política ACCEPT (y por qué le sobran reglas)","text":"## FLUSH de reglas\niptables -F\niptables -X\niptables -Z\niptables -t nat -F\n\n## Política por defecto: aceptar todo\niptables -P INPUT ACCEPT\niptables -P OUTPUT ACCEPT\niptables -P FORWARD ACCEPT\niptables -t nat -P PREROUTING ACCEPT\niptables -t nat -P POSTROUTING ACCEPT\n\n## Empezamos a filtrar\n# localhost se deja (p. ej., conexiones locales a mysql)\niptables -A INPUT -i lo -j ACCEPT\n# A nuestra IP le dejamos todo\niptables -A INPUT -s 203.0.113.234 -j ACCEPT\n# A un colega le dejamos entrar al mysql (3306) para mantener la BBDD\niptables -A INPUT -s 198.51.100.23 -p tcp --dport 3306 -j ACCEPT\n# A un diseñador le dejamos usar el FTP (puertos 20 y 21)\niptables -A INPUT -s 198.51.100.194 -p tcp --dport 20:21 -j ACCEPT\n# El puerto 80 debe estar abierto: es un servidor web\niptables -A INPUT -p tcp --dport 80 -j ACCEPT\n\n# Cerramos los puertos privilegiados. Cuidado con estas barreras:\n# antes hay que abrir a los que sí tienen acceso\niptables -A INPUT -p tcp --dport 1:1024 -j DROP\niptables -A INPUT -p udp --dport 1:1024 -j DROP\n# Cerramos otros puertos abiertos (3306 mysql, 10000)\niptables -A INPUT -p tcp --dport 3306 -j DROP\niptables -A INPUT -p tcp --dport 10000 -j DROP\niptables -A INPUT -p udp --dport 10000 -j DROP","note":"El profesor lo puso como ejemplo de lo que **no** hay que hacer. Con la política en ACCEPT, todas las reglas ACCEPT **son redundantes**: eso ya se aceptaba. Las únicas que aportan son las DROP. Cierran los **puertos privilegiados** (del 1 al 1024, los que necesitan permisos de administrador: telnet, ssh, http…) y el 3306 de MySQL. **El orden importa**: las reglas se leen de arriba abajo y la primera que coincide gana. Por eso el colega puede usar MySQL aunque más abajo se cierre el 3306: su ACCEPT está antes. Si quieres volver a abrir algo que cerraste, **no añadas una regla contraria**: borra la DROP con `-D`. Si no, acabarás con reglas que se pisan y no sabrás cuál manda. Ojo: esta política es insegura; en producción se usa DROP."},
+        {"rombo":"Clase 14/10","type":"p","text":"**Con política DROP todo cambia: no se filtra, se abre.** Si todo está denegado por defecto, el script tiene que decir de forma explícita qué se permite. Y como OUTPUT también está en DROP, casi cada servicio necesita **dos reglas**: una para los paquetes que entran y otra para los que salen. Por eso en la actividad algunas acciones se resuelven con dos reglas."},
+        {"rombo":"Clase 14/10: script de la diapositiva","type":"code","lang":"bash","title":"Script 2: política DROP, abriendo solo lo necesario","text":"## FLUSH de reglas\niptables -F\niptables -X\niptables -Z\niptables -t nat -F\n\n## Política por defecto: DROP\niptables -P INPUT DROP\niptables -P OUTPUT DROP\niptables -P FORWARD DROP\n\n## ¿Empezamos a filtrar? ¡No! Empezamos a ABRIR: ahora está\n## todo denegado y hay que decir qué queremos permitir\n\n# Operar en localhost sin limitaciones\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# A nuestra IP le dejamos todo (en los dos sentidos)\niptables -A INPUT -s 203.0.113.234 -j ACCEPT\niptables -A OUTPUT -d 203.0.113.234 -j ACCEPT\n\n# Servidor web: entra todo lo que va al 80; sale solo la respuesta\niptables -A INPUT -p tcp -m tcp --dport 80 -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --sport 80 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\n\n# La máquina puede navegar: sale al 80, vuelve la respuesta\niptables -A INPUT -p tcp -m tcp --sport 80 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 80 -j ACCEPT\n\n# Y también webs seguras (HTTPS, puerto 443)\niptables -A INPUT -p tcp -m tcp --sport 443 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 443 -j ACCEPT\n\n# FTP pasivo y activo: entran solo conexiones YA establecidas\niptables -A INPUT -p tcp -m tcp --sport 20:21 -m state \\\n  --state RELATED,ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 20:21 -j ACCEPT\niptables -A INPUT -p tcp -m tcp --sport 1024:65535 \\\n  --dport 1024:65535 -m state --state ESTABLISHED -j ACCEPT\niptables -A OUTPUT -p tcp -m tcp --dport 1024:65535 -m state \\\n  --state NEW,RELATED,ESTABLISHED -j ACCEPT\n\n# Consultas a dos servidores DNS (UDP, puerto 53)\niptables -A INPUT -s 192.0.2.39 -p udp -m udp --sport 53 -j ACCEPT\niptables -A OUTPUT -d 192.0.2.39 -p udp -m udp --dport 53 -j ACCEPT\niptables -A INPUT -s 192.0.2.109 -p udp -m udp --sport 53 -j ACCEPT\niptables -A OUTPUT -d 192.0.2.109 -p udp -m udp --dport 53 -j ACCEPT","note":"Fíjate en las **parejas**. Si esta máquina es el **servidor** web, entra lo que va **al** 80 (`--dport 80`) y sale la respuesta **desde** el 80 (`--sport 80`). Si es **cliente** y navega, es al revés. **ESTABLISHED** son paquetes de una conexión que ya está abierta. **RELATED** son conexiones nuevas pero ligadas a otra: FTP abre una conexión de control y luego otras para los datos, que son RELATED. Por eso el profesor aconseja: **ante la duda, pon las dos** (RELATED,ESTABLISHED), salvo que el enunciado diga otra cosa. Para saber cuál toca hay que conocer el protocolo que filtras. `-m tcp` / `-m udp` cargan el módulo del protocolo para poder usar `--sport` y `--dport`; con `-p` ya basta, pero así aparece en el script de clase."},
         {
+          "rombo": "Clase 14/10",
           "type": "p",
           "text": "**Interfaz de salida.** Indica siempre -o. Si no, con direcciones privadas (que se repiten entre redes distintas) el cortafuegos puede no saber por cuál interfaz sacar el paquete. La buena práctica es **no repetir rangos de IP privadas** en subredes diferentes, para no provocar conflictos."
         },
         {"type":"code","lang":"python","title":"El orden de las reglas: gana la primera","text":"from scapy.all import IP, TCP\n\n# Una cadena de iptables de juguete: lista de (descripción, condición,\n# acción). Gana la primera regla que coincide con acción terminante.\ndef recorre(cadena, politica, p):\n    for n, (desc, cumple, accion) in enumerate(cadena, 1):\n        if cumple(p):\n            print(f\"  regla {n} ({desc}) -> {accion}\")\n            if accion != \"LOG\":          # LOG apunta y sigue\n                return\n    print(f\"  ninguna terminante -> política {politica}\")\n\nal_22 = (\"--dport 22\", lambda p: p[TCP].dport == 22, \"ACCEPT\")\nlog = (\"-s 203.0.113.5\", lambda p: p[IP].src == \"203.0.113.5\", \"LOG\")\nveto = (\"-s 203.0.113.5\", lambda p: p[IP].src == \"203.0.113.5\", \"DROP\")\n\np = IP(src=\"203.0.113.5\", dst=\"192.168.1.10\") / TCP(dport=22)\nprint(\"Orden A: ACCEPT 22 y después DROP de la IP\")\nrecorre([al_22, veto], \"DROP\", p)\nprint(\"Orden B: LOG y DROP de la IP, después ACCEPT 22\")\nrecorre([log, veto, al_22], \"DROP\", p)\nprint(\"Otra IP al puerto 80, con el orden B:\")\notro = IP(src=\"198.51.100.9\", dst=\"192.168.1.10\") / TCP(dport=80)\nrecorre([log, veto, al_22], \"DROP\", otro)","output":"Orden A: ACCEPT 22 y después DROP de la IP\n  regla 1 (--dport 22) -> ACCEPT\nOrden B: LOG y DROP de la IP, después ACCEPT 22\n  regla 1 (-s 203.0.113.5) -> LOG\n  regla 2 (-s 203.0.113.5) -> DROP\nOtra IP al puerto 80, con el orden B:\n  ninguna terminante -> política DROP","note":"Es el ejemplo del apartado hecho código. Con el **orden A**, el paquete de 203.0.113.5 al puerto 22 cumple la regla 1 (ACCEPT) y la del DROP **ni se mira**. Con el **orden B**, la regla 1 es **LOG**: apunta y sigue; la regla 2 lo descarta y el ACCEPT 22 ya no llega a evaluarse. El último paquete no cumple ninguna regla terminante y acaba en la **política por defecto** (DROP), que es lo que fija `-P`."},
         {
+          "rombo": "Clase 18/11: «iptables puede caer en el examen»",
           "type": "exam",
           "text": "Pistas que dio el profesor al corregir la actividad 1 (clase del 18 nov): **iptables puede caer en el examen**, tanto en el test como en una pregunta abierta, por ejemplo «explica qué hace esta regla» o «cómo configurarías el cortafuegos para permitir SSH entre estas dos máquinas». Se corrige con más manga ancha que la actividad, porque no tendrás el manual, pero hay que saber qué hacen -s, -d, -i, -o, -p, --dport, -j y las cadenas. Tres ideas que remarcó: 1) si el enunciado dice **conexiones establecidas**, la respuesta académica es **ESTABLISHED** (no RELATED). 2) Si el origen y el destino son **redes distintas del propio cortafuegos**, la cadena es **FORWARD**; si el origen es el propio cortafuegos, **OUTPUT**. 3) **Redirigir** tráfico a otro equipo exige **dos reglas**: una en **PREROUTING** (tabla nat) con **DNAT** para cambiar el destino del paquete, y otra en **FORWARD** que permita ese tráfico. En PREROUTING solo cuenta la interfaz de entrada (-i), no la de salida."
         },
         {
+          "rombo": "Temario p. 19-21",
           "type": "exam",
           "text": "Trampas: «si no se cumple ninguna regla no pasa nada» (falso: se aplica la política por defecto); «el orden no importa» (falso: manda la primera coincidencia); «DROP avisa y REJECT no» (es al revés); «-L borra y -F lista» (es al revés: -L **L**ista, -F **F**lush/vacía). Y -P no añade una regla al final: define la **P**olítica por defecto."
         },
         {
+          "rombo": "Temario p. 19-21",
           "type": "key",
           "text": "Las reglas se leen en orden y gana la primera coincidencia terminante; lo que no coincide va a la política por defecto (-P). DROP calla, REJECT avisa; -L lista, -F vacía, -A añade."
         }
@@ -748,12 +831,12 @@
       "id": "iptables-capturas",
       "title": "Preguntas con captura: leer reglas de iptables",
       "blocks": [
-        {"type": "p", "text": "El profesor avisó de que puede poner en el examen una **captura de una diapositiva** con reglas de iptables y preguntar qué hace una de ellas, en qué cadena actúa o qué pasa con un paquete. No hace falta memorizar comandos: cada regla se lee siempre en el mismo orden y cada opción se reconoce por su **letra**. Este apartado entrena esa lectura con las reglas que se vieron en clase."},
-        {"type": "figure", "src": "figuras/redes/t02-iptables-captura.svg", "title": "Cinco reglas de clase, leídas por colores", "alt": "Terminal con cinco reglas numeradas, coloreadas por función: naranja para la tabla, gris para la operación, azul para la cadena, verde para las condiciones y morado para la acción. 1: iptables -P INPUT DROP. 2: iptables -A INPUT -i lo -j ACCEPT. 3: iptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT. 4: iptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT. 5: iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j DNAT --to-destination 10.6.7.10:443. Debajo, una tarjeta por regla: política por defecto que descarta lo que no encaje en INPUT; acepta el tráfico local por loopback; acepta conexiones nuevas al puerto 80 TCP; deja pasar conexiones ya establecidas que cruzan el cortafuegos; DNAT que manda el 443 que entra por eth0 a 10.6.7.10.", "caption": "Cada color es un papel dentro de la regla. Si una regla no lleva -t, es de la tabla filter."},
-        {"type": "steps", "title": "Cómo leer cualquier regla de una captura", "items": ["**Tabla**: busca -t. Si no aparece, es **filter** (filtrar). -t nat cambia direcciones o puertos.", "**Operación**: -P fija la política por defecto; -A añade una regla al final; -D la borra; -F vacía la cadena; -L la lista.", "**Cadena**: INPUT (va al propio cortafuegos), OUTPUT (sale de él), FORWARD (lo atraviesa), PREROUTING y POSTROUTING (antes y después de decidir la ruta, en nat).", "**Condiciones**: -s y -d (IP de origen y destino), -p (protocolo), --dport y --sport (puerto de destino y origen), -i y -o (interfaz de entrada y salida), -m state --state (estado de la conexión).", "**Acción**: lo que va tras -j. Las condiciones de una regla se cumplen **todas a la vez**, y en la cadena gana la **primera** regla que encaja."]},
-        {"type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["-P INPUT DROP", "**Política por defecto**: lo que no encaje con ninguna regla de INPUT se descarta.", "P de política; va sin condiciones."], ["-A FORWARD …", "**Añade** una regla al final de la cadena FORWARD.", "A de append (añadir)."], ["-t nat -A PREROUTING … -j DNAT --to-destination IP:puerto", "**DNAT**: cambia el destino del paquete que entra (publicar un servidor de la DMZ).", "nat + PREROUTING + DNAT."], ["-t nat … -j REDIRECT --to-port 3128", "Desvía el tráfico a **otro puerto del mismo equipo** (por ejemplo, a un proxy Squid).", "REDIRECT = mismo equipo."], ["-s 203.0.113.234 / -d …", "IP de **origen** / de **destino**.", "s = source, d = destination."], ["-p tcp --dport 80", "Protocolo TCP hacia el **puerto de destino** 80 (web).", "dport = destination port."], ["--sport 80", "Paquetes que salen **desde** el puerto 80: respuestas del servidor web.", "sport = source port."], ["-i lo / -i eth0 / -o eth1", "Interfaz de **entrada** (-i) o de **salida** (-o); lo es el loopback.", "i = in, o = out."], ["-m state --state NEW", "Paquetes que **abren** una conexión nueva.", "NEW = nueva."], ["-m state --state ESTABLISHED,RELATED", "Paquetes de conexiones **ya abiertas** o relacionadas con ellas (las respuestas).", "Suele acompañar a una regla de vuelta."], ["-j ACCEPT / DROP / REJECT / LOG", "Aceptar / descartar sin avisar / descartar avisando / apuntar en el syslog y seguir.", "DROP calla, REJECT responde."], ["-F, -X, -Z, -t nat -F", "**Limpieza** al principio de un script: vaciar reglas, borrar cadenas propias, poner contadores a cero.", "No cambian la política."], ["iptables -L / iptables -S", "**Listar** las reglas (en tabla o como comandos).", "L = list."], ["iptables-save > reglas.csv", "**Volcar** todas las reglas a un fichero.", "save = guardar."]]},
-        {"type": "exam", "text": "Preguntas típicas con una captura: «¿en qué cadena actúa esta regla?» → mira la palabra tras -A (INPUT, OUTPUT, FORWARD…). «¿Qué hace -P INPUT DROP?» → fija la **política por defecto** de INPUT: descartar lo que no encaje. «¿A qué tabla pertenece si no lleva -t?» → **filter**. «¿Qué hace la regla con DNAT?» → reenvía el tráfico que llega a un puerto del cortafuegos hacia **un servidor interno** (cambia la IP de destino). Y si te preguntan qué pasa con un paquete, recorre las reglas **de arriba abajo**: gana la primera que encaja y, si ninguna lo hace, se aplica la política."},
-        {"type": "key", "text": "Una regla de iptables se lee siempre igual: tabla (-t, filter si falta), operación (-P, -A…), cadena, condiciones (-s, -d, -p, --dport, -i, -m state) y acción (-j). La primera regla que encaja decide; si ninguna, manda la política."}
+        {"rombo":"Clases 30/09 y 18/11: «dada esta regla, ¿qué significa?»","type": "p", "text": "El profesor avisó de que en el examen puede dar **una regla de iptables y preguntar qué significa**, o pedirte que **escribas una regla** para un caso sencillo: qué hace, en qué cadena actúa o qué pasa con un paquete. No hace falta memorizar comandos: cada regla se lee siempre en el mismo orden y cada opción se reconoce por su **letra**. Este apartado entrena esa lectura con las reglas que se vieron en clase."},
+        {"rombo":"Reglas de la clase 14/10","type": "figure", "src": "figuras/redes/t02-iptables-captura.svg", "title": "Cinco reglas de clase, leídas por colores", "alt": "Terminal con cinco reglas numeradas, coloreadas por función: naranja para la tabla, gris para la operación, azul para la cadena, verde para las condiciones y morado para la acción. 1: iptables -P INPUT DROP. 2: iptables -A INPUT -i lo -j ACCEPT. 3: iptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT. 4: iptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT. 5: iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j DNAT --to-destination 10.6.7.10:443. Debajo, una tarjeta por regla: política por defecto que descarta lo que no encaje en INPUT; acepta el tráfico local por loopback; acepta conexiones nuevas al puerto 80 TCP; deja pasar conexiones ya establecidas que cruzan el cortafuegos; DNAT que manda el 443 que entra por eth0 a 10.6.7.10.", "caption": "Cada color es un papel dentro de la regla. Si una regla no lleva -t, es de la tabla filter."},
+        {"rombo":"Temario p. 19 · clase 14/10","type": "steps", "title": "Cómo leer cualquier regla de una captura", "items": ["**Tabla**: busca -t. Si no aparece, es **filter** (filtrar). -t nat cambia direcciones o puertos.", "**Operación**: -P fija la política por defecto; -A añade una regla al final; -D la borra; -F vacía la cadena; -L la lista.", "**Cadena**: INPUT (va al propio cortafuegos), OUTPUT (sale de él), FORWARD (lo atraviesa), PREROUTING y POSTROUTING (antes y después de decidir la ruta, en nat).", "**Condiciones**: -s y -d (IP de origen y destino), -p (protocolo), --dport y --sport (puerto de destino y origen), -i y -o (interfaz de entrada y salida), -m state --state (estado de la conexión).", "**Acción**: lo que va tras -j. Las condiciones de una regla se cumplen **todas a la vez**, y en la cadena gana la **primera** regla que encaja."]},
+        {"rombo":"Temario p. 19-21 · clase 14/10","type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["-P INPUT DROP", "**Política por defecto**: lo que no encaje con ninguna regla de INPUT se descarta.", "P de política; va sin condiciones."], ["-A FORWARD …", "**Añade** una regla al final de la cadena FORWARD.", "A de append (añadir)."], ["-t nat -A PREROUTING … -j DNAT --to-destination IP:puerto", "**DNAT**: cambia el destino del paquete que entra (publicar un servidor de la DMZ).", "nat + PREROUTING + DNAT."], ["-t nat … -j REDIRECT --to-port 3128", "Desvía el tráfico a **otro puerto del mismo equipo** (por ejemplo, a un proxy Squid).", "REDIRECT = mismo equipo."], ["-s 203.0.113.234 / -d …", "IP de **origen** / de **destino**.", "s = source, d = destination."], ["-p tcp --dport 80", "Protocolo TCP hacia el **puerto de destino** 80 (web).", "dport = destination port."], ["--sport 80", "Paquetes que salen **desde** el puerto 80: respuestas del servidor web.", "sport = source port."], ["-i lo / -i eth0 / -o eth1", "Interfaz de **entrada** (-i) o de **salida** (-o); lo es el loopback.", "i = in, o = out."], ["-m state --state NEW", "Paquetes que **abren** una conexión nueva.", "NEW = nueva."], ["-m state --state ESTABLISHED,RELATED", "Paquetes de conexiones **ya abiertas** o relacionadas con ellas (las respuestas).", "Suele acompañar a una regla de vuelta."], ["-j ACCEPT / DROP / REJECT / LOG", "Aceptar / descartar sin avisar / descartar avisando / apuntar en el syslog y seguir.", "DROP calla, REJECT responde."], ["-F, -X, -Z, -t nat -F", "**Limpieza** al principio de un script: vaciar reglas, borrar cadenas propias, poner contadores a cero.", "No cambian la política."], ["iptables -L / iptables -S", "**Listar** las reglas (en tabla o como comandos).", "L = list."], ["iptables-save > reglas.csv", "**Volcar** todas las reglas a un fichero.", "save = guardar."]]},
+        {"rombo":"Clase 18/11: preguntas de examen sobre reglas","type": "exam", "text": "Preguntas típicas con una captura: «¿en qué cadena actúa esta regla?» → mira la palabra tras -A (INPUT, OUTPUT, FORWARD…). «¿Qué hace -P INPUT DROP?» → fija la **política por defecto** de INPUT: descartar lo que no encaje. «¿A qué tabla pertenece si no lleva -t?» → **filter**. «¿Qué hace la regla con DNAT?» → reenvía el tráfico que llega a un puerto del cortafuegos hacia **un servidor interno** (cambia la IP de destino). Y si te preguntan qué pasa con un paquete, recorre las reglas **de arriba abajo**: gana la primera que encaja y, si ninguna lo hace, se aplica la política."},
+        {"rombo":"Temario p. 19 · clase 14/10","type": "key", "text": "Una regla de iptables se lee siempre igual: tabla (-t, filter si falta), operación (-P, -A…), cadena, condiciones (-s, -d, -p, --dport, -i, -m state) y acción (-j). La primera regla que encaja decide; si ninguna, manda la política."}
       ]
     },
     {

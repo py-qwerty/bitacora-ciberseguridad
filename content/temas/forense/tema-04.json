@@ -33,6 +33,7 @@
           "text": "Imagina una biblioteca en la que alguien ha arrancado todas las páginas de todos los libros, las ha apilado en una sola columna gigantesca y ha tirado los índices y las portadas. La información sigue ahí, pero no sabes dónde empieza una novela ni dónde acaba otra. Así es un disco visto «a pelo»: datos sin orden aparente."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "term",
           "term": "Dispositivo de almacenamiento",
           "text": "Conjunto de componentes electrónicos capaces de leer o grabar datos en un soporte. El tema se centra en los modernos: discos duros, memorias flash (SSD, tarjetas de memoria, pendrives) y discos ópticos (CD, DVD, Blu-ray)."
@@ -43,10 +44,12 @@
           "text": "Unidad de estado sólido: guarda los datos en chips de memoria flash, sin piezas móviles, a diferencia del disco duro clásico, que usa platos magnéticos que giran."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Si miramos un dispositivo al nivel más bajo, solo vemos **una larga cadena de unos y ceros**. Esa cadena representa fotos, documentos, carpetas, registros (logs) o vídeos, pero nada en los propios bits dice «aquí empieza la foto». Para darle sentido existen tres capas de organización lógica: **particiones**, **volúmenes** y **sistemas de ficheros**."
         },
         {
+          "rombo": "Temario p. 6 (figura 1)",
           "type": "steps",
           "title": "Estructura típica de un dispositivo (de fuera hacia dentro)",
           "items": [
@@ -61,12 +64,14 @@
           "title": "Lo que ve el perito",
           "text": "Con un editor hexadecimal (un programa que muestra el contenido byte a byte) abres la copia de un pendrive. Ves filas de números como 4A 46 49 46… Sin interpretar las estructuras del sistema de ficheros no sabrás a qué archivo pertenece cada fila ni cómo se llama. Leer bytes no es lo mismo que ver carpetas."
         },
-        {"type":"diagram","kind":"layers","title":"Un disco por dentro: de los bits a las carpetas","caption":"Orden del test: partición > volumen > sistema de ficheros > archivos y carpetas.","items":[{"icon":"binary","title":"Dispositivo","text":"Una larga cadena de unos y ceros"},{"icon":"layout-list","title":"Partición","text":"Un trozo lógico del disco"},{"icon":"box","title":"Volumen","text":"La partición preparada para guardar datos"},{"icon":"sitemap","title":"Sistema de ficheros","text":"FAT, NTFS, Ext4, APFS…"},{"icon":"folder","title":"Archivos y carpetas","text":"Lo que ve el usuario","tone":"good"}]},
+        {"rombo":"Temario p. 6 (figura 1)","type":"diagram","kind":"layers","title":"Un disco por dentro: de los bits a las carpetas","caption":"Orden del test: partición > volumen > sistema de ficheros > archivos y carpetas.","items":[{"icon":"binary","title":"Dispositivo","text":"Una larga cadena de unos y ceros"},{"icon":"layout-list","title":"Partición","text":"Un trozo lógico del disco"},{"icon":"box","title":"Volumen","text":"La partición preparada para guardar datos"},{"icon":"sitemap","title":"Sistema de ficheros","text":"FAT, NTFS, Ext4, APFS…"},{"icon":"folder","title":"Archivos y carpetas","text":"Lo que ve el usuario","tone":"good"}]},
         {
+          "rombo": "Temario p. 5-6",
           "type": "exam",
           "text": "El test pregunta el orden de la estructura: **Partición > Volumen > Sistema de ficheros > Archivos y carpetas**. Las trampas cambian el orden (volumen antes que partición, o sistema de ficheros antes que volumen). Recuerda: primero cortas el disco (partición), luego lo preparas (volumen con sistema de ficheros) y al final guardas cosas (archivos)."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "key",
           "text": "Un disco son solo unos y ceros; particiones, volúmenes y sistemas de ficheros son las capas lógicas que convierten esos bits en archivos y carpetas."
         }
@@ -82,15 +87,18 @@
           "text": "Piensa en un solar. Puedes construir una sola casa que lo ocupe todo o dividirlo con vallas en varias parcelas. Las vallas no mueven la tierra de sitio: son una división **sobre el plano**. Una partición es esa valla: divide el disco sin tocarlo físicamente."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "Partición",
           "text": "**División lógica** del espacio disponible en un dispositivo de almacenamiento. Lógica significa que existe en una tabla que describe dónde empieza y acaba cada trozo; el disco físico sigue siendo uno. Todo el espacio puede ir a una sola partición o repartirse en varias."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "p",
           "text": "No hay una regla fija para particionar. Se decide por flexibilidad, velocidad, seguridad o por el espacio disponible, y normalmente lo elige el usuario, salvo las particiones que crea el sistema operativo al instalarse (por ejemplo, la pequeña partición de recuperación de Windows)."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "term",
           "term": "Esquema de particionado",
           "text": "Cómo se estructuran las particiones de un dispositivo: **cuántas** hay y de **qué tamaño** es cada una. Se define al inicializar el disco (la primera vez que se conecta a un equipo), casi nunca se modifica y se guarda en los **primeros sectores** del disco, porque es lo primero que lee el equipo al arrancar."
@@ -101,10 +109,12 @@
           "text": "La unidad mínima que el disco lee o escribe de una vez; tradicionalmente 512 bytes."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "p",
           "text": "Existen dos esquemas de particionado: **MBR** (Master Boot Record) y **GPT** (GUID Partition Table). Los verás en el apartado siguiente."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "table",
           "title": "Partición frente a volumen (no los confundas)",
           "head": ["Concepto", "Qué es", "¿Lleva sistema de ficheros?"],
@@ -118,20 +128,24 @@
           "text": "Imagina el disco como una **tarta entera**: cada partición es un trozo cortado, y el volumen es ese trozo ya con su etiqueta (un sistema de ficheros listo para guardar cosas)."
         },
         {
+          "rombo": "Clase 19/10: explicado por el profesor",
           "type": "term",
           "term": "Letras de unidad (C:, D:, E:…)",
           "text": "Windows nombra los volúmenes con letras. Empiezan en la **C** porque la A y la B se reservaban a las disqueteras: el equipo probaba a arrancar por la A, luego por la B y luego por la C."
         },
         {
+          "rombo": "Clase 19/10: ejemplo del profesor (Windows 98)",
           "type": "term",
           "term": "Retrocompatibilidad",
           "text": "Capacidad de un sistema nuevo de seguir funcionando con formatos y programas antiguos. Por eso, según contó el profesor, aún se encuentran sistemas muy viejos en empresas e industria (él vio un Windows 98, que por antiguo ni siquiera se vio afectado por un ransomware). Moraleja forense: **no descartes nada**."
         },
         {
+          "rombo": "Temario p. 6-8",
           "type": "exam",
           "text": "«¿Qué es una partición?» La respuesta es **una división lógica del espacio disponible**. Trampas: «división física» (no se corta nada físicamente) y «división lógica formateada» (eso ya describe un volumen). Y si preguntan por los dos esquemas de particionado, son **MBR y GPT**: NTFS y FAT son sistemas de ficheros, y «MBR y Master Boot Record» es la misma cosa dicha dos veces."
         },
         {
+          "rombo": "Temario p. 6-8",
           "type": "key",
           "text": "Partición = división lógica del disco. El esquema de particionado (MBR o GPT) dice cuántas hay y de qué tamaño, y vive al principio del disco."
         }
@@ -143,25 +157,30 @@
       "pages": [8, 10],
       "blocks": [
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "MBR (Master Boot Record, registro de arranque maestro)",
           "text": "Los **primeros 512 bytes** del dispositivo. Contienen dos cosas: el código que arranca el sistema operativo (cargador o gestor de arranque) y la tabla de particiones. Nació en 1983 con PC DOS 2.0 y sigue vivo, aunque se nota su edad."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "Su limitación más conocida: solo puede direccionar (apuntar a) unos **2 TB** de espacio. En un disco de 4 TB con MBR, la mitad quedaría inaccesible. Además, el gestor de arranque de Windows/DOS busca la **partición activa** (la marcada para arrancar) y le cede el control; no sabe arrancar Linux y solo atiende a una partición activa y primaria. En Linux se usa **GRUB** (Grand Unified Bootloader), que no tiene esas limitaciones."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "Partición primaria",
           "text": "Partición «de primer nivel» registrada directamente en la tabla del MBR. Puede configurarse como de arranque. Como máximo hay **cuatro** por disco (o por volumen RAID)."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "Partición extendida",
           "text": "Truco para superar el límite de cuatro: una partición primaria especial que funciona como **contenedor** de particiones lógicas. Solo puede haber **una** por disco y **cuenta como primaria**, así que con ella solo caben tres primarias más. Se reconoce por el ID de sistema de ficheros **0x05 o 0x0F**, y empieza con una tabla de particiones igual que la del MBR."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "Partición lógica",
           "text": "Partición que vive dentro de la extendida. Puede haber un número ilimitado."
@@ -171,20 +190,24 @@
           "text": "Un aparcamiento con solo cuatro plazas numeradas. Si necesitas más, conviertes una de esas plazas en la entrada de un parking subterráneo (la extendida) y abajo caben todos los coches que quieras (las lógicas). Has gastado una plaza de arriba, así que solo te quedan tres plazas normales."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "example",
           "title": "Interés forense del MBR",
           "text": "Al leer la tabla de particiones puedes encontrar una partición cuyo ID de sistema de ficheros no coincide con el real, o es incorrecto. Windows no la monta y el usuario no la ve, pero los datos siguen dentro. Es una forma sencilla de ocultar información que un análisis forense debe detectar."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "GPT (GUID Partition Table, tabla de particiones GUID)",
           "text": "Esquema moderno que forma parte de la especificación **UEFI** (Unified Extensible Firmware Interface, el firmware que sustituye a la antigua BIOS). Usa un **GUID** (Globally Unique Identifier, identificador único global) y nace para sustituir a MBR. No usa código de arranque en ensamblador: el arranque lo gestiona la propia UEFI."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "p",
           "text": "Aun así, el primer sector de un disco GPT suele llevar un **MBR de protección**, por compatibilidad con el viejo esquema BIOS: así las herramientas antiguas ven el disco «ocupado» y no lo tocan. La GPT de verdad empieza a continuación, con su cabecera."
         },
         {
+          "rombo": "Temario p. 8-10",
           "type": "table",
           "title": "MBR frente a GPT",
           "head": ["Rasgo", "MBR", "GPT"],
@@ -197,6 +220,7 @@
           ]
         },
         {
+          "rombo": "Diapositivas «Sistemas de ficheros» · clase 19/10",
           "type": "table",
           "title": "MBR frente a GPT: las cifras de la clase",
           "head": ["Rasgo", "MBR", "GPT"],
@@ -207,7 +231,7 @@
             ["Tipo de arranque", "BIOS", "UEFI"]
           ]
         },
-        {"type":"figure","src":"figuras/forense/t04-mbr-gpt.svg","title":"Un disco MBR y un disco GPT por dentro","caption":"Redibujado de la figura del tema **Basic MBR Disk / Basic GPT Disk**, con las etiquetas traducidas.","alt":"Dos columnas. Disco MBR: los primeros 512 bytes son el MBR, con código de arranque, cuatro entradas de partición (la tabla, máximo cuatro) y la firma 0x55AA; después, tres particiones primarias (C:, E:, F:) y una extendida que contiene las lógicas G:, H: y n. Disco GPT: primero un MBR de protección para herramientas antiguas, luego la cabecera GPT y las entradas GUID de la 1 a la 128, después las particiones y, al final, una copia de seguridad de las entradas y de la cabecera. Abajo: MBR llega a unos 2 TB y 4 primarias; GPT, a 128 particiones y unos 8 ZB."},
+        {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/forense/t04-mbr-gpt.svg","title":"Un disco MBR y un disco GPT por dentro","caption":"Redibujado de la figura del tema **Basic MBR Disk / Basic GPT Disk**, con las etiquetas traducidas.","alt":"Dos columnas. Disco MBR: los primeros 512 bytes son el MBR, con código de arranque, cuatro entradas de partición (la tabla, máximo cuatro) y la firma 0x55AA; después, tres particiones primarias (C:, E:, F:) y una extendida que contiene las lógicas G:, H: y n. Disco GPT: primero un MBR de protección para herramientas antiguas, luego la cabecera GPT y las entradas GUID de la 1 a la 128, después las particiones y, al final, una copia de seguridad de las entradas y de la cabecera. Abajo: MBR llega a unos 2 TB y 4 primarias; GPT, a 128 particiones y unos 8 ZB."},
         {
           "type": "p",
           "text": "La BIOS (el programa de arranque de la placa) también tiene memoria propia. Según la clase, hay pocos casos, pero existen, de malware alojado en ella, con un nivel de persistencia enorme."
@@ -219,10 +243,12 @@
         },
         {"type":"code","lang":"python","title":"Fabricar un MBR y leer su tabla de particiones","text":"import struct\n\n# Fabricamos un MBR de 512 bytes (todo ceros = código de arranque vacío)\nmbr = bytearray(512)\n\ndef entrada(activa, tipo, lba_inicio, sectores):\n    # 16 bytes: estado, CHS (lo ignoramos), tipo, CHS, LBA y tamaño\n    return struct.pack('<B3sB3sII', activa, b'\\0' * 3, tipo,\n                       b'\\0' * 3, lba_inicio, sectores)\n\n# La tabla de particiones empieza en el byte 446: 4 entradas x 16\nmbr[446:462] = entrada(0x80, 0x07, 2048, 204800)     # NTFS, activa\nmbr[462:478] = entrada(0x00, 0x05, 206848, 409600)   # extendida\nmbr[510:512] = b'\\x55\\xAA'                          # firma del MBR\n\nTIPOS = {0x07: 'NTFS', 0x05: 'extendida', 0x0F: 'extendida'}\nprint('Firma:', mbr[510:512].hex(' ').upper())\nfor n in range(4):\n    e = mbr[446 + 16 * n: 462 + 16 * n]\n    act, _, tipo, _, lba, sect = struct.unpack('<B3sB3sII', e)\n    if tipo == 0:\n        continue                     # entrada vacía\n    mb = sect * 512 // 2**20         # sectores de 512 bytes -> MB\n    print(f'P{n + 1}: tipo 0x{tipo:02X} ({TIPOS[tipo]}),',\n          f'inicio LBA {lba}, {mb} MB, activa={act == 0x80}')\n\n# ¿Por qué el límite de unos 2 TB? El tamaño es un entero de 4 bytes\nmaximo = (2**32 - 1) * 512\nprint(f'Máximo direccionable: {maximo / 2**40:.2f} TiB')","output":"Firma: 55 AA\nP1: tipo 0x07 (NTFS), inicio LBA 2048, 100 MB, activa=True\nP2: tipo 0x05 (extendida), inicio LBA 206848, 200 MB, activa=False\nMáximo direccionable: 2.00 TiB","note":"El MBR son **512 bytes**: la tabla de particiones empieza en el byte **446** (cuatro entradas de 16 bytes, por eso solo caben **cuatro primarias**) y acaba con la firma **55 AA**. Cada entrada guarda el **tipo** (0x07 NTFS, 0x05 extendida), el LBA de inicio y el número de sectores. Ese tamaño es un entero de 4 bytes: como mucho 2³² sectores × 512 bytes = **2 TiB**, el famoso límite del MBR. Si alguien cambia el byte del tipo por uno que no corresponde, Windows no monta la partición, pero los datos siguen ahí."},
         {
+          "rombo": "Temario p. 8-9",
           "type": "exam",
           "text": "Si preguntan qué limitación destaca el tema del MBR: el **máximo direccionable de unos 2 TB**. Trampas: «no puede guardar código de arranque» (sí lo guarda) o «una partición por disco» (admite cuatro primarias y más con la extendida). Si preguntan cómo superar las cuatro primarias: la extendida **contiene particiones lógicas**."
         },
         {
+          "rombo": "Temario p. 8-10",
           "type": "key",
           "text": "MBR: 512 bytes, máximo unos 2 TB y cuatro primarias (o tres más una extendida llena de lógicas). GPT: el sustituto moderno ligado a UEFI."
         }
@@ -234,15 +260,18 @@
       "pages": [10, 12],
       "blocks": [
         {
+          "rombo": "Temario p. 10-11",
           "type": "term",
           "term": "Volumen",
           "text": "Por norma general, **una partición formateada con un sistema de ficheros** (FAT32, NTFS…). La partición es la parcela; el volumen es la parcela ya urbanizada y lista para construir."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "p",
           "text": "No siempre es una sola partición: un volumen puede abarcar **varias particiones de varios discos**. Pasa en los RAID y en los volúmenes lógicos de Linux (LVM, Logical Volume Manager)."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "term",
           "term": "RAID (Redundant Array of Independent Disks)",
           "text": "Conjunto redundante de discos independientes. **Montamos un RAID cuando creamos un único volumen que usa varios dispositivos de almacenamiento que trabajan en conjunto.** Sirve para ganar velocidad, tolerancia a fallos (redundancia) o ambas. Es habitual en servidores y raro en ordenadores personales."
@@ -253,6 +282,7 @@
           "text": "Dato extra calculado a partir de los demás que permite reconstruir la información de un disco si falla. Es como guardar la suma de varias cifras: si pierdes una, la deduces restando."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "table",
           "title": "Niveles RAID más típicos",
           "head": ["Nivel", "Cómo funciona", "Para qué", "Ejemplo"],
@@ -263,6 +293,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 11",
           "type": "p",
           "text": "Hay también **RAID anidados**, que combinan dos niveles, como RAID 0+1 o RAID 50."
         },
@@ -271,12 +302,14 @@
           "title": "Caso práctico: el servidor con RAID 0",
           "text": "Incautas un servidor con dos discos en RAID 0. Si clonas solo uno y lo analizas como si fuera un volumen completo, verás trozos de archivos sin sentido: la otra mitad está en el otro disco. Hay que adquirir **todos** los discos y reconstruir el conjunto teniendo en cuenta cómo se reparten los datos (orden de discos, tamaño de banda). En cambio, en un RAID 1 cada disco tiene una copia completa."
         },
-        {"type":"diagram","kind":"compare","title":"RAID 0, RAID 1 y RAID 5","caption":"Un RAID se analiza como conjunto: hay que adquirir todos sus discos.","columns":[{"icon":"arrows-exchange","title":"RAID 0","text":"Bandas","tone":"warn","items":["Reparte los datos entre discos","Escritura rápida, sin redundancia","Un disco suelto: trozos sin sentido"]},{"icon":"replace","title":"RAID 1","text":"Espejo","tone":"good","items":["Copia exacta en dos o más discos","Redundancia","Cada disco tiene una copia completa"]},{"icon":"stack-2","title":"RAID 5","text":"Bandas + paridad","tone":"accent","items":["Reparte datos y paridad","Velocidad y redundancia","Si cae un disco, se reconstruye"]}]},
+        {"rombo":"Temario p. 12 (figura 5)","type":"diagram","kind":"compare","title":"RAID 0, RAID 1 y RAID 5","caption":"Un RAID se analiza como conjunto: hay que adquirir todos sus discos.","columns":[{"icon":"arrows-exchange","title":"RAID 0","text":"Bandas","tone":"warn","items":["Reparte los datos entre discos","Escritura rápida, sin redundancia","Un disco suelto: trozos sin sentido"]},{"icon":"replace","title":"RAID 1","text":"Espejo","tone":"good","items":["Copia exacta en dos o más discos","Redundancia","Cada disco tiene una copia completa"]},{"icon":"stack-2","title":"RAID 5","text":"Bandas + paridad","tone":"accent","items":["Reparte datos y paridad","Velocidad y redundancia","Si cae un disco, se reconstruye"]}]},
         {
+          "rombo": "Temario p. 11-12",
           "type": "exam",
           "text": "«Montamos un RAID cuando…» → **un único volumen** con **varios dispositivos**. Trampas: «una única partición» o «un único dispositivo». Y no confundas niveles: **espejo = RAID 1**; **reparto en bandas sin copia = RAID 0**. Una «partición extendida» o un «volumen sin formato» no son niveles RAID."
         },
         {
+          "rombo": "Temario p. 10-12",
           "type": "key",
           "text": "Volumen = partición con sistema de ficheros (o varias particiones unidas). RAID 0 reparte, RAID 1 duplica, RAID 5 reparte con paridad; un RAID se analiza como conjunto."
         }
@@ -292,11 +325,13 @@
           "text": "Cuando pides «el libro de recetas de mi abuela» en una biblioteca, no necesitas saber en qué estantería y balda está: el bibliotecario consulta el fichero y te lo trae. El sistema de ficheros es ese bibliotecario: tú das una ruta (C:\\Usuarios\\Ana\\receta.docx) y él sabe en qué sectores del disco está."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "term",
           "term": "Sistema de ficheros (file system)",
           "text": "Programa que trabaja a muy bajo nivel y **traduce la organización lógica** (archivos, carpetas, rutas) **a la ubicación física** de los datos en el dispositivo (cilindro-cabeza-sector en un disco duro, chip de memoria en un SSD)."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "list",
           "title": "Para qué sirve",
           "items": [
@@ -306,11 +341,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "term",
           "term": "Formatear",
           "text": "Implantar un sistema de ficheros nuevo en una partición: crear la estructura básica (índices, mapas) para guardar información de forma ordenada. Un formateo rápido crea un índice vacío, pero no borra necesariamente los datos antiguos."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "term",
           "term": "Espacio sin asignar (sin particionar)",
           "text": "Zona del disco que no pertenece a ninguna partición o no está formateada. El sistema operativo no la muestra ni deja acceder a ella."
@@ -321,6 +358,7 @@
           "text": "Un sospechoso borró hace meses una partición donde guardaba hojas de cálculo de una contabilidad paralela. Hoy el explorador de archivos no muestra nada, pero esos sectores **pueden conservar los datos** de cuando la partición existía. Que algo no se vea no significa que esté vacío."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "table",
           "title": "Sistemas de ficheros más habituales",
           "head": ["Sistema operativo", "Sistemas de ficheros"],
@@ -330,12 +368,14 @@
             ["macOS e iOS", "HFS+ y APFS"]
           ]
         },
-        {"type":"p","text":"Las diapositivas amplían esa tabla con tres nombres que conviene reconocer: **exFAT** en Windows (la variante de FAT pensada para memorias USB y tarjetas grandes), **Btrfs** y **ZFS** en Linux. Y avisan de que, sobre todo en Linux, pueden aparecer otros. Para el test, la pareja que más se repite sigue siendo NTFS/FAT (Windows), Ext4 (Linux) y APFS/HFS+ (Apple)."},
+        {"rombo":"Diapositivas «Sistemas de ficheros»","type":"p","text":"Las diapositivas amplían esa tabla con tres nombres que conviene reconocer: **exFAT** en Windows (la variante de FAT pensada para memorias USB y tarjetas grandes), **Btrfs** y **ZFS** en Linux. Y avisan de que, sobre todo en Linux, pueden aparecer otros. Para el test, la pareja que más se repite sigue siendo NTFS/FAT (Windows), Ext4 (Linux) y APFS/HFS+ (Apple)."},
         {
+          "rombo": "Temario p. 13-14",
           "type": "exam",
           "text": "«Si un dispositivo no tuviera sistema de ficheros…» → la información sería **solo una gran cantidad de ceros y unos sin orden**. Trampas: «se leería a través del MBR» (el MBR describe particiones, no archivos), «a través del sistema FAT» (FAT ya es un sistema de ficheros) o «instalando un sistema de ficheros MBR» (MBR no es un sistema de ficheros). Otra pregunta: el espacio sin particionar **puede contener información de particiones usadas antes**."
         },
         {
+          "rombo": "Temario p. 12-14",
           "type": "key",
           "text": "El sistema de ficheros traduce rutas lógicas en ubicaciones físicas. Sin él solo hay bits; y lo que no está particionado puede guardar restos valiosos."
         }
@@ -347,23 +387,27 @@
       "pages": [14, 15],
       "blocks": [
         {
+          "rombo": "Temario p. 14 (el índice de un libro)",
           "type": "analogy",
           "text": "Un sistema de ficheros se parece al **índice de un libro**: aparecen todos los capítulos (archivos y carpetas), en qué página empiezan y algunos datos más. Para leer un capítulo vas al índice, miras la página y saltas allí."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "p",
           "text": "Para abrir un archivo, el sistema operativo consulta el índice, encuentra el archivo y sigue el **enlace a su primera parte**. Esa parte enlaza con la siguiente, y así hasta el final. Gracias a esa cadena, un archivo puede estar **fragmentado** (repartido en trozos no consecutivos) y aun así leerse entero."
         },
-        {"type":"diagram","kind":"sequence","title":"Abrir un archivo fragmentado, paso a paso","caption":"La aplicación solo da la ruta; el sistema de ficheros sigue los enlaces.","actors":[{"icon":"code","title":"Aplicación"},{"icon":"folder","title":"Sistema de ficheros","text":"traduce rutas"},{"icon":"device-floppy","title":"Disco","text":"índice y bloques"}],"steps":[{"from":0,"to":1,"text":"Abre el archivo por su ruta"},{"from":1,"to":2,"text":"Consulta el índice","tone":"accent"},{"from":2,"to":1,"text":"Dónde empieza la parte 1","reply":true,"tone":"accent"},{"from":1,"to":2,"text":"Lee la parte 1","tone":"warn"},{"from":2,"to":1,"text":"Parte 1 + enlace a la 2","reply":true,"tone":"warn"},{"from":1,"to":2,"text":"Lee la parte 2"},{"from":2,"to":1,"text":"Parte 2: fin del archivo","reply":true},{"note":"Une los trozos no consecutivos","at":1},{"from":1,"to":0,"text":"El archivo entero","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 15 (figura 8)","type":"diagram","kind":"sequence","title":"Abrir un archivo fragmentado, paso a paso","caption":"La aplicación solo da la ruta; el sistema de ficheros sigue los enlaces.","actors":[{"icon":"code","title":"Aplicación"},{"icon":"folder","title":"Sistema de ficheros","text":"traduce rutas"},{"icon":"device-floppy","title":"Disco","text":"índice y bloques"}],"steps":[{"from":0,"to":1,"text":"Abre el archivo por su ruta"},{"from":1,"to":2,"text":"Consulta el índice","tone":"accent"},{"from":2,"to":1,"text":"Dónde empieza la parte 1","reply":true,"tone":"accent"},{"from":1,"to":2,"text":"Lee la parte 1","tone":"warn"},{"from":2,"to":1,"text":"Parte 1 + enlace a la 2","reply":true,"tone":"warn"},{"from":1,"to":2,"text":"Lee la parte 2"},{"from":2,"to":1,"text":"Parte 2: fin del archivo","reply":true},{"note":"Une los trozos no consecutivos","at":1},{"from":1,"to":0,"text":"El archivo entero","reply":true,"tone":"good"}]},
         {
           "type": "analogy",
           "text": "Una yincana: la primera pista dice dónde está la segunda, la segunda dónde está la tercera… Las pistas pueden estar por toda la ciudad; mientras cada una apunte a la siguiente, llegas al final."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "p",
           "text": "Ese «índice» no es una sola cosa: es un **conjunto de archivos especiales** donde el sistema de ficheros guarda su información. Su número y contenido cambia de un sistema a otro, pero casi todos tienen dos piezas comunes:"
         },
         {
+          "rombo": "Temario p. 15",
           "type": "list",
           "items": [
             "**Un archivo que gestiona todos los archivos** del dispositivo (nombres, ubicación, atributos).",
@@ -376,6 +420,7 @@
           "text": "La unidad en la que el sistema de ficheros reparte el espacio (un grupo de sectores). Un archivo ocupa uno o varios bloques; aunque solo use una parte del último, lo ocupa entero."
         },
         {
+          "rombo": "Temario p. 16-23",
           "type": "table",
           "title": "Las dos piezas del índice en cada sistema",
           "head": ["Sistema", "Registro de archivos", "Estado libre/ocupado"],
@@ -388,10 +433,12 @@
         },
         {"type":"code","lang":"python","title":"Mapa de bits, clústeres y el resto del último clúster","text":"import math\n\nCLUSTER = 4096                       # bytes por clúster (8 sectores)\ndisco = bytearray(b'.' * CLUSTER * 8)  # volumen de juguete: 8 clústeres\nbitmap = [0] * 8                     # mapa de bits: 1 = ocupado\n\n# Un archivo antiguo ya borrado dejó su texto en el clúster 2\ndisco[2 * CLUSTER: 3 * CLUSTER] = b'SECRETO-' * (CLUSTER // 8)\n\ndef guardar(datos, clusters):\n    for i, c in enumerate(clusters):  # puede ir fragmentado\n        trozo = datos[i * CLUSTER:(i + 1) * CLUSTER]\n        disco[c * CLUSTER: c * CLUSTER + len(trozo)] = trozo\n        bitmap[c] = 1                 # marca el bloque como ocupado\n\ndatos = b'A' * 5000                   # archivo nuevo de 5000 bytes\nn = math.ceil(len(datos) / CLUSTER)   # siempre hacia arriba\nguardar(datos, [0, 2])                # fragmentado: clústeres 0 y 2\nprint('Clústeres necesarios:', n)\nprint('Mapa de bits:', ''.join(map(str, bitmap)))\nprint('Bytes reservados:', n * CLUSTER, '| usados:', len(datos))\n\n# El final del último clúster no se ha reescrito: ¿qué contiene?\nfin = 2 * CLUSTER + (len(datos) - CLUSTER)\nprint('Resto del clúster 2:', bytes(disco[fin:fin + 24]))","output":"Clústeres necesarios: 2\nMapa de bits: 10100000\nBytes reservados: 8192 | usados: 5000\nResto del clúster 2: b'SECRETO-SECRETO-SECRETO-'","note":"El archivo de 5000 bytes necesita **2 clústeres** (5000 / 4096 = 1,2, redondeando hacia arriba) y va **fragmentado** en los clústeres 0 y 2: el mapa de bits `10100000` marca justo esos dos como ocupados. Reserva 8192 bytes pero usa 5000: los otros **3192 bytes** del último clúster no se han reescrito y aún guardan texto del archivo borrado que estaba antes (`SECRETO-`). Es la idea del tema en pequeño: borrar no destruye, solo marca el espacio como reutilizable."},
         {
+          "rombo": "Temario p. 15",
           "type": "exam",
           "text": "«Un archivo fragmentado, ¿por qué se puede abrir?» → porque el sistema de ficheros **mantiene información que permite localizar sus partes** (enlaces o referencias). Trampas: la tabla de particiones no sabe nada de archivos; la entrada de directorio no guarda una copia del contenido; y la extensión (.jpg, .pdf) no dice dónde están los trozos."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "key",
           "text": "Índice = archivos especiales: uno que registra los archivos y un mapa de bits de bloques libres/ocupados. Los enlaces entre partes permiten leer archivos fragmentados."
         }
@@ -403,15 +450,18 @@
       "pages": [16, 16],
       "blocks": [
         {
+          "rombo": "Temario p. 16",
           "type": "term",
           "term": "FAT (File Allocation Table, tabla de asignación de archivos)",
           "text": "Sistema de ficheros de Microsoft que se incorporó por primera vez a un sistema operativo en **1980**. Versiones: **FAT12, FAT16 y FAT32**. Se diferencian en el tamaño de las direcciones de bloque, que limita cuánta información pueden gestionar (más bits de dirección, discos y archivos más grandes). Hoy sigue muy presente en pendrives y tarjetas de memoria."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "p",
           "text": "En FAT, el índice lo forman **tres** elementos: las **entradas de directorio**, la **FAT1** y la **FAT2**."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "table",
           "head": ["Elemento", "Qué guarda"],
           "rows": [
@@ -424,7 +474,7 @@
           "type": "analogy",
           "text": "FAT2 es como la fotocopia del libro de reservas de un hotel guardada en otro cajón: si alguien derrama café sobre el original, todavía sabes qué habitaciones están ocupadas."
         },
-        {"type":"figure","src":"figuras/forense/t04-fat-cadena.svg","title":"La cadena de clústeres en la FAT","caption":"La entrada de directorio da el primer clúster; la FAT encadena el resto.","alt":"Una entrada de directorio para nominas.xlsx indica tamaño 10 KB y primer clúster 5. Una flecha baja a la tabla FAT1, una fila de casillas numeradas del 2 al 11. La casilla 5 contiene 6, la 6 contiene 9 y la 9 contiene FIN; unas flechas rojas recorren 5, 6 y 9. Otras casillas dicen libre o pertenecen a otros archivos. Resultado: el archivo está en los clústeres 5, 6 y 9, fragmentado. Nota: FAT2 es copia de FAT1; al borrar, la entrada se marca como disponible y los clústeres quedan libres, pero los bytes siguen en el disco."},
+        {"rombo":"Temario p. 16 · clase 19/10","type":"figure","src":"figuras/forense/t04-fat-cadena.svg","title":"La cadena de clústeres en la FAT","caption":"La entrada de directorio da el primer clúster; la FAT encadena el resto.","alt":"Una entrada de directorio para nominas.xlsx indica tamaño 10 KB y primer clúster 5. Una flecha baja a la tabla FAT1, una fila de casillas numeradas del 2 al 11. La casilla 5 contiene 6, la 6 contiene 9 y la 9 contiene FIN; unas flechas rojas recorren 5, 6 y 9. Otras casillas dicen libre o pertenecen a otros archivos. Resultado: el archivo está en los clústeres 5, 6 y 9, fragmentado. Nota: FAT2 es copia de FAT1; al borrar, la entrada se marca como disponible y los clústeres quedan libres, pero los bytes siguen en el disco."},
         {
           "type": "example",
           "title": "Qué pasa al borrar en FAT",
@@ -432,10 +482,12 @@
         },
         {"type":"code","lang":"python","title":"Seguir la cadena de clústeres en FAT1 y repararla con FAT2","text":"# Tabla FAT de juguete: la casilla N dice cuál es el siguiente\n# clúster del archivo. 0 = libre, FIN = último clúster.\nFIN = 0xFFFF\nfat1 = [0, 0, 3, 7, 0, 0, 0, FIN, 0, 0]  # cadena: 2 -> 3 -> 7\nfat2 = list(fat1)                       # FAT2 = copia de FAT1\n\ndef cadena(fat, primero):\n    c, ruta = primero, []\n    while c != FIN:              # sigue los enlaces hasta el final\n        ruta.append(c)\n        c = fat[c]\n    return ruta\n\n# La entrada de directorio solo guarda el PRIMER clúster\nentrada = {'nombre': 'NOMINAS.XLS', 'primer': 2, 'tamano': 10000}\nprint('Clústeres del archivo:', cadena(fat1, entrada['primer']))\nprint('Libres:', [i for i, v in enumerate(fat1) if v == 0 and i >= 2])\n\n# Se corrompe FAT1: el enlace del clúster 3 queda a cero\nfat1[3] = 0\nprint('FAT1 == FAT2:', fat1 == fat2)\ndif = [i for i in range(len(fat1)) if fat1[i] != fat2[i]]\nprint('Casillas distintas:', dif)\nfat1 = list(fat2)              # restauramos desde la copia FAT2\nprint('Tras restaurar:', cadena(fat1, entrada['primer']))","output":"Clústeres del archivo: [2, 3, 7]\nLibres: [4, 5, 6, 8, 9]\nFAT1 == FAT2: False\nCasillas distintas: [3]\nTras restaurar: [2, 3, 7]","note":"La entrada de directorio solo dice el **primer clúster** (2); la tabla FAT encadena el resto: 2 → 3 → 7, así se lee un archivo fragmentado. Las casillas a 0 son clústeres **libres**. (En FAT los clústeres de datos se numeran desde el 2.) Al corromper FAT1 la comparación con su copia delata la casilla dañada (la 3) y **FAT2** permite restaurar la cadena: para eso existe la copia."},
         {
+          "rombo": "Temario p. 16",
           "type": "exam",
           "text": "«Archivos que componen el índice en FAT» → **entradas de directorio, FAT1 y FAT2** (los tres). Trampas: listas incompletas (solo FAT1 y FAT2, o entradas + FAT1). «¿Para qué existe FAT2?» → copia de FAT1 ante corrupción; no sustituye a la tabla de particiones ni guarda archivos borrados ni datos de otros usuarios. «Al borrar en FAT» → la entrada de directorio **se marca como disponible**; no se sobrescriben de inmediato los bytes."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "key",
           "text": "FAT = entradas de directorio + FAT1 + FAT2 (copia de seguridad). Borrar solo marca la entrada como disponible: los datos siguen ahí hasta que se reutiliza el espacio."
         }
@@ -447,20 +499,24 @@
       "pages": [17, 19],
       "blocks": [
         {
+          "rombo": "Temario p. 17",
           "type": "term",
           "term": "NTFS (New Technology File System)",
           "text": "Sistema de ficheros de Microsoft introducido en **1993**, el habitual en Windows. En teoría admite particiones de hasta 16 EB, aunque el máximo permitido hoy es 256 TB. Maneja de forma nativa **archivos comprimidos y cifrados**, que solo se descomprimen o descifran si el usuario tiene privilegios suficientes."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "p",
           "text": "NTFS está formado por muchos archivos internos; todos los que **empiezan por $** son propios del sistema de ficheros (el usuario normal no los ve). Los que forman el **índice propiamente dicho**, el equivalente a las piezas de FAT, son tres: **$Bitmap, $MFT y $MFTMirr**."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "term",
           "term": "$MFT (Master File Table, tabla maestra de archivos)",
           "text": "Tiene **una entrada por cada archivo** de la partición, incluida una para la propia $MFT. Guarda todo sobre el archivo: tamaño, fechas de creación, modificación y último acceso, y permisos. Si el archivo ocupa **menos de 512 bytes**, su propio contenido se guarda dentro de la $MFT."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "list",
           "title": "Ciclo de vida en la $MFT",
           "items": [
@@ -469,16 +525,19 @@
           ]
         },
         {
+          "rombo": "Temario p. 18",
           "type": "term",
           "term": "$MFTMirr (espejo de la MFT)",
           "text": "Copia de seguridad **parcial** de la $MFT: solo sus **cuatro primeros registros**, los de $MFT, $MFTMirr, $LogFile y $Volume, que son los imprescindibles para recuperar el sistema si falla. No es una réplica completa."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "term",
           "term": "$Bitmap",
           "text": "Guarda el estado de cada clúster del disco: **libre u ocupado**. Le ayuda **$BadClus**, que anota los clústeres **dañados**."
         },
         {
+          "rombo": "Temario p. 18-19",
           "type": "table",
           "title": "Otros archivos de NTFS",
           "head": ["Archivo", "Función"],
@@ -492,17 +551,19 @@
             ["$Volume", "Información sobre el volumen."]
           ]
         },
-        {"type":"figure","src":"figuras/forense/t04-ntfs-mft.svg","title":"La $MFT de NTFS","caption":"Una entrada por archivo; los primeros registros son del propio sistema de ficheros.","alt":"Una tabla de entradas de la $MFT: 0 $MFT, 1 $MFTMirr, 2 $LogFile y 3 $Volume (una llave indica que $MFTMirr solo copia estas cuatro), después otros archivos del sistema como $Bitmap, y entradas de usuario: carta.txt de 300 bytes, cuyo contenido va dentro de la ficha (residente, menos de 512 bytes); video.mp4 de 2 GB, que apunta a clústeres del disco; y clientes.csv, borrado, con su entrada libre pero metadatos aún legibles. A la derecha, $Bitmap marca cada clúster como libre u ocupado, ayudado por $BadClus para los dañados."},
+        {"rombo":"Temario p. 17-18 (figura 9)","type":"figure","src":"figuras/forense/t04-ntfs-mft.svg","title":"La $MFT de NTFS","caption":"Una entrada por archivo; los primeros registros son del propio sistema de ficheros.","alt":"Una tabla de entradas de la $MFT: 0 $MFT, 1 $MFTMirr, 2 $LogFile y 3 $Volume (una llave indica que $MFTMirr solo copia estas cuatro), después otros archivos del sistema como $Bitmap, y entradas de usuario: carta.txt de 300 bytes, cuyo contenido va dentro de la ficha (residente, menos de 512 bytes); video.mp4 de 2 GB, que apunta a clústeres del disco; y clientes.csv, borrado, con su entrada libre pero metadatos aún legibles. A la derecha, $Bitmap marca cada clúster como libre u ocupado, ayudado por $BadClus para los dañados."},
         {
           "type": "example",
           "title": "La $MFT como evidencia",
           "text": "En un caso de fuga de datos, el investigador extrae la $MFT de la imagen del portátil. Aunque el empleado borró «clientes.csv», su entrada sigue en la tabla marcada como libre: aparecen el nombre, el tamaño y las fechas de creación y último acceso. Si el archivo era pequeño (menos de 512 bytes), incluso su contenido está ahí."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "exam",
           "text": "Trampas típicas: el índice NTFS es **$Bitmap + $MFT + $MFTMirr** (no $Boot ni $BadClus). Al **añadir** un archivo, la entrada nueva va en la **$MFT**. El **$Bitmap** registra clústeres **libres y ocupados** (no solo los dañados: eso es $BadClus; ni nombres y atributos: eso es la $MFT). La **$MFTMirr** conserva **solo los cuatro primeros registros esenciales**, no toda la $MFT."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "key",
           "text": "NTFS: $MFT registra cada archivo con sus atributos; $MFTMirr copia sus cuatro primeros registros; $Bitmap marca clústeres libres u ocupados. Borrar solo libera la entrada."
         }
@@ -514,6 +575,7 @@
       "pages": [20, 21],
       "blocks": [
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "Ext4 (Fourth Extended File System)",
           "text": "Cuarta versión del Extended File System, el sistema de ficheros típico de Linux. Se anunció en octubre de 2006 como mejora de **Ext3**."
@@ -529,15 +591,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 20",
           "type": "p",
           "text": "Ext4 divide el volumen en **grupos de bloques**. Un bloque es un grupo de sectores (en potencia de dos) de entre 1 KB y 64 KB. También existen grupos de bloques flexibles, que unen varios grupos en uno lógico. Cada grupo es **autónomo** (lleva sus propios descriptores), lo que da más tolerancia a fallos, y la tabla de inodos queda cerca de los datos, lo que da más rapidez."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "Inodo",
           "text": "La «ficha» de un archivo en Linux: guarda su información (atributos, atributos extendidos) y **las referencias a los bloques de datos** que lo componen. El nombre del archivo no está en el inodo, sino en la entrada de directorio que apunta a él."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "table",
           "title": "Piezas de un grupo de bloques",
           "head": ["Estructura", "Qué hace", "Equivalente en FAT"],
@@ -548,6 +613,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 20",
           "type": "steps",
           "title": "Cómo se llega a un archivo en Ext4",
           "items": [
@@ -556,17 +622,20 @@
             "El inodo indica los **bloques de datos** donde está el contenido."
           ]
         },
-        {"type":"figure","src":"figuras/forense/t04-ext4-inodo.svg","title":"Grupos de bloques e inodos en Ext4","caption":"Del nombre al inodo y del inodo a los bloques.","alt":"Arriba, un grupo de bloques de Ext4 con sus piezas: descriptores, Block Bitmap, Inode Bitmap, Inode Table y bloques de datos; el volumen se compone de varios grupos así. Debajo, la ruta /home/ana/informe.odt: la entrada de directorio relaciona el nombre con el inodo 1834; el inodo guarda permisos, fechas, tamaño y referencias a los bloques 7001, 7002 y 9050. El nombre está en el directorio, no en el inodo. Al borrar se rompen los enlaces del inodo a los bloques y para recuperar se suele recurrir al carving."},
+        {"rombo":"Temario p. 21 (figura 10)","type":"figure","src":"figuras/forense/t04-ext4-inodo.svg","title":"Grupos de bloques e inodos en Ext4","caption":"Del nombre al inodo y del inodo a los bloques.","alt":"Arriba, un grupo de bloques de Ext4 con sus piezas: descriptores, Block Bitmap, Inode Bitmap, Inode Table y bloques de datos; el volumen se compone de varios grupos así. Debajo, la ruta /home/ana/informe.odt: la entrada de directorio relaciona el nombre con el inodo 1834; el inodo guarda permisos, fechas, tamaño y referencias a los bloques 7001, 7002 y 9050. El nombre está en el directorio, no en el inodo. Al borrar se rompen los enlaces del inodo a los bloques y para recuperar se suele recurrir al carving."},
         {
+          "rombo": "Temario p. 21",
           "type": "example",
           "title": "Qué pasa al borrar en Ext4",
           "text": "Al eliminar un archivo, se **borran los enlaces desde el inodo hasta las distintas partes del archivo**. Los datos pueden seguir en los bloques, pero ya no hay «mapa» que lleve a ellos, así que quedan inaccesibles para el usuario. Por eso en Ext4 recuperar archivos borrados suele exigir técnicas de tallado (carving): buscar firmas de archivos en bruto en los bloques libres."
         },
         {
+          "rombo": "Temario p. 20-21",
           "type": "exam",
           "text": "«En Ext4, al eliminar un archivo…» → **se elimina el enlace desde el inodo hasta las partes del archivo**. Trampas: «se marca como eliminado» (eso se parece más a FAT o NTFS), «se elimina el enlace a la primera parte» (lenguaje del índice genérico) o «desde la entrada de directorio». Para el inodo: **contiene información del archivo y referencias a sus bloques**; no es una entrada de la tabla de particiones ni el contenido completo."
         },
         {
+          "rombo": "Temario p. 20-21",
           "type": "key",
           "text": "Ext4: grupos de bloques autónomos; entrada de directorio → inodo → bloques. Borrar rompe los enlaces del inodo a los bloques."
         }
@@ -578,11 +647,13 @@
       "pages": [22, 23],
       "blocks": [
         {
+          "rombo": "Temario p. 22",
           "type": "term",
           "term": "APFS (Apple File System)",
           "text": "Sistema de ficheros propietario de Apple para **macOS Sierra y posteriores, iOS 10.3+, tvOS 10.2+ y watchOS 3.2+**. Se anunció en la conferencia de desarrolladores de Apple (WWDC) de **2016** como sustituto de **HFS+**, el sistema por defecto de Apple desde 1998. No es de Windows ni de Linux."
         },
         {
+          "rombo": "Temario p. 22",
           "type": "list",
           "title": "Características destacadas",
           "items": [
@@ -600,8 +671,9 @@
           "title": "El clon en acción",
           "text": "En un Mac duplicas un vídeo de 2 GB. El duplicado aparece al instante y el espacio libre del disco apenas cambia: ambos archivos **comparten los mismos bloques**. Si recortas el principio del duplicado, APFS escribe aparte solo los bloques modificados. Ojo: no tiene nada que ver con el «clonado forense», que es la copia bit a bit de un disco entero."
         },
-        {"type":"figure","src":"figuras/forense/t04-apfs-clon.svg","title":"El clon de APFS frente a una copia clásica","caption":"Redibujado de la figura del tema que compara **HFS+** y **Apple File System**.","alt":"Dos filas de bloques de disco. En HFS+, el original ocupa tres bloques y la copia ocupa otros tres bloques distintos: la copia vuelve a ocupar todo el espacio. En APFS, el original y el clon comparten los mismos tres bloques; cuando se cambia uno, solo ese bloque nuevo se escribe aparte. Conclusión: solo se guardan los cambios; no tiene que ver con el clonado forense."},
+        {"rombo":"Temario p. 23 (figura 11)","type":"figure","src":"figuras/forense/t04-apfs-clon.svg","title":"El clon de APFS frente a una copia clásica","caption":"Redibujado de la figura del tema que compara **HFS+** y **Apple File System**.","alt":"Dos filas de bloques de disco. En HFS+, el original ocupa tres bloques y la copia ocupa otros tres bloques distintos: la copia vuelve a ocupar todo el espacio. En APFS, el original y el clon comparten los mismos tres bloques; cuando se cambia uno, solo ese bloque nuevo se escribe aparte. Conclusión: solo se guardan los cambios; no tiene que ver con el clonado forense."},
         {
+          "rombo": "Temario p. 23",
           "type": "table",
           "title": "Estructuras básicas de APFS",
           "head": ["Estructura", "Función", "Parecido con"],
@@ -616,10 +688,12 @@
           "text": "Estructura de datos que ordena la información en niveles, como un índice de varias capas, para encontrar cualquier elemento en pocos pasos."
         },
         {
+          "rombo": "Temario p. 22-23",
           "type": "exam",
           "text": "Clones: **comparten contenido y guardan aparte los cambios**; no duplican todos los bloques al crearse, no prohíben modificar y no obligan a que exista un solo archivo. ¿Qué bloques están disponibles? → el **Bitmap**, no el Catalog (que es la jerarquía de archivos y carpetas)."
         },
         {
+          "rombo": "Temario p. 22-23",
           "type": "key",
           "text": "APFS (Apple, desde 2016, sustituye a HFS+): clones que ahorran espacio, cifrado completo, espacio compartido; Catalog = jerarquía, Bitmap = bloques libres."
         }
@@ -630,11 +704,13 @@
       "title": "Btrfs: copiar al escribir y las instantáneas",
       "blocks": [
         {
+          "rombo": "Diapositivas «Sistemas de ficheros» · clase 19/10",
           "type": "term",
           "term": "Btrfs",
           "text": "Sistema de ficheros de Linux más moderno que la familia ext. Según la clase, nace como sustituto y se basa en **árboles B** (la misma idea de índice por niveles que ya viste en APFS). Su rasgo más destacado es el copy-on-write."
         },
         {
+          "rombo": "Clase 19/10: «os puede caer como pregunta» · diapositivas",
           "type": "term",
           "term": "Copy-on-write (CoW, «copiar al escribir»)",
           "text": "Cuando se modifica un dato, no se pisa el original: la versión nueva se escribe en otro sitio y solo después se actualiza la referencia. Si falta la luz a mitad de la modificación, el dato original sigue intacto y no se corrompe. Es lo que también permite hacer **instantáneas (snapshots)**, como en las máquinas virtuales."
@@ -644,15 +720,18 @@
           "text": "Es como editar un documento con «Guardar como»: el archivo original no se toca hasta que la copia nueva está completa y comprobada."
         },
         {
+          "rombo": "Clase 19/10: «os puede caer como pregunta»",
           "type": "p",
           "text": "Según el profesor, el copy-on-write no aparece en el temario (lo achacó a una errata) pero **puede caer como pregunta de test**. Quédate con la pareja: Btrfs = copy-on-write + instantáneas. Para el forense, tener versiones anteriores de los datos puede abrir posibilidades de recuperación, pero depende de cada caso."
         },
-        {"type":"list","title":"Más rasgos de Btrfs que recogen las diapositivas","items":["**Pensado sobre todo para servidores.**","**Asignación dinámica de inodos**: en Ext4 el número máximo de inodos (fichas de archivo) se fija al crear el sistema de ficheros; si se agotan, ya no caben más archivos aunque quede espacio libre, y eso se ha aprovechado para tumbar servidores. Btrfs los crea según los necesita.","**Gestión avanzada de volúmenes**: un mismo sistema de ficheros puede abarcar varios dispositivos y particiones.","**Subvolumen**: como un volumen nuevo dentro del original, con sus propios inodos y bloques.","**Instantánea (snapshot)**: un subvolumen que parte de otro; tiene toda la información del «padre» y solo registra los cambios posteriores. Puede ser de **solo lectura**, para congelar el estado de un momento concreto."]},
+        {"rombo":"Diapositivas «Sistemas de ficheros» (Btrfs)","type":"list","title":"Más rasgos de Btrfs que recogen las diapositivas","items":["**Pensado sobre todo para servidores.**","**Asignación dinámica de inodos**: en Ext4 el número máximo de inodos (fichas de archivo) se fija al crear el sistema de ficheros; si se agotan, ya no caben más archivos aunque quede espacio libre, y eso se ha aprovechado para tumbar servidores. Btrfs los crea según los necesita.","**Gestión avanzada de volúmenes**: un mismo sistema de ficheros puede abarcar varios dispositivos y particiones.","**Subvolumen**: como un volumen nuevo dentro del original, con sus propios inodos y bloques.","**Instantánea (snapshot)**: un subvolumen que parte de otro; tiene toda la información del «padre» y solo registra los cambios posteriores. Puede ser de **solo lectura**, para congelar el estado de un momento concreto."]},
         {
+          "rombo": "Temario p. 20-22 · diapositivas (Btrfs)",
           "type": "exam",
           "text": "No confundas las tres ideas «de moda» de los sistemas modernos: **journaling** en ext4 (registrar lo que se va a hacer para poder repararlo), **clones** en APFS (copia que solo guarda los cambios) y **copy-on-write con instantáneas** en Btrfs."
         },
         {
+          "rombo": "Diapositivas «Sistemas de ficheros» · clase 19/10",
           "type": "key",
           "text": "Btrfs: sistema de ficheros de Linux con árboles B, copy-on-write e instantáneas."
         }
@@ -664,10 +743,12 @@
       "pages": [13, 23],
       "blocks": [
         {
+          "rombo": "Temario p. 16-21",
           "type": "p",
           "text": "El hilo común del tema tiene una consecuencia forense enorme: **borrar casi nunca destruye los datos**. El sistema de ficheros solo marca espacio y registros como reutilizables. Hasta que algo nuevo los sobrescribe, el contenido (y a menudo sus metadatos) sigue ahí."
         },
         {
+          "rombo": "Temario p. 16-23",
           "type": "table",
           "title": "Comparativa de los cuatro sistemas",
           "head": ["Sistema", "Creador y año", "Registro de archivos", "Libre/ocupado", "Al borrar"],
@@ -679,6 +760,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 9, 14, 16-21",
           "type": "list",
           "title": "Dónde buscar lo que el usuario no ve",
           "items": [
@@ -689,7 +771,7 @@
             "**Todos los discos de un RAID**: un disco aislado de un RAID 0 no contiene los archivos completos."
           ]
         },
-        {"type":"diagram","kind":"compare","title":"Qué pasa al borrar en FAT, NTFS y Ext4","caption":"Borrar casi nunca destruye los datos: solo los marca como reutilizables.","columns":[{"icon":"table","title":"FAT","text":"Microsoft, 1980","items":["Registro: entradas de directorio","Libre/ocupado: FAT1 (copia en FAT2)","Al borrar: entrada marcada disponible"]},{"icon":"database","title":"NTFS","text":"Microsoft, 1993","items":["Registro: $MFT (copia parcial en $MFTMirr)","Libre/ocupado: $Bitmap","Al borrar: entrada de la $MFT disponible"]},{"icon":"hierarchy-3","title":"Ext4","text":"Linux, 2006","tone":"warn","items":["Registro: directorio → inodo","Libre/ocupado: Block e Inode Bitmap","Al borrar: se rompen los enlaces del inodo","Recuperar suele exigir carving"]}]},
+        {"rombo":"Temario p. 16-21","type":"diagram","kind":"compare","title":"Qué pasa al borrar en FAT, NTFS y Ext4","caption":"Borrar casi nunca destruye los datos: solo los marca como reutilizables.","columns":[{"icon":"table","title":"FAT","text":"Microsoft, 1980","items":["Registro: entradas de directorio","Libre/ocupado: FAT1 (copia en FAT2)","Al borrar: entrada marcada disponible"]},{"icon":"database","title":"NTFS","text":"Microsoft, 1993","items":["Registro: $MFT (copia parcial en $MFTMirr)","Libre/ocupado: $Bitmap","Al borrar: entrada de la $MFT disponible"]},{"icon":"hierarchy-3","title":"Ext4","text":"Linux, 2006","tone":"warn","items":["Registro: directorio → inodo","Libre/ocupado: Block e Inode Bitmap","Al borrar: se rompen los enlaces del inodo","Recuperar suele exigir carving"]}]},
         {
           "type": "list",
           "title": "Cómo estudiar este tema (consejos del profesor)",
@@ -702,10 +784,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 14-21",
           "type": "exam",
           "text": "Cuando una opción diga «se sobrescriben inmediatamente todos sus bytes», «siempre está vacío porque no lo muestra el sistema operativo» o «solo tiene interés si aparece como carpeta», desconfía: el tema insiste en que lo invisible puede conservar información."
         },
         {
+          "rombo": "Temario p. 14-21",
           "type": "key",
           "text": "Los sistemas de ficheros borran marcando, no destruyendo: el perito busca en entradas liberadas, bloques libres, espacio sin particionar y en el RAID completo."
         }

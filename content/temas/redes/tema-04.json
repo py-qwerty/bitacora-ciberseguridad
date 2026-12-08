@@ -37,39 +37,47 @@
           "text": "Piensa en una joyería. La puerta blindada y el guardia de la entrada son la **seguridad perimetral**: deciden quién entra. Pero si alguien se cuela por una ventana o entra disfrazado de cliente, la puerta ya no sirve de nada. Por eso la joyería también tiene **cámaras y alarmas de movimiento**: no impiden entrar, pero avisan de que algo raro está pasando. Un sistema de detección de intrusiones es esa alarma; un sistema trampa sería un escaparate falso puesto ahí para ver cómo trabajan los ladrones."
         },
         {
+          "rombo": "Temario p. 4 y 6",
           "type": "p",
           "text": "En los temas anteriores viste la **seguridad perimetral**: el cortafuegos (firewall, el filtro que deja pasar o no el tráfico según unas reglas) y la **DMZ** (zona desmilitarizada, una red intermedia donde se colocan los servidores que dan la cara a Internet). Casi todas las organizaciones los tienen. Muchas menos tienen detectores de intrusiones, sistemas señuelo o escáneres de vulnerabilidades, y eso es un error: con tanta interconexión por Internet, **asegurar solo el perímetro no basta**."
         },
         {
+          "rombo": "Temario p. 6 (Gartner)",
           "type": "term",
           "term": "Análisis inteligente de amenazas (threat intelligence)",
           "text": "Según la consultora Gartner, es un conocimiento basado en evidencias sobre una amenaza existente o reciente: su contexto, sus mecanismos, sus indicadores (las huellas que deja) y sus implicaciones. Sirve para tomar decisiones informadas sobre cómo responder a esa amenaza."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "El tema dice que el **primer y mejor complemento** del perímetro, desde el punto de vista del análisis de amenazas, son los mecanismos de **detección de intrusiones**."
         },
         {
+          "rombo": "Temario p. 6 · diapositivas «IDS: definición»",
           "type": "term",
           "term": "IDS (Intrusion Detection System, sistema de detección de intrusiones)",
           "text": "Programa que detecta accesos no autorizados a un equipo o a una red; en general, actividades incorrectas, inapropiadas o anómalas. Su trabajo es **ver y avisar**, no frenar."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "IPS (Intrusion Prevention System, sistema de prevención de intrusiones)",
           "text": "Un IDS que trabaja junto a un cortafuegos: además de detectar, puede **bloquear** el tráfico. Lo verás en detalle en su apartado."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "term",
           "term": "Escáner de vulnerabilidades",
           "text": "Herramienta que revisa tus sistemas buscando agujeros conocidos (normalmente ligados a una versión concreta de un programa o de un sistema operativo) y propone cómo corregirlos. Mira hacia tus propios equipos."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "term",
           "term": "Sistema trampa o señuelo (honeypot)",
           "text": "Equipo falso que se ofrece al atacante como si fuera valioso para estudiar cómo ataca. Mira hacia el atacante."
         },
         {
+          "rombo": "Temario p. 6-7 · diapositivas «IDS: definición»",
           "type": "list",
           "items": [
             "**Ataques de exploración** o reconocimiento: el atacante tantea qué equipos están encendidos (hosts activos), qué sistema operativo y versiones de software usan, cómo es la topología (el dibujo) de la red, o lanza un escáner de vulnerabilidades contra ti.",
@@ -79,19 +87,23 @@
           "title": "Qué puede detectar un IDS"
         },
         {
+          "rombo": "Temario p. 4",
           "type": "p",
           "text": "Ninguna de estas herramientas protege «por sí sola» un sistema como lo hace un cortafuegos. Su valor está en la **información** que dan al administrador: le permiten aprender el modus operandi (la forma de actuar) de los atacantes y reaccionar. El tema también cita como objetivo la **verificación de la integridad de ficheros** (comprobar que los archivos importantes no han cambiado), que es justo lo que hace un IDS de equipo."
         },
         {
+          "rombo": "Clase 28/10: el IDS como «caja negra»",
           "type": "p",
           "text": "**Cómo lo presentó el profesor (clase del 28 oct).** Imagina el IDS como una **caja negra**: el tráfico entra por un lado, se analiza y sale por el otro. No sustituye al cortafuegos: es **una capa más** de la defensa en capas que se vio en los temas anteriores. Y es también la base del **análisis inteligente de amenazas**, el otro nombre de la asignatura. Insistió en que aquí la **actualización es aún más importante** que en otros sistemas: el malware evoluciona y un motor sin actualizar no reconoce las técnicas nuevas."
         },
-        {"type":"figure","src":"figuras/redes/t04-capas-defensa.svg","title":"Cada herramienta, en su sitio","caption":"El cortafuegos decide quién entra; dentro, el **IDS** vigila y avisa, el **escáner** busca tus agujeros y el **honeypot** atrae y estudia al atacante.","alt":"A la izquierda, Internet y un atacante. El tráfico pasa por el cortafuegos del perímetro y llega a la red interna, donde un switch conecta los servidores reales. El switch manda una copia del tráfico al IDS, que envía alertas al administrador. Un escáner de vulnerabilidades revisa los servidores. El camino del atacante, en rojo, atraviesa el cortafuegos y acaba en el honeypot, un equipo cebo."},
+        {"rombo":"Temario p. 4","type":"figure","src":"figuras/redes/t04-capas-defensa.svg","title":"Cada herramienta, en su sitio","caption":"El cortafuegos decide quién entra; dentro, el **IDS** vigila y avisa, el **escáner** busca tus agujeros y el **honeypot** atrae y estudia al atacante.","alt":"A la izquierda, Internet y un atacante. El tráfico pasa por el cortafuegos del perímetro y llega a la red interna, donde un switch conecta los servidores reales. El switch manda una copia del tráfico al IDS, que envía alertas al administrador. Un escáner de vulnerabilidades revisa los servidores. El camino del atacante, en rojo, atraviesa el cortafuegos y acaba en el honeypot, un equipo cebo."},
         {
+          "rombo": "Test del tema, pregunta 3",
           "type": "exam",
           "text": "Si una opción dice que un IDS o un honeypot «impide» o «evita» que el atacante entre, desconfía: su papel es detectar, informar y ayudar a aprender. Quien bloquea es el cortafuegos o el IPS."
         },
         {
+          "rombo": "Temario p. 4 y 6",
           "type": "key",
           "text": "El perímetro decide quién entra; los IDS vigilan lo que ocurre, los honeypots estudian al atacante y los escáneres buscan tus propios agujeros. Son complementos, no sustitutos."
         }
@@ -110,30 +122,36 @@
           "text": "Un **HIDS** es como el detector de humo de una habitación: solo sabe lo que pasa en esa habitación, pero lo sabe con detalle. Un **NIDS** es como la cámara del pasillo: ve a todo el que circula por el edificio, aunque no sepa qué hace cada uno dentro de su habitación."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "p",
           "text": "La primera forma de clasificar un IDS es por la **fuente de la que saca los datos**."
         },
         {
+          "rombo": "Temario p. 7 · diapositivas «HIDS vs NIDS»",
           "type": "term",
           "term": "HIDS (Host Intrusion Detection System, IDS basado en equipo)",
           "text": "Programa instalado en el propio equipo («host» es cualquier ordenador conectado a la red). Busca modificaciones causadas por un ataque en ese equipo (archivos cambiados, registros, actividad local) e informa de sus conclusiones."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "term",
           "term": "NIDS (Network Intrusion Detection System, IDS basado en red)",
           "text": "Detecta accesos no deseados a la red analizando el **tráfico capturado**. Para ello incorpora un analizador de paquetes."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "term",
           "term": "Sniffer (analizador de paquetes)",
           "text": "Programa que copia y lee los paquetes que circulan por un cable o una red. Es el «oído» del NIDS."
         },
         {
+          "rombo": "Temario p. 7 · diapositivas «HIDS vs NIDS»",
           "type": "term",
           "term": "Modo promiscuo",
           "text": "Normalmente una tarjeta de red solo atiende a los paquetes dirigidos a ella y descarta el resto. En modo promiscuo **acepta todos los paquetes que ve pasar**, vayan a quien vayan. El NIDS lo necesita para analizar todo el tráfico, no solo el suyo."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "table",
           "head": [
             "Aspecto",
@@ -164,16 +182,19 @@
           ],
           "title": "Comparativa"
         },
-        {"type":"figure","src":"figuras/redes/t04-hids-nids.svg","title":"Dónde mira un HIDS y dónde un NIDS","caption":"Los ejemplos de alerta son los de la tabla.","alt":"Un segmento de red que sale de Internet con paquetes circulando y tres equipos colgados de él: un servidor, un equipo y otro servidor. Encima, el NIDS, un sniffer en modo promiscuo conectado al segmento, lee una copia de todos los paquetes y lanza la alerta «alguien barre todos los puertos de la red». Debajo del primer servidor, el HIDS instalado en él mira dentro del equipo (archivos, registros, actividad local) y avisa «ha cambiado el archivo de contraseñas». Un recuadro resume: el HIDS ve un solo equipo en profundidad; el NIDS ve todo el tráfico del segmento, no solo el dirigido a él, pero no lo que pasa dentro de cada equipo."},
+        {"rombo":"Temario p. 7","type":"figure","src":"figuras/redes/t04-hids-nids.svg","title":"Dónde mira un HIDS y dónde un NIDS","caption":"Los ejemplos de alerta son los de la tabla.","alt":"Un segmento de red que sale de Internet con paquetes circulando y tres equipos colgados de él: un servidor, un equipo y otro servidor. Encima, el NIDS, un sniffer en modo promiscuo conectado al segmento, lee una copia de todos los paquetes y lanza la alerta «alguien barre todos los puertos de la red». Debajo del primer servidor, el HIDS instalado en él mira dentro del equipo (archivos, registros, actividad local) y avisa «ha cambiado el archivo de contraseñas». Un recuadro resume: el HIDS ve un solo equipo en profundidad; el NIDS ve todo el tráfico del segmento, no solo el dirigido a él, pero no lo que pasa dentro de cada equipo."},
         {
+          "rombo": "Temario p. 7",
           "type": "p",
           "text": "Al analizar el tráfico, el NIDS encuentra anomalías que pueden ser **ataques reales o falsas alarmas**. Ningún detector es perfecto."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "p",
           "text": "**Despliegue en modo escucha (tap mode).** El NIDS se coloca a un lado, sin cortar el camino del tráfico. Necesita un equipo con **dos interfaces de red** (dos tarjetas):"
         },
         {
+          "rombo": "Temario p. 7-8 (figura 1)",
           "type": "list",
           "items": [
             "La **interfaz de monitorización** se conecta a un **network tap** (un dispositivo que saca una copia del tráfico que pasa por un cable). Esta interfaz **no tiene dirección IP**, para que al atacante le cueste descubrirla: no se puede atacar fácilmente lo que no tiene dirección.",
@@ -186,6 +207,7 @@
           "text": "Una empresa conecta su NIDS a un tap entre el router y el switch principal. El NIDS ve pasar una ráfaga de conexiones desde una IP externa a los puertos 21, 22, 23, 80, 443… de todos los servidores y lanza una alerta de «escaneo de puertos». El tráfico no se ha cortado: el NIDS solo miraba una copia. El administrador decide después bloquear esa IP en el cortafuegos."
         },
         {
+          "rombo": "Diapositivas «Algunos NIDS» · clase 28/10",
           "type": "list",
           "title": "IDS que se citaron en clase",
           "items": [
@@ -196,10 +218,12 @@
           ]
         },
         {
+          "rombo": "Test del tema, pregunta 3",
           "type": "exam",
           "text": "Trampas típicas sobre NIDS: «solo analizan el tráfico dirigido al equipo donde están» (falso: el modo promiscuo existe precisamente para ver todo); «bloquean conexiones sospechosas» o «impiden la entrada del atacante» (falso: eso es un IPS). Cuando todas las opciones atribuyen al NIDS algo que no hace, la respuesta es «ninguna de las anteriores». Y si preguntan por la fuente de un HIDS: la información del propio equipo, no capturas de tráfico."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "HIDS = mira dentro de un equipo. NIDS = escucha copias del tráfico de la red en modo promiscuo, sin IP en la interfaz de escucha, y solo alerta."
         }
@@ -217,20 +241,24 @@
           "text": "Un portero de discoteca puede trabajar de dos maneras. Con una **lista de fotos** de personas vetadas: si alguien coincide, no entra (firmas). O conociendo bien a los clientes habituales: si de repente aparece alguien que se comporta de forma muy distinta a lo normal, lo vigila (anomalías). El primero no reconoce a un alborotador nuevo; el segundo tiene que haber aprendido antes qué es «lo normal»."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "La segunda clasificación de los IDS es por la **técnica de detección**."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "Detección basada en firmas",
           "text": "El IDS tiene una base de datos de **firmas**: patrones que identifican ataques ya conocidos (por ejemplo, una cadena de texto concreta que aparece en un exploit). Si el tráfico coincide con una firma, salta la alerta."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "Detección basada en anomalías",
           "text": "El IDS dispone de un **patrón de comportamiento normal**, llamado línea base (baseline), y compara con él el tráfico o la actividad del sistema. Lo que se desvía mucho de lo normal se considera un posible ataque."
         },
         {
+          "rombo": "Temario p. 8 · diapositivas de firmas y anomalías",
           "type": "table",
           "head": [
             "Aspecto",
@@ -265,13 +293,15 @@
           "title": "Caso práctico",
           "text": "Un IDS de anomalías sabe que el servidor de nóminas recibe unas 200 conexiones al día, siempre en horario laboral y desde el departamento de personal. Una noche recibe 5.000 conexiones desde un equipo del almacén: no coincide con ninguna firma, pero se sale de la línea base y salta la alerta."
         },
-        {"type":"figure","src":"figuras/redes/t04-firmas-anomalias.svg","title":"Firmas frente a anomalías","caption":"Izquierda: el IDS compara cada paquete con su lista de ataques conocidos. Derecha: el caso del servidor de nóminas, que una noche se sale de su **línea base**.","alt":"Dos paneles. Firmas: el paquete 1 contiene GET /../../etc/passwd, coincide con una entrada de la base de firmas y salta la alerta; el paquete 2 es un ataque nuevo sin firma, no coincide y pasa sin aviso. Anomalías: gráfico de barras de conexiones al servidor de nóminas; de lunes a sábado están dentro de la franja de la línea base (unas 200 al día) y una noche hay 5.000, que se sale de lo normal y dispara la alerta. Nota: no toda anomalía es un ataque, por eso hay más falsos positivos."},
+        {"rombo":"Temario p. 8","type":"figure","src":"figuras/redes/t04-firmas-anomalias.svg","title":"Firmas frente a anomalías","caption":"Izquierda: el IDS compara cada paquete con su lista de ataques conocidos. Derecha: el caso del servidor de nóminas, que una noche se sale de su **línea base**.","alt":"Dos paneles. Firmas: el paquete 1 contiene GET /../../etc/passwd, coincide con una entrada de la base de firmas y salta la alerta; el paquete 2 es un ataque nuevo sin firma, no coincide y pasa sin aviso. Anomalías: gráfico de barras de conexiones al servidor de nóminas; de lunes a sábado están dentro de la franja de la línea base (unas 200 al día) y una noche hay 5.000, que se sale de lo normal y dispara la alerta. Nota: no toda anomalía es un ataque, por eso hay más falsos positivos."},
         {
+          "rombo": "Temario p. 8 · clase 28/10: «importante el tema de la actualización»",
           "type": "p",
           "text": "El tema subraya una idea que vale para todos: **para que un IDS sea efectivo debe actualizarse periódicamente**. Un IDS de firmas sin firmas nuevas es como un antivirus de hace cinco años."
         },
         {"type":"code","lang":"python","title":"Firmas frente a anomalías sobre el mismo tráfico","text":"from scapy.all import IP, TCP, Raw\n\n# Firmas: patrones de ataques YA conocidos (base de datos del IDS)\nFIRMAS = {b\"/etc/passwd\": \"intento de leer /etc/passwd\"}\n# Anomalías: línea base aprendida (inventada para el ejemplo): un\n# cliente normal abre conexiones a 3 puertos distintos como mucho\nLINEA_BASE = 3\n\ndef pkt(src, puerto, datos=b\"\"):\n    return (IP(src=src, dst=\"192.168.1.10\")\n            / TCP(sport=40000, dport=puerto, flags=\"S\") / Raw(datos))\n\ntrafico = [pkt(\"192.168.1.25\", 443), pkt(\"192.168.1.25\", 80),\n           pkt(\"203.0.113.66\", 80, b\"GET /../../etc/passwd\")]\ntrafico += [pkt(\"198.51.100.7\", p) for p in range(20, 45)]  # escaneo\n\npuertos = {}                      # IP de origen -> puertos tocados\nfor p in trafico:\n    for patron, msg in FIRMAS.items():\n        if patron in bytes(p[Raw]):\n            print(f\"[firma]    {p[IP].src}: {msg}\")\n    puertos.setdefault(p[IP].src, set()).add(p[TCP].dport)\n\nfor ip, vistos in puertos.items():\n    estado = \"ANOMALÍA\" if len(vistos) > LINEA_BASE else \"normal\"\n    print(f\"[anomalía] {ip:<13} {len(vistos):>2} puertos: {estado}\")","output":"[firma]    203.0.113.66: intento de leer /etc/passwd\n[anomalía] 192.168.1.25   2 puertos: normal\n[anomalía] 203.0.113.66   1 puertos: normal\n[anomalía] 198.51.100.7  25 puertos: ANOMALÍA","note":"Cada técnica ve un ataque distinto. La **firma** solo reconoce lo que ya está en su base de datos: caza la petición a `/etc/passwd`, pero el **escaneo** de 198.51.100.7 no contiene ningún patrón conocido. La **anomalía** no sabe qué es un ataque: compara con la **línea base** (3 puertos) y marca a quien toca **25 puertos**; en cambio, el atacante de la firma toca 1 puerto y le parece «normal». Por eso se combinan."},
         {
+          "rombo": "Diapositivas «Detección por firmas / por anomalías» · clase 28/10",
           "type": "table",
           "title": "Ventajas e inconvenientes que remarcó el profesor",
           "head": [
@@ -293,15 +323,18 @@
           ]
         },
         {
+          "rombo": "Clase 28/10: ejemplo del pico de CPU",
           "type": "example",
           "title": "El pico de CPU (ejemplo de clase)",
           "text": "Un IDS de anomalías vigila el uso del procesador para detectar denegaciones de servicio. Un lunes a primera hora la CPU del servidor se dispara. ¿Ataque? No necesariamente: puede que medio departamento haya abierto a la vez un informe pesado. Es un **falso positivo** típico de la detección por anomalías: el sistema se ha salido de lo normal, pero no por culpa de un atacante."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "exam",
           "text": "Si la pregunta habla de «patrón de comportamiento normal» o «línea base», la respuesta es anomalías. Si habla de «ataques conocidos» o de que hay que actualizar la base de datos, son firmas. La trampa: atribuir a las firmas la línea base (o al revés). Y si te dicen que se despliega detección por anomalías sin un patrón de uso, lo que falta es precisamente esa línea base, no un conjunto de firmas."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "key",
           "text": "Firmas = reconocer lo ya conocido (y depender de su actualización). Anomalías = detectar lo que se aparta de una línea base de normalidad."
         }
@@ -320,19 +353,23 @@
           "text": "El IDS es la cámara de seguridad que graba y avisa. El IPS es el guardia que está en la puerta mirando esa misma cámara: cuando ve a alguien sospechoso, **le cierra el paso**. Usan la misma forma de reconocer al intruso; lo que cambia es lo que pueden hacer."
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "term",
           "term": "IPS (Intrusion Prevention System)",
           "text": "Caso especial de IDS al que se le añade un **cortafuegos** capaz de filtrar el tráfico. Además de detectar ataques, puede **prevenirlos**: bloquear el tráfico que considera malicioso."
         },
         {
+          "rombo": "Temario p. 8-9 · test del tema, pregunta 1",
           "type": "p",
           "text": "Por eso, IDS e IPS **se parecen** en cómo recogen y analizan la información (sniffer, firmas, anomalías) y **se diferencian** en las acciones que pueden llevar a cabo: el IDS informa; el IPS además corta."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "p",
           "text": "**Despliegue en modo en línea (on-line / inline mode).** El IPS no se pone a un lado, sino **en medio del camino**, como un puente entre la red protegida y el resto. Todo el tráfico tiene que atravesarlo. Necesita al menos **tres interfaces de red**:"
         },
         {
+          "rombo": "Temario p. 9",
           "type": "steps",
           "items": [
             "Una interfaz recibe el tráfico que llega del exterior.",
@@ -341,8 +378,9 @@
             "Una tercera interfaz se usa para gestión y administración."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"IPS en modo en línea: el tráfico lo atraviesa","caption":"Entra por una interfaz, sale por otra; la tercera es para gestión.","actors":[{"icon":"world","title":"Exterior"},{"icon":"shield-check","title":"IPS en línea"},{"icon":"server","title":"Red interna"}],"steps":[{"from":0,"to":1,"text":"Tráfico legítimo (interfaz de entrada)","tone":"good"},{"note":"Lo analiza: ¿lo deja pasar?","at":1},{"from":1,"to":2,"text":"Reenvía lo permitido (segunda interfaz)","tone":"good"},{"from":0,"to":1,"text":"Tráfico malicioso","tone":"bad"},{"note":"Lo detecta: alerta y bloquea","at":1},{"note":"No llega nada","at":2}]},
+        {"rombo":"Temario p. 9 (figura 2)","type":"diagram","kind":"sequence","title":"IPS en modo en línea: el tráfico lo atraviesa","caption":"Entra por una interfaz, sale por otra; la tercera es para gestión.","actors":[{"icon":"world","title":"Exterior"},{"icon":"shield-check","title":"IPS en línea"},{"icon":"server","title":"Red interna"}],"steps":[{"from":0,"to":1,"text":"Tráfico legítimo (interfaz de entrada)","tone":"good"},{"note":"Lo analiza: ¿lo deja pasar?","at":1},{"from":1,"to":2,"text":"Reenvía lo permitido (segunda interfaz)","tone":"good"},{"from":0,"to":1,"text":"Tráfico malicioso","tone":"bad"},{"note":"Lo detecta: alerta y bloquea","at":1},{"note":"No llega nada","at":2}]},
         {
+          "rombo": "Temario p. 7-9",
           "type": "table",
           "head": [
             "Aspecto",
@@ -372,8 +410,9 @@
             ]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t04-ids-ips-despliegue.svg","title":"IDS en modo escucha frente a IPS en línea","caption":"Redibujado de las figuras del tema: el IDS mira una copia del tráfico; el IPS está en medio del camino.","alt":"Arriba, Internet, un router, un network tap y un switch en línea; el tap envía una copia del tráfico a la interfaz de monitorización (sin IP) del IDS, que tiene además una interfaz de gestión hacia el switch. Abajo, Internet, un router, el IPS y un switch en línea: el tráfico entra por la interfaz de entrada del IPS y sale por la de salida; una tercera interfaz, de gestión, va al switch."},
+        {"rombo":"Temario p. 8-9 (figuras 1 y 2)","type":"figure","src":"figuras/redes/t04-ids-ips-despliegue.svg","title":"IDS en modo escucha frente a IPS en línea","caption":"Redibujado de las figuras del tema: el IDS mira una copia del tráfico; el IPS está en medio del camino.","alt":"Arriba, Internet, un router, un network tap y un switch en línea; el tap envía una copia del tráfico a la interfaz de monitorización (sin IP) del IDS, que tiene además una interfaz de gestión hacia el switch. Abajo, Internet, un router, el IPS y un switch en línea: el tráfico entra por la interfaz de entrada del IPS y sale por la de salida; una tercera interfaz, de gestión, va al switch."},
         {
+          "rombo": "Temario p. 9",
           "type": "p",
           "text": "Al estar en el trayecto, el IPS tiene **control total** sobre el tráfico que atraviesa la red. Igual que el IDS, solo es efectivo si **se actualiza periódicamente**."
         },
@@ -382,18 +421,21 @@
           "title": "Caso práctico",
           "text": "Un banco necesita que, si alguien envía un ataque conocido contra su web, la conexión se corte en el acto. Un IDS en modo escucha solo lo avisaría cuando el paquete ya ha llegado. La solución es un IPS en línea, colocado entre el router de Internet y la red de servidores."
         },
-        {"type":"diagram","kind":"tree","title":"¿IDS o IPS?","caption":"Detectan igual (firmas o anomalías); cambia lo que pueden hacer.","question":{"icon":"help-circle","title":"¿Hay que cortar el ataque en el acto?"},"branches":[{"label":"Sí","result":{"icon":"shield-x","title":"IPS en modo en línea","text":"En medio del camino: puede bloquear","tone":"good"}},{"label":"No, basta avisar","result":{"icon":"eye","title":"IDS en modo escucha","text":"A un lado, mira una copia","tone":"accent"}}]},
+        {"rombo":"Temario p. 8-9","type":"diagram","kind":"tree","title":"¿IDS o IPS?","caption":"Detectan igual (firmas o anomalías); cambia lo que pueden hacer.","question":{"icon":"help-circle","title":"¿Hay que cortar el ataque en el acto?"},"branches":[{"label":"Sí","result":{"icon":"shield-x","title":"IPS en modo en línea","text":"En medio del camino: puede bloquear","tone":"good"}},{"label":"No, basta avisar","result":{"icon":"eye","title":"IDS en modo escucha","text":"A un lado, mira una copia","tone":"accent"}}]},
         {"type":"code","lang":"python","title":"IDS frente a IPS: mismo motor, distinta acción","text":"from scapy.all import IP, TCP, Raw\n\n# El MISMO motor de detección (una firma) para los dos equipos\ndef motor(p):\n    return b\"/etc/passwd\" in bytes(p[Raw])\n\ndef ids(p, funciona=True):\n    # Modo escucha: analiza una COPIA; el original sigue su camino\n    alerta = funciona and motor(p)\n    return alerta, True                       # (alerta, ¿llega?)\n\ndef ips(p, funciona=True):\n    # Modo en línea: el paquete lo ATRAVIESA; si detecta, lo descarta\n    if not funciona:\n        return False, False      # caído (sin bypass): no pasa nada\n    return motor(p), not motor(p)\n\nweb = IP(src=\"203.0.113.66\", dst=\"192.168.1.10\") / TCP(dport=80)\ncasos = [(\"petición normal\", web / Raw(b\"GET /index.html\"), True),\n         (\"ataque conocido\", web / Raw(b\"GET /../etc/passwd\"), True),\n         (\"normal, equipo caído\", web / Raw(b\"GET /\"), False)]\nsi = {True: \"sí\", False: \"no\"}\nprint(f\"{'':<21}{'IDS alerta/llega':<18}IPS alerta/llega\")\nfor nombre, p, ok in casos:\n    a1, l1 = ids(p, ok)\n    a2, l2 = ips(p, ok)\n    print(f\"{nombre:<21}{si[a1]:>6} / {si[l1]:<9}\"\n          f\"{si[a2]:>6} / {si[l2]}\")","output":"                     IDS alerta/llega  IPS alerta/llega\npetición normal          no / sí           no / sí\nataque conocido          sí / sí           sí / no\nnormal, equipo caído     no / sí           no / no","note":"Los dos usan **la misma función `motor`**: detectan igual. La diferencia está en la posición. El IDS mira una **copia**, así que el ataque conocido **llega** al servidor aunque haya alerta; el IPS está **en línea** y lo descarta. La última fila es el precio del modo en línea: si el IPS cae (y no tiene un mecanismo de paso), **corta también el tráfico legítimo**, mientras que con el IDS caído la red sigue funcionando."},
-        {"type":"figure","src":"figuras/redes/t04-ips-redundancia.svg","title":"La desventaja del IPS: la redundancia","caption":"La pregunta de test del profesor: con un solo aparato, si cae, caen detección y bloqueo; con dos (mejor de **fabricantes distintos**), queda el otro.","alt":"Arriba, Internet, un IPS en línea y la red interna: el IPS cae y se pierden a la vez la detección y el bloqueo. Abajo, Internet, un cortafuegos del fabricante A en línea y un IDS del fabricante B que recibe una copia del tráfico: cae el IDS, pero el cortafuegos sigue filtrando."},
+        {"rombo":"Clase 28/10: desventaja del IPS (redundancia)","type":"figure","src":"figuras/redes/t04-ips-redundancia.svg","title":"La desventaja del IPS: la redundancia","caption":"La pregunta de test del profesor: con un solo aparato, si cae, caen detección y bloqueo; con dos (mejor de **fabricantes distintos**), queda el otro.","alt":"Arriba, Internet, un IPS en línea y la red interna: el IPS cae y se pierden a la vez la detección y el bloqueo. Abajo, Internet, un cortafuegos del fabricante A en línea y un IDS del fabricante B que recibe una copia del tráfico: cae el IDS, pero el cortafuegos sigue filtrando."},
         {
+          "rombo": "Clase 28/10: «esto puede ser una pregunta de test»",
           "type": "exam",
           "text": "Pregunta de test que anticipó el profesor: **¿qué desventaja tiene un IPS frente a un IDS más un cortafuegos por separado?** La **redundancia**: el IPS es **un solo dispositivo**, así que si lo tumban caen a la vez la detección y el bloqueo; con dos aparatos, si cae uno queda el otro. Por eso tiene sentido combinar un IPS con un cortafuegos (por ejemplo, uno que filtre «a lo bruto» delante del router). Y la misma regla que con los cortafuegos: si dos equipos de protección están **en el mismo segmento de red**, mejor que sean de **fabricantes distintos**."
         },
         {
+          "rombo": "Test del tema, pregunta 1",
           "type": "exam",
           "text": "En las preguntas de «los IDS y los IPS…» suele ser correcto a la vez que se parecen en las técnicas de recopilación y que se diferencian en las acciones: por eso la respuesta habitual es «A y B son correctas». En los casos prácticos, si hay que **cortar** conexiones de inmediato, la respuesta es el IPS en línea; un detector pasivo conectado a una copia del tráfico, un analizador de registros o un honeypot no están en el camino y no pueden cortar nada."
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "IPS = IDS + cortafuegos, desplegado en línea con al menos tres interfaces. Misma forma de detectar, distinta capacidad de actuar: puede bloquear."
         }
@@ -442,10 +484,12 @@
           "title": "Las capas que importan aquí"
         },
         {
+          "rombo": "Temario p. 9",
           "type": "p",
           "text": "Además del IDS con cortafuegos, el tema presenta tres dispositivos que ofrecen funciones de IPS."
         },
         {
+          "rombo": "Temario p. 9-10 · diapositivas «Switch de nivel de aplicación»",
           "type": "term",
           "term": "Switch (conmutador) de nivel de aplicación",
           "text": "Un switch normal trabaja en la capa 2. Pero la necesidad de **manejar grandes anchos de banda** (mucho volumen de datos) ha hecho comunes los switches que trabajan en la **capa 7**: miran la información de aplicación (DNS, HTTP, FTP…) para **repartir la carga entre varios servidores** (balanceo de carga). Algunos además protegen frente a ataques **DoS y DDoS**."
@@ -455,11 +499,13 @@
           "text": "El switch de aplicación es como el recepcionista de un hospital que no solo mira a qué edificio vas, sino **qué te pasa**: según tu consulta te manda a una ventanilla u otra para que ninguna se colapse."
         },
         {
+          "rombo": "Temario p. 10 · diapositivas «HIPS de nivel de aplicación»",
           "type": "term",
           "term": "IPS de host a nivel de aplicación",
           "text": "También trabaja en la capa 7, pero se **instala en el propio sistema que protege**. Analiza la gestión de memoria, las llamadas al sistema (peticiones de un programa al sistema operativo, por ejemplo «abre este archivo») y los intentos de conexión de cada aplicación."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "steps",
           "items": [
             "El administrador define perfiles para las aplicaciones.",
@@ -470,11 +516,13 @@
           "title": "Cómo funciona"
         },
         {
+          "rombo": "Temario p. 10",
           "type": "term",
           "term": "Conmutador híbrido",
           "text": "Mezcla de los dos anteriores: se **instala como un switch de aplicación** (en la red), pero **funciona con políticas de seguridad** como el IPS de host. Conoce tanto el tipo de servidor que protege como las aplicaciones concretas que corren en él."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "list",
           "items": [
             "Se puede configurar **importando los resultados de un escáner de vulnerabilidades** lanzado sobre el sistema que protege: si el escáner dice que el servidor tiene un fallo en cierta versión de su web, el conmutador sabe qué vigilar.",
@@ -483,6 +531,7 @@
           "title": "Ventajas del conmutador híbrido"
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "table",
           "head": [
             "Dispositivo",
@@ -512,15 +561,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 10 · test del tema, pregunta 4",
           "type": "p",
           "text": "Fíjate en que el IPS de host a nivel de aplicación no se limita a leer el contenido HTTP o DNS: también mira memoria, llamadas al sistema e intentos de conexión. Un detector de aplicación tiene información de capa 7, pero **nada le impide** cruzarla con datos de capas inferiores (como la IP de origen de una conexión)."
         },
-        {"type":"figure","src":"figuras/redes/t04-dispositivos-capas.svg","title":"Cada dispositivo sobre el **modelo OSI**","caption":"Cada barra llega hasta la capa más alta que mira el dispositivo; las capas 2, 3 y 7 son las que importan aquí.","alt":"A la izquierda, el modelo OSI con sus siete capas; las capas 7 (aplicación), 3 (red) y 2 (enlace) están resaltadas. A la derecha, cinco columnas: el switch clásico llega hasta la capa 2 (MAC); el router, hasta la 3 (IP y rutas); el switch de aplicación, hasta la 7 (lee DNS, HTTP y FTP para repartir la carga entre servidores y frenar DoS); el conmutador híbrido, hasta la 7 (se instala en la red como un switch, pero decide con políticas de seguridad); y el IPS de host de aplicación ocupa la capa 7 y, debajo, en lugar de las capas de red, un recuadro discontinuo: trabaja dentro del propio equipo mirando memoria, llamadas al sistema y conexiones de cada aplicación."},
+        {"rombo":"Temario p. 9-10","type":"figure","src":"figuras/redes/t04-dispositivos-capas.svg","title":"Cada dispositivo sobre el **modelo OSI**","caption":"Cada barra llega hasta la capa más alta que mira el dispositivo; las capas 2, 3 y 7 son las que importan aquí.","alt":"A la izquierda, el modelo OSI con sus siete capas; las capas 7 (aplicación), 3 (red) y 2 (enlace) están resaltadas. A la derecha, cinco columnas: el switch clásico llega hasta la capa 2 (MAC); el router, hasta la 3 (IP y rutas); el switch de aplicación, hasta la 7 (lee DNS, HTTP y FTP para repartir la carga entre servidores y frenar DoS); el conmutador híbrido, hasta la 7 (se instala en la red como un switch, pero decide con políticas de seguridad); y el IPS de host de aplicación ocupa la capa 7 y, debajo, en lugar de las capas de red, un recuadro discontinuo: trabaja dentro del propio equipo mirando memoria, llamadas al sistema y conexiones de cada aplicación."},
         {
+          "rombo": "Test del tema, preguntas 2, 4 y 5",
           "type": "exam",
           "text": "Tres trampas frecuentes. 1) Switch de aplicación: es cierto que nace para manejar grandes volúmenes **y** que sirve para balancear carga, así que «A y B son correctas». 2) IDS/IPS de aplicación: las frases absolutas «no pueden operar con información de red» o «solo pueden operar con información de nivel 7» son falsas; la respuesta es «ninguna de las anteriores». 3) Conmutador híbrido: lo que facilita su configuración es importar los resultados de un escáner de vulnerabilidades, no «olvidar» el servidor ni desactivar reglas."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "key",
           "text": "Switch de aplicación = capa 7 para volumen y balanceo; IPS de host de aplicación = perfiles entrenados en el propio sistema; conmutador híbrido = se instala como switch, decide con políticas y se alimenta del escáner de vulnerabilidades."
         }
@@ -538,10 +590,12 @@
           "text": "Los pescadores de cangrejos no persiguen a los cangrejos: dejan una nasa con cebo y esperan. Un sistema trampa es una nasa digital: un equipo sin nada de valor real que parece apetecible. Todo lo que entra en él es, casi por definición, un intruso, y además te enseña cómo se mueve."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "p",
           "text": "La novedad de los sistemas trampa frente a las defensas tradicionales es que **buscan atraer al atacante** en vez de alejarlo. ¿Cómo puede ayudar a la seguridad algo pensado para ser atacado? El tema lo explica en las tres fases de la defensa:"
         },
         {
+          "rombo": "Temario p. 11 · diapositivas «Sistemas trampa»",
           "type": "table",
           "head": [
             "Fase",
@@ -563,29 +617,34 @@
           ]
         },
         {
+          "rombo": "Temario p. 11",
           "type": "term",
           "term": "Falso positivo",
           "text": "Alarma que salta sin que haya un ataque real. Si hay demasiados, el equipo de seguridad no distingue a tiempo los ataques verdaderos. Un **verdadero positivo** es una alarma que sí corresponde a un ataque."
         },
-        {"type":"figure","src":"figuras/redes/t04-honeypot-falsos-positivos.svg","title":"Por qué un honeypot casi no da falsos positivos","caption":"A un servidor real se conectan administradores, empleados y atacantes; a un honeypot no debería conectarse **nadie**.","alt":"Izquierda: un administrador, un empleado y un atacante se conectan por SSH al servidor de producción; no se sabe a simple vista quién es quién, lo que da más falsos positivos. Derecha: al honeypot no se conecta ningún usuario legítimo, solo el atacante; cualquier conexión es sospechosa y casi no hay falsos positivos."},
+        {"rombo":"Temario p. 11 · clase 28/10","type":"figure","src":"figuras/redes/t04-honeypot-falsos-positivos.svg","title":"Por qué un honeypot casi no da falsos positivos","caption":"A un servidor real se conectan administradores, empleados y atacantes; a un honeypot no debería conectarse **nadie**.","alt":"Izquierda: un administrador, un empleado y un atacante se conectan por SSH al servidor de producción; no se sabe a simple vista quién es quién, lo que da más falsos positivos. Derecha: al honeypot no se conecta ningún usuario legítimo, solo el atacante; cualquier conexión es sospechosa y casi no hay falsos positivos."},
         {
           "type": "example",
           "title": "Caso práctico",
           "text": "Una empresa monta un servidor falso llamado «backup-contabilidad» que nadie usa. Un martes recibe conexiones SSH (acceso remoto por consola) desde un portátil de la propia oficina. Como nadie tiene motivos legítimos para conectarse, esa actividad es sospechosa y merece análisis: quizá el portátil está infectado. Ojo: no demuestra por sí sola que todos los equipos estén comprometidos, ni debe descartarse por que el servidor no tenga datos reales."
         },
         {
+          "rombo": "Temario p. 4 · test del tema, pregunta 6",
           "type": "p",
           "text": "Los sistemas trampa **complementan** al resto de controles. Un escáner de vulnerabilidades encuentra los agujeros conocidos de tus sistemas; un honeypot te descubre técnicas y amenazas que el escáner no recoge, porque observa lo que hacen los atacantes de verdad. Lo uno no sustituye a lo otro."
         },
         {
+          "rombo": "Clase 28/10: «esto puede ser una pregunta de test»",
           "type": "exam",
           "text": "Otra posible pregunta de test según la clase: **¿por qué un honeypot reduce los falsos positivos?** Porque es un equipo que la organización conoce y que **nadie debería usar**. Si de repente alguien abre conexiones SSH (acceso remoto por consola) contra él, no hay duda razonable de que es actividad ilegítima; en un servidor normal, en cambio, esa misma conexión podría ser un administrador o un empleado."
         },
         {
+          "rombo": "Test del tema, pregunta 6",
           "type": "exam",
           "text": "Si te preguntan para qué sirven, la respuesta gira en torno a **atraer al atacante para estudiarlo** (no validar permisos, ni filtrar tráfico, ni inventariar vulnerabilidades de servidores reales). Si dicen «deben usarse solo si no se pasan periódicamente escáneres de vulnerabilidades», es falso: son complementarios. Y ante el caso «un honeypot recibe conexiones», lo razonable es tratarlas como actividad sospechosa que hay que analizar, sin exagerar ni descartar."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "key",
           "text": "Un honeypot no tiene usuarios legítimos: todo lo que le llega es sospechoso. Distrae, detecta con pocos falsos positivos, enseña patrones de ataque y complementa al escáner de vulnerabilidades."
         }
@@ -604,10 +663,12 @@
           "text": "Imagina tres maneras de pillar a un ladrón de coches. **Baja interacción**: un cartón con la foto de un coche; engaña de lejos, no corre riesgo, pero el ladrón se da cuenta enseguida y apenas aprendes nada. **Alta interacción**: un coche de verdad aparcado con un GPS escondido; el ladrón hace todo lo que haría normalmente y aprendes muchísimo, pero puede usarlo para atropellar a alguien. **Media interacción**: un coche real con el motor limitado electrónicamente; arranca y se mueve, pero no puede salir del recinto."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Los honeypots se clasifican según **cuánto puede interactuar el atacante** con ellos."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "table",
           "head": [
             "Tipo",
@@ -636,18 +697,20 @@
             ]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t04c-honeypot-niveles.svg","title":"Baja, media y alta interacción: más información, más riesgo","caption":"Redibujado de las diapositivas de clase: tipos de honeypots.","alt":"Tres tarjetas en fila. Verde: baja interacción, emula servicios que no son de verdad, riesgo bajo; su icono es una pequeña red de nodos. Naranja: media interacción, virtualiza a nivel de aplicación, riesgo medio; su icono es un monitor con la palabra virtual. Roja: alta interacción, sistemas reales con datos falsos, riesgo alto; su icono es un armario de servidores. Debajo, dos flechas que van de izquierda a derecha: más información sobre el atacante y más riesgo si el atacante logra salir del cebo. Al pie: hay que buscar el equilibrio entre cuánto se deja hacer al atacante y cuánto riesgo se asume."},
+        {"rombo":"Temario p. 12 · diapositivas de clase (tipos de honeypots)","type":"figure","src":"figuras/redes/t04c-honeypot-niveles.svg","title":"Baja, media y alta interacción: más información, más riesgo","caption":"Redibujado de las diapositivas de clase: tipos de honeypots.","alt":"Tres tarjetas en fila. Verde: baja interacción, emula servicios que no son de verdad, riesgo bajo; su icono es una pequeña red de nodos. Naranja: media interacción, virtualiza a nivel de aplicación, riesgo medio; su icono es un monitor con la palabra virtual. Roja: alta interacción, sistemas reales con datos falsos, riesgo alto; su icono es un armario de servidores. Debajo, dos flechas que van de izquierda a derecha: más información sobre el atacante y más riesgo si el atacante logra salir del cebo. Al pie: hay que buscar el equilibrio entre cuánto se deja hacer al atacante y cuánto riesgo se asume."},
         {
           "type": "term",
           "term": "Emular",
           "text": "Imitar el comportamiento de algo sin serlo. Un honeypot que emula un servidor web contesta como lo haría uno real, pero detrás no hay un servidor web completo."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "term",
           "term": "Movimiento lateral",
           "text": "Cuando un atacante, tras entrar en un equipo, salta desde él a otros equipos de la misma red."
         },
         {
+          "rombo": "Temario p. 12 (T-Pot)",
           "type": "term",
           "term": "T-Pot",
           "text": "Proyecto de Deutsche Telekom que reúne muchos honeypots de baja o media interacción, cada uno en un **contenedor Docker** (un paquete aislado y ligero con un programa y todo lo que necesita), sobre una distribución Debian de Linux. Muestra los datos con **Elasticsearch** (un motor que almacena y busca registros) y un panel **Kibana** (gráficos sobre esos registros)."
@@ -658,10 +721,12 @@
           "text": "Un equipo de investigación instala un servidor físico con Windows real, un servicio de escritorio remoto real y carpetas llenas de facturas inventadas, aislado de la red de la empresa. Es un honeypot de **alta interacción**: el sistema y los servicios son reales; lo único falso son los datos."
         },
         {
+          "rombo": "Test del tema, pregunta 7",
           "type": "exam",
           "text": "«Equipo físico con sistema operativo y servicios reales» = **alta interacción**. No existe en el tema la categoría «sistema trampa basado en host», y es falso que los sistemas trampa deban ser siempre simulados. Si preguntan por el intercambio de la baja interacción: menos riesgo y menos recursos a cambio de información limitada. Si preguntan por la alta: realismo y mucha información a cambio de más riesgo."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "key",
           "text": "Cuanto más real es el honeypot, más aprendes y más riesgo corres. Baja = emula; media = virtualiza la aplicación; alta = sistemas reales con datos falsos."
         }
@@ -676,11 +741,13 @@
       ],
       "blocks": [
         {
+          "rombo": "Temario p. 12-13 · diapositivas «Honeypots»",
           "type": "term",
           "term": "Honeypot (tarro de miel)",
           "text": "Sistema cuyo objetivo es **atraer atacantes simulando ser débil o vulnerable**, para recopilar información sobre sus métodos y actividades. Para que funcione, el atacante no debe notar nunca que está siendo engañado ni vigilado."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "list",
           "items": [
             "Suele colocarse **detrás del cortafuegos**, aunque también puede ponerse delante.",
@@ -690,22 +757,25 @@
           ],
           "title": "Características"
         },
-        {"type":"figure","src":"figuras/redes/t04-honeypot.svg","title":"Un honeypot dentro de la red local","caption":"Redibujado de la figura del tema: el cebo se coloca detrás del cortafuegos, junto a los equipos reales.","alt":"Internet, un router, un cortafuegos y un switch en línea. Tras el switch, la red local: un equipo marcado en rojo como honeypot, que parece débil y es un cebo, y dos equipos reales."},
+        {"rombo":"Temario p. 13 (figura 3)","type":"figure","src":"figuras/redes/t04-honeypot.svg","title":"Un honeypot dentro de la red local","caption":"Redibujado de la figura del tema: el cebo se coloca detrás del cortafuegos, junto a los equipos reales.","alt":"Internet, un router, un cortafuegos y un switch en línea. Tras el switch, la red local: un equipo marcado en rojo como honeypot, que parece débil y es un cebo, y dos equipos reales."},
         {
+          "rombo": "Clase 28/10: «siempre hay que colocarlo detrás»",
           "type": "p",
           "text": "**Delante o detrás del cortafuegos.** El tema dice que suele ir detrás, aunque también puede ponerse delante. El profesor fue tajante: **siempre detrás**. Contó que, cuando colocó uno delante del cortafuegos, recibía del orden de cien mil peticiones al día: un servicio abierto en Internet recibe sondeos constantes y se satura. Para el test, quédate con lo del tema (normalmente detrás, posible delante) y con la razón práctica de ponerlo detrás."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "Honeynet (red trampa)",
           "text": "Tipo especial de honeypot: no es un equipo, sino **una red entera** diseñada para ser atacada. A diferencia del honeypot clásico, con servicios emulados, usa **equipos reales** (físicos o virtuales) con sistemas operativos y aplicaciones reales."
         },
-        {"type":"figure","src":"figuras/redes/t04-honeynet.svg","title":"Una honeynet al lado de la red de producción","caption":"Redibujado de la figura del tema: una red trampa entera, separada de la red local por una pasarela.","alt":"Internet, un router, un cortafuegos y un switch. Del switch sale la red local de producción con tres equipos. Del mismo switch baja una línea a una pasarela (honeywall) que controla y aísla la honeynet: una red marcada en rojo con tres equipos, sistemas y aplicaciones reales."},
+        {"rombo":"Temario p. 14 (figura 4)","type":"figure","src":"figuras/redes/t04-honeynet.svg","title":"Una honeynet al lado de la red de producción","caption":"Redibujado de la figura del tema: una red trampa entera, separada de la red local por una pasarela.","alt":"Internet, un router, un cortafuegos y un switch. Del switch sale la red local de producción con tres equipos. Del mismo switch baja una línea a una pasarela (honeywall) que controla y aísla la honeynet: una red marcada en rojo con tres equipos, sistemas y aplicaciones reales."},
         {
           "type": "analogy",
           "text": "Si el honeypot es un escaparate falso, la honeynet es una **calle entera de decorado** con tiendas, oficinas y un banco, todo funcional, donde los ladrones se mueven a sus anchas mientras los investigadores toman notas."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "table",
           "head": [
             "Aspecto",
@@ -736,6 +806,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "Las honeynets ayudan a **descubrir tipos de ataque nuevos** y a mejorar los motores de los IDS con **patrones de ataque nuevos** (nuevas firmas). El tema afirma que, como los sistemas atacados no son los de producción, no hay riesgo para estos; aun así, recuerda lo dicho sobre la alta interacción: un sistema real comprometido y mal aislado puede servir de puente."
         },
@@ -745,25 +816,30 @@
           "text": "Un atacante entra en un honeypot mal aislado de una universidad y, desde ahí, empieza a escanear la red de secretaría, que está en el mismo segmento. Ese es el riesgo que obliga a proteger el honeypot: no que deje de actualizar firmas o que autentique usuarios, sino que sirva de acceso a otros sistemas."
         },
         {
+          "rombo": "Clase 28/10: por qué una honeynet engaña mejor",
           "type": "p",
           "text": "**Por qué una honeynet engaña mejor (clase).** Un único equipo que no habla con nadie levanta sospechas: el atacante escucha la red con un sniffer y ve un aparato mudo. En una honeynet, los equipos falsos **intercambian mensajes entre sí** con apariencia legítima, así que el atacante ve «tráfico vivo» y se lo cree. Por eso las honeynets suelen montarse con honeypots de **media o alta interacción**. Se usan mucho en el **mundo industrial**, simulando los protocolos de los sistemas de control. Sirven para descubrir técnicas nuevas, **capturar malware** (lo que el atacante descarga se queda en la trampa para analizarlo después) y crear reglas nuevas para los IDS."
         },
         {
+          "rombo": "Clase 28/10: demo de Cowrie",
           "type": "example",
           "title": "La demo de clase: un honeypot SSH en un contenedor",
           "text": "El profesor lanzó **Cowrie**, un honeypot SSH de interacción media, dentro de un contenedor Docker y sin permisos de administrador (por eso en un puerto alto, no en el 22). Al conectarse, acepta cualquier contraseña y muestra una consola que parece real: carpetas, un fichero de usuarios falso, y datos de memoria y procesador **inventados por quien lo configura**. El «atacante» se descarga un supuesto malware y le da permisos; todo queda en los **registros del contenedor**: hora de entrada, usuario y contraseña probados y cada comando. Esos registros pueden enviarse a un servidor de logs, y lo descargado puede copiarse periódicamente a un equipo seguro para analizarlo aunque el atacante lo borre. Moraleja: el **aislamiento (sandbox)** tiene que estar bien hecho para que el atacante no salte del honeypot al sistema real."
         },
-        {"type":"figure","src":"figuras/redes/t04-cowrie-log-algoritmos.svg","title":"Cómo leer los algoritmos en el registro de Cowrie","caption":"Las tres líneas del registro de la demo de clase (sin la notación b'…' de Python). El **cifrado** es el primer algoritmo de las líneas outgoing/incoming: **aes128-ctr**.","alt":"Recuadro oscuro con tres líneas del registro. Primera: kex alg = curve25519-sha256, señalado como intercambio de claves Diffie-Hellman sobre Curve25519 en el que SHA-256 es su hash y no cifra; y key alg = ssh-ed25519, señalado como clave de host, la firma del servidor. Segunda y tercera: outgoing (del honeypot al atacante) e incoming (del atacante al honeypot), ambas con aes128-ctr, hmac-sha2-256 y none. aes128-ctr se señala como cifrado: AES con clave de 128 bits en modo contador. hmac-sha2-256, como integridad (MAC): detecta cambios, no cifra. none, como compresión: ninguna."},
-        {"type": "table", "title": "Reconocer cada algoritmo por su nombre", "head": ["Si el nombre contiene…", "Es…", "¿Cifra los datos?"], "rows": [["aes, chacha20, 3des", "**Cifrado simétrico** de la sesión (en este registro, el primero de outgoing/incoming)", "**Sí**: es la respuesta a «¿qué cifrado usa?»"], ["hmac-…, umac-…", "**Integridad (MAC)**: una huella con clave que detecta si alguien cambió el paquete", "No"], ["curve25519, ecdh, diffie-hellman", "**Intercambio de claves** (kex): acuerdan el secreto del que salen las claves de AES", "No: crea las claves"], ["ssh-ed25519, rsa-sha2, ecdsa", "**Clave de host**: el servidor firma para demostrar quién es", "No: firma"], ["none, zlib", "**Compresión**", "No"]]},
+        {"rombo":"Clase 28/10: «esto podría ser una pregunta de examen»","type":"figure","src":"figuras/redes/t04-cowrie-log-algoritmos.svg","title":"Cómo leer los algoritmos en el registro de Cowrie","caption":"Las tres líneas del registro de la demo de clase (sin la notación b'…' de Python). El **cifrado** es el primer algoritmo de las líneas outgoing/incoming: **aes128-ctr**.","alt":"Recuadro oscuro con tres líneas del registro. Primera: kex alg = curve25519-sha256, señalado como intercambio de claves Diffie-Hellman sobre Curve25519 en el que SHA-256 es su hash y no cifra; y key alg = ssh-ed25519, señalado como clave de host, la firma del servidor. Segunda y tercera: outgoing (del honeypot al atacante) e incoming (del atacante al honeypot), ambas con aes128-ctr, hmac-sha2-256 y none. aes128-ctr se señala como cifrado: AES con clave de 128 bits en modo contador. hmac-sha2-256, como integridad (MAC): detecta cambios, no cifra. none, como compresión: ninguna."},
+        {"rombo":"Clase 28/10: algoritmos del registro de Cowrie","type": "table", "title": "Reconocer cada algoritmo por su nombre", "head": ["Si el nombre contiene…", "Es…", "¿Cifra los datos?"], "rows": [["aes, chacha20, 3des", "**Cifrado simétrico** de la sesión (en este registro, el primero de outgoing/incoming)", "**Sí**: es la respuesta a «¿qué cifrado usa?»"], ["hmac-…, umac-…", "**Integridad (MAC)**: una huella con clave que detecta si alguien cambió el paquete", "No"], ["curve25519, ecdh, diffie-hellman", "**Intercambio de claves** (kex): acuerdan el secreto del que salen las claves de AES", "No: crea las claves"], ["ssh-ed25519, rsa-sha2, ecdsa", "**Clave de host**: el servidor firma para demostrar quién es", "No: firma"], ["none, zlib", "**Compresión**", "No"]]},
         {
+          "rombo": "Clase 28/10: «esto podría ser una pregunta de examen»",
           "type": "exam",
           "text": "Idea de pregunta que se le ocurrió al profesor durante la demo: te enseñan un fragmento de registro de un honeypot SSH y te preguntan **qué algoritmo de hash o de cifrado está usando el cliente del atacante** en el intercambio de claves. En el registro aparecen los algoritmos negociados: en la demo, **aes128-ctr** (el cifrado: AES con clave de 128 bits en modo contador), **hmac-sha2-256** (integridad) y, en la línea del intercambio de claves, **curve25519-sha256**. La trampa: que salga «sha256» no lo convierte en el cifrado, porque **SHA-256 es un hash, no cifra**: aquí aparece dentro del intercambio de claves y del HMAC. No hay que memorizar formatos: basta con saber distinguir hash (SHA-256…), cifrado (AES, ChaCha20…) e intercambio de claves (Diffie-Hellman, curve25519), que se ve en el tema 6."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "exam",
           "text": "Si preguntan por qué hay que proteger un honeypot comprometido, la respuesta es que el atacante puede usarlo para **alcanzar otros sistemas de la red**. Si preguntan qué distingue a la honeynet: red entera y equipos reales."
         },
         {
+          "rombo": "Temario p. 12-14",
           "type": "key",
           "text": "Honeypot = un sistema cebo, pocos datos pero valiosos, que hay que aislar para que no sirva de trampolín. Honeynet = una red real entera de cebo para investigación."
         }
@@ -782,11 +858,13 @@
           "text": "En las películas, a un paciente peligroso se le lleva a una **celda acolchada**: puede gritar y golpear, pero no puede hacerse daño ni hacérselo a nadie, y los médicos lo observan. Una padded cell (célula de aislamiento) hace lo mismo con un atacante: en cuanto se le detecta, se le lleva **sin que se dé cuenta** a un entorno falso y seguro donde se le estudia."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "term",
           "term": "Padded cell (célula de aislamiento)",
           "text": "Sistema que trabaja **junto a un IDS**. Cuando el IDS detecta tráfico malicioso, lo **redirige** a la padded cell, que simula un entorno real atractivo en el que el atacante no puede causar daño. Igual que honeypots y honeynets, sirve para **comprender los métodos de ataque**."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "steps",
           "items": [
             "El tráfico llega a la red y lo examina un IDS.",
@@ -796,14 +874,16 @@
           ],
           "title": "Cómo funciona"
         },
-        {"type":"diagram","kind":"tree","title":"Padded cell: adónde va cada tráfico","question":{"icon":"radar","title":"¿El IDS lo marca como malicioso?","text":"Examina todo el tráfico que llega"},"branches":[{"label":"No","result":{"icon":"server","title":"Servidores reales","text":"El tráfico normal sigue su camino","tone":"good"}},{"label":"Sí","result":{"icon":"lock-square-rounded","title":"Padded cell","text":"Aislado y registrado sin notarlo","tone":"warn"}}]},
+        {"rombo":"Temario p. 15","type":"diagram","kind":"tree","title":"Padded cell: adónde va cada tráfico","question":{"icon":"radar","title":"¿El IDS lo marca como malicioso?","text":"Examina todo el tráfico que llega"},"branches":[{"label":"No","result":{"icon":"server","title":"Servidores reales","text":"El tráfico normal sigue su camino","tone":"good"}},{"label":"Sí","result":{"icon":"lock-square-rounded","title":"Padded cell","text":"Aislado y registrado sin notarlo","tone":"warn"}}]},
         {
+          "rombo": "Temario p. 15",
           "type": "term",
           "term": "Bait and Switch («cebo y cambiazo»)",
           "text": "Forma de montar una padded cell en un entorno real. Usa el IDS **Snort** para detectar ataques y se instala en un equipo con **al menos tres interfaces de red**; al detectar tráfico malicioso, lo redirige a la padded cell sin que el atacante lo note."
         },
-        {"type":"figure","src":"figuras/redes/t04-padded-cell.svg","title":"Bait and Switch: desviar al atacante a la padded cell","caption":"Redibujado de la figura del tema: el tráfico normal va a la red local y el malicioso, a la celda aislada.","alt":"Internet llega a un equipo Bait and Switch (IDS Snort con tres tarjetas de red). De él salen dos líneas: la verde, tráfico normal, va a la red local con dos equipos; la roja, tráfico malicioso desviado, va a la padded cell, un equipo aislado donde el atacante no hace daño y todo se registra."},
+        {"rombo":"Temario p. 15 (figura 5)","type":"figure","src":"figuras/redes/t04-padded-cell.svg","title":"Bait and Switch: desviar al atacante a la padded cell","caption":"Redibujado de la figura del tema: el tráfico normal va a la red local y el malicioso, a la celda aislada.","alt":"Internet llega a un equipo Bait and Switch (IDS Snort con tres tarjetas de red). De él salen dos líneas: la verde, tráfico normal, va a la red local con dos equipos; la roja, tráfico malicioso desviado, va a la padded cell, un equipo aislado donde el atacante no hace daño y todo se registra."},
         {
+          "rombo": "Temario p. 13-15 · test del tema, pregunta 9",
           "type": "table",
           "head": [
             "Aspecto",
@@ -829,18 +909,22 @@
           ]
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "p",
           "text": "Su desventaja, como en la honeynet, es que el administrador necesita **muchos conocimientos y experiencia** en redes y seguridad para instalarla."
         },
         {
+          "rombo": "Clase 28/10: la padded cell como «cuarentena»",
           "type": "p",
           "text": "**Cómo lo contó la clase.** Cuando el IDS detecta el ataque, avisa al cortafuegos para que **desvíe ese tráfico a una red aparte**, como una **cuarentena**, donde no puede hacer daño; dentro puede haber honeypots con los que el atacante juega creyendo que son reales. ¿Puede darse cuenta del engaño? Depende de lo bien diseñado que esté: si está mal hecho, a menudo lo descubre."
         },
         {
+          "rombo": "Test del tema, pregunta 8",
           "type": "exam",
           "text": "La padded cell no sirve para «rechazar ataques de red» (no los tira: los desvía) ni para «proteger las comunicaciones web» (eso sería cifrado, TLS…). Por eso, ante esas dos opciones, la respuesta es «ninguna de las anteriores». Su finalidad es **aislar al atacante en un entorno controlado y estudiarlo**. No bloquea la conexión sin más, no es una captura pasiva y no analiza archivos del equipo comprometido: recibe tráfico redirigido por un detector. Tampoco «garantiza» que el atacante nunca descubra el engaño: es el objetivo, no una garantía."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "key",
           "text": "Padded cell = IDS que detecta + redirección invisible a un entorno falso y seguro. Ejemplo de montaje: Bait and Switch con Snort y tres interfaces."
         }
@@ -855,10 +939,12 @@
       ],
       "blocks": [
         {
+          "rombo": "Temario p. 17",
           "type": "p",
           "text": "**Snort** es una herramienta de código abierto (open source: su código es público y gratuito) que reúne en un solo programa un **analizador de paquetes**, un **IDS** y un **IPS**. Nació en 1998 como analizador de paquetes construido sobre **libpcap** (la biblioteca que usan muchos programas para capturar tráfico; el tema la escribe «libcap»). Hoy es el IPS de código abierto más usado del mundo. Lo mantiene **Cisco**, que en 2013 compró la empresa Sourcefire, su anterior responsable."
         },
         {
+          "rombo": "Temario p. 15 y 17 · test del tema, pregunta 10",
           "type": "list",
           "items": [
             "Como **IDS**: detecta y alerta según sus reglas.",
@@ -868,6 +954,7 @@
           "title": "Snort puede ser…"
         },
         {
+          "rombo": "Temario p. 17",
           "type": "table",
           "head": [
             "Modo",
@@ -890,10 +977,12 @@
           "title": "Los tres modos de Snort"
         },
         {
+          "rombo": "Temario p. 17",
           "type": "p",
           "text": "**Arquitectura**: Snort se divide en cuatro componentes que trabajan en cadena, como una línea de montaje."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "steps",
           "items": [
             "**Sniffer**: captura los paquetes de la interfaz indicada.",
@@ -907,8 +996,9 @@
           "type": "analogy",
           "text": "Es como el correo de una empresa: el cartero recoge las cartas (sniffer), en recepción las abren y ordenan (preprocesador), el responsable de seguridad las lee y decide si alguna es sospechosa (motor de detección) y la secretaria archiva o da aviso (salida)."
         },
-        {"type":"diagram","kind":"flow","title":"La cadena de Snort: del cable a la alerta","caption":"En clase se añadió un decodificador entre la captura y el preprocesador.","items":[{"icon":"antenna","title":"Sniffer","text":"Captura los paquetes"},{"icon":"adjustments","title":"Preprocesador","text":"Los prepara y formatea"},{"icon":"cpu","title":"Motor de detección","text":"Compara con las reglas y decide","tone":"accent"},{"icon":"bell","title":"Salida","text":"Escribe la alerta o guarda"}],"links":["paquetes","listos para analizar","alerta o registro"]},
+        {"rombo":"Temario p. 18 (figura 6)","type":"diagram","kind":"flow","title":"La cadena de Snort: del cable a la alerta","caption":"En clase se añadió un decodificador entre la captura y el preprocesador.","items":[{"icon":"antenna","title":"Sniffer","text":"Captura los paquetes"},{"icon":"adjustments","title":"Preprocesador","text":"Los prepara y formatea"},{"icon":"cpu","title":"Motor de detección","text":"Compara con las reglas y decide","tone":"accent"},{"icon":"bell","title":"Salida","text":"Escribe la alerta o guarda"}],"links":["paquetes","listos para analizar","alerta o registro"]},
         {
+          "rombo": "Diapositivas «Snort 2 vs Snort 3» · clase 03/11",
           "type": "list",
           "title": "Matices de la clase sobre Snort",
           "items": [
@@ -920,17 +1010,20 @@
             "**Ventaja y límite de las reglas.** Son fáciles de implementar y hay muchas reglas públicas ya hechas; pero si no puedes describir el ataque con una regla, no lo detectarás. Para ataques avanzados hace falta un IDS por anomalías (en la clase se citó Bro, hoy Zeek)."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t04c-snort-ubicacion.svg","title":"Dónde colocar Snort: delante o detrás del cortafuegos","caption":"Redibujado de las diapositivas de clase: ubicación de Snort.","alt":"Una línea de red va de Internet a un router, después a un cortafuegos, a un switch y a la red interna. Hay dos puntos de escucha sobre la línea, cada uno conectado a un equipo con Snort. El primero, entre el router y el cortafuegos, está en una caja naranja: Snort delante, recibe todo el ruido de Internet y da alertas sin parar. El segundo, entre el cortafuegos y el switch, está en una caja verde: Snort detrás, es el consejo, solo ve lo que dejó pasar el cortafuegos. Al pie: puede ir delante, detrás o en los dos sitios; un IDS solo detecta y para bloquear necesita un cortafuegos (IDS más cortafuegos es un IPS)."},
+        {"rombo":"Diapositivas «Snort: ubicación» · clase 03/11","type":"figure","src":"figuras/redes/t04c-snort-ubicacion.svg","title":"Dónde colocar Snort: delante o detrás del cortafuegos","caption":"Redibujado de las diapositivas de clase: ubicación de Snort.","alt":"Una línea de red va de Internet a un router, después a un cortafuegos, a un switch y a la red interna. Hay dos puntos de escucha sobre la línea, cada uno conectado a un equipo con Snort. El primero, entre el router y el cortafuegos, está en una caja naranja: Snort delante, recibe todo el ruido de Internet y da alertas sin parar. El segundo, entre el cortafuegos y el switch, está en una caja verde: Snort detrás, es el consejo, solo ve lo que dejó pasar el cortafuegos. Al pie: puede ir delante, detrás o en los dos sitios; un IDS solo detecta y para bloquear necesita un cortafuegos (IDS más cortafuegos es un IPS)."},
         {
+          "rombo": "Clase 03/11 · diapositivas «Snort: funciones»",
           "type": "p",
           "text": "**Una pieza más en la arquitectura.** El profesor describió la arquitectura con cinco pasos: el módulo de **captura** de tráfico (un sniffer), un **decodificador** (interpreta el tráfico en bruto según el protocolo: HTTP, FTP, incluso protocolos industriales), los **preprocesadores** (reorganizan lo decodificado en campos, como hace Wireshark para que puedas filtrar), el **motor de detección** (el cerebro: reglas y plugins de detección) y los **plugins de salida** (informes, ficheros de log para enviar a un syslog u otras herramientas). Es la misma cadena del tema, con el decodificador explícito."
         },
-        {"type":"figure","src":"figuras/redes/t04-snort-cadena-capas.svg","title":"La cadena de Snort con el **decodificador**","caption":"Redibujado de la figura del tema, con el decodificador que se añadió en clase.","alt":"Cinco cajas en fila unidas por flechas: captura (sniffer), decodificador (separa capas), preprocesador (ordena campos), motor de detección, al que llegan las reglas desde abajo, y salida (alerta o log). Debajo, un recuadro amplía el decodificador: una ristra de bits en bruto se convierte, tras una flecha, en un paquete troceado en Ethernet, IP, TCP y HTTP o FTP. Los preprocesadores lo ordenan en campos, como Wireshark, y el motor compara esos campos con las reglas."},
+        {"rombo":"Temario p. 18 (figura 6) · clase 03/11 (decodificador)","type":"figure","src":"figuras/redes/t04-snort-cadena-capas.svg","title":"La cadena de Snort con el **decodificador**","caption":"Redibujado de la figura del tema, con el decodificador que se añadió en clase.","alt":"Cinco cajas en fila unidas por flechas: captura (sniffer), decodificador (separa capas), preprocesador (ordena campos), motor de detección, al que llegan las reglas desde abajo, y salida (alerta o log). Debajo, un recuadro amplía el decodificador: una ristra de bits en bruto se convierte, tras una flecha, en un paquete troceado en Ethernet, IP, TCP y HTTP o FTP. Los preprocesadores lo ordenan en campos, como Wireshark, y el motor compara esos campos con las reglas."},
         {
+          "rombo": "Temario p. 17-18",
           "type": "exam",
           "text": "¿Quién decide según las reglas? El **motor de detección**, no el preprocesador. ¿Quién captura? El sniffer. ¿Quién prepara los paquetes para el motor? El preprocesador. Y si preguntan qué hace el modo logger: **guardar paquetes para un análisis posterior** (no aplicar reglas, no filtrar en línea, no limitarse a mostrar). En «Snort es un IDS / un IPS / puede usarse para construir una padded cell», todas son ciertas."
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "key",
           "text": "Snort = sniffer + IDS + IPS de código abierto. Modos: sniffer (muestra), logger (guarda), NIDS (aplica reglas). Cadena: sniffer → preprocesador → motor de detección → salida."
         }
@@ -945,35 +1038,42 @@
       ],
       "blocks": [
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "Snort se maneja desde la línea de comandos. Cada letra precedida de un guion es una **opción** que cambia su comportamiento."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "code",
           "text": "snort -dev",
           "title": "Modo sniffer: mostrar el tráfico por consola"
         },
         {
+          "rombo": "Temario p. 18",
           "type": "code",
           "text": "snort -dev -l /var/log/snort",
           "title": "Modo logger: además, guardar en un directorio"
         },
         {
+          "rombo": "Temario p. 19",
           "type": "code",
           "text": "snort -b -l /ruta/al/directorio/log",
           "title": "Modo logger binario: más rápido y ocupa menos"
         },
         {
+          "rombo": "Temario p. 20 · diapositivas «Snort: componentes y reglas»",
           "type": "code",
           "text": "snort -c /ruta/al/snort.conf -l /ruta/al/directorio/log",
           "title": "Modo NIDS: aplicar las reglas del fichero de configuración"
         },
         {
+          "rombo": "Temario p. 20",
           "type": "code",
           "text": "snort -r captura.pcap -c /ruta/al/snort.conf",
           "title": "Analizar una captura guardada (por ejemplo, de un incidente)"
         },
         {
+          "rombo": "Temario p. 18 y 21 (figura 9)",
           "type": "table",
           "head": [
             "Opción",
@@ -1016,11 +1116,13 @@
           "title": "Opciones habituales (según el manual de Snort)"
         },
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "El tema describe -v como «solo cabeceras TCP» y da la misma explicación para -e y -d («cabeceras de TCP, UDP e ICMP»), lo que parece una errata. Según el manual oficial, -v muestra las cabeceras de los paquetes (IP, TCP, UDP, ICMP), -d añade el contenido de aplicación y -e añade las cabeceras de enlace. Para el test basta con saber que las tres sirven para **ver** tráfico y que -l, -b y -c son las que cambian de modo."
         },
-        {"type":"figure","src":"figuras/redes/t04-snort-dev-capas.svg","title":"snort -dev: qué capa enseña cada letra","caption":"Según el manual oficial de Snort, como explica el párrafo de arriba.","alt":"Un paquete troceado en cuatro piezas: Ethernet (cabecera de enlace, MAC de origen y destino), cabecera IP (IP de origen y destino), TCP, UDP o ICMP (puertos, flags) y datos (contenido de la aplicación). Debajo, tres corchetes: -e abarca Ethernet y añade el enlace; -v abarca IP y TCP/UDP/ICMP y muestra las cabeceras; -d abarca los datos y los añade. Abajo: snort -dev junta las tres y muestra el paquete entero por consola; las tres solo sirven para ver, mientras que -l, -b y -c cambian de modo."},
+        {"rombo":"Temario p. 18","type":"figure","src":"figuras/redes/t04-snort-dev-capas.svg","title":"snort -dev: qué capa enseña cada letra","caption":"Según el manual oficial de Snort, como explica el párrafo de arriba.","alt":"Un paquete troceado en cuatro piezas: Ethernet (cabecera de enlace, MAC de origen y destino), cabecera IP (IP de origen y destino), TCP, UDP o ICMP (puertos, flags) y datos (contenido de la aplicación). Debajo, tres corchetes: -e abarca Ethernet y añade el enlace; -v abarca IP y TCP/UDP/ICMP y muestra las cabeceras; -d abarca los datos y los añade. Abajo: snort -dev junta las tres y muestra el paquete entero por consola; las tres solo sirven para ver, mientras que -l, -b y -c cambian de modo."},
         {
+          "rombo": "Temario p. 19-20",
           "type": "p",
           "text": "Cada fichero de log lleva en el nombre un **sello temporal** (timestamp, la fecha y hora de creación). Al terminar una captura, Snort muestra unas **estadísticas** (paquetes recibidos, analizados, por protocolo…)."
         },
@@ -1030,6 +1132,7 @@
           "text": "Durante un incidente, el equipo guardó el tráfico sospechoso en incidente.pcap. Una analista quiere saber qué reglas habrían saltado. No necesita tocar la red: lanza Snort con -r incidente.pcap para leer la captura y -c snort.conf para aplicarle las reglas."
         },
         {
+          "rombo": "Clase 03/11: opciones -D, -q, -A",
           "type": "table",
           "title": "Más opciones que se mencionaron en la clase",
           "head": [
@@ -1065,10 +1168,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 18-21",
           "type": "exam",
           "text": "Para aplicar reglas de un fichero de configuración, la opción es **-c**. -l indica el directorio de registro, -r lee una captura almacenada y -v muestra tráfico por consola: son distractores habituales."
         },
         {
+          "rombo": "Temario p. 18-21",
           "type": "key",
           "text": "-v/-d/-e = ver; -l = guardar; -b = guardar en binario; -c = aplicar reglas (NIDS); -r = leer una captura guardada."
         }
@@ -1087,16 +1192,19 @@
           "text": "Una regla de Snort es como una orden a un vigilante: «**Si** ves a alguien (cabecera: quién, de dónde, a dónde) que lleve una mochila roja (opciones: detalles), **haz** esto (acción): avísame / apúntalo / no le dejes pasar»."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Toda regla tiene dos partes: **cabecera** y **opciones** (estas últimas, entre paréntesis)."
         },
         {
+          "rombo": "Temario p. 21 · diapositivas «Ejemplos» (03/11)",
           "type": "code",
           "text": "alert tcp any any -> 192.168.1.0/24 80 (msg:\"Intento de acceso a /admin\"; content:\"/admin\"; sid:1000001; rev:2;)",
           "title": "Ejemplo de regla"
         },
-        {"type":"figure","src":"figuras/redes/t04-regla-snort.svg","title":"Las partes de una regla de Snort","caption":"Redibujado de la figura del tema con la regla de ejemplo de este apartado.","alt":"La regla alert tcp any any -> 192.168.1.0/24 80 dividida en piezas de la cabecera: acción (alert), protocolo (tcp), IP origen (any), puerto origen (any), dirección (->), IP destino (192.168.1.0/24) y puerto destino (80). Debajo, en otra caja, las opciones entre paréntesis: msg, content, sid y rev."},
+        {"rombo":"Temario p. 21 (figura 10)","type":"figure","src":"figuras/redes/t04-regla-snort.svg","title":"Las partes de una regla de Snort","caption":"Redibujado de la figura del tema con la regla de ejemplo de este apartado.","alt":"La regla alert tcp any any -> 192.168.1.0/24 80 dividida en piezas de la cabecera: acción (alert), protocolo (tcp), IP origen (any), puerto origen (any), dirección (->), IP destino (192.168.1.0/24) y puerto destino (80). Debajo, en otra caja, las opciones entre paréntesis: msg, content, sid y rev."},
         {
+          "rombo": "Temario p. 21",
           "type": "table",
           "head": [
             "Elemento de la cabecera",
@@ -1143,6 +1251,7 @@
           "title": "La cabecera, en orden"
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "table",
           "head": [
             "Acción",
@@ -1203,11 +1312,13 @@
           "title": "Las acciones"
         },
         {
+          "rombo": "Temario p. 22",
           "type": "term",
           "term": "TCP reset / ICMP port unreachable",
           "text": "Mensajes que le dicen al otro extremo «esta conexión se ha cortado» (TCP) o «aquí no hay nadie escuchando» (UDP). La acción reject los envía; drop, no: simplemente deja caer el paquete en silencio."
         },
         {
+          "rombo": "Temario p. 22",
           "type": "table",
           "head": [
             "Opción",
@@ -1230,15 +1341,18 @@
           "title": "Opciones más comunes"
         },
         {
+          "rombo": "Clase 03/11: sid y número de revisión",
           "type": "example",
           "title": "Caso práctico",
           "text": "Tu regla con sid:1000001 y rev:1 da demasiadas falsas alarmas y la afinas. Mantienes sid:1000001 (sigue siendo «la misma regla») y pasas a rev:2. Así cualquiera sabe qué versión de la regla generó cada alerta."
         },
         {
+          "rombo": "Clase 03/11: variables en Snort",
           "type": "p",
           "text": "**Variables.** En lugar de escribir las direcciones de tu red en cada regla, se definen una vez como **variables** (por ejemplo, red interna, red externa, servidor web, puertos HTTP) y las reglas las usan por su nombre. Si la red cambia, modificas la variable y todas las reglas se actualizan. La sintaxis exacta la tienes en la documentación; la actividad 2 pide que la busques tú."
         },
         {
+          "rombo": "Clase 03/11: opciones de contenido",
           "type": "table",
           "title": "Opciones de contenido: dónde busca Snort dentro del paquete",
           "head": [
@@ -1279,14 +1393,16 @@
             ]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t04c-content-posiciones.svg","title":"offset/depth frente a distance/within, byte a byte","caption":"Redibujado de las diapositivas de clase: ejemplo con **depth:3**, **distance:10** y **within:9**.","alt":"Arriba, la regla: content GET; depth 3; content downloads; distance 10; within 9. Debajo, una fila de 26 casillas numeradas del byte 0 al 25 con el texto GET /archivo/downloads.zip, una letra por casilla. Las casillas 0 a 2 (GET) están en verde, con una llave encima: depth 3 busca GET solo en los bytes 0 a 2; es absoluta, sin offset se empieza en el byte 0. Las casillas 3 a 12 están en blanco con una llave discontinua debajo: distance 10 se salta 10 bytes contados desde el final de GET. Las casillas 13 a 21 (downloads) están en morado con una llave debajo: within 9 busca downloads solo en esos 9 bytes. Una leyenda final dice que offset y depth son absolutas, cuentan desde el byte 0 del contenido, y que distance y within son relativas, cuentan desde la coincidencia anterior."},
+        {"rombo":"Diapositivas de clase 03/11 (depth, distance, within)","type":"figure","src":"figuras/redes/t04c-content-posiciones.svg","title":"offset/depth frente a distance/within, byte a byte","caption":"Redibujado de las diapositivas de clase: ejemplo con **depth:3**, **distance:10** y **within:9**.","alt":"Arriba, la regla: content GET; depth 3; content downloads; distance 10; within 9. Debajo, una fila de 26 casillas numeradas del byte 0 al 25 con el texto GET /archivo/downloads.zip, una letra por casilla. Las casillas 0 a 2 (GET) están en verde, con una llave encima: depth 3 busca GET solo en los bytes 0 a 2; es absoluta, sin offset se empieza en el byte 0. Las casillas 3 a 12 están en blanco con una llave discontinua debajo: distance 10 se salta 10 bytes contados desde el final de GET. Las casillas 13 a 21 (downloads) están en morado con una llave debajo: within 9 busca downloads solo en esos 9 bytes. Una leyenda final dice que offset y depth son absolutas, cuentan desde el byte 0 del contenido, y que distance y within son relativas, cuentan desde la coincidencia anterior."},
         {
+          "rombo": "Clase 03/11: ejemplos de content con posiciones",
           "type": "example",
           "title": "Ejemplos de combinar content con posiciones",
           "text": "1) content:\"GET\"; offset:0; depth:3: busca GET en los **3 primeros bytes** del contenido. Es lo típico para detectar peticiones web. 2) content:\"GET\"; depth:3; content:\"download\"; distance:10; within:20: tras encontrar GET, se saltan 10 bytes y se busca la palabra «download» en los 20 siguientes. La clave: **offset y depth** cuentan siempre desde el principio del paquete; **distance y within** cuentan desde la última coincidencia, y por eso solo tienen sentido cuando ya hubo una anterior."
         },
         {"type":"code","lang":"python","title":"content con offset/depth y distance/within","text":"from scapy.all import IP, TCP, Raw\n\ndef busca(datos, patron, desde=0, cuantos=None):\n    # Devuelve dónde ACABA la coincidencia, o None si no la hay\n    hasta = len(datos) if cuantos is None else desde + cuantos\n    pos = datos.find(patron, desde, hasta)\n    return None if pos < 0 else pos + len(patron)\n\ndef regla(datos):\n    # content:\"GET\"; offset:0; depth:3;  (absolutas: desde el inicio)\n    fin_get = busca(datos, b\"GET\", desde=0, cuantos=3)\n    if fin_get is None:\n        return \"no hay GET al principio\"\n    # content:\"download\"; distance:10; within:20; (relativas a GET)\n    fin = busca(datos, b\"download\", fin_get + 10, 20)\n    return \"ALERTA\" if fin else \"GET sí, download no encaja\"\n\ncargas = [b\"GET /archivos/download.zip HTTP/1.1\",\n          b\"GET /download.zip HTTP/1.1\",\n          b\"POST /archivos/download.zip HTTP/1.1\"]\nfor carga in cargas:\n    p = (IP(src=\"203.0.113.9\", dst=\"192.168.1.10\")\n         / TCP(dport=80, flags=\"PA\") / Raw(carga))\n    # Snort cuenta los bytes sobre la carga útil (tras la cabecera TCP)\n    datos = bytes(p[Raw])\n    print(f\"{datos[:26].decode():<27}-> {regla(datos)}\")\nprint(\"posición de download en la 1.ª:\", cargas[0].find(b\"download\"))","output":"GET /archivos/download.zip -> ALERTA\nGET /download.zip HTTP/1.1 -> GET sí, download no encaja\nPOST /archivos/download.zi -> no hay GET al principio\nposición de download en la 1.ª: 14","note":"Es el ejemplo 2 del apartado: `GET` en los 3 primeros bytes y luego `download` saltando 10 bytes y dentro de los 20 siguientes. En la 1.ª carga, GET acaba en el byte 3, así que `download` debe empezar entre el 13 y el 25: está en el **14** → ALERTA. En la 2.ª, `download` empieza demasiado pronto (byte 5) y no encaja. En la 3.ª no hay GET al principio y la segunda búsqueda **ni se intenta**: distance y within necesitan un acierto previo."},
         {
+          "rombo": "Diapositivas «Ejemplos» · clase 03/11",
           "type": "table",
           "title": "Otras opciones que aparecieron en los ejemplos de la clase",
           "head": [
@@ -1317,16 +1433,19 @@
           ]
         },
         {
+          "rombo": "Diapositivas «Ejemplos» · clase 03/11",
           "type": "example",
           "title": "Regla de ejemplo 1: detectar un posible escaneo SYN",
           "text": "Una regla de red externa a red interna con flags:S, un threshold de tipo both, track by_src, count 20 y seconds 60 y un classtype de reconocimiento. Significa: «si una misma IP de origen envía unos 20 paquetes SYN en 60 segundos, lanza una sola alerta de posible escaneo TCP SYN». El escaneo es justo eso: una máquina haciendo muchas peticiones de conexión en poco tiempo. Sobre type: **both** avisa una vez al alcanzarse el número; **limit** solo avisa de los primeros eventos de cada intervalo; **threshold** avisa cada vez que se acumula ese número. La explicación oral de limit y threshold fue confusa en clase; esto es lo que dice el manual de Snort."
         },
         {
+          "rombo": "Clase 03/11: ejemplo del ransomware",
           "type": "example",
           "title": "Regla de ejemplo 2: buscar una cadena de un malware conocido",
           "text": "Una regla de red externa a red interna, TCP, con puertos HTTP, flow to_client,established, file_data y un content con un nombre de variable o clave que se sabe que usa un cierto ransomware, más nocase. Sirve para analizar el **fichero descargado** y avisar si contiene ese indicador. Es la idea de «detección por firma»: solo detecta lo que ya conoces."
         },
         {
+          "rombo": "Clase 03/11: barra invertida y content literal",
           "type": "list",
           "title": "Detalles que dan problemas",
           "items": [
@@ -1337,14 +1456,17 @@
           ]
         },
         {
+          "rombo": "Clases 03/11 y 02/12: varios content, offset/depth frente a distance/within",
           "type": "exam",
           "text": "Lección de la corrección de la actividad 2 (útil para entender las opciones de contenido): **varios content en una misma regla son un «y»**: todos deben aparecer. Si te piden tres palabras **en cualquier orden** dentro de los primeros 256 bytes, cada content lleva su **offset y depth** (posición absoluta). Usar **distance y within** es un error, porque son **relativos** al content anterior e **imponen un orden**. Para un **«o»** (detectar una palabra u otra) hace falta una expresión regular con **pcre**; un content busca la cadena **literal**. El profesor aclaró que en el examen no se pedirán expresiones regulares de memoria."
         },
         {
+          "rombo": "Temario p. 22",
           "type": "exam",
           "text": "Recuerda la escalera: **log** solo registra; **drop** bloquea y registra; **sdrop** bloquea sin registrar; **reject** bloquea, registra y además contesta. Si piden «bloquear y guardar sin la respuesta adicional de rechazo», es drop. La cabecera es acción + protocolo + IP/puerto de origen + dirección + IP/puerto de destino; msg, sid y rev son **opciones**, no cabecera. Y el campo que refleja la revisión es **rev**, no sid."
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "key",
           "text": "Regla = cabecera (acción, protocolo, extremos y sentido) + opciones (msg, sid, rev…). alert/log avisan o guardan; drop, reject y sdrop bloquean."
         }
@@ -1354,12 +1476,12 @@
       "id": "snort-capturas",
       "title": "Preguntas con captura: leer reglas y alertas de Snort",
       "blocks": [
-        {"type": "p", "text": "En el examen puede aparecer una **captura de Snort**: una regla de un fichero .rules, un comando o la línea de alerta que sale por pantalla. La pregunta suele ser «¿qué hace esta regla?», «¿qué significa este campo?» o «¿qué regla ha saltado?». Este apartado enseña a reconocer cada pieza por su posición."},
+        {"rombo":"Clase 30/09: «como mucho, preguntas de… iptables, Snort»","type": "p", "text": "En el examen puede aparecer una **captura de Snort**: una regla de un fichero .rules, un comando o la línea de alerta que sale por pantalla. La pregunta suele ser «¿qué hace esta regla?», «¿qué significa este campo?» o «¿qué regla ha saltado?». Este apartado enseña a reconocer cada pieza por su posición."},
         {"type": "figure", "src": "figuras/redes/t04-snort-captura.svg", "title": "Una regla y la alerta que produce", "alt": "Terminal con dos partes numeradas. 1: la regla alert tcp any any -> 192.168.1.0/24 80 con, en la línea siguiente, las opciones msg:\"Intento de acceso a /admin\"; content:\"/admin\"; sid:1000001; rev:2. Colores: acción en morado, protocolo en naranja, origen y destino en azul, flecha de sentido en gris y opciones en verde. 2: la alerta en modo fast: 12/07-10:15:32.123456 [**] [1:1000001:2] Intento de acceso a /admin [**] [Priority: 0] {TCP} 203.0.113.9:51544 -> 192.168.1.10:80. Debajo, tarjetas: la cabecera dice qué hacer, protocolo y de dónde a dónde; las opciones entre paréntesis llevan msg y content; sid es el identificador único (las propias por encima de 1.000.000) y rev la versión; [1:1000001:2] es generador, sid y revisión de la regla que saltó; la línea de alerta lleva fecha, mensaje, protocolo e IP y puerto de cada lado.", "caption": "La alerta repite el msg de la regla y su sid: así se relacionan las dos líneas de una captura."},
-        {"type": "steps", "title": "Cómo leer una regla de Snort en una captura", "items": ["**Primera palabra = acción**: alert, log, pass, drop, reject, sdrop… Si es drop, reject o sdrop, Snort trabaja como **IPS** (bloquea).", "**Protocolo**: tcp, udp, icmp o ip.", "**Origen**: IP y puerto (any = cualquiera; $HOME_NET suele ser la red interna definida en snort.conf).", "**Sentido**: -> de origen a destino; <> en los dos sentidos.", "**Destino**: IP y puerto (80 = web, 22 = SSH, 21 = FTP…).", "**Entre paréntesis, las opciones**, separadas por punto y coma: msg (texto de la alerta), content (qué buscar), sid (identificador), rev (versión), flags, flow, threshold…"]},
-        {"type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["alert tcp any any -> 192.168.1.0/24 80 (…)", "Una **regla**: alerta por tráfico TCP de cualquier origen hacia la web de la red interna.", "Acción + protocolo + origen + flecha + destino."], ["drop / reject / sdrop al principio", "Regla que **bloquea**: Snort en modo **IPS** (en línea).", "alert y log solo avisan o guardan."], ["msg:\"…\"", "El **texto** que saldrá en la alerta.", "msg = mensaje."], ["content:\"/admin\"; nocase", "**Qué buscar** dentro del paquete; nocase ignora mayúsculas.", "content = contenido."], ["offset / depth / distance / within", "**Dónde** buscar el content (absoluto o relativo al acierto anterior).", "Siempre acompañan a content."], ["flags:S", "Paquete TCP con el flag **SYN**: inicio de conexión (típico de escaneos).", "S = SYN."], ["flow:to_client,established", "Tráfico que **vuelve al cliente** en una conexión abierta (descargas).", "flow = sentido y estado."], ["threshold: type limit, track by_src, count 1, seconds 60", "**Limita** cuántas alertas salen (aquí, una por IP de origen cada minuto).", "Evita inundar de alertas."], ["sid:1000001; rev:2", "**Identificador** único de la regla (las propias, por encima de 1.000.000) y su **versión**.", "rev sube al modificar la regla."], ["[**] [1:1000001:2] … [**]", "Línea de **alerta**: generador : sid : revisión de la regla que saltó.", "El número central es el sid."], ["{TCP} 203.0.113.9:51544 -> 192.168.1.10:80", "Protocolo y **IP:puerto** de origen y de destino del paquete que disparó la alerta.", "El puerto alto suele ser el del cliente."], ["snort -dev", "Modo **sniffer**: muestra el tráfico por pantalla.", "Sin -l ni -c."], ["snort -dev -l /var/log/snort", "Modo **logger**: además guarda los paquetes.", "-l = log."], ["snort -c snort.conf", "Modo **NIDS**: aplica las reglas de la configuración.", "-c = configuración."], ["snort -r captura.pcap -c snort.conf", "Analizar una **captura guardada** con las reglas (forense).", "-r = read."]]},
-        {"type": "exam", "text": "Preguntas típicas con una captura de Snort: «¿qué hace esta regla?» → léela en orden: **acción, protocolo, origen, sentido, destino** y luego el msg. «¿Qué indica sid?» → el **identificador único** de la regla (no la IP ni la prioridad). «¿En qué modo está Snort si la regla empieza por drop?» → **IPS**, porque bloquea. «En la alerta [1:1000001:2], ¿qué regla saltó?» → la de **sid 1000001**, revisión 2. «¿Qué modo es snort -c …?» → **NIDS**."},
-        {"type": "key", "text": "Regla de Snort = cabecera (acción, protocolo, origen, sentido, destino) + opciones entre paréntesis (msg, content, sid, rev…). En la alerta, [gid:sid:rev] identifica la regla y el texto es su msg. drop, reject y sdrop significan modo IPS."}
+        {"rombo":"Temario p. 21-22","type": "steps", "title": "Cómo leer una regla de Snort en una captura", "items": ["**Primera palabra = acción**: alert, log, pass, drop, reject, sdrop… Si es drop, reject o sdrop, Snort trabaja como **IPS** (bloquea).", "**Protocolo**: tcp, udp, icmp o ip.", "**Origen**: IP y puerto (any = cualquiera; $HOME_NET suele ser la red interna definida en snort.conf).", "**Sentido**: -> de origen a destino; <> en los dos sentidos.", "**Destino**: IP y puerto (80 = web, 22 = SSH, 21 = FTP…).", "**Entre paréntesis, las opciones**, separadas por punto y coma: msg (texto de la alerta), content (qué buscar), sid (identificador), rev (versión), flags, flow, threshold…"]},
+        {"rombo":"Temario p. 18-22","type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["alert tcp any any -> 192.168.1.0/24 80 (…)", "Una **regla**: alerta por tráfico TCP de cualquier origen hacia la web de la red interna.", "Acción + protocolo + origen + flecha + destino."], ["drop / reject / sdrop al principio", "Regla que **bloquea**: Snort en modo **IPS** (en línea).", "alert y log solo avisan o guardan."], ["msg:\"…\"", "El **texto** que saldrá en la alerta.", "msg = mensaje."], ["content:\"/admin\"; nocase", "**Qué buscar** dentro del paquete; nocase ignora mayúsculas.", "content = contenido."], ["offset / depth / distance / within", "**Dónde** buscar el content (absoluto o relativo al acierto anterior).", "Siempre acompañan a content."], ["flags:S", "Paquete TCP con el flag **SYN**: inicio de conexión (típico de escaneos).", "S = SYN."], ["flow:to_client,established", "Tráfico que **vuelve al cliente** en una conexión abierta (descargas).", "flow = sentido y estado."], ["threshold: type limit, track by_src, count 1, seconds 60", "**Limita** cuántas alertas salen (aquí, una por IP de origen cada minuto).", "Evita inundar de alertas."], ["sid:1000001; rev:2", "**Identificador** único de la regla (las propias, por encima de 1.000.000) y su **versión**.", "rev sube al modificar la regla."], ["[**] [1:1000001:2] … [**]", "Línea de **alerta**: generador : sid : revisión de la regla que saltó.", "El número central es el sid."], ["{TCP} 203.0.113.9:51544 -> 192.168.1.10:80", "Protocolo y **IP:puerto** de origen y de destino del paquete que disparó la alerta.", "El puerto alto suele ser el del cliente."], ["snort -dev", "Modo **sniffer**: muestra el tráfico por pantalla.", "Sin -l ni -c."], ["snort -dev -l /var/log/snort", "Modo **logger**: además guarda los paquetes.", "-l = log."], ["snort -c snort.conf", "Modo **NIDS**: aplica las reglas de la configuración.", "-c = configuración."], ["snort -r captura.pcap -c snort.conf", "Analizar una **captura guardada** con las reglas (forense).", "-r = read."]]},
+        {"rombo":"Temario p. 21-22","type": "exam", "text": "Preguntas típicas con una captura de Snort: «¿qué hace esta regla?» → léela en orden: **acción, protocolo, origen, sentido, destino** y luego el msg. «¿Qué indica sid?» → el **identificador único** de la regla (no la IP ni la prioridad). «¿En qué modo está Snort si la regla empieza por drop?» → **IPS**, porque bloquea. «En la alerta [1:1000001:2], ¿qué regla saltó?» → la de **sid 1000001**, revisión 2. «¿Qué modo es snort -c …?» → **NIDS**."},
+        {"rombo":"Temario p. 21-22","type": "key", "text": "Regla de Snort = cabecera (acción, protocolo, origen, sentido, destino) + opciones entre paréntesis (msg, content, sid, rev…). En la alerta, [gid:sid:rev] identifica la regla y el texto es su msg. drop, reject y sdrop significan modo IPS."}
       ]
     },
     {

@@ -28,6 +28,7 @@
       "pages": [4, 5],
       "blocks": [
         {
+          "rombo": "Temario p. 4",
           "type": "p",
           "text": "Internet no se diseñó pensando en la seguridad: los paquetes viajan por routers de terceros y cualquiera que esté en medio puede mirarlos o tocarlos. Los **protocolos de seguridad** son reglas, apoyadas en la **criptografía** (la ciencia de cifrar y firmar), que crean un **canal seguro** por encima de esa red insegura."
         },
@@ -36,6 +37,7 @@
           "text": "Piensa en enviar un paquete con dinero por mensajería. Quieres que nadie vea lo que hay dentro (sobre opaco), que nadie lo abra y lo cambie (precinto), que llegue a quien debe y que sepas que viene de quien dice venir (DNI del mensajero y del destinatario). Cada una de esas cosas es un **servicio de seguridad** distinto, y un protocolo puede dar unos sí y otros no."
         },
         {
+          "rombo": "Temario p. 4-5 (servicios de seguridad)",
           "type": "table",
           "title": "Los servicios de seguridad, en una frase",
           "head": ["Servicio", "Qué garantiza", "Ejemplo"],
@@ -48,6 +50,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 5-8 · pregunta del test del tema",
           "type": "p",
           "text": "Fíjate en algo clave para el test: **autenticar e integrar no es lo mismo que ocultar**. Un paquete puede ir con un precinto perfecto (se sabe quién lo envía y que nadie lo ha tocado) y, aun así, viajar con el contenido a la vista de todos. Son servicios distintos que se consiguen con herramientas distintas: el MAC da integridad y autenticación; el cifrado da confidencialidad."
         },
@@ -56,6 +59,7 @@
           "text": "Y otra idea que se repite: **ningún protocolo criptográfico garantiza la disponibilidad**. Cifrar o firmar no impide que alguien inunde un servidor de peticiones o corte un cable. Por eso cualquier opción que diga que IPsec, AH o SSL «aseguran la disponibilidad» es falsa."
         },
         {
+          "rombo": "Temario p. 5 y 18 (IPsec en red, SSL sobre TCP)",
           "type": "table",
           "title": "Dónde trabaja cada protocolo del tema",
           "head": ["Protocolo", "Capa", "Qué protege"],
@@ -65,12 +69,14 @@
             ["DTLS", "Entre transporte (UDP) y aplicación", "Lo mismo que TLS, pero para aplicaciones que usan datagramas."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-protocolos-capas.svg","title":"En qué capa se mete cada protocolo del tema","caption":"Cada protocolo protege lo que va por encima de él: cuanto más abajo, más tráfico cubre.","alt":"A la izquierda, la pila TCP/IP: aplicación (HTTP, FTP, POP3, IMAP), transporte (TCP y UDP), red (IP) y acceso a la red (Ethernet, wifi). A la derecha, tres columnas. IPsec (AH, ESP, IKE) es una caja oscura a la altura de la capa de red, con una franja verde encima que cubre transporte y aplicación: protege todo lo de encima, TCP/UDP y datos de todas las aplicaciones. SSL/TLS es una caja oscura entre transporte y aplicación, apoyada sobre TCP, con una franja encima que cubre solo la aplicación: protege los datos de una conexión. DTLS está igual pero apoyado sobre UDP. En acceso a la red no trabaja ninguno de los tres. Al pie: IPsec trabaja en la capa de red, con todos los paquetes IP y sin que las aplicaciones se enteren; TLS y DTLS se meten entre transporte y aplicación y protegen una conexión concreta."},
+        {"rombo":"Temario p. 5 y 18","type":"figure","src":"figuras/redes/t08-protocolos-capas.svg","title":"En qué capa se mete cada protocolo del tema","caption":"Cada protocolo protege lo que va por encima de él: cuanto más abajo, más tráfico cubre.","alt":"A la izquierda, la pila TCP/IP: aplicación (HTTP, FTP, POP3, IMAP), transporte (TCP y UDP), red (IP) y acceso a la red (Ethernet, wifi). A la derecha, tres columnas. IPsec (AH, ESP, IKE) es una caja oscura a la altura de la capa de red, con una franja verde encima que cubre transporte y aplicación: protege todo lo de encima, TCP/UDP y datos de todas las aplicaciones. SSL/TLS es una caja oscura entre transporte y aplicación, apoyada sobre TCP, con una franja encima que cubre solo la aplicación: protege los datos de una conexión. DTLS está igual pero apoyado sobre UDP. En acceso a la red no trabaja ninguno de los tres. Al pie: IPsec trabaja en la capa de red, con todos los paquetes IP y sin que las aplicaciones se enteren; TLS y DTLS se meten entre transporte y aplicación y protegen una conexión concreta."},
         {
+          "rombo": "Temario p. 5-8 · test del tema (autenticar no es cifrar)",
           "type": "exam",
           "text": "Trampas típicas: «asegura la disponibilidad» (nunca), «siempre asegura la confidencialidad» (depende de la configuración), «autenticar implica cifrar» (falso) y «proporciona no repudio» (los protocolos de canal seguro usan claves compartidas, así que no dan no repudio)."
         },
         {
+          "rombo": "Temario p. 4-5",
           "type": "key",
           "text": "Confidencialidad = cifrado; integridad y autenticación = MAC o firma; no repudio = firma personal ante terceros; disponibilidad = ningún protocolo criptográfico la garantiza. IPsec trabaja en la capa de red y SSL/TLS entre transporte y aplicación."
         }
@@ -82,15 +88,18 @@
       "pages": [5, 6],
       "blocks": [
         {
+          "rombo": "Temario p. 5 (RFC 4301)",
           "type": "term",
           "term": "IPsec (Internet Protocol Security, seguridad del protocolo de Internet)",
           "text": "Estándar (RFC 4301; un RFC, Request for Comments, es el documento oficial que define un protocolo de Internet) que añade servicios de seguridad en la **capa de red**: confidencialidad, integridad y autenticación de los paquetes IP. Es una **arquitectura**: un conjunto de piezas (AH, ESP, IKE) que se combinan según lo que se necesite."
         },
         {
+          "rombo": "Temario p. 5 (opcional en IPv4, IPv6)",
           "type": "p",
           "text": "IPsec es **opcional en IPv4** (la versión de IP que usa casi todo Internet). En **IPv6** (la versión nueva, con direcciones mucho más largas) llegó a ser obligatorio en las primeras versiones del estándar, pero hoy también se permite que sea opcional en casos concretos. Por tanto, IPsec **funciona tanto en IPv4 como en IPv6**."
         },
         {
+          "rombo": "Temario p. 5-8 · test del tema",
           "type": "p",
           "text": "Una idea esencial: **IPsec no da siempre los mismos servicios**. Si solo se usa AH, hay integridad y autenticación pero no confidencialidad; si se usa ESP con cifrado, hay confidencialidad. Lo que ofrezca depende de cómo se configure. Y, como vimos, **nunca garantiza la disponibilidad**."
         },
@@ -99,11 +108,13 @@
           "text": "Antes de que dos empresas se manden paquetes valiosos firman un contrato: «usaremos esta caja fuerte, esta llave, este precinto, y el acuerdo vale un año». Ese contrato es la **asociación de seguridad**. Cada paquete que llega lleva un número de contrato para que el receptor sepa qué llave usar."
         },
         {
+          "rombo": "Temario p. 5 (asociación de seguridad)",
           "type": "term",
           "term": "SA (Security Association, asociación de seguridad)",
           "text": "Acuerdo entre dos o más entidades que fija **cómo** van a protegerse sus comunicaciones: algoritmo de cifrado, claves, método de autenticación, duración de la asociación, etc. Es la **unidad básica de negociación** de IPsec."
         },
         {
+          "rombo": "Temario p. 6-7 (SA unidireccionales, SPI)",
           "type": "list",
           "title": "Rasgos de las SA que debes recordar",
           "items": [
@@ -113,8 +124,9 @@
             "Pueden configurarse a mano o negociarse automáticamente con **IKE**."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-sa-unidireccional.svg","title":"Una SA por cada sentido de la comunicación","caption":"El SPI 0x1001 es un valor de ejemplo.","alt":"El equipo A (192.168.10.5) a la izquierda y el equipo B (192.168.20.7) a la derecha. Una flecha de A a B etiquetada SA 1, de A hacia B, y otra de B a A etiquetada SA 2, de B hacia A. Entre ellas: cada paquete lleva el SPI de su SA. Debajo, una ficha: la SA 1 se identifica por SPI 0x1001 más IP de destino 192.168.20.7 más protocolo ESP, y guarda lo pactado: algoritmo de cifrado, claves, método de autenticación y duración, que se puede renovar. Al pie: las SA se configuran a mano o se negocian con IKE."},
+        {"rombo":"Temario p. 6 (una SA por sentido)","type":"figure","src":"figuras/redes/t08-sa-unidireccional.svg","title":"Una SA por cada sentido de la comunicación","caption":"El SPI 0x1001 es un valor de ejemplo.","alt":"El equipo A (192.168.10.5) a la izquierda y el equipo B (192.168.20.7) a la derecha. Una flecha de A a B etiquetada SA 1, de A hacia B, y otra de B a A etiquetada SA 2, de B hacia A. Entre ellas: cada paquete lleva el SPI de su SA. Debajo, una ficha: la SA 1 se identifica por SPI 0x1001 más IP de destino 192.168.20.7 más protocolo ESP, y guarda lo pactado: algoritmo de cifrado, claves, método de autenticación y duración, que se puede renovar. Al pie: las SA se configuran a mano o se negocian con IKE."},
         {
+          "rombo": "Temario p. 5 (figura 1: AH, ESP, IKE)",
           "type": "table",
           "title": "Las tres piezas de la arquitectura IPsec",
           "head": ["Pieza", "Para qué sirve"],
@@ -125,10 +137,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 5 · pregunta del test del tema",
           "type": "exam",
           "text": "Si te preguntan qué es una asociación de seguridad, busca «parámetros acordados que rigen una comunicación protegida». No es un conjunto de puertos, ni una identidad de usuario, ni una captura de paquetes. Y si una opción dice que IPsec «siempre» cifra o que asegura la disponibilidad, descártala."
         },
         {
+          "rombo": "Temario p. 5-7",
           "type": "key",
           "text": "IPsec protege la capa de red en IPv4 e IPv6 y sus servicios dependen de la configuración. Todo se apoya en las SA: acuerdos unidireccionales de algoritmos, claves y duración, identificados por SPI + IP destino + protocolo."
         }
@@ -140,6 +154,7 @@
       "pages": [6, 8],
       "blocks": [
         {
+          "rombo": "Temario p. 6",
           "type": "term",
           "term": "AH (Authentication Header, cabecera de autenticación)",
           "text": "Protocolo de IPsec que añade a cada datagrama IP una cabecera con un código que permite comprobar **quién lo envió (autenticación)** y que **no se ha modificado (integridad)**. **No cifra**: el contenido sigue legible."
@@ -149,19 +164,23 @@
           "text": "AH es como un **precinto de seguridad** en una caja transparente: cualquiera ve lo que hay dentro, pero si alguien la abre se nota, y el precinto lleva el sello de quien la cerró."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "La cabecera AH se coloca **detrás de la cabecera IP original**. Así, los routers que no participan en IPsec pueden ignorarla y seguir encaminando el paquete con normalidad."
         },
         {
+          "rombo": "Temario p. 6 (figura 2)",
           "type": "code",
           "title": "Dónde va AH (modo transporte)",
           "text": "Sin IPsec:  [ Cabecera IP ][ TCP/UDP ][ Datos ]\nCon AH:     [ Cabecera IP ][ AH ][ TCP/UDP ][ Datos ]\n            <------ autenticado (salvo campos mutables como TTL) ------>"
         },
         {
+          "rombo": "Temario p. 6 (campos mutables como el TTL)",
           "type": "p",
           "text": "El código de autenticación se calcula sobre **el paquete entero**, excepto los campos de la cabecera IP que cambian legítimamente por el camino, como el **TTL** (Time To Live, tiempo de vida: un contador que cada router reduce en uno para que los paquetes perdidos no circulen eternamente). Si se incluyera el TTL, la comprobación fallaría siempre."
         },
         {
+          "rombo": "Temario p. 7 (formato de la cabecera AH)",
           "type": "table",
           "title": "Campos de la cabecera AH",
           "head": ["Campo", "Para qué sirve"],
@@ -174,8 +193,9 @@
             ["Authentication Data", "El código de autenticación, normalmente un **HMAC**: un resumen (hash) calculado con una clave secreta."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-ah.svg","title":"Dónde va AH y qué lleva dentro","caption":"Redibujado de las figuras del tema: paquete con AH y formato de la cabecera AH.","alt":"Arriba, un paquete en modo transporte con cuatro piezas en fila: cabecera IP, AH, TCP y datos; una llave encima indica que todo el paquete queda autenticado salvo los campos que cambian por el camino, como el TTL. Debajo se amplía la cabecera AH: una fila con Next Header, Payload Length y Reservado; luego el SPI, que dice qué SA usar; el número de secuencia, que frena la repetición; y los datos de autenticación (HMAC), el código que se comprueba. Una nota final recuerda que AH no cifra: TCP y los datos se pueden leer, pero si alguien los cambia el código ya no coincide."},
+        {"rombo":"Temario p. 6-7 (figuras 2 y 3)","type":"figure","src":"figuras/redes/t08-ah.svg","title":"Dónde va AH y qué lleva dentro","caption":"Redibujado de las figuras del tema: paquete con AH y formato de la cabecera AH.","alt":"Arriba, un paquete en modo transporte con cuatro piezas en fila: cabecera IP, AH, TCP y datos; una llave encima indica que todo el paquete queda autenticado salvo los campos que cambian por el camino, como el TTL. Debajo se amplía la cabecera AH: una fila con Next Header, Payload Length y Reservado; luego el SPI, que dice qué SA usar; el número de secuencia, que frena la repetición; y los datos de autenticación (HMAC), el código que se comprueba. Una nota final recuerda que AH no cifra: TCP y los datos se pueden leer, pero si alguien los cambia el código ya no coincide."},
         {
+          "rombo": "Temario p. 7 (Sequence Number) · test del tema",
           "type": "term",
           "term": "Ataque de repetición (replay o reenvío)",
           "text": "El atacante captura un paquete válido y lo vuelve a enviar más tarde. Como el paquete es auténtico, pasaría la comprobación del MAC; lo que lo delata es que su **número de secuencia** ya se ha visto."
@@ -186,6 +206,7 @@
           "text": "Un intruso graba el paquete que ordena «abrir la barrera del aparcamiento» y lo reenvía por la noche. El MAC es correcto porque el paquete es original, pero el receptor ve que el número de secuencia 1.024 ya se recibió y lo descarta. El SPI no ayudaría aquí: solo dice qué SA usar."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "steps",
           "title": "Cómo se usa AH, paso a paso",
           "items": [
@@ -196,17 +217,20 @@
             "Si coincide (y el número de secuencia no está repetido), acepta el datagrama; si no, lo descarta."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"AH frena el ataque de repetición","caption":"El MAC del paquete repetido es correcto; lo delata el número de secuencia.","actors":[{"icon":"device-desktop","title":"Emisor"},{"icon":"spy","title":"Intruso"},{"icon":"server","title":"Receptor"}],"steps":[{"note":"Busca la SA y calcula el código","at":0},{"from":0,"to":2,"text":"Paquete con AH (secuencia 1.024)","tone":"good"},{"note":"Recalcula el código: coincide, acepta","at":2},{"note":"Ha grabado el paquete","at":1},{"from":1,"to":2,"text":"Reenvía el mismo paquete","tone":"bad"},{"note":"Secuencia 1.024 ya vista: descarta","at":2}]},
+        {"rombo":"Temario p. 7 · test del tema (número de secuencia)","type":"diagram","kind":"sequence","title":"AH frena el ataque de repetición","caption":"El MAC del paquete repetido es correcto; lo delata el número de secuencia.","actors":[{"icon":"device-desktop","title":"Emisor"},{"icon":"spy","title":"Intruso"},{"icon":"server","title":"Receptor"}],"steps":[{"note":"Busca la SA y calcula el código","at":0},{"from":0,"to":2,"text":"Paquete con AH (secuencia 1.024)","tone":"good"},{"note":"Recalcula el código: coincide, acepta","at":2},{"note":"Ha grabado el paquete","at":1},{"from":1,"to":2,"text":"Reenvía el mismo paquete","tone":"bad"},{"note":"Secuencia 1.024 ya vista: descarta","at":2}]},
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Precio a pagar: el **rendimiento** baja en los dos extremos, porque cada datagrama hay que firmarlo al enviar y verificarlo al recibir."
         },
         {"type":"code","lang":"python","title":"El precinto de AH: el TTL puede cambiar, los datos no","text":"from scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import (SecurityAssociation, AH,\n                                IPSecIntegrityError)\n\n# La SA: algoritmo y clave pactados (clave fija solo para que el\n# ejemplo sea reproducible; en la realidad, la negocia IKE)\nsa = SecurityAssociation(AH, spi=0x100, auth_algo=\"HMAC-SHA1-96\",\n                         auth_key=b\"clave-de-ejemplo-20b\")\norig = (IP(src=\"10.0.1.5\", dst=\"10.0.2.9\")\n        / TCP(sport=51000, dport=23) / Raw(b\"abre la barrera\"))\npkt = sa.encrypt(orig)  # paquete con AH, tal como saldría\n\nprint(\"Capas:\", pkt.summary())\nprint(\"¿Cifrado? No, se lee:\", pkt[Raw].load)\n\ndef comprobar(nombre, p):\n    try:\n        sa.decrypt(p.copy())  # decrypt modifica el paquete\n        print(f\"{nombre:<20} -> MAC correcto: se acepta\")\n    except IPSecIntegrityError:\n        print(f\"{nombre:<20} -> MAC incorrecto: se descarta\")\n\ncomprobar(\"Paquete intacto\", pkt)\np = pkt.copy(); p.ttl -= 3          # ha pasado por 3 routers\ncomprobar(\"TTL bajado 3 saltos\", p)\np = pkt.copy(); p[Raw].load = b\"abre la barreRA\"\ncomprobar(\"Datos modificados\", p)","output":"Capas: IP / AH / TCP 51000 > telnet S / Raw\n¿Cifrado? No, se lee: b'abre la barrera'\nPaquete intacto      -> MAC correcto: se acepta\nTTL bajado 3 saltos  -> MAC correcto: se acepta\nDatos modificados    -> MAC incorrecto: se descarta","note":"El texto viaja **legible** (AH no cifra), pero el receptor recalcula el HMAC con la clave de la SA: si un router baja el **TTL**, el MAC sigue siendo correcto porque ese campo mutable no entra en el cálculo; si alguien cambia una sola letra de los datos, el MAC no cuadra y el paquete se descarta. Integridad y autenticación, sí; confidencialidad, no."},
         {
+          "rombo": "Temario p. 5-6",
           "type": "exam",
           "text": "Trampas típicas de AH: «solo funciona con IPv6» (falso, también con IPv4); «proporciona confidencialidad» (falso, no cifra); «proporciona disponibilidad» (falso). Si una opción dice que AH da los «tres principales servicios» incluyendo confidencialidad o disponibilidad, es incorrecta. Y no confundas campos: **SPI = qué SA**, **número de secuencia = antirrepetición**, **Authentication Data = el MAC**."
         },
         {
+          "rombo": "Temario p. 6-7",
           "type": "key",
           "text": "AH = autenticación + integridad, sin cifrado. Sus campos clave: SPI (identifica la SA junto con IP destino y protocolo), número de secuencia (antirrepetición) y datos de autenticación (HMAC sobre todo el paquete salvo campos mutables como el TTL)."
         }
@@ -218,6 +242,7 @@
       "pages": [8, 9],
       "blocks": [
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "ESP (Encapsulating Security Payload, carga de seguridad encapsulada)",
           "text": "Protocolo de IPsec que **cifra** el contenido del paquete para dar **confidencialidad** en la capa de red y, además, puede dar **integridad y autenticación** como AH."
@@ -227,15 +252,18 @@
           "text": "Si AH era un precinto en una caja transparente, ESP es un **sobre opaco y precintado**: nadie ve lo que hay dentro y, si se activa la autenticación, se nota si alguien lo ha manipulado."
         },
         {
+          "rombo": "Temario p. 8 (encryption-only, authentication-only)",
           "type": "p",
           "text": "ESP es flexible: admite **solo cifrado** (encryption-only), **solo autenticación** (authentication-only) o **ambas cosas**. Por eso es falso decir que ESP «solo» da confidencialidad, y también es falso decir que IPsec cifra «siempre»."
         },
         {
+          "rombo": "Temario p. 8-9 (figura 4)",
           "type": "code",
           "title": "Estructura de un paquete con ESP (modo transporte)",
           "text": "[ Cabecera IP ][ Cabecera ESP ][ TCP/UDP + Datos ][ Tráiler ESP ][ Auth ESP ]\n               (SPI, Nº sec.)  <------- cifrado ------------->\n               <---------------- autenticado ------------------>"
         },
         {
+          "rombo": "Temario p. 9 (formato de ESP)",
           "type": "table",
           "title": "Partes de un paquete ESP",
           "head": ["Parte", "Contenido", "¿Cifrada?", "¿Autenticada?"],
@@ -246,16 +274,19 @@
             ["Authentication Data", "Código para comprobar autenticación e integridad.", "No", "No (es el propio código)"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-esp.svg","title":"Qué cifra y qué autentica ESP","caption":"Redibujado de las figuras del tema: paquete con ESP y formato de ESP.","alt":"Un paquete en modo transporte con cinco piezas: cabecera IP, cabecera ESP, TCP/UDP con los datos, tráiler ESP y datos de autenticación. Una llave marca como cifrado el tramo de TCP/UDP con los datos y el tráiler; otra más larga marca como autenticado desde la cabecera ESP hasta el tráiler. Debajo, ESP por dentro de arriba abajo: SPI (dice qué SA usar), número de secuencia (frena la repetición), datos cifrados y parámetros con el vector de inicialización (solo los lee el destino) y datos de autenticación (el código que se comprueba). Nota: la autenticación de ESP no cubre la cabecera IP; la de AH, sí."},
+        {"rombo":"Temario p. 8-9 (figuras 4 y 5)","type":"figure","src":"figuras/redes/t08-esp.svg","title":"Qué cifra y qué autentica ESP","caption":"Redibujado de las figuras del tema: paquete con ESP y formato de ESP.","alt":"Un paquete en modo transporte con cinco piezas: cabecera IP, cabecera ESP, TCP/UDP con los datos, tráiler ESP y datos de autenticación. Una llave marca como cifrado el tramo de TCP/UDP con los datos y el tráiler; otra más larga marca como autenticado desde la cabecera ESP hasta el tráiler. Debajo, ESP por dentro de arriba abajo: SPI (dice qué SA usar), número de secuencia (frena la repetición), datos cifrados y parámetros con el vector de inicialización (solo los lee el destino) y datos de autenticación (el código que se comprueba). Nota: la autenticación de ESP no cubre la cabecera IP; la de AH, sí."},
         {
+          "rombo": "Temario p. 6 y 9",
           "type": "p",
           "text": "Fíjate en una diferencia con AH: la autenticación de ESP **no cubre la cabecera IP externa**; AH sí la cubre (salvo campos mutables)."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "Como con AH, ambos extremos deben crear al menos **una SA por sentido**, renovable. El coste de cifrar y descifrar cada paquete es **mayor que el de AH**, y en algunos sistemas puede causar problemas de rendimiento."
         },
         {
+          "rombo": "Temario p. 6-9 (AH frente a ESP)",
           "type": "table",
           "title": "AH frente a ESP",
           "head": ["Aspecto", "AH", "ESP"],
@@ -272,13 +303,15 @@
           "title": "Caso práctico: ¿AH o ESP?",
           "text": "Un hospital envía historias clínicas entre dos sedes. No basta con saber que los paquetes no se han alterado: nadie debe poder leerlos. Necesita **confidencialidad**, así que debe configurar **ESP con cifrado**. AH solo, o solo números de secuencia, no ocultarían nada."
         },
-        {"type":"diagram","kind":"compare","title":"AH frente a ESP","caption":"Si hace falta que nadie lea los datos, solo sirve ESP con cifrado.","columns":[{"icon":"shield-check","title":"AH","text":"Caja transparente con precinto","items":["Autenticación e integridad","**No cifra**: el contenido se lee","Protege la cabecera IP (salvo campos mutables)","Número de secuencia antirrepetición","Coste menor"]},{"icon":"lock","title":"ESP","text":"Sobre opaco y precintado","tone":"accent","items":["**Cifra**: da confidencialidad","Integridad y autenticación, si se configura","No protege la cabecera IP externa","Número de secuencia antirrepetición","Coste mayor"]}]},
+        {"rombo":"Temario p. 6-9","type":"diagram","kind":"compare","title":"AH frente a ESP","caption":"Si hace falta que nadie lea los datos, solo sirve ESP con cifrado.","columns":[{"icon":"shield-check","title":"AH","text":"Caja transparente con precinto","items":["Autenticación e integridad","**No cifra**: el contenido se lee","Protege la cabecera IP (salvo campos mutables)","Número de secuencia antirrepetición","Coste menor"]},{"icon":"lock","title":"ESP","text":"Sobre opaco y precintado","tone":"accent","items":["**Cifra**: da confidencialidad","Integridad y autenticación, si se configura","No protege la cabecera IP externa","Número de secuencia antirrepetición","Coste mayor"]}]},
         {"type":"code","lang":"python","title":"AH frente a ESP: qué ve y qué detecta el receptor","text":"from scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import (SecurityAssociation, AH, ESP,\n                                IPSecIntegrityError)\n\n# Claves e IV fijos solo para que el ejemplo sea reproducible;\n# en la realidad los negocia IKE y el IV es aleatorio\nmac = dict(auth_algo=\"HMAC-SHA1-96\", auth_key=b\"k\" * 20)\nsas = {\"AH\": SecurityAssociation(AH, spi=0x100, **mac),\n       \"ESP\": SecurityAssociation(ESP, spi=0x200, **mac,\n                                  crypt_algo=\"AES-CBC\",\n                                  crypt_key=b\"c\" * 16)}\norig = (IP(src=\"10.0.1.5\", dst=\"10.0.2.9\")\n        / TCP(sport=51000, dport=443) / Raw(b\"historia clinica\"))\n\nfor nombre, sa in sas.items():\n    pkt = sa.encrypt(orig, iv=b\"\\0\" * 16)  # AH ignora el IV\n    visto = bytes(pkt)\n    print(f\"--- {nombre}: {pkt.summary()}\")\n    print(\"  ¿Se lee el texto?   \", b\"clinica\" in visto)\n    print(\"  ¿Se ve el puerto TCP?\", TCP in pkt)\n    falso = pkt.copy(); falso.src = \"10.0.9.9\"   # IP origen falsa\n    try:\n        sa.decrypt(falso)\n        print(\"  IP origen cambiada:  no se detecta\")\n    except IPSecIntegrityError:\n        print(\"  IP origen cambiada:  detectado, se descarta\")","output":"--- AH: IP / AH / TCP 51000 > https S / Raw\n  ¿Se lee el texto?    True\n  ¿Se ve el puerto TCP? True\n  IP origen cambiada:  detectado, se descarta\n--- ESP: 10.0.1.5 > 10.0.2.9 esp / ESP\n  ¿Se lee el texto?    False\n  ¿Se ve el puerto TCP? False\n  IP origen cambiada:  no se detecta","note":"Con **AH** cualquiera ve la capa TCP, el puerto 443 y el texto; con **ESP** solo se ve `IP / ESP`: el TCP y los datos van **cifrados**. Pero fíjate en la última línea: cambiar la IP de origen lo **detecta AH** (autentica también la cabecera IP, salvo campos mutables) y **no lo detecta ESP**, porque su autenticación no cubre la cabecera IP externa."},
         {
+          "rombo": "Temario p. 8 · test del tema",
           "type": "exam",
           "text": "Si la pregunta pide confidencialidad a nivel de red, la respuesta es **cifrado con ESP**. Si pregunta qué servicios «puede» dar ESP, la buena es «confidencialidad junto con autenticación e integridad». ESP no da disponibilidad, ni no repudio jurídico, ni consiste solo en ocultar direcciones."
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "ESP añade cifrado (confidencialidad) y puede añadir autenticación e integridad. Cifra la carga y el tráiler; autentica además la cabecera ESP. Es más costoso que AH."
         }
@@ -290,20 +323,24 @@
       "pages": [10, 13],
       "blocks": [
         {
+          "rombo": "Temario p. 10 (alternativa al intercambio manual)",
           "type": "p",
           "text": "Las SA necesitan claves. Podrían configurarse **a mano** en cada equipo, pero con decenas de sedes eso es inmanejable y además las claves no se renovarían nunca. La solución es negociarlas automáticamente."
         },
         {
+          "rombo": "Temario p. 10 (ISAKMP)",
           "type": "term",
           "term": "ISAKMP (Internet Security Association and Key Management Protocol)",
           "text": "Marco propuesto por el IETF (Internet Engineering Task Force, el organismo que elabora los estándares de Internet) que define procedimientos y formatos para **establecer, negociar, modificar y eliminar SA**. Es la alternativa al intercambio manual de claves."
         },
         {
+          "rombo": "Temario p. 10 (IKE) · test del tema",
           "type": "term",
           "term": "IKE (Internet Key Exchange, intercambio de claves de Internet)",
           "text": "Implementación concreta de ISAKMP que **negocia y gestiona los parámetros de seguridad** y las claves de las SA. Se ha extendido tanto que su nombre ha desplazado al de ISAKMP. Existe una versión mejorada, **IKEv2** (RFC 4306 y 4307). El tema describe la versión clásica en dos fases (IKEv1)."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "IKE **no transporta los datos** de la aplicación: solo los prepara. Primero se ejecuta IKE y, con lo acordado, AH o ESP protegen el tráfico."
         },
@@ -312,6 +349,7 @@
           "text": "Imagina dos espías que quieren pactar una contraseña para su próxima misión. Primero se citan, comprueban sus identidades y acuerdan un idioma secreto solo para hablar entre ellos (**fase 1**). Después, usando ya ese idioma secreto, pactan las contraseñas concretas de la misión (**fase 2**). Si mañana hay otra misión, no repiten la fase 1: basta con otra fase 2."
         },
         {
+          "rombo": "Temario p. 10-13 (las dos fases)",
           "type": "table",
           "title": "Las dos fases de IKE",
           "head": ["Aspecto", "Fase 1", "Fase 2"],
@@ -323,6 +361,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 10-12 (figura 6)",
           "type": "steps",
           "title": "Fase 1 en modo principal (seis mensajes)",
           "items": [
@@ -332,8 +371,9 @@
             "Mensajes 5 y 6: autenticación mutua de los extremos, ya **cifrada** con la clave de sesión IKE."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"IKE: fase 1 en modo principal y fase 2 en modo rápido","caption":"Los cuatro primeros mensajes van en claro; desde el quinto, todo va cifrado.","actors":[{"icon":"router","title":"Extremo A"},{"icon":"router","title":"Extremo B"}],"steps":[{"from":0,"to":1,"text":"1. Propone parámetros (en claro)","tone":"warn"},{"from":1,"to":0,"text":"2. Selecciona parámetros (en claro)","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"3. Material Diffie-Hellman (en claro)","tone":"accent"},{"from":1,"to":0,"text":"4. Material Diffie-Hellman (en claro)","reply":true,"tone":"accent"},{"note":"Deriva las claves de sesión IKE","at":0},{"note":"Deriva las claves de sesión IKE","at":1},{"from":0,"to":1,"text":"5. Se autentica (cifrado)","tone":"good"},{"from":1,"to":0,"text":"6. Se autentica (cifrado)","reply":true,"tone":"good"},{"from":0,"to":1,"text":"Fase 2: propone SA IPsec (cifrado)"},{"from":1,"to":0,"text":"Fase 2: selección y material de claves","reply":true},{"note":"Canal IPsec listo para AH o ESP","at":0}]},
+        {"rombo":"Temario p. 11-12 (figuras 6 y 7)","type":"diagram","kind":"sequence","title":"IKE: fase 1 en modo principal y fase 2 en modo rápido","caption":"Los cuatro primeros mensajes van en claro; desde el quinto, todo va cifrado.","actors":[{"icon":"router","title":"Extremo A"},{"icon":"router","title":"Extremo B"}],"steps":[{"from":0,"to":1,"text":"1. Propone parámetros (en claro)","tone":"warn"},{"from":1,"to":0,"text":"2. Selecciona parámetros (en claro)","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"3. Material Diffie-Hellman (en claro)","tone":"accent"},{"from":1,"to":0,"text":"4. Material Diffie-Hellman (en claro)","reply":true,"tone":"accent"},{"note":"Deriva las claves de sesión IKE","at":0},{"note":"Deriva las claves de sesión IKE","at":1},{"from":0,"to":1,"text":"5. Se autentica (cifrado)","tone":"good"},{"from":1,"to":0,"text":"6. Se autentica (cifrado)","reply":true,"tone":"good"},{"from":0,"to":1,"text":"Fase 2: propone SA IPsec (cifrado)"},{"from":1,"to":0,"text":"Fase 2: selección y material de claves","reply":true},{"note":"Canal IPsec listo para AH o ESP","at":0}]},
         {
+          "rombo": "Temario p. 12 (modo principal y agresivo)",
           "type": "table",
           "title": "Modo principal frente a modo agresivo",
           "head": ["Aspecto", "Principal (main)", "Agresivo (aggressive)"],
@@ -344,6 +384,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 12-13 (modo rápido)",
           "type": "steps",
           "title": "Fase 2 en modo rápido",
           "items": [
@@ -353,6 +394,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "p",
           "text": "Al terminar la fase 2, el canal IPsec queda establecido. Las fases son **dependientes**: la fase 2 no puede hacerse sin la fase 1 (le falta la clave que la protege) y, a la vez, la fase 1 sola no basta, porque no crea las SA que transportan los datos."
         },
@@ -367,10 +409,12 @@
           "text": "connections {\n  sede-central {\n    remote_addrs = 203.0.113.10\n    version = 2\n    proposals = aes256-sha256-modp2048     # parámetros de la SA IKE (fase 1)\n    local  { auth = pubkey  certs = sede1.pem }\n    remote { auth = pubkey }\n    children {\n      red-interna {\n        local_ts  = 10.1.0.0/16\n        remote_ts = 10.0.0.0/16\n        esp_proposals = aes256gcm16      # parámetros de la SA IPsec (fase 2)\n        mode = tunnel\n      }\n    }\n  }\n}"
         },
         {
+          "rombo": "Temario p. 10-13",
           "type": "exam",
           "text": "Lo más preguntado: (1) La **fase 1** establece los parámetros que protegen **la siguiente fase IKE**, no los de AH ni ESP. (2) La **fase 2** negocia las **SA IPsec**, y todos sus mensajes van cifrados. (3) Es falso que las dos fases estén «completamente cifradas»: los primeros mensajes de la fase 1 van en claro. (4) La fase 2 no puede hacerse sin la fase 1, y la fase 2 sigue siendo necesaria tras la fase 1."
         },
         {
+          "rombo": "Temario p. 10-13",
           "type": "key",
           "text": "IKE (implementación de ISAKMP) negocia y gestiona SA y claves, evitando el reparto manual. Fase 1: autenticación mutua y canal protegido (SA ISAKMP), modo principal o agresivo, primeros mensajes en claro. Fase 2 (modo rápido): negocia las SA IPsec con todos los mensajes cifrados."
         }
@@ -382,6 +426,7 @@
       "pages": [13, 15],
       "blocks": [
         {
+          "rombo": "Temario p. 13",
           "type": "p",
           "text": "IPsec puede proteger la comunicación **entre dos ordenadores finales (hosts)** o **entre dos pasarelas (gateways)**, que son los equipos frontera de una red, como el router o el cortafuegos de una oficina. De ahí salen sus dos modos."
         },
@@ -390,11 +435,13 @@
           "text": "**Modo transporte**: metes la carta en un sobre de seguridad, pero el sobre lleva la dirección real del destinatario. **Modo túnel**: metes la carta, con su sobre y su dirección, dentro de otro sobre blindado dirigido a la oficina de correos de destino; allí lo abren y reenvían la carta original. Quien vea el sobre exterior solo sabe que va de una oficina a otra."
         },
         {
+          "rombo": "Temario p. 14-15 (figura 8)",
           "type": "code",
           "title": "Los dos modos con ESP",
           "text": "Original:   [ IP orig ][ TCP ][ Datos ]\n\nTransporte: [ IP orig ][ ESP ][ TCP ][ Datos ][ Tráiler ][ Auth ]\n                              <------ cifrado ------->\n\nTúnel:      [ IP nueva ][ ESP ][ IP orig ][ TCP ][ Datos ][ Tráiler ][ Auth ]\n             (externa)          <---------- cifrado ------------->\n                                (interna)"
         },
         {
+          "rombo": "Temario p. 13-14 (túnel frente a transporte)",
           "type": "table",
           "title": "Túnel frente a transporte",
           "head": ["Aspecto", "Modo túnel", "Modo transporte"],
@@ -406,33 +453,37 @@
             ["Coste", "Mayor: añade una cabecera IP extra.", "Menor."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-modos.svg","title":"El mismo paquete en los cuatro casos de IPsec","caption":"Redibujado de la figura del tema: modo túnel y modo transporte con AH y con ESP.","alt":"Cinco filas de bloques. Original: IP original, TCP, datos. Túnel con AH: IP nueva, AH, IP original, TCP, datos. Túnel con ESP: IP nueva, ESP, IP original, TCP, datos y tráiler ESP, con todo desde la IP original hasta el tráiler marcado como cifrado. Transporte con AH: IP original, AH, TCP, datos. Transporte con ESP: IP original, ESP, TCP, datos y tráiler ESP, con TCP, datos y tráiler marcados como cifrado. Al pie: en túnel hay dos cabeceras IP y la nueva va de pasarela a pasarela; en transporte hay una sola, la original, de extremo a extremo."},
+        {"rombo":"Temario p. 15 (figura 8)","type":"figure","src":"figuras/redes/t08-modos.svg","title":"El mismo paquete en los cuatro casos de IPsec","caption":"Redibujado de la figura del tema: modo túnel y modo transporte con AH y con ESP.","alt":"Cinco filas de bloques. Original: IP original, TCP, datos. Túnel con AH: IP nueva, AH, IP original, TCP, datos. Túnel con ESP: IP nueva, ESP, IP original, TCP, datos y tráiler ESP, con todo desde la IP original hasta el tráiler marcado como cifrado. Transporte con AH: IP original, AH, TCP, datos. Transporte con ESP: IP original, ESP, TCP, datos y tráiler ESP, con TCP, datos y tráiler marcados como cifrado. Al pie: en túnel hay dos cabeceras IP y la nueva va de pasarela a pasarela; en transporte hay una sola, la original, de extremo a extremo."},
         {
           "type": "term",
           "term": "VPN (Virtual Private Network, red privada virtual)",
           "text": "Canal protegido que une redes o equipos a través de Internet como si estuvieran en la misma red privada. Por ejemplo, la sede de Madrid y la de Sevilla de una empresa."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "p",
           "text": "Un host también puede usar el modo túnel, pero no gana nada respecto al modo transporte y paga el coste de la cabecera extra. Los túneles IPsec son **túneles de capa de red**; la idea de túnel existe también en otras capas y tecnologías."
         },
         {
+          "rombo": "Temario p. 15 (figura 8)",
           "type": "p",
           "text": "AH y ESP pueden usarse en cualquiera de los dos modos e incluso combinarse (por ejemplo, ESP en túnel entre pasarelas y AH en transporte entre hosts)."
         },
-        {"type":"figure","src":"figuras/redes/t08-ah-esp-cobertura.svg","title":"Qué va cifrado y qué va autenticado con AH y con ESP","caption":"Lo oscuro va cifrado; el corchete verde marca lo que queda autenticado. Combina lo que el tema dice de AH, de ESP y de los dos modos.","alt":"Cuatro paquetes uno debajo de otro. Transporte con AH: IP, AH, TCP, datos; nada cifrado y un corchete de autenticado sobre todo el paquete, salvo los campos que cambian por el camino como el TTL. Transporte con ESP: IP, cabecera ESP, TCP, datos, tráiler ESP y autenticación ESP; TCP, datos y tráiler en oscuro (cifrados) y el corchete de autenticado desde la cabecera ESP hasta el tráiler. Túnel con AH: IP nueva, AH, IP original, TCP, datos; nada cifrado y autenticado todo salvo campos que cambian. Túnel con ESP: IP nueva, ESP, IP original, TCP, datos, tráiler y autenticación ESP; cifrado desde la IP original hasta el tráiler y autenticado desde la cabecera ESP hasta el tráiler. Al pie: AH no cifra pero protege también la cabecera IP; la autenticación de ESP no cubre la cabecera IP de fuera, aunque en túnel la interna va cifrada dentro."},
+        {"rombo":"Temario p. 6-9 y 15","type":"figure","src":"figuras/redes/t08-ah-esp-cobertura.svg","title":"Qué va cifrado y qué va autenticado con AH y con ESP","caption":"Lo oscuro va cifrado; el corchete verde marca lo que queda autenticado. Combina lo que el tema dice de AH, de ESP y de los dos modos.","alt":"Cuatro paquetes uno debajo de otro. Transporte con AH: IP, AH, TCP, datos; nada cifrado y un corchete de autenticado sobre todo el paquete, salvo los campos que cambian por el camino como el TTL. Transporte con ESP: IP, cabecera ESP, TCP, datos, tráiler ESP y autenticación ESP; TCP, datos y tráiler en oscuro (cifrados) y el corchete de autenticado desde la cabecera ESP hasta el tráiler. Túnel con AH: IP nueva, AH, IP original, TCP, datos; nada cifrado y autenticado todo salvo campos que cambian. Túnel con ESP: IP nueva, ESP, IP original, TCP, datos, tráiler y autenticación ESP; cifrado desde la IP original hasta el tráiler y autenticado desde la cabecera ESP hasta el tráiler. Al pie: AH no cifra pero protege también la cabecera IP; la autenticación de ESP no cubre la cabecera IP de fuera, aunque en túnel la interna va cifrada dentro."},
         {
           "type": "example",
           "title": "Caso práctico: dos sedes unidas",
           "text": "Las pasarelas de Madrid y Sevilla deben llevar paquetes internos protegidos por Internet. Los ordenadores de las oficinas no saben nada de IPsec: es la pasarela la que mete cada paquete en otro con cabecera externa «pasarela Madrid → pasarela Sevilla». Es **modo túnel**."
         },
-        {"type":"diagram","kind":"compare","title":"Modo túnel frente a modo transporte","caption":"Pista para el test: cabecera interna y externa = modo túnel.","columns":[{"icon":"packages","title":"Modo túnel","text":"Paquete dentro de paquete","tone":"accent","items":["**Dos** cabeceras IP: interna y externa","Normalmente lo aplican las pasarelas","Uso típico: **VPN** entre redes","Coste mayor"]},{"icon":"arrows-exchange","title":"Modo transporte","text":"De extremo a extremo","items":["**Una** cabecera IP: la original","Lo aplican los propios extremos","Comunicación entre dos hosts","Coste menor"]}]},
+        {"rombo":"Temario p. 13-14 · test del tema","type":"diagram","kind":"compare","title":"Modo túnel frente a modo transporte","caption":"Pista para el test: cabecera interna y externa = modo túnel.","columns":[{"icon":"packages","title":"Modo túnel","text":"Paquete dentro de paquete","tone":"accent","items":["**Dos** cabeceras IP: interna y externa","Normalmente lo aplican las pasarelas","Uso típico: **VPN** entre redes","Coste mayor"]},{"icon":"arrows-exchange","title":"Modo transporte","text":"De extremo a extremo","items":["**Una** cabecera IP: la original","Lo aplican los propios extremos","Comunicación entre dos hosts","Coste menor"]}]},
         {"type":"code","lang":"python","title":"El mismo paquete en modo transporte y en modo túnel","text":"import ipaddress\nfrom scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import SecurityAssociation, ESP\n\n# Clave e IV fijos solo para que el ejemplo sea reproducible\ncifra = dict(crypt_algo=\"AES-CBC\", crypt_key=b\"c\" * 16,\n             auth_algo=\"HMAC-SHA1-96\", auth_key=b\"k\" * 20)\n# Paquete de un PC de Madrid (10.1.x) a un servidor de Sevilla\norig = (IP(src=\"10.1.0.5\", dst=\"10.2.0.9\")\n        / TCP(sport=51000, dport=443) / Raw(b\"nominas.xlsx\"))\n\nservidor = ipaddress.ip_address(\"10.2.0.9\").packed  # sus 4 bytes\n\ntransporte = SecurityAssociation(ESP, spi=0x300, **cifra)\n# Túnel: las pasarelas añaden una cabecera IP nueva (externa)\ntunel = SecurityAssociation(ESP, spi=0x301, **cifra,\n                            tunnel_header=IP(src=\"203.0.113.1\",\n                                             dst=\"198.51.100.1\"))\nfor nombre, sa in [(\"Transporte\", transporte), (\"Túnel\", tunel)]:\n    pkt = sa.encrypt(orig, iv=b\"\\0\" * 16)\n    print(f\"{nombre}: {pkt.summary()}  ({len(pkt)} bytes)\")\n    # ¿Queda a la vista la IP interna del servidor de Sevilla?\n    print(\"   ¿Se ve la IP real 10.2.0.9?\", servidor in bytes(pkt))\n    claro = sa.decrypt(pkt)\n    print(\"   Tras descifrar:\", claro.summary())\nprint(\"Original:\", orig.summary(), f\" ({len(orig)} bytes)\")","output":"Transporte: 10.1.0.5 > 10.2.0.9 esp / ESP  (104 bytes)\n   ¿Se ve la IP real 10.2.0.9? True\n   Tras descifrar: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw\nTúnel: 203.0.113.1 > 198.51.100.1 esp / ESP  (120 bytes)\n   ¿Se ve la IP real 10.2.0.9? False\n   Tras descifrar: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw\nOriginal: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw  (52 bytes)","note":"En **transporte** la cabecera IP es la original: quien mire el cable ve que se habla con 10.2.0.9, aunque no lo que se dice. En **túnel** la cabecera externa es «pasarela Madrid → pasarela Sevilla» (203.0.113.1 → 198.51.100.1) y la IP interna va cifrada dentro del ESP: por eso el paquete pesa más (120 frente a 104 bytes, por la cabecera IP extra y el relleno). Al descifrar, ambos devuelven el paquete original intacto."},
         {
+          "rombo": "Temario p. 14 · test del tema (cabecera interna y externa)",
           "type": "exam",
           "text": "Señal inequívoca de modo túnel: **cabecera interna y externa**. Si la opción habla de «una sola cabecera de red», de «suprimir la cabecera interna» o de «no encapsular», es transporte o es falsa. Entre pasarelas → túnel; extremo a extremo → transporte."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "key",
           "text": "Túnel: paquete dentro de paquete, dos cabeceras IP, típico de VPN entre pasarelas. Transporte: una cabecera, se protege desde el nivel de transporte, típico entre dos hosts."
         }
@@ -444,11 +495,13 @@
       "pages": [16, 19],
       "blocks": [
         {
+          "rombo": "Temario p. 16",
           "type": "term",
           "term": "SSL (Secure Sockets Layer, capa de conexión segura) y TLS (Transport Layer Security, seguridad de la capa de transporte)",
           "text": "Protocolos que crean un canal seguro entre un cliente y un servidor por encima de TCP. SSL es el antecesor; TLS es su versión estandarizada. Es lo que hay detrás del candado y del «https» del navegador."
         },
         {
+          "rombo": "Temario p. 16 (historia de SSL/TLS)",
           "type": "table",
           "title": "Una historia corta",
           "head": ["Versión", "Qué pasó"],
@@ -461,10 +514,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 16",
           "type": "p",
           "text": "SSL proporciona **autenticación, integridad y confidencialidad** entre los extremos. **No proporciona no repudio**: los datos se protegen con claves simétricas que conocen los dos extremos, así que cualquiera de ellos podría haber generado un mensaje y no se puede probar ante un tercero quién lo hizo."
         },
         {
+          "rombo": "Temario p. 16-17 (quién se autentica)",
           "type": "table",
           "title": "Quién se autentica en SSL",
           "head": ["Modalidad", "Cómo funciona", "Dónde se usa"],
@@ -475,16 +530,19 @@
           ]
         },
         {
+          "rombo": "Temario p. 17 (certificado X.509)",
           "type": "term",
           "term": "Certificado X.509",
           "text": "Formato estándar de certificado digital. Contiene la clave pública del servidor, su nombre y la firma de una **CA** (Certification Authority, autoridad de certificación) que da fe de esa vinculación."
         },
         {
+          "rombo": "Temario p. 16 (PKI)",
           "type": "term",
           "term": "PKI (Public Key Infrastructure, infraestructura de clave pública)",
           "text": "El conjunto de autoridades, normas y sistemas que emiten, validan y revocan certificados."
         },
         {
+          "rombo": "Temario p. 17 · test del tema (validar el certificado)",
           "type": "p",
           "text": "El cliente **debe validar** el certificado del servidor: comprobar que lo firma una CA de confianza, que no ha caducado ni se ha revocado y que corresponde al nombre del sitio. Si no lo valida, acepta una clave pública que podría ser de un impostor, y **la autenticación del servidor deja de tener respaldo**. La clave privada del servidor nunca se envía: el certificado solo transporta la pública."
         },
@@ -499,6 +557,7 @@
           "text": "openssl s_client -connect www.ejemplo.es:443 -servername www.ejemplo.es\n# Muestra la cadena de certificados, el protocolo (p. ej. TLSv1.3),\n# el cifrado acordado y «Verify return code: 0 (ok)» si el certificado es válido."
         },
         {
+          "rombo": "Temario p. 17-18 (sesión y conexión)",
           "type": "table",
           "title": "Sesión frente a conexión",
           "head": ["Aspecto", "Sesión", "Conexión"],
@@ -509,20 +568,24 @@
           ]
         },
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "SSL es un protocolo de **dos niveles** que se apoya en **TCP** y se sitúa **entre la capa de transporte y la de aplicación**, por lo que HTTP, FTP, POP3, IMAP y otros pueden usarlo sin cambiar."
         },
-        {"type":"figure","src":"figuras/redes/t08-ssl-capas.svg","title":"Las capas de SSL/TLS","caption":"Redibujado de la figura del tema: los protocolos de SSL sobre el Record Protocol.","alt":"Una pila de capas. Arriba, cuatro cajas una al lado de otra: Handshake (negocia algoritmos y claves), Change Cipher Spec (desde ya, lo pactado), Alert (avisos y errores) y, con borde discontinuo, Aplicación (HTTP, IMAP…), que no es parte de SSL: solo usa el Record. Debajo de las cuatro, una franja ancha: SSL Record Protocol, que fragmenta, añade el MAC, cifra y pasa a TCP. Handshake, Change Cipher Spec, Alert y el Record forman SSL/TLS, de dos niveles. Más abajo, TCP e IP. Al pie: SSL se mete entre TCP y la aplicación, por eso HTTP, IMAP o FTP pueden usarlo sin cambiar."},
+        {"rombo":"Temario p. 19 (figura 9)","type":"figure","src":"figuras/redes/t08-ssl-capas.svg","title":"Las capas de SSL/TLS","caption":"Redibujado de la figura del tema: los protocolos de SSL sobre el Record Protocol.","alt":"Una pila de capas. Arriba, cuatro cajas una al lado de otra: Handshake (negocia algoritmos y claves), Change Cipher Spec (desde ya, lo pactado), Alert (avisos y errores) y, con borde discontinuo, Aplicación (HTTP, IMAP…), que no es parte de SSL: solo usa el Record. Debajo de las cuatro, una franja ancha: SSL Record Protocol, que fragmenta, añade el MAC, cifra y pasa a TCP. Handshake, Change Cipher Spec, Alert y el Record forman SSL/TLS, de dos niveles. Más abajo, TCP e IP. Al pie: SSL se mete entre TCP y la aplicación, por eso HTTP, IMAP o FTP pueden usarlo sin cambiar."},
         {
+          "rombo": "Temario p. 19 (figura 9)",
           "type": "code",
           "title": "Las capas de SSL",
           "text": "+-----------+------------------+--------+------------------+\n| Handshake | Change Cipher    | Alert  | Aplicación       |\n|           | Spec             |        | (HTTP, IMAP...)  |\n+-----------+------------------+--------+------------------+\n|                 SSL Record Protocol                      |\n+----------------------------------------------------------+\n|                          TCP                             |\n+----------------------------------------------------------+\n|                          IP                              |\n+----------------------------------------------------------+"
         },
         {
+          "rombo": "Temario p. 16-17 · test del tema (certificado de cliente opcional)",
           "type": "exam",
           "text": "Recuerda tres «noes» de SSL: **no** da no repudio, **no** exige siempre certificado de cliente (es opcional) y **no** autentica al servidor si se usa el modo anónimo. Y un «sí»: proporciona autenticación e integridad (además de confidencialidad), así que «solo confidencialidad» es falso."
         },
         {
+          "rombo": "Temario p. 16-18",
           "type": "key",
           "text": "SSL/TLS da autenticación, integridad y confidencialidad (no no repudio). Normalmente solo se autentica el servidor con su certificado X.509, que el cliente debe validar; la autenticación del cliente es opcional. Va sobre TCP, entre transporte y aplicación, en dos niveles: Record abajo; Handshake, Change Cipher Spec y Alert arriba."
         }
@@ -538,10 +601,12 @@
           "text": "El Record Protocol es la **cadena de empaquetado** de una fábrica: recibe la mercancía (los datos de la aplicación), la parte en cajas, opcionalmente la comprime, le pone un sello de garantía, la mete en una caja fuerte, le pega una etiqueta y la sube al camión (TCP). Pero no decide qué llave usar: eso lo pactó antes el Handshake."
         },
         {
+          "rombo": "Temario p. 18-19",
           "type": "p",
           "text": "El SSL Record Protocol es la capa inferior de SSL. **Encapsula** todo lo que va por encima, tanto los protocolos propios de SSL como los datos de la aplicación, y ofrece dos servicios usando las claves que generó el Handshake:"
         },
         {
+          "rombo": "Temario p. 19",
           "type": "list",
           "items": [
             "**Confidencialidad**: cifra los datos con una clave secreta compartida.",
@@ -549,6 +614,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 19",
           "type": "steps",
           "title": "Qué hace con cada mensaje de la aplicación",
           "items": [
@@ -560,13 +626,15 @@
             "Lo transmite en un **segmento TCP**."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-record.svg","title":"El Record Protocol, paso a paso","caption":"Redibujado de la figura del tema: funcionamiento del SSL Record Protocol.","alt":"Una cadena vertical de pasos. Los datos de la aplicación, una barra larga, se fragmentan en tres trozos. Siguiendo el primero: se comprime (opcional), se le añade un MAC como sello de integridad, se cifra todo con la clave acordada en el Handshake, se le pone delante una cabecera de registro y el resultado se envía dentro de un segmento TCP. Los demás trozos pasan por los mismos pasos."},
+        {"rombo":"Temario p. 20 (figura 10)","type":"figure","src":"figuras/redes/t08-record.svg","title":"El Record Protocol, paso a paso","caption":"Redibujado de la figura del tema: funcionamiento del SSL Record Protocol.","alt":"Una cadena vertical de pasos. Los datos de la aplicación, una barra larga, se fragmentan en tres trozos. Siguiendo el primero: se comprime (opcional), se le añade un MAC como sello de integridad, se cifra todo con la clave acordada en el Handshake, se le pone delante una cabecera de registro y el resultado se envía dentro de un segmento TCP. Los demás trozos pasan por los mismos pasos."},
         {"type":"code","lang":"python","title":"La cinta del Record Protocol: fragmentar, MAC, cifrar, cabecera","text":"import hmac, hashlib, struct\nfrom cryptography.hazmat.primitives.ciphers import (Cipher,\n                                                    algorithms, modes)\nfrom cryptography.hazmat.primitives.padding import PKCS7\n\n# Claves e IV que habría derivado el Handshake (fijos solo para que\n# el ejemplo sea reproducible; en la realidad, secretos y aleatorios)\nclave_mac, clave_cifrado, iv = b\"M\" * 32, b\"C\" * 16, b\"\\0\" * 16\ndatos = b\"GET /cuenta HTTP/1.1\\r\\nHost: banco.example\\r\\n\\r\\n\"\nTAM = 20  # tamaño de fragmento de juguete (el real llega a 16 KB)\n\n# 1) Fragmentar (2, comprimir, es opcional y aquí se omite)\nfor seq, i in enumerate(range(0, len(datos), TAM)):\n    frag = datos[i:i + TAM]\n    # 3) MAC sobre nº de secuencia, tipo (23 = datos de aplicación),\n    #    versión (0x0303), longitud y el propio fragmento\n    cab = struct.pack(\"!QBHH\", seq, 23, 0x0303, len(frag))\n    mac = hmac.new(clave_mac, cab + frag, hashlib.sha256).digest()\n    # 4) Cifrar fragmento + MAC (AES-CBC con relleno)\n    rell = PKCS7(128).padder()\n    claro = rell.update(frag + mac) + rell.finalize()\n    enc = Cipher(algorithms.AES(clave_cifrado), modes.CBC(iv))\n    cifrado = enc.encryptor().update(claro)\n    # 5) Cabecera de registro: tipo, versión y longitud\n    registro = struct.pack(\"!BHH\", 23, 0x0303, len(cifrado)) + cifrado\n    print(f\"Registro {seq}: {len(frag)} B datos + 32 B MAC -> \"\n          f\"{len(cifrado)} B cifrados + 5 B cabecera = {len(registro)}\")\n    print(\"   cabecera:\", registro[:5].hex(\" \"), \"| cifrado:\",\n          cifrado[:8].hex(), \"...\")\n# 6) Cada registro se entregaría a TCP (aquí no se envía nada)","output":"Registro 0: 20 B datos + 32 B MAC -> 64 B cifrados + 5 B cabecera = 69\n   cabecera: 17 03 03 00 40 | cifrado: 928e8ce60fe95771 ...\nRegistro 1: 20 B datos + 32 B MAC -> 64 B cifrados + 5 B cabecera = 69\n   cabecera: 17 03 03 00 40 | cifrado: 4a70cf21a0d613ad ...\nRegistro 2: 5 B datos + 32 B MAC -> 48 B cifrados + 5 B cabecera = 53\n   cabecera: 17 03 03 00 30 | cifrado: 032304e67a22e063 ...","note":"Los 45 bytes de la petición se parten en fragmentos de 20, 20 y 5. A cada uno se le añade un **MAC** de 32 bytes (HMAC-SHA256), se cifra el conjunto con AES (el relleno lo lleva a múltiplo de 16: 64 o 48 bytes) y se le pega una **cabecera de 5 bytes**: `17` = tipo 23 (datos de aplicación), `03 03` = versión, y la longitud (`00 40` = 64). Las claves no las elige el Record: vienen del **Handshake**."},
         {
+          "rombo": "Temario p. 18-19 · pregunta del test del tema",
           "type": "exam",
           "text": "Si preguntan la finalidad del protocolo de registros: **proteger y transportar los fragmentos de datos de aplicación**. No acuerda algoritmos ni claves (eso es el Handshake), no valida certificados (también Handshake) y no gestiona errores (eso es Alert)."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "key",
           "text": "Record = fragmentar, comprimir (opcional), MAC, cifrar, cabecera y enviar por TCP, aplicando las claves que el Handshake ya negoció."
         }
@@ -578,6 +646,7 @@
       "pages": [20, 26],
       "blocks": [
         {
+          "rombo": "Temario p. 20 · test del tema",
           "type": "p",
           "text": "El **Handshake** (apretón de manos) es la negociación inicial. **Antes de enviar ni un solo dato protegido**, cliente y servidor tienen que: autenticarse (al menos el servidor), acordar los algoritmos y calcular las claves del MAC y del cifrado simétrico que luego usará el Record."
         },
@@ -586,16 +655,19 @@
           "text": "Es como la primera reunión antes de un negocio: «¿Qué idiomas hablas?» «Hablemos en este». «Aquí tienes mi acreditación». «Toma este sobre cerrado con la combinación de la caja fuerte, solo tú puedes abrirlo». «Perfecto, a partir de ahora todo por la caja fuerte»."
         },
         {
+          "rombo": "Temario p. 20-21 (los 10 tipos de mensaje)",
           "type": "p",
           "text": "Cada mensaje tiene tres campos: **tipo** (uno de 10 posibles), **longitud** en bytes y **contenido** (sus parámetros). Los 10 tipos son: hello_request, client_hello, server_hello, certificate, server_key_exchange, certificate_request, server_done, certificate_verify, client_key_exchange y finished."
         },
         {
+          "rombo": "Temario p. 22 (figura 11)",
           "type": "code",
           "title": "El Handshake completo (* = opcional)",
           "text": "Cliente                                         Servidor\n--- Fase 1: capacidades ---------------------------------\nClientHello            ------------------------>\n                       <------------------------  ServerHello\n--- Fase 2: autenticación del servidor y clave ---------\n                       <------------------------  Certificate*\n                       <------------------------  ServerKeyExchange*\n                       <------------------------  CertificateRequest*\n                       <------------------------  ServerHelloDone\n--- Fase 3: autenticación del cliente y clave ----------\nCertificate*           ------------------------>\nClientKeyExchange      ------------------------>\nCertificateVerify*     ------------------------>\n--- Fase 4: fin ----------------------------------------\nChangeCipherSpec       ------------------------>\nFinished (cifrado)     ------------------------>\n                       <------------------------  ChangeCipherSpec\n                       <------------------------  Finished (cifrado)\n=========== Datos de aplicación protegidos =============="
         },
-        {"type":"diagram","kind":"sequence","title":"El Handshake de SSL/TLS, mensaje a mensaje","caption":"Colores por fase: saludos, el servidor se identifica, el cliente responde y cierre. Los opcionales llevan *.","actors":[{"icon":"browser","title":"Cliente"},{"icon":"server","title":"Servidor"}],"steps":[{"from":0,"to":1,"text":"ClientHello: algoritmos y aleatorio","tone":"accent"},{"from":1,"to":0,"text":"ServerHello: algoritmos elegidos y aleatorio","reply":true,"tone":"accent"},{"from":1,"to":0,"text":"Certificate (X.509)*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"ServerKeyExchange*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"CertificateRequest*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"ServerHelloDone","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"Certificate*"},{"from":0,"to":1,"text":"ClientKeyExchange: premaestro cifrado"},{"from":0,"to":1,"text":"CertificateVerify*"},{"note":"Ambos calculan las claves","at":0},{"from":0,"to":1,"text":"ChangeCipherSpec","tone":"good"},{"from":0,"to":1,"text":"Finished (cifrado)","tone":"good"},{"from":1,"to":0,"text":"ChangeCipherSpec","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Finished (cifrado)","reply":true,"tone":"good"},{"note":"Datos de aplicación protegidos","at":0}]},
+        {"rombo":"Temario p. 22 (figura 11)","type":"diagram","kind":"sequence","title":"El Handshake de SSL/TLS, mensaje a mensaje","caption":"Colores por fase: saludos, el servidor se identifica, el cliente responde y cierre. Los opcionales llevan *.","actors":[{"icon":"browser","title":"Cliente"},{"icon":"server","title":"Servidor"}],"steps":[{"from":0,"to":1,"text":"ClientHello: algoritmos y aleatorio","tone":"accent"},{"from":1,"to":0,"text":"ServerHello: algoritmos elegidos y aleatorio","reply":true,"tone":"accent"},{"from":1,"to":0,"text":"Certificate (X.509)*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"ServerKeyExchange*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"CertificateRequest*","reply":true,"tone":"warn"},{"from":1,"to":0,"text":"ServerHelloDone","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"Certificate*"},{"from":0,"to":1,"text":"ClientKeyExchange: premaestro cifrado"},{"from":0,"to":1,"text":"CertificateVerify*"},{"note":"Ambos calculan las claves","at":0},{"from":0,"to":1,"text":"ChangeCipherSpec","tone":"good"},{"from":0,"to":1,"text":"Finished (cifrado)","tone":"good"},{"from":1,"to":0,"text":"ChangeCipherSpec","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Finished (cifrado)","reply":true,"tone":"good"},{"note":"Datos de aplicación protegidos","at":0}]},
         {
+          "rombo": "Temario p. 22-23 (primera fase)",
           "type": "table",
           "title": "Fase 1: los saludos",
           "head": ["Mensaje", "Contenido"],
@@ -605,6 +677,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 23-24 (segunda fase)",
           "type": "table",
           "title": "Fase 2: el servidor se identifica",
           "head": ["Mensaje", "Cuándo y para qué"],
@@ -616,6 +689,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 24-26 (tercera fase)",
           "type": "table",
           "title": "Fase 3: el cliente responde",
           "head": ["Mensaje", "Cuándo y para qué"],
@@ -626,11 +700,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 24 (secreto premaestro)",
           "type": "term",
           "term": "Secreto premaestro (pre-master secret)",
           "text": "La «semilla» de todas las claves. En el intercambio clásico con **RSA** (algoritmo de clave pública de Rivest, Shamir y Adleman) lo **genera el cliente** y lo envía cifrado con la clave pública del servidor, así que solo el servidor puede descifrarlo."
         },
         {
+          "rombo": "Temario p. 24-25 (generación de claves)",
           "type": "steps",
           "title": "De la semilla a las claves",
           "items": [
@@ -641,10 +717,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "p",
           "text": "Fíjate en que **la clave de sesión nunca viaja por la red**: lo único que viaja (cifrado) es el secreto premaestro, y cada extremo calcula las claves por su cuenta."
         },
         {
+          "rombo": "Temario p. 26 (cuarta fase)",
           "type": "table",
           "title": "Fase 4: el cierre",
           "head": ["Mensaje", "Qué significa"],
@@ -660,12 +738,14 @@
           "title": "Caso práctico: comprar en una tienda online",
           "text": "Tu navegador envía ClientHello con sus algoritmos. La tienda responde con ServerHello y su certificado. El navegador valida el certificado, genera el secreto premaestro, lo cifra con la clave pública de la tienda y lo envía. Ambos derivan las claves, intercambian ChangeCipherSpec y Finished, y solo entonces viajan, ya cifrados, tu dirección y tu pedido."
         },
-        {"type":"diagram","kind":"flow","title":"El Handshake de SSL/TLS en cuatro fases","caption":"La clave de sesión nunca viaja: solo viaja, cifrado, el secreto premaestro.","items":[{"icon":"arrows-exchange","title":"Fase 1: saludos","text":"ClientHello y ServerHello: algoritmos y números aleatorios"},{"icon":"certificate","title":"Fase 2: el servidor se identifica","text":"Envía su certificado X.509"},{"icon":"key","title":"Fase 3: secreto premaestro","text":"Cifrado con la clave pública del servidor"},{"icon":"cpu","title":"Cada extremo calcula las claves","text":"Premaestro → maestro → material de claves"},{"icon":"check","title":"Fase 4: ChangeCipherSpec y Finished","text":"Primer mensaje cifrado; comprueba la negociación"},{"icon":"lock","title":"Datos de aplicación cifrados","text":"Ya los protege el Record","tone":"good"}],"links":["algoritmos elegidos","el cliente valida el certificado","ClientKeyExchange","«uso lo negociado»","solo entonces"]},
+        {"rombo":"Temario p. 22-26","type":"diagram","kind":"flow","title":"El Handshake de SSL/TLS en cuatro fases","caption":"La clave de sesión nunca viaja: solo viaja, cifrado, el secreto premaestro.","items":[{"icon":"arrows-exchange","title":"Fase 1: saludos","text":"ClientHello y ServerHello: algoritmos y números aleatorios"},{"icon":"certificate","title":"Fase 2: el servidor se identifica","text":"Envía su certificado X.509"},{"icon":"key","title":"Fase 3: secreto premaestro","text":"Cifrado con la clave pública del servidor"},{"icon":"cpu","title":"Cada extremo calcula las claves","text":"Premaestro → maestro → material de claves"},{"icon":"check","title":"Fase 4: ChangeCipherSpec y Finished","text":"Primer mensaje cifrado; comprueba la negociación"},{"icon":"lock","title":"Datos de aplicación cifrados","text":"Ya los protege el Record","tone":"good"}],"links":["algoritmos elegidos","el cliente valida el certificado","ClientKeyExchange","«uso lo negociado»","solo entonces"]},
         {
+          "rombo": "Temario p. 22-26",
           "type": "exam",
           "text": "Trampas típicas: (1) El secreto premaestro lo genera **el cliente**, no el servidor ni «parte y parte» (lo que aportan ambos son los números aleatorios). (2) El Handshake **no** puede saltarse la autenticación y el intercambio de claves, y **no** genera claves para no repudio. (3) Sin certificado verificable del servidor solo se puede negociar en el **modo anónimo**, que omite el certificado. (4) El Handshake es la fase que **autentica y acuerda algoritmos y claves antes de enviar datos**; el Record llega después."
         },
         {
+          "rombo": "Temario p. 20-26",
           "type": "key",
           "text": "Handshake en 4 fases: saludos (capacidades), servidor se autentica, cliente envía el secreto premaestro cifrado (y opcionalmente se autentica), y ChangeCipherSpec + Finished. Las claves se derivan en cada extremo: premaestro → maestro → material de claves."
         }
@@ -677,6 +757,7 @@
       "pages": [26, 27],
       "blocks": [
         {
+          "rombo": "Temario p. 26",
           "type": "term",
           "term": "Change Cipher Spec Protocol",
           "text": "Protocolo de un solo mensaje que avisa al otro extremo: «estoy listo; desde ya uso los algoritmos aceptados en el ServerHello y las claves calculadas a partir del secreto premaestro»."
@@ -686,6 +767,7 @@
           "text": "Es como decir «cambio» por el walkie-talkie y pasar al canal secreto pactado. No dice cuál es la frecuencia del canal secreto: los dos ya la conocen."
         },
         {
+          "rombo": "Temario p. 24-26",
           "type": "list",
           "title": "Lo que Change Cipher Spec NO es",
           "items": [
@@ -694,11 +776,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 26-27 (Alert Protocol)",
           "type": "term",
           "term": "Alert Protocol",
           "text": "Gestiona la sesión SSL y envía mensajes de **error y advertencia** al otro extremo, con niveles warning (aviso), critical (crítico) y fatal (mortal: la conexión se cierra)."
         },
         {
+          "rombo": "Temario p. 27",
           "type": "table",
           "title": "Ejemplos de alertas",
           "head": ["Alerta", "Qué indica"],
@@ -712,10 +796,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 26",
           "type": "exam",
           "text": "Pregunta clásica: «Los mensajes Change Cipher Spec: a) envían la clave de sesión; b) son opcionales; c) a y b». Ninguna es cierta, así que la respuesta es «ninguna de las anteriores»."
         },
         {
+          "rombo": "Temario p. 26-27",
           "type": "key",
           "text": "Change Cipher Spec solo anuncia «empiezo a usar lo negociado»; ni transporta claves ni es opcional. Alert comunica errores y avisos (warning, critical, fatal)."
         }
@@ -727,10 +813,12 @@
       "pages": [27, 28],
       "blocks": [
         {
+          "rombo": "Temario p. 27",
           "type": "p",
           "text": "TLS necesita **TCP**, que entrega los datos completos y en orden. Pero muchas aplicaciones usan **UDP** (User Datagram Protocol, protocolo de datagramas de usuario), que envía paquetes sueltos sin garantizar que lleguen ni en qué orden: videollamadas, juegos en línea, voz sobre IP, dispositivos IoT (Internet de las cosas)… Para ellas nació **DTLS**."
         },
         {
+          "rombo": "Temario p. 27 · test del tema",
           "type": "term",
           "term": "DTLS (Datagram Transport Layer Security, seguridad de la capa de transporte para datagramas)",
           "text": "Extensión de TLS que ofrece los **mismos servicios** (integridad, autenticación y confidencialidad) pero **sobre UDP**, para comunicaciones no orientadas a conexión."
@@ -740,6 +828,7 @@
           "text": "TLS es una conversación telefónica: la línea garantiza que las frases llegan en orden. DTLS es enviar postales cifradas: cada una debe poder entenderse sola, y tú mismo tienes que numerarlas y reenviar las que se pierdan."
         },
         {
+          "rombo": "Temario p. 27-28",
           "type": "list",
           "title": "Características de DTLS",
           "items": [
@@ -749,14 +838,15 @@
             "Tiene en cuenta las **limitaciones de tamaño** de los mensajes."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t08-dtls-pila.svg","title":"TLS sobre TCP, DTLS sobre UDP","caption":"La misma idea en dos pilas: lo único que cambia es el transporte de debajo.","alt":"Dos pilas lado a lado. TLS: aplicación (web HTTPS, correo, FTP), TLS (cifra, autentica, comprueba integridad), TCP (entrega todo, completo y en orden) e IP. DTLS: aplicación (videollamada, juegos, voz sobre IP), DTLS (lo mismo más numeración y retransmisión), UDP (datagramas sueltos, sin garantías) e IP. Al pie: DTLS da los mismos servicios que TLS pero sobre UDP; como UDP no garantiza nada, DTLS añade numeración, ventana antirrepetición y retransmisiones."},
+        {"rombo":"Temario p. 18 y 27","type":"figure","src":"figuras/redes/t08-dtls-pila.svg","title":"TLS sobre TCP, DTLS sobre UDP","caption":"La misma idea en dos pilas: lo único que cambia es el transporte de debajo.","alt":"Dos pilas lado a lado. TLS: aplicación (web HTTPS, correo, FTP), TLS (cifra, autentica, comprueba integridad), TCP (entrega todo, completo y en orden) e IP. DTLS: aplicación (videollamada, juegos, voz sobre IP), DTLS (lo mismo más numeración y retransmisión), UDP (datagramas sueltos, sin garantías) e IP. Al pie: DTLS da los mismos servicios que TLS pero sobre UDP; como UDP no garantiza nada, DTLS añade numeración, ventana antirrepetición y retransmisiones."},
         {
+          "rombo": "Temario p. 28 (diferencias con TLS)",
           "type": "table",
           "title": "Qué cambia respecto a TLS",
           "head": ["Aspecto", "DTLS"],
           "rows": [
             ["Fragmentación", "Los registros no se fragmentan entre datagramas: cada uno se procesa por separado."],
-            ["Numeración", "Campos explícitos de época (16 bits) y secuencia (48 bits) y una **ventana antirrepetición**."],
+            ["Numeración", "Campos explícitos de época (16 bits; el temario lo traduce como «tiempo») y secuencia (48 bits) y una **ventana antirrepetición**."],
             ["Cifrado", "No es viable usar RC4 (cifrado de flujo que depende del orden); propone **CBC con vector de inicialización explícito**."],
             ["Reloj y retransmisión", "Cada nodo cronometra desde la última retransmisión; el tiempo depende del RTT (Round Trip Time, tiempo de ida y vuelta), por defecto entre 500 y 1.000 ms."],
             ["Cookies", "Usa cookies para evitar ataques de **denegación de servicio (DoS)**: el servidor no gasta recursos hasta comprobar que el cliente responde desde su dirección real."]
@@ -768,10 +858,12 @@
           "text": "Una aplicación de videollamadas envía el audio por UDP porque un retraso es peor que perder un trocito de sonido. Necesita cifrar ese tráfico, pero TLS exige TCP. La variante adecuada es **DTLS** (de hecho, WebRTC, la tecnología de videollamadas del navegador, la usa)."
         },
         {
+          "rombo": "Temario p. 27 · test del tema (DTLS sobre UDP)",
           "type": "exam",
           "text": "DTLS = TLS **sobre UDP**. No va sobre TCP, ni sobre IPsec, ni sobre «un flujo fiable de bytes» (eso es TLS normal). Si el enunciado habla de datagramas y seguridad de transporte, la respuesta es DTLS."
         },
         {
+          "rombo": "Temario p. 27-28",
           "type": "key",
           "text": "DTLS lleva los servicios de TLS a UDP, añadiendo retransmisiones, numeración explícita con ventana antirrepetición y cookies contra DoS."
         }

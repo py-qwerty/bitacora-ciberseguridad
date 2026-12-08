@@ -31,16 +31,19 @@
           "text": "Construir un edificio seguro no basta: cuando ya vive gente dentro hace falta un vigilante en la puerta, cámaras, revisiones del ascensor, un plan de evacuación y que los vecinos no dejen el portal abierto. Con una aplicación web pasa igual: tras el desarrollo llega la vida diaria, y ahí la seguridad se **opera** todos los días."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "term",
           "term": "SSDLC (Secure Software Development Life Cycle)",
           "text": "Ciclo de vida de desarrollo seguro del software: las fases por las que pasa una aplicación (análisis, diseño, programación, pruebas, producción) con tareas de seguridad en cada una. La última fase, la de producción, también tiene las suyas."
         },
         {
+          "rombo": "Temario p. 4 y 7",
           "type": "term",
           "term": "Operaciones de seguridad",
           "text": "Nombre que reciben las actividades de seguridad que se hacen con la aplicación ya desplegada en producción. No terminan nunca: son continuas."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "list",
           "title": "Operaciones de seguridad en producción",
           "items": [
@@ -54,18 +57,22 @@
           ]
         },
         {
+          "rombo": "Temario p. 4-5",
           "type": "p",
           "text": "El tema insiste en tres ideas de fondo. Primera: cuando una amenaza se materializa hay que **detectarla** y actuar para que el daño sea mínimo; el **impacto es proporcional al coste económico**, así que conviene tener un procedimiento de respuesta diseñado y ensayado. Segunda: de nada sirve comprar cortafuegos o IDS (Intrusion Detection System, sistema de detección de intrusos) si se configuran mal o si un empleado regala información por descuido. Tercera: la **concienciación** funciona cuando cada persona entiende por qué una medida importa para los objetivos de la organización, no cuando se impone sin explicar."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Además, la seguridad de los navegadores, de los servidores web, de la aplicación y de las conexiones entre ellos se diseña y se revisa con **guías de configuración segura** de estándares, y se supervisa periódicamente. Todo ello (incluida la seguridad física de despachos y del centro de proceso de datos) debe constar en la **política de seguridad** de la organización."
         },
         {
+          "rombo": "Temario p. 7 y 25",
           "type": "exam",
           "text": "Si preguntan qué actividad sigue viva durante la producción, la respuesta es la **auditoría y monitorización continua**. Las trampas usan la palabra «solo» con tareas de otras fases: «solo pruebas antes del primer despliegue», «solo revisión de requisitos», «solo inventario al acabar el desarrollo». Todo eso es anterior a producción."
         },
         {
+          "rombo": "Temario p. 4-7",
           "type": "key",
           "text": "Desplegar no es terminar: en producción la seguridad se opera de forma continua con protección, vigilancia, copias, respuesta a incidentes y personas formadas."
         }
@@ -81,17 +88,20 @@
           "text": "Imagina una pizzería con diez teléfonos. Un bromista llama a los diez a la vez y se queda en silencio sin colgar. Las pizzas siguen saliendo del horno, pero ningún cliente real consigue hacer su pedido. Nadie ha robado nada: simplemente han **agotado los recursos** del negocio."
         },
         {
+          "rombo": "Temario p. 7",
           "type": "term",
           "term": "DoS (Denial of Service, denegación de servicio)",
           "text": "Ataque cuyo objetivo es que un servicio deje de estar disponible para los usuarios legítimos, normalmente inundándolo de peticiones o aprovechando debilidades de los protocolos o vulnerabilidades (como una SQLi que provoque consultas pesadísimas)."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "DDoS (Distributed Denial of Service, denegación de servicio distribuida)",
           "text": "La misma idea, pero lanzada desde **muchas máquinas a la vez y de forma coordinada** contra un mismo objetivo. El atacante controla un sistema distribuido con máquinas **master** (dan las órdenes), **slaves** (esclavas, lanzan el ataque) y **reflectors** (reflectores, terceros que rebotan y amplifican el tráfico)."
         },
-        {"type":"figure","src":"figuras/sistemas/t08-ddos.svg","title":"Cómo se organiza un DDoS","caption":"Esquema nuevo con los papeles que describe el tema: master, slaves y reflectors.","alt":"El atacante controla una máquina master que da las órdenes. El master manda a cuatro slaves, que lanzan tráfico. Algunos slaves atacan directamente a la víctima y otros envían su tráfico a reflectores, terceros que lo rebotan y amplifican hacia la víctima. La víctima, un servidor, queda saturada por muchas máquinas coordinadas a la vez."},
+        {"rombo":"Temario p. 8 (master, slaves y reflectors)","type":"figure","src":"figuras/sistemas/t08-ddos.svg","title":"Cómo se organiza un DDoS","caption":"Esquema nuevo con los papeles que describe el tema: master, slaves y reflectors.","alt":"El atacante controla una máquina master que da las órdenes. El master manda a cuatro slaves, que lanzan tráfico. Algunos slaves atacan directamente a la víctima y otros envían su tráfico a reflectores, terceros que lo rebotan y amplifican hacia la víctima. La víctima, un servidor, queda saturada por muchas máquinas coordinadas a la vez."},
         {
+          "rombo": "Temario p. 7-8 (figura 1: conexión a medio hacer)",
           "type": "steps",
           "title": "El saludo TCP en tres pasos (three-way handshake) y la conexión «a medio hacer»",
           "items": [
@@ -100,12 +110,14 @@
             "El cliente debería responder **ACK** («perfecto, empezamos»). En el ataque volumétrico este tercer paso **nunca llega**: el servidor se queda con miles de conexiones medio abiertas (half-open) ocupando memoria."
           ]
         },
-        {"type":"diagram","kind":"flow","title":"El saludo TCP y el ataque de la conexión a medio hacer","caption":"En el ataque volumétrico el tercer paso nunca llega.","items":[{"icon":"device-desktop","title":"Cliente","text":"Envía SYN: «quiero hablar»"},{"icon":"server-2","title":"Servidor","text":"Reserva memoria y responde SYN-ACK"},{"icon":"x","title":"ACK que no llega","text":"Conexión half-open ocupando memoria","tone":"bad"}],"links":["SYN","SYN-ACK"]},
+        {"rombo":"Temario p. 7-8 (figura 1)","type":"diagram","kind":"flow","title":"El saludo TCP y el ataque de la conexión a medio hacer","caption":"En el ataque volumétrico el tercer paso nunca llega.","items":[{"icon":"device-desktop","title":"Cliente","text":"Envía SYN: «quiero hablar»"},{"icon":"server-2","title":"Servidor","text":"Reserva memoria y responde SYN-ACK"},{"icon":"x","title":"ACK que no llega","text":"Conexión half-open ocupando memoria","tone":"bad"}],"links":["SYN","SYN-ACK"]},
         {
+          "rombo": "Temario p. 7",
           "type": "p",
           "text": "TCP (Transmission Control Protocol) es el protocolo que garantiza que los datos llegan completos y en orden; antes de hablar, cliente y servidor se saludan en tres pasos. Los ataques de inundación TCP/IP abusan justamente de ese saludo. Pero también hay ataques DoS pensados específicamente para aplicaciones web, que van por HTTP:"
         },
         {
+          "rombo": "Temario p. 8",
           "type": "table",
           "title": "Ataques DoS lentos contra aplicaciones web",
           "head": ["Ataque", "Qué hace", "Por qué funciona"],
@@ -115,6 +127,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "p",
           "text": "Herramientas que se usan para lanzar (o para probar en laboratorio) este tipo de ataques: **SlowhttpTest**, **GoldenEye** o **Hping3**. OWASP (Open Worldwide Application Security Project) es una comunidad abierta que publica guías y herramientas de seguridad web."
         },
@@ -124,10 +137,12 @@
           "text": "Una web de venta de entradas abre la venta de un concierto. Un atacante, con 2.000 ordenadores infectados, abre conexiones y envía las cabeceras a cuentagotas. El servidor no ha recibido ni una petición «completa», pero tiene todas sus conexiones ocupadas: los fans ven «el servidor no responde». Es un DDoS de tipo Slowloris."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "exam",
           "text": "Si el enunciado describe «conexiones incompletas que ocupan recursos», la familia es **agotamiento de recursos / denegación de servicio**, no robo de credenciales, ni modificación de consultas (eso es SQLi), ni acceso sin permiso (eso es un fallo de autorización). Y si preguntan qué caracteriza un DDoS, la clave es **varias máquinas coordinadas** contra un objetivo, no un único cliente insistente."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "Un DoS ataca la disponibilidad agotando recursos; el DDoS lo hace desde muchas máquinas coordinadas. Slowloris retrasa las cabeceras; Slow HTTP POST retrasa el cuerpo."
         }
@@ -139,15 +154,18 @@
       "pages": [9, 10],
       "blocks": [
         {
+          "rombo": "Temario p. 9",
           "type": "p",
           "text": "Las defensas se reparten en dos capas: el **sistema operativo** del servidor (que maneja las conexiones TCP) y la **arquitectura** de la aplicación web (cómo se reparten y limitan las peticiones)."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "TCB (Transmission Control Block, bloque de control de la transmisión)",
           "text": "La ficha que el sistema operativo crea en memoria para cada conexión TCP. Crear un TCB completo por cada SYN falso es lo que agota la memoria."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "table",
           "title": "Defensas en el sistema operativo",
           "head": ["Medida", "Idea"],
@@ -160,6 +178,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "list",
           "title": "Defensas en la arquitectura de la aplicación web",
           "items": [
@@ -175,12 +194,14 @@
           ]
         },
         {
+          "rombo": "Temario p. 9 y 29",
           "type": "term",
           "term": "Balanceador de carga",
           "text": "Equipo que recibe todas las peticiones y las reparte entre varios servidores, como el recepcionista que manda a cada cliente a la ventanilla más libre."
         },
-        {"type":"figure","src":"figuras/sistemas/t08-defensas-dos-capas.svg","title":"Las dos capas de defensa contra la denegación de servicio","caption":"Esquema nuevo a partir de las dos tablas del apartado.","alt":"Las peticiones llegan desde Internet, legítimas y del ataque. Primero atraviesan la capa de arquitectura: un balanceador en modo delayed binding, que espera la cabecera completa, frena Slowloris, limita tamaño y tiempo de las conexiones y deniega métodos HTTP que no se usan. Después llegan a un clúster de servidores, donde actúa la capa del sistema operativo: SYN cache guarda menos datos por cada SYN y SYN cookies no crea el TCB hasta acabar el saludo."},
+        {"rombo":"Temario p. 9-10 (esquema de las dos listas)","type":"figure","src":"figuras/sistemas/t08-defensas-dos-capas.svg","title":"Las dos capas de defensa contra la denegación de servicio","caption":"Esquema nuevo a partir de las dos tablas del apartado.","alt":"Las peticiones llegan desde Internet, legítimas y del ataque. Primero atraviesan la capa de arquitectura: un balanceador en modo delayed binding, que espera la cabecera completa, frena Slowloris, limita tamaño y tiempo de las conexiones y deniega métodos HTTP que no se usan. Después llegan a un clúster de servidores, donde actúa la capa del sistema operativo: SYN cache guarda menos datos por cada SYN y SYN cookies no crea el TCB hasta acabar el saludo."},
         {
+          "rombo": "Temario p. 18 (módulo Evasive) y 28-29",
           "type": "p",
           "text": "El **WAF** también contribuye: por ejemplo, ModSecurity admite el módulo **Evasive**, pensado para la protección frente a denegación de servicio (lo verás más adelante). Y en el esquema global de defensa se añaden servicios anti-DDoS específicos."
         },
@@ -190,10 +211,12 @@
           "text": "Un servidor acepta cuerpos de petición de cualquier tamaño. Un atacante envía formularios de 2 GB que el servidor intenta leer enteros. Comprar más memoria solo retrasa el problema; la medida específica es **limitar el tamaño** de cabeceras y cuerpo a lo que la función necesita (un formulario de contacto no necesita más de unos pocos KB)."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "exam",
           "text": "Si preguntan qué defensas sirven frente a DoS y las opciones son balanceadores, clúster de servidores y WAF, la respuesta es **todas**: cada una ayuda, aunque ninguna basta por sí sola. Ante el caso de «cuerpos enormes sin límite», la respuesta es **limitar tamaños a valores razonables**; las trampas proponen ampliar memoria o alargar tiempos de espera sin controlar recursos, que empeoran la situación."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "key",
           "text": "Contra la denegación de servicio se combina el sistema operativo (SYN cache, SYN cookies, tiempos cortos) con la arquitectura (balanceadores, clúster, límites de tamaño y de tiempo, WAF)."
         }
@@ -209,24 +232,29 @@
           "text": "Un cortafuegos de red es como el guardia de la entrada de un polígono: mira la matrícula (dirección IP) y a qué nave va (puerto), pero no abre la furgoneta. Un **WAF** es el inspector que abre la caja y lee el contenido: si dentro de un formulario viene una orden de base de datos maliciosa, la detiene aunque la furgoneta tenga permiso para entrar."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Siguiendo los principios de **profundidad** (varias capas) y **diversidad** (capas de distinto tipo) en la defensa, además de los cortafuegos de red y de proteger el sistema operativo, la aplicación se puede reforzar con dos herramientas: los **WAF** y las **RASP**."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "term",
           "term": "WAF (Web Application Firewall, cortafuegos de aplicaciones web)",
           "text": "Equipo o programa que se interpone entre el cliente web y el servidor web y analiza los mensajes de la **capa de aplicación** (las peticiones y respuestas HTTP) para detectar ataques y violaciones de la política de seguridad, pudiendo además restringir el acceso a ciertos puertos o servicios."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Un WAF examina peticiones y respuestas encapsuladas en **HTTP**, **SOAP** (protocolo de mensajes XML para servicios web), **XML-RPC** (llamadas remotas en XML) y otras capas de servicios web. Para decidir usa **expresiones regulares**, es decir, patrones de texto, del tipo **whitelist**, **blacklist** o una combinación de ambos. Puede aplicar distintas políticas de filtrado y algunos **aprenden del tráfico pasado**."
         },
         {
+          "rombo": "Temario p. 12 (expresiones regulares)",
           "type": "term",
           "term": "Expresión regular",
           "text": "Un patrón que describe un conjunto de textos. Por ejemplo, «solo dígitos, entre 1 y 6» describe un código válido; «contiene ' OR 1=1» describe un intento de inyección SQL."
         },
         {
+          "rombo": "Temario p. 12 y 15 (whitelist / blacklist)",
           "type": "table",
           "title": "Lista negra frente a lista blanca",
           "head": ["Aspecto", "Blacklist (lista negra)", "Whitelist (lista blanca)"],
@@ -238,11 +266,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 12",
           "type": "term",
           "term": "Falso positivo y falso negativo",
           "text": "Falso positivo: bloquear algo legítimo (un cliente que no puede comprar). Falso negativo: dejar pasar un ataque. Afinar las políticas para minimizar ambos es difícil y exige pruebas que comprueben que no se rompe la funcionalidad ni el rendimiento."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "list",
           "title": "Otros detalles de funcionamiento",
           "items": [
@@ -250,8 +280,9 @@
             "**Cuando detecta un ataque**: no reenvía la petición al servidor, o corta la conexión directamente o pidiendo a otro equipo (router o cortafuegos de red) que la bloquee."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"El WAF delante del servidor: deja pasar o corta","caption":"La petición maliciosa nunca llega al servidor web.","actors":[{"icon":"browser","title":"Cliente legítimo"},{"icon":"spy","title":"Atacante"},{"icon":"shield","title":"WAF"},{"icon":"server","title":"Servidor web"}],"steps":[{"from":0,"to":2,"text":"Petición HTTP normal","tone":"good"},{"note":"La compara con sus reglas","at":2},{"from":2,"to":3,"text":"La reenvía","tone":"good"},{"from":3,"to":2,"text":"Respuesta","reply":true,"tone":"good"},{"from":2,"to":0,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":2,"text":"Formulario con ' OR 1=1","tone":"bad"},{"note":"Detecta el ataque: no la reenvía","at":2},{"from":2,"to":1,"text":"Corta la conexión","reply":true,"tone":"bad"}]},
+        {"rombo":"Temario p. 12-13","type":"diagram","kind":"sequence","title":"El WAF delante del servidor: deja pasar o corta","caption":"La petición maliciosa nunca llega al servidor web.","actors":[{"icon":"browser","title":"Cliente legítimo"},{"icon":"spy","title":"Atacante"},{"icon":"shield","title":"WAF"},{"icon":"server","title":"Servidor web"}],"steps":[{"from":0,"to":2,"text":"Petición HTTP normal","tone":"good"},{"note":"La compara con sus reglas","at":2},{"from":2,"to":3,"text":"La reenvía","tone":"good"},{"from":3,"to":2,"text":"Respuesta","reply":true,"tone":"good"},{"from":2,"to":0,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":2,"text":"Formulario con ' OR 1=1","tone":"bad"},{"note":"Detecta el ataque: no la reenvía","at":2},{"from":2,"to":1,"text":"Corta la conexión","reply":true,"tone":"bad"}]},
         {
+          "rombo": "Temario p. 13",
           "type": "table",
           "title": "Formas de diseño de un WAF",
           "head": ["Diseño", "Qué significa"],
@@ -263,10 +294,12 @@
         },
         {"type":"code","lang":"python","title":"WAF de juguete: lista negra frente a lista blanca","text":"import re\nfrom urllib.parse import parse_qs\n\n# WAF de juguete. Uno real (ModSecurity + reglas CRS) tiene cientos\n# de reglas; aquí solo miramos los parámetros de una petición GET.\nNEGRA = {\"SQLi\": r\"'.*\\b(or|and)\\b|union\\s+select\",  # firmas de\n         \"XSS\": r\"<\\s*script\"}                        # ataques\nBLANCA = {\"q\": r\"[\\w ]{1,40}\",                  # lo que SÍ se acepta\n          \"user\": r\"[a-z0-9_]{3,20}\",            # en cada campo\n          \"concepto\": r\"[\\w '.,-]{1,60}\"}\n\ndef lista_negra(params):\n    for campo, v in params.items():\n        for ataque, firma in NEGRA.items():\n            if re.search(firma, v, re.I):\n                return f\"BLOQUEA ({ataque})\"\n    return \"pasa\"\n\ndef lista_blanca(params):\n    ok = all(c in BLANCA and re.fullmatch(BLANCA[c], v)\n             for c, v in params.items())\n    return \"pasa\" if ok else \"BLOQUEA\"\n\nfor query in [\"q=zapatillas rojas\",\n              \"user=admin' OR '1'='1\",\n              \"q=<script>alert(1)</script>\",\n              \"concepto=Libros de O'Reilly or Anaya\",\n              \"q=<img src=x onerror=alert(1)>\"]:\n    p = {k: v[0] for k, v in parse_qs(query).items()}\n    print(f\"{query[:30]:<31}| negra: {lista_negra(p):<15}\"\n          f\"| blanca: {lista_blanca(p)}\")","output":"q=zapatillas rojas             | negra: pasa           | blanca: pasa\nuser=admin' OR '1'='1          | negra: BLOQUEA (SQLi) | blanca: BLOQUEA\nq=<script>alert(1)</script>    | negra: BLOQUEA (XSS)  | blanca: BLOQUEA\nconcepto=Libros de O'Reilly or | negra: BLOQUEA (SQLi) | blanca: pasa\nq=<img src=x onerror=alert(1)> | negra: pasa           | blanca: BLOQUEA","note":"Las dos primeras peticiones maliciosas las paran **los dos** modelos. La diferencia está en las dos últimas: la **lista negra** bloquea a un cliente legítimo que busca «Libros de O'Reilly or Anaya» (apóstrofo + «or» parece una inyección SQL: **falso positivo**) y deja pasar `<img src=x onerror=...>`, un XSS que no está entre sus firmas (**falso negativo**: no reconoce ataques nuevos). La **lista blanca** acierta en ambos porque solo admite lo que encaja con el modelo de cada campo; por eso el tema la considera siempre deseable, a cambio de mantener ese modelo cuando la aplicación cambia. Y la defensa de fondo sigue en el código: consultas parametrizadas y escapar la salida."},
         {
+          "rombo": "Temario p. 12",
           "type": "exam",
           "text": "«¿Con qué detecta y bloquea un WAF?» → **expresiones regulares** (listas blancas/negras). «¿Qué protege?» → **peticiones y respuestas de la aplicación web**, no solo cabeceras de red y puertos (eso es un cortafuegos de red) ni identidades del dominio. «¿Cuál es una forma de diseño?» → **todas**: hardware específico, embebido en hardware y servidor de propósito general."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "key",
           "text": "El WAF se pone entre cliente y servidor, lee el contenido HTTP y filtra con patrones de lista blanca o negra; puede ser hardware dedicado, hardware embebido o software en un servidor."
         }
@@ -282,6 +315,7 @@
           "text": "Piensa en un control de seguridad de aeropuerto. Puede ser un **mostrador** por el que todos pasan y donde te pueden parar (proxy inverso); una **cámara** que graba copias de lo que pasa pero no puede detener a nadie (pasivo); un **arco invisible** integrado en el pasillo sin cambiar el camino (bridge); o un **guardia dentro de la sala de embarque** (embebido)."
         },
         {
+          "rombo": "Temario p. 13-14 (figura 2)",
           "type": "table",
           "title": "Los cuatro modos de instalación",
           "head": ["Modo", "Cómo se conecta", "¿Bloquea?", "Lo que hay que recordar"],
@@ -293,17 +327,20 @@
           ]
         },
         {
+          "rombo": "Temario p. 14",
           "type": "term",
           "term": "Proxy inverso",
           "text": "Un intermediario que se hace pasar por el servidor: el cliente cree hablar con la web, pero habla con el proxy, que decide si reenvía la petición al servidor real. Por eso puede inspeccionar y cortar cualquier petición antes de que llegue."
         },
         {
+          "rombo": "Temario p. 14 (modo bridge)",
           "type": "term",
           "term": "Switch de nivel 2 y LAN",
           "text": "Una LAN (Local Area Network) es la red local de la organización. Un switch de nivel 2 conecta equipos usando las direcciones físicas de las tarjetas, sin dirección IP propia. Un WAF en modo bridge se mete en el cable así, de forma invisible, y por eso no hay que renumerar nada."
         },
-        {"type":"figure","src":"figuras/sistemas/t08-waf-modos.svg","title":"Los cuatro modos de instalación del WAF","caption":"Redibujado de la figura del tema sobre arquitecturas de despliegue del WAF, con los datos de la tabla.","alt":"Cuatro paneles, cada uno con un cliente y un servidor. Proxy inverso: el WAF, con dirección IP, está en medio y el cliente cree hablar con la web; bloquea y es el más habitual. Pasivo: el tráfico va directo al servidor y un tap saca una copia hacia el WAF; no bloquea, solo avisa. Bridge: el WAF está en medio como un switch sin dirección IP; bloquea y no obliga a cambiar las IP. Embebido: el WAF es un plugin dentro del servidor web; bloquea, pero hay que vigilar el rendimiento."},
+        {"rombo":"Temario p. 13-14 (figura 2)","type":"figure","src":"figuras/sistemas/t08-waf-modos.svg","title":"Los cuatro modos de instalación del WAF","caption":"Redibujado de la figura del tema sobre arquitecturas de despliegue del WAF, con los datos de la tabla.","alt":"Cuatro paneles, cada uno con un cliente y un servidor. Proxy inverso: el WAF, con dirección IP, está en medio y el cliente cree hablar con la web; bloquea y es el más habitual. Pasivo: el tráfico va directo al servidor y un tap saca una copia hacia el WAF; no bloquea, solo avisa. Bridge: el WAF está en medio como un switch sin dirección IP; bloquea y no obliga a cambiar las IP. Embebido: el WAF es un plugin dentro del servidor web; bloquea, pero hay que vigilar el rendimiento."},
         {
+          "rombo": "Temario p. 15-16",
           "type": "list",
           "title": "Recomendaciones del tema para desplegar un WAF",
           "items": [
@@ -316,6 +353,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 15",
           "type": "p",
           "text": "Para profundizar, el proyecto **WAF Evaluation Criteria** del WASC (Web Application Security Consortium) detalla los requisitos que debe cumplir un WAF. El tema cita también estudios que usan **aprendizaje automático** (machine learning): uno en capas (primero DDoS, luego XSS/SQLi) con alta precisión, y otro que muestra clasificadores mucho más rápidos que los motores de reglas tradicionales."
         },
@@ -324,13 +362,15 @@
           "title": "Caso práctico",
           "text": "Un hospital quiere un WAF pero no puede tocar el direccionamiento IP de su red sin parar servicios críticos: elige el modo **bridge**. Una tienda online que quiere bloquear ataques y ocultar sus servidores pone **dos WAF en proxy inverso**. Un equipo de seguridad que solo quiere observar qué ataques recibe antes de decidir, monta uno **pasivo** con un network tap."
         },
-        {"type":"diagram","kind":"tree","title":"Qué modo de instalación de WAF elegir","caption":"El modo embebido (plugin en el servidor web) también bloquea, pero hay que vigilar el rendimiento.","question":{"icon":"shield","title":"¿El WAF debe bloquear ataques?"},"branches":[{"label":"No, solo observar","result":{"icon":"eye","title":"Pasivo","text":"Mira una copia con network tap","tone":"warn"}},{"label":"Sí","tree":{"question":{"icon":"settings","title":"¿Puedes cambiar la configuración IP de la red?"},"branches":[{"label":"Sí","result":{"icon":"server-2","title":"Proxy inverso","text":"El preferido; se ponen dos","tone":"good"}},{"label":"No","result":{"icon":"network","title":"Bridge (transparente)","text":"Como un switch sin dirección IP","tone":"good"}}]}}]},
+        {"rombo":"Temario p. 14","type":"diagram","kind":"tree","title":"Qué modo de instalación de WAF elegir","caption":"El modo embebido (plugin en el servidor web) también bloquea, pero hay que vigilar el rendimiento.","question":{"icon":"shield","title":"¿El WAF debe bloquear ataques?"},"branches":[{"label":"No, solo observar","result":{"icon":"eye","title":"Pasivo","text":"Mira una copia con network tap","tone":"warn"}},{"label":"Sí","tree":{"question":{"icon":"settings","title":"¿Puedes cambiar la configuración IP de la red?"},"branches":[{"label":"Sí","result":{"icon":"server-2","title":"Proxy inverso","text":"El preferido; se ponen dos","tone":"good"}},{"label":"No","result":{"icon":"network","title":"Bridge (transparente)","text":"Como un switch sin dirección IP","tone":"good"}}]}}]},
         {
+          "rombo": "Temario p. 14",
           "type": "exam",
           "text": "Asociaciones fijas: «solo detecta, no bloquea» → **pasivo**; «el más recomendable/deseable» → **proxy inverso**; «no cambia la configuración IP de la LAN» → **bridge**; «se puede instalar como proxy inverso, transparente o pasivo» → **todas**. En la pregunta de variantes (proxy inverso deseable, redundancia con dos WAF, definición de blacklist/whitelist) la respuesta es **todas las demás son correctas**. Trampa: «instrumenta el código dentro de la aplicación» describe RASP, no un proxy inverso."
         },
-        {"type":"exam","text":"Del examen de ejemplo: un WAF **bloquea en modo proxy inverso** (en modo pasivo solo detecta y registra, útil para investigar cuando un usuario se queja de que algo no funciona). Ningún WAF está libre de **falsos positivos ni de falsos negativos**. Y sobre el proxy inverso, eran correctas a la vez «se publica la interfaz externa del cortafuegos para redirigir el tráfico al servidor» y «examina todo el tráfico y bloquea o reenvía la petición»; la del duplicado por network tap describe el modo pasivo."},
+        {"rombo":"Examen de ejemplo del profesor · temario p. 14","type":"exam","text":"Del examen de ejemplo: un WAF **bloquea en modo proxy inverso** (en modo pasivo solo detecta y registra, útil para investigar cuando un usuario se queja de que algo no funciona). Ningún WAF está libre de **falsos positivos ni de falsos negativos**. Y sobre el proxy inverso, eran correctas a la vez «se publica la interfaz externa del cortafuegos para redirigir el tráfico al servidor» y «examina todo el tráfico y bloquea o reenvía la petición»; la del duplicado por network tap describe el modo pasivo."},
         {
+          "rombo": "Temario p. 14",
           "type": "key",
           "text": "Proxy inverso: inspecciona y bloquea, es el preferido y se duplica. Pasivo: solo mira una copia. Bridge: invisible y sin cambiar IP. Embebido: plugin en el servidor, ojo al rendimiento."
         }
@@ -342,10 +382,12 @@
       "pages": [16, 18],
       "blocks": [
         {
+          "rombo": "Temario p. 16",
           "type": "p",
           "text": "**ModSecurity** es el ejemplo de WAF de código abierto (open source) que usa el tema, basado en la guía CCN-STIC 661 del CCN (Centro Criptológico Nacional). Funciona como módulo del servidor web **Apache** (mod_security), es decir, en modo **embebido**, y analiza las peticiones antes de pasárselas a Apache."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "steps",
           "title": "Sus cinco fases de procesamiento",
           "items": [
@@ -356,13 +398,15 @@
             "Registro en bitácora (logging)."
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t08-modsecurity-fases.svg","title":"Las cinco fases de ModSecurity dentro de Apache","caption":"Esquema nuevo a partir de la lista de fases del tema.","alt":"Un servidor Apache contiene el módulo ModSecurity, en modo embebido, y la aplicación web. La petición del cliente pasa por la fase 1 (cabeceras de la petición) y la fase 2 (cuerpo de la petición) antes de llegar a la aplicación. La respuesta de la aplicación pasa por la fase 3 (cabeceras de la respuesta) y la fase 4 (cuerpo de la respuesta) antes de volver al cliente. La fase 5 es el registro en bitácora. ModSecurity normaliza los datos y los compara con sus reglas (OWASP CRS)."},
+        {"rombo":"Temario p. 16 (esquema de las cinco fases)","type":"figure","src":"figuras/sistemas/t08-modsecurity-fases.svg","title":"Las cinco fases de ModSecurity dentro de Apache","caption":"Esquema nuevo a partir de la lista de fases del tema.","alt":"Un servidor Apache contiene el módulo ModSecurity, en modo embebido, y la aplicación web. La petición del cliente pasa por la fase 1 (cabeceras de la petición) y la fase 2 (cuerpo de la petición) antes de llegar a la aplicación. La respuesta de la aplicación pasa por la fase 3 (cabeceras de la respuesta) y la fase 4 (cuerpo de la respuesta) antes de volver al cliente. La fase 5 es el registro en bitácora. ModSecurity normaliza los datos y los compara con sus reglas (OWASP CRS)."},
         {
+          "rombo": "Temario p. 16-17",
           "type": "term",
           "term": "Técnica de evasión",
           "text": "Truco para disfrazar un ataque y que el filtro no lo reconozca: escribir «//» en vez de «/», meter «./», codificar caracteres en la URL (%2F) o añadir un byte nulo (%00). ModSecurity **normaliza** rutas y parámetros antes de analizarlos para deshacer esos disfraces."
         },
         {
+          "rombo": "Temario p. 16-17",
           "type": "list",
           "title": "Capacidades principales",
           "items": [
@@ -377,16 +421,19 @@
           ]
         },
         {
+          "rombo": "Temario p. 18",
           "type": "term",
           "term": "CRS (Core Rule Set)",
           "text": "El conjunto de reglas de referencia de ModSecurity, mantenido dentro del proyecto OWASP. Además, ModSecurity puede usar el módulo **Evasive** para protegerse de la denegación de servicio."
         },
         {"type":"code","lang":"python","title":"Antievasión: normalizar la ruta antes de aplicar la regla","text":"import posixpath\nimport re\nfrom urllib.parse import unquote\n\n# Regla: prohibido pedir el fichero de contraseñas del sistema\nREGLA = re.compile(r\"/etc/passwd\")\n\ndef normaliza(ruta):\n    \"\"\"Antievasión al estilo de ModSecurity (simplificada).\"\"\"\n    ruta = unquote(ruta)                 # %2F -> /   %2e -> .\n    ruta = ruta.replace(\"\\x00\", \" \")     # byte nulo %00 -> espacio\n    ruta = ruta.replace(\"\\\\\", \"/\")       # \\ igual que / (Windows)\n    return posixpath.normpath(ruta)      # quita //, ./ y resuelve ..\n\npeticiones = [\"/etc/passwd\",\n              \"/etc//passwd\",\n              \"/etc/./passwd\",\n              \"/%65tc%2Fpasswd\",\n              \"/etc/x/../passwd\",\n              \"\\\\etc\\\\passwd\"]\n\nprint(f\"{'Ruta pedida':<19}{'Sin normalizar':<16}Normalizada\")\nfor r in peticiones:\n    crudo = \"BLOQUEA\" if REGLA.search(r) else \"pasa (!)\"\n    limpia = normaliza(r)\n    norm = \"BLOQUEA\" if REGLA.search(limpia) else \"pasa\"\n    print(f\"{r:<19}{crudo:<16}{norm}  <- {limpia}\")","output":"Ruta pedida        Sin normalizar  Normalizada\n/etc/passwd        BLOQUEA         BLOQUEA  <- /etc/passwd\n/etc//passwd       pasa (!)        BLOQUEA  <- /etc/passwd\n/etc/./passwd      pasa (!)        BLOQUEA  <- /etc/passwd\n/%65tc%2Fpasswd    pasa (!)        BLOQUEA  <- /etc/passwd\n/etc/x/../passwd   pasa (!)        BLOQUEA  <- /etc/passwd\n\\etc\\passwd        pasa (!)        BLOQUEA  <- /etc/passwd","note":"Las seis rutas piden el mismo fichero, pero la regla `/etc/passwd` aplicada al texto crudo solo detecta la primera: las otras cinco se cuelan con `//`, `./`, `..`, codificación URL (`%65` es «e» y `%2F` es «/») o barras de Windows. Tras **normalizar** (lo que el tema llama antievasión de ModSecurity) todas quedan como `/etc/passwd` y la misma regla las bloquea. Moraleja: un filtro por patrones debe trabajar sobre la forma **canónica** de la entrada, no sobre lo que escribió el atacante."},
         {
+          "rombo": "Temario p. 16-17",
           "type": "exam",
           "text": "Pueden preguntar por las cinco fases (cabeceras y cuerpo de petición, cabeceras y cuerpo de respuesta, y logging) o por qué puede filtrar HTTPS: porque, al ir embebido en el servidor, recibe los datos **después** de descifrarlos."
         },
         {
+          "rombo": "Temario p. 16-18",
           "type": "key",
           "text": "ModSecurity es un WAF libre embebido en Apache que analiza en cinco fases, normaliza para evitar evasiones y usa las reglas CRS de OWASP."
         }
@@ -402,16 +449,19 @@
           "text": "El WAF es el guardia de la puerta: ve quién entra y qué trae, pero no sabe qué pasa dentro de la casa. **RASP** es un sistema de alarma instalado en cada habitación: sabe que alguien ha abierto la caja fuerte aunque haya entrado con la llave del guardia."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "term",
           "term": "RASP (Runtime Application Self-Protection, autoprotección de la aplicación en tiempo de ejecución)",
           "text": "Tecnología que se **integra dentro de la propia aplicación mientras se ejecuta** para detectar, prevenir o mitigar ataques. Se basa en instrumentación en tiempo real y vigila el flujo de datos, los eventos internos y las llamadas al sistema; puede actuar automáticamente para detener ataques que se han saltado las defensas externas. El temario la llama a veces «Real Analysis Self Protection» o «Real Application Self-Protection»: es lo mismo."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "term",
           "term": "Instrumentación (hooks)",
           "text": "Pequeños «ganchos» que se insertan en el código, las librerías o el entorno de ejecución (Java, .NET, Node.js…) para avisar cada vez que ocurre algo sensible, como una consulta a la base de datos o la apertura de un fichero."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "table",
           "title": "WAF frente a RASP",
           "head": ["Aspecto", "WAF", "RASP"],
@@ -422,8 +472,9 @@
             ["Qué puede hacer", "Bloquear la petición.", "Bloquear la solicitud, cerrar la sesión, deshabilitar una función, cortar la conexión."]
           ]
         },
-        {"type":"diagram","kind":"compare","title":"WAF frente a RASP","caption":"Uno vigila desde fuera; el otro, desde dentro.","columns":[{"icon":"shield","title":"WAF","text":"Fuera, entre cliente y servidor","tone":"accent","items":["Ve el tráfico HTTP","Decide con reglas y expresiones regulares","Bloquea la petición"]},{"icon":"shield-lock","title":"RASP","text":"Dentro de la aplicación","tone":"good","items":["Ve código, estado y variables","Reglas, heurísticas y modelos de comportamiento","Bloquea, cierra sesión o corta la conexión"]}]},
+        {"rombo":"Temario p. 19-20","type":"diagram","kind":"compare","title":"WAF frente a RASP","caption":"Uno vigila desde fuera; el otro, desde dentro.","columns":[{"icon":"shield","title":"WAF","text":"Fuera, entre cliente y servidor","tone":"accent","items":["Ve el tráfico HTTP","Decide con reglas y expresiones regulares","Bloquea la petición"]},{"icon":"shield-lock","title":"RASP","text":"Dentro de la aplicación","tone":"good","items":["Ve código, estado y variables","Reglas, heurísticas y modelos de comportamiento","Bloquea, cierra sesión o corta la conexión"]}]},
         {
+          "rombo": "Temario p. 20",
           "type": "table",
           "title": "Modos de operación de RASP",
           "head": ["Modo", "Qué hace", "Para qué se usa"],
@@ -433,6 +484,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 20",
           "type": "list",
           "title": "Elementos comunes de una herramienta RASP",
           "items": [
@@ -453,12 +505,14 @@
           "title": "Caso práctico",
           "text": "Un atacante cuela una inyección SQL tan bien disfrazada que el WAF no la reconoce. Cuando la aplicación va a ejecutar la consulta, el sensor RASP ve que el texto del usuario ha cambiado la estructura de la consulta. En modo protección, la bloquea y cierra la sesión; en modo monitorización, solo lo anota y avisa."
         },
-        {"type":"diagram","kind":"sequence","title":"Cuando el WAF falla, RASP frena desde dentro","caption":"En modo monitorización, RASP solo lo anotaría y avisaría.","actors":[{"icon":"spy","title":"Atacante"},{"icon":"shield","title":"WAF"},{"icon":"shield-lock","title":"Aplicación con RASP"}],"steps":[{"from":0,"to":1,"text":"Inyección SQL muy bien disfrazada","tone":"bad"},{"note":"No la reconoce","at":1},{"from":1,"to":2,"text":"La deja pasar","tone":"warn"},{"note":"Sensor RASP: la consulta cambió de estructura","at":2},{"from":2,"to":0,"text":"Modo protección: bloquea y cierra sesión","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 19 (ataques que eluden defensas externas)","type":"diagram","kind":"sequence","title":"Cuando el WAF falla, RASP frena desde dentro","caption":"En modo monitorización, RASP solo lo anotaría y avisaría.","actors":[{"icon":"spy","title":"Atacante"},{"icon":"shield","title":"WAF"},{"icon":"shield-lock","title":"Aplicación con RASP"}],"steps":[{"from":0,"to":1,"text":"Inyección SQL muy bien disfrazada","tone":"bad"},{"note":"No la reconoce","at":1},{"from":1,"to":2,"text":"La deja pasar","tone":"warn"},{"note":"Sensor RASP: la consulta cambió de estructura","at":2},{"from":2,"to":0,"text":"Modo protección: bloquea y cierra sesión","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 19",
           "type": "exam",
           "text": "La descripción correcta de RASP siempre incluye «**dentro de la aplicación**» y «**en tiempo de ejecución**». Trampas: «analiza el código fuente antes de ejecutarse» (eso es análisis estático, SAST), «inspecciona solo el tráfico externo» o «se instala en el cortafuegos perimetral» (eso es un WAF o un cortafuegos de red), «solo genera documentación» o «impide siempre cualquier ataque sin configuración» (ninguna herramienta lo hace). Y si preguntan por el modo monitorización: **detecta y reporta sin bloquear**."
         },
         {
+          "rombo": "Temario p. 19-20",
           "type": "key",
           "text": "RASP vive dentro de la aplicación en ejecución, ve su contexto interno y puede bloquear desde dentro; en modo monitorización solo observa y avisa."
         }
@@ -470,10 +524,12 @@
       "pages": [21, 24],
       "blocks": [
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Evaluar una RASP es medir dos cosas a la vez: su **eficacia** (¿qué ataques detecta o para?) y su **coste** (¿cuánto ralentiza la aplicación? ¿cuántas alarmas falsas da?). Una herramienta que lo detecta todo pero hace la web insoportablemente lenta no sirve."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "list",
           "title": "Métricas habituales",
           "items": [
@@ -486,6 +542,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "table",
           "title": "Ventajas e inconvenientes",
           "head": ["Ventajas", "Inconvenientes"],
@@ -498,11 +555,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 22 (virtual patching)",
           "type": "term",
           "term": "Virtual patching (parcheo virtual)",
           "text": "Bloquear desde fuera del código el aprovechamiento de una vulnerabilidad conocida mientras se prepara el parche real. Es una **tirita**, no una cura: el fallo sigue en el código y una variante del ataque podría esquivar la regla."
         },
         {
+          "rombo": "Temario p. 23-24",
           "type": "steps",
           "title": "Cómo adoptar RASP, según la literatura",
           "items": [
@@ -521,10 +580,12 @@
           "text": "Un banco instala RASP en su web de clientes. La primera semana lo deja en modo monitorización y descubre que una regla marcaría como ataque las transferencias con apóstrofo en el concepto («Regalo d'Ana»). Ajusta la regla y, solo entonces, activa el bloqueo. Además mide que la RASP añade 8 ms por petición, algo aceptable para su servicio."
         },
         {
+          "rombo": "Temario p. 21-23",
           "type": "exam",
           "text": "Tres preguntas tipo. «¿Qué se mide al evaluar?» → **detección, falsos positivos y coste de rendimiento**, juntos (las trampas dicen «solo» una cosa). «Detecta bien pero añade latencia inaceptable» → la evaluación debe reflejar el **compromiso entre eficacia y coste operativo**. «¿Qué secuencia propone para activar una protección que puede bloquear usuarios legítimos?» → **monitorizar, ajustar y después bloquear**. Y si preguntan por qué una protección temporal no sustituye corregir el código: **mitiga mientras se remedia, pero la causa sigue presente**."
         },
         {
+          "rombo": "Temario p. 21-23",
           "type": "key",
           "text": "Una RASP se juzga por lo que detecta y por lo que cuesta; se adopta empezando en monitorización, y su parcheo virtual es temporal: el código hay que arreglarlo igualmente."
         }
@@ -540,10 +601,12 @@
           "text": "Un comercio con cámaras que nadie mira y que además graban en negro tiene la misma seguridad que uno sin cámaras. Los **registros** (logs) son las cámaras de la aplicación: hay que grabar lo que importa y alguien tiene que mirarlas siempre, no solo cuando falta dinero en caja."
         },
         {
+          "rombo": "Temario p. 25",
           "type": "p",
           "text": "El **registro y monitorización insuficientes** es una de las categorías de vulnerabilidad más frecuentes según OWASP: aumenta el riesgo y **retrasa la detección y la gestión de incidentes**, porque sin evidencias no se sabe qué pasó ni cuándo."
         },
         {
+          "rombo": "Temario p. 25-26",
           "type": "list",
           "title": "Lo que pide el tema",
           "items": [
@@ -555,11 +618,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 26",
           "type": "term",
           "term": "CVE (Common Vulnerabilities and Exposures)",
           "text": "Catálogo público de vulnerabilidades y exposiciones comunes; cada fallo conocido recibe un identificador como CVE-2021-44228 (el famoso Log4Shell, en la librería Log4j)."
         },
         {
+          "rombo": "Temario p. 26",
           "type": "term",
           "term": "OWASP Dependency Check",
           "text": "Herramienta que revisa automáticamente las librerías que usa tu proyecto y avisa si alguna tiene CVE conocidos."
@@ -571,10 +636,12 @@
         },
         {"type":"code","lang":"python","title":"Leer un log de accesos: fuerza bruta y escaneo","text":"import re\nfrom collections import Counter, defaultdict\n\n# Extracto de un log de accesos de Apache (formato común), simplificado\nLOG = \"\"\"\\\n198.51.100.7 - - [25/Nov/2026:10:00:02] \"POST /login\" 401\n198.51.100.7 - - [25/Nov/2026:10:00:03] \"POST /login\" 401\n198.51.100.7 - - [25/Nov/2026:10:00:04] \"POST /login\" 401\n198.51.100.7 - - [25/Nov/2026:10:00:06] \"POST /login\" 200\n203.0.113.9 - - [25/Nov/2026:10:01:00] \"GET /admin\" 404\n203.0.113.9 - - [25/Nov/2026:10:01:01] \"GET /.env\" 404\n203.0.113.9 - - [25/Nov/2026:10:01:02] \"GET /backup.zip\" 404\n192.168.1.20 - - [25/Nov/2026:10:02:00] \"POST /login\" 401\"\"\"\n\nUMBRAL = 3      # afinarlo evita falsas alarmas (falsos positivos)\nPATRON = re.compile(r'(\\S+) .*\"\\w+ (\\S+)\" (\\d{3})')\nfallos, entra, rutas_404 = Counter(), set(), defaultdict(set)\nfor linea in LOG.splitlines():\n    ip, ruta, estado = PATRON.match(linea).groups()\n    if ruta == \"/login\":                   # 401 = contraseña mala\n        fallos[ip] += estado == \"401\"      # 200 = ha entrado\n        if estado == \"200\" and fallos[ip] >= UMBRAL:\n            entra.add(ip)\n    elif estado == \"404\":                  # pide algo que no existe\n        rutas_404[ip].add(ruta)\n\nfor ip, n in fallos.items():\n    if n >= UMBRAL:\n        print(f\"Fuerza bruta: {ip}, {n} fallos\",\n              \"¡y luego ENTRÓ!\" if ip in entra else \"\")\n    else:  # 1 fallo suelto: alguien que se equivoca, no un ataque\n        print(f\"Normal:       {ip}, {n} fallo\")\nfor ip, rutas in rutas_404.items():\n    if len(rutas) >= UMBRAL:\n        print(f\"Escaneo:      {ip} -> {', '.join(sorted(rutas))}\")","output":"Fuerza bruta: 198.51.100.7, 3 fallos ¡y luego ENTRÓ!\nNormal:       192.168.1.20, 1 fallo\nEscaneo:      203.0.113.9 -> /.env, /admin, /backup.zip","note":"Con solo ocho líneas de log salen dos ataques: **198.51.100.7** falla el login 3 veces y a la cuarta **entra** (la contraseña ha caído: hay que bloquear la cuenta e investigar), y **203.0.113.9** pide rutas típicas de un escaneo (`/.env`, `/admin`, `/backup.zip`) que dan 404. El fallo suelto de 192.168.1.20 no salta porque está por debajo del umbral: afinar ese umbral es el equilibrio entre falsos positivos y falsos negativos. Sin un registro que guarde IP, ruta y código de estado, nada de esto se vería: es el «registro y monitorización insuficientes» de OWASP."},
         {
+          "rombo": "Temario p. 25-26",
           "type": "exam",
           "text": "«¿Qué problema causa un registro insuficiente?» → **retrasa detectar e investigar incidentes**. «¿Por qué se revisan periódicamente las librerías en producción?» → porque **se descubren vulnerabilidades nuevas en componentes ya desplegados**. Trampas: «la revisión inicial cubre también las vulnerabilidades futuras», «el riesgo de una versión no cambia», «el proveedor lo detecta todo automáticamente»."
         },
         {
+          "rombo": "Temario p. 25-26",
           "type": "key",
           "text": "Registrar bien y vigilar siempre; revisar periódicamente código, librerías (CVE) y configuraciones, porque el riesgo de lo ya desplegado cambia con el tiempo."
         }
@@ -590,10 +657,12 @@
           "text": "Un incendio en una cocina: tener extintor a mano (preparación), ver el humo y saber qué arde (identificación), cerrar la puerta para que no pase al salón (contención), apagarlo y tirar lo quemado (erradicación) y, al día siguiente, revisar qué falló y explicarlo a todos (recapitulación)."
         },
         {
+          "rombo": "Temario p. 26 (CCN-STIC 817)",
           "type": "p",
           "text": "Para gestionar un incidente el tema sigue la guía **CCN-STIC 817** (Gestión de ciberincidentes) del Centro Criptológico Nacional, con estas fases:"
         },
         {
+          "rombo": "Temario p. 26-27",
           "type": "table",
           "title": "Fases de la gestión de incidentes",
           "head": ["Fase", "Objetivo", "Ejemplos"],
@@ -605,8 +674,9 @@
             ["Recapitulación", "Documentar y aprender.", "Archivar datos, debatir lecciones aprendidas, informar y formar a los empleados."]
           ]
         },
-        {"type":"diagram","kind":"flow","title":"Las fases de la gestión de un incidente","items":[{"icon":"tool","title":"Preparación","text":"Herramientas listas de antemano"},{"icon":"search","title":"Identificación","text":"Detectar y medir el alcance"},{"icon":"lock","title":"Contención","text":"Impedir que se extienda"},{"icon":"flame","title":"Erradicación","text":"Reinstalar o restaurar backup"},{"icon":"book-2","title":"Recapitulación","text":"Documentar y aprender"}],"links":["Ocurre algo","Se conoce el alcance","Ya contenido","Sistema limpio"]},
+        {"rombo":"Temario p. 26-27","type":"diagram","kind":"flow","title":"Las fases de la gestión de un incidente","items":[{"icon":"tool","title":"Preparación","text":"Herramientas listas de antemano"},{"icon":"search","title":"Identificación","text":"Detectar y medir el alcance"},{"icon":"lock","title":"Contención","text":"Impedir que se extienda"},{"icon":"flame","title":"Erradicación","text":"Reinstalar o restaurar backup"},{"icon":"book-2","title":"Recapitulación","text":"Documentar y aprender"}],"links":["Ocurre algo","Se conoce el alcance","Ya contenido","Sistema limpio"]},
         {
+          "rombo": "Temario p. 27",
           "type": "term",
           "term": "CERT (Computer Emergency Response Team)",
           "text": "Equipo de respuesta ante emergencias informáticas, al que se puede acudir durante la identificación de un incidente."
@@ -617,10 +687,12 @@
           "text": "Un servidor web comprometido empieza a escanear otros equipos de la red interna. El administrador lo desconecta de la red. Eso no elimina el malware (eso será la erradicación) ni recupera datos (eso es la restauración): su objetivo es **contener la propagación**."
         },
         {
+          "rombo": "Temario p. 27",
           "type": "exam",
           "text": "No confundas contener con erradicar. **Contención** = que no se extienda y limitar el impacto. **Erradicación** = eliminar la causa. Restaurar servicios y analizar lecciones son pasos posteriores. Si el enunciado habla de aislar o desconectar un equipo, la respuesta es **contención**."
         },
         {
+          "rombo": "Temario p. 26-27",
           "type": "key",
           "text": "Preparación, identificación, contención, erradicación y recapitulación: aislar un equipo es contener, no erradicar."
         }
@@ -636,10 +708,12 @@
           "text": "Tener la rueda de repuesto en el maletero no sirve de nada si está pinchada o si nunca has cambiado una rueda y no sabes dónde va el gato. Una copia de seguridad que nunca se ha probado a restaurar es una rueda de repuesto sin comprobar."
         },
         {
+          "rombo": "Temario p. 27",
           "type": "p",
           "text": "Tras un incidente hay que devolver la aplicación a un estado correcto. Para ello el tema exige un procedimiento de **backup y recuperación** **diseñado, probado y entrenado** por los administradores. Ya en la introducción insiste en que los procedimientos de backup y recuperación hay que **disponerlos y entrenarlos**."
         },
         {
+          "rombo": "Temario p. 27-28",
           "type": "list",
           "title": "Qué debe incluir la copia",
           "items": [
@@ -650,15 +724,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 28",
           "type": "term",
           "term": "Copia lógica y copia física",
           "text": "La lógica guarda el contenido entendible de la base de datos (las tablas y sus filas, como si fueran instrucciones para reconstruirla). La física copia tal cual los ficheros del disco donde la base de datos guarda la información."
         },
         {
+          "rombo": "Temario p. 27-28",
           "type": "exam",
           "text": "Dos patrones. «¿Qué debe incluir la estrategia de copias?» → **datos y todos los elementos necesarios para restaurar el servicio**; las trampas dicen «solo datos sin configuración», «solo ejecutables» o «solo la última copia sin procedimiento». «Hay copias pero nunca se ha probado restaurarlas» → falta **entrenar y comprobar los procedimientos de recuperación**; que la copia exista o termine bien no demuestra que se pueda restaurar."
         },
         {
+          "rombo": "Temario p. 27-28",
           "type": "key",
           "text": "La copia debe cubrir todo lo necesario para levantar el servicio (archivos, servidor, base de datos lógica y física) y la restauración se prueba y se ensaya."
         }
@@ -674,11 +751,13 @@
           "text": "Un castillo medieval no confiaba solo en la muralla: tenía foso, muralla, torres con vigías, una segunda muralla y guardia en la torre del homenaje. Varias capas (**profundidad**) y de tipos distintos (**diversidad**): si el enemigo cruza el foso, todavía le queda la muralla."
         },
         {
+          "rombo": "Temario p. 12 y 28",
           "type": "term",
           "term": "Defensa en profundidad y diversidad",
           "text": "Principio que combina **varias capas** de protección (si una falla, actúa la siguiente) y que además sean de **tecnologías distintas** (un mismo fallo no tumba todas). Es el enfoque que el tema propone para proteger las aplicaciones web."
         },
         {
+          "rombo": "Temario p. 28-29",
           "type": "table",
           "title": "Las piezas del esquema de protección",
           "head": ["Pieza", "Papel"],
@@ -691,13 +770,15 @@
             ["WAF en alta disponibilidad", "La **protección principal online** de las aplicaciones web; antes de producción se prueban su eficacia y rendimiento."]
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t08-defensa-profundidad.svg","title":"Defensa en profundidad para una aplicación web","caption":"Redibujado y simplificado de los esquemas de protección del tema.","alt":"Desde Internet el tráfico atraviesa capas apiladas, una tras otra: protección anti-DDoS (híbrida: operador y equipo propio), dos cortafuegos de red (filtran puertos, no contenido), IDS (detecta ataques en la red), balanceadores de carga (reparten las peticiones) y dos WAF (protección principal de la web), hasta llegar a los servidores de aplicaciones en clúster. A la derecha, el SIEM recibe los registros de todas las capas y los correlaciona."},
+        {"rombo":"Temario p. 29-30 (figuras 5 y 6)","type":"figure","src":"figuras/sistemas/t08-defensa-profundidad.svg","title":"Defensa en profundidad para una aplicación web","caption":"Redibujado y simplificado de los esquemas de protección del tema.","alt":"Desde Internet el tráfico atraviesa capas apiladas, una tras otra: protección anti-DDoS (híbrida: operador y equipo propio), dos cortafuegos de red (filtran puertos, no contenido), IDS (detecta ataques en la red), balanceadores de carga (reparten las peticiones) y dos WAF (protección principal de la web), hasta llegar a los servidores de aplicaciones en clúster. A la derecha, el SIEM recibe los registros de todas las capas y los correlaciona."},
         {
+          "rombo": "Temario p. 29",
           "type": "term",
           "term": "SIEM (Security Information and Event Management)",
           "text": "Sistema de gestión de información y eventos de seguridad: junta los registros de cortafuegos, WAF, IDS, servidores… y relaciona sucesos que por separado parecen inofensivos. Debe vigilar todas las subredes donde hay aplicaciones web."
         },
         {
+          "rombo": "Temario p. 28",
           "type": "table",
           "title": "El servicio anti-DDoS híbrido",
           "head": ["Ventajas", "Inconvenientes"],
@@ -707,10 +788,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 28-29",
           "type": "exam",
           "text": "Si una empresa combina cortafuegos de red, protección web y correlación de registros, aplica **defensa en profundidad y diversidad**. Trampas: «un único mecanismo para todos los riesgos», «solo prevención sin datos de detección» o «solo recuperación sin barreras previas». Recuerda también que el cortafuegos de red **no basta** porque no mira el contenido HTTP."
         },
         {
+          "rombo": "Temario p. 28-29",
           "type": "key",
           "text": "Ninguna pieza protege sola: anti-DDoS, cortafuegos de red, IDS, balanceadores, WAF y SIEM forman capas distintas que se cubren unas a otras."
         }

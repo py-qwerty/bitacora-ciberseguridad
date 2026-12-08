@@ -36,6 +36,7 @@
           "text": "Piensa en un edificio de oficinas. El **DLP** es el vigilante de la salida que revisa que nadie se lleve documentos confidenciales en el bolso. El **proxy** es la recepción por la que obligatoriamente pasa todo el que quiere salir a la calle o entrar: comprueba quién eres, adónde vas y si a esa hora se puede salir. El **SIEM** es la sala de cámaras donde un operador ve a la vez las grabaciones de todas las puertas y se da cuenta de que el mismo desconocido ha probado tres puertas distintas en diez minutos."
         },
         {
+          "rombo": "Temario p. 4-10",
           "type": "table",
           "title": "Qué protege cada herramienta",
           "head": ["Herramienta", "Pregunta que responde", "Ejemplo"],
@@ -51,10 +52,12 @@
           "text": "La última parte del tema es práctica: configura **Squid**, un proxy libre muy usado en Linux, y **SARG**, una herramienta que convierte sus logs en informes."
         },
         {
+          "rombo": "Test del tema, pregunta 5",
           "type": "exam",
           "text": "Muchas opciones incorrectas consisten en atribuir a una herramienta la función de otra: «el SIEM evita fugas de información» (eso es el DLP), «el SIEM filtra protocolos de entrada» (eso es más propio de un cortafuegos o un proxy), «el proxy correlaciona alertas» (eso es el SIEM). Asocia cada herramienta a su verbo: DLP **impide que salgan datos**, proxy **intermedia y filtra conexiones**, SIEM **reúne y correlaciona eventos**."
         },
         {
+          "rombo": "Temario p. 5-10",
           "type": "key",
           "text": "DLP protege los datos sensibles; el proxy intermedia y filtra la navegación; el SIEM reúne logs de muchas fuentes, los correlaciona y avisa."
         }
@@ -66,23 +69,28 @@
       "pages": [5, 5],
       "blocks": [
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Una organización genera cada día muchísimos datos: nóminas, historiales médicos, planos, contratos, listas de clientes. Esa información puede acabar donde no debe por tres vías: un **empleado despistado** (adjunta el fichero equivocado), un **empleado malintencionado** (se la lleva a la competencia) o un **atacante externo** que ha entrado en la red y la saca."
         },
         {
+          "rombo": "Clase 11/11: diagrama de ingeniería social del profesor",
           "type": "analogy",
           "text": "El profesor empezó con un dibujo de **ingeniería social** (engañar a personas en lugar de romper máquinas). Para llegar a los datos desde fuera, el atacante tiene que atravesar muchas capas: cortafuegos, IPS, antivirus, cifrado… Es como asaltar un castillo muralla a muralla. Pero dentro del castillo ya vive gente con llaves: los **empleados**. Si el atacante engaña o infecta a uno, se salta todas las murallas de golpe, porque el empleado **ya está dentro**. El DLP vigila precisamente lo que sale de dentro."
         },
         {
+          "rombo": "Temario p. 5 · test del tema, pregunta 1",
           "type": "term",
           "term": "DLP (Data Loss Prevention, prevención de pérdida o fuga de datos)",
           "text": "Sistema que protege la red frente a **transferencias no autorizadas de información sensible**, tanto dentro de la organización como hacia fuera. Revisa la información que se mueve o se guarda y comprueba si cumple la política de seguridad; si no la cumple, bloquea la operación y genera una alerta. Su objetivo es que la empresa **no pierda el control** sobre su información sensible."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Un DLP no se limita a los datos que viajan por la red. Contempla los **tres estados** en que puede estar un dato:"
         },
         {
+          "rombo": "Temario p. 5 (en uso, en movimiento y en reposo)",
           "type": "table",
           "title": "Los tres estados de los datos",
           "head": ["Estado", "Qué significa", "Ejemplo"],
@@ -98,6 +106,7 @@
           "text": "Un hospital configura su DLP para que cualquier documento con números de historia clínica no pueda enviarse a direcciones de correo externas. Un médico intenta mandarse un informe a su correo personal para revisarlo en casa: el DLP detiene el envío, le muestra un aviso y registra el intento para el equipo de seguridad."
         },
         {
+          "rombo": "Clase 11/11: amenaza interna",
           "type": "p",
           "text": "**Por qué el DLP es hoy más necesario (clase del 11 nov).** Según los datos que citó el profesor, una gran parte de las brechas de seguridad recientes incluyen **robo de información**, y muchas vienen de la **amenaza interna**: empleados con acceso privilegiado, ya sea porque actúan de mala fe o porque un atacante los ha comprometido sin que lo sepan (un malware en su equipo que envía datos fuera). A eso se suma el **trabajo híbrido** (el portátil sale del perímetro de la empresa) y los datos **repartidos en la nube** en distintos modelos de servicio (software, plataforma o infraestructura como servicio, en varios proveedores): la superficie de ataque crece."
         },
@@ -132,6 +141,7 @@
           ]
         },
         {
+          "rombo": "Clase 11/11: retos de un DLP",
           "type": "list",
           "title": "Los retos de un DLP (clase)",
           "items": [
@@ -143,10 +153,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 5 · test del tema, pregunta 1",
           "type": "exam",
           "text": "Si te preguntan qué protege un DLP, la respuesta es **información sensible frente a transferencias no autorizadas**. No protege la disponibilidad de los servidores (eso es antisaturación), ni la identidad en el inicio de sesión (autenticación), ni la integridad de paquetes frente a errores de transmisión (sumas de comprobación de los protocolos). Y si preguntan por los estados, la respuesta completa es **en uso, en movimiento y en reposo**: desconfía de cualquier opción con «solo»."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "key",
           "text": "Un DLP vigila la información sensible en uso, en movimiento y en reposo, y bloquea y alerta cuando una transferencia incumple la política."
         }
@@ -158,10 +170,12 @@
       "pages": [5, 5],
       "blocks": [
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Según **qué información** queramos vigilar y **dónde** esté, el DLP se despliega en un sitio distinto. Fíjate en que cada tipo corresponde, más o menos, a uno de los tres estados de los datos."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "table",
           "title": "Tipos de DLP",
           "head": ["Tipo", "Dónde se instala", "Qué vigila", "Estado que cubre sobre todo"],
@@ -171,7 +185,7 @@
             ["DLP en centro de datos", "En el **centro de datos**, vigilando equipos de almacenamiento como un NAS (Network Attached Storage, almacenamiento conectado a la red: un «disco duro» compartido por red).", "Información guardada que no debería estar ahí según la política.", "En reposo"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t05-dlp-ubicacion.svg","title":"Dónde se coloca cada tipo de DLP","caption":"Cada tipo vigila los datos en un estado distinto: **en uso**, **en reposo** o **en movimiento**.","alt":"Arriba, la red de una organización: dos puestos de trabajo con un agente DLP instalado y un NAS (disco compartido), unidos por la red interna, que sale a Internet a través del DLP de red, colocado en el borde de la organización. Debajo de cada elemento, su tipo de DLP con un ejemplo: DLP en estación (datos en uso) bloquea copiar nóminas a un USB; DLP en centro de datos (datos en reposo) detecta un fichero con tarjetas olvidado en una carpeta; DLP de red (datos en movimiento) bloquea al salir un correo con la base de clientes adjunta."},
+        {"rombo":"Temario p. 5","type":"figure","src":"figuras/redes/t05-dlp-ubicacion.svg","title":"Dónde se coloca cada tipo de DLP","caption":"Cada tipo vigila los datos en un estado distinto: **en uso**, **en reposo** o **en movimiento**.","alt":"Arriba, la red de una organización: dos puestos de trabajo con un agente DLP instalado y un NAS (disco compartido), unidos por la red interna, que sale a Internet a través del DLP de red, colocado en el borde de la organización. Debajo de cada elemento, su tipo de DLP con un ejemplo: DLP en estación (datos en uso) bloquea copiar nóminas a un USB; DLP en centro de datos (datos en reposo) detecta un fichero con tarjetas olvidado en una carpeta; DLP de red (datos en movimiento) bloquea al salir un correo con la base de clientes adjunta."},
         {
           "type": "analogy",
           "text": "El DLP de red es el control de la puerta de salida del edificio: ve lo que sale, pero no lo que haces dentro de tu despacho. El DLP de estación es una cámara dentro de cada despacho: ve cómo usas los documentos aunque no salgan del edificio. El DLP de centro de datos es el inspector que revisa los archivadores del sótano buscando papeles que no deberían estar ahí."
@@ -181,16 +195,19 @@
           "title": "¿Cuál elijo?",
           "text": "Si quieres impedir que un empleado **copie documentos sensibles en su propio equipo** (o a un pendrive), el DLP de red no sirve: esa copia nunca pasa por el perímetro. Necesitas un DLP **en la estación de trabajo**, que observa las operaciones locales. En cambio, para frenar que alguien mande un fichero por correo a Internet basta un DLP de red."
         },
-        {"type":"diagram","kind":"tree","title":"¿Qué tipo de DLP necesito?","question":{"icon":"help-circle","title":"¿Dónde está el dato que quiero vigilar?"},"branches":[{"label":"Sale por la red","result":{"icon":"world","title":"DLP de red","text":"En el perímetro: datos en movimiento","tone":"good"}},{"label":"En el equipo","result":{"icon":"device-laptop","title":"DLP en estación de trabajo","text":"Agente local: datos en uso","tone":"good"}},{"label":"Guardado","result":{"icon":"database","title":"DLP en centro de datos","text":"Almacenamiento: datos en reposo","tone":"good"}}]},
+        {"rombo":"Temario p. 5","type":"diagram","kind":"tree","title":"¿Qué tipo de DLP necesito?","question":{"icon":"help-circle","title":"¿Dónde está el dato que quiero vigilar?"},"branches":[{"label":"Sale por la red","result":{"icon":"world","title":"DLP de red","text":"En el perímetro: datos en movimiento","tone":"good"}},{"label":"En el equipo","result":{"icon":"device-laptop","title":"DLP en estación de trabajo","text":"Agente local: datos en uso","tone":"good"}},{"label":"Guardado","result":{"icon":"database","title":"DLP en centro de datos","text":"Almacenamiento: datos en reposo","tone":"good"}}]},
         {
+          "rombo": "Clase 11/11: «una pregunta de test» (clave para tráfico cifrado)",
           "type": "exam",
           "text": "Pregunta de test que planteó el profesor: **¿qué necesita un DLP de red para analizar el contenido del tráfico HTTPS** (o de otros protocolos cifrados, como FTPS)? **La clave para descifrarlo.** Sin ella solo ve los metadatos del paquete (direcciones, tamaños, horas), no lo que va dentro. Por eso las soluciones de seguridad integrada en la nube que se instalan en las empresas incluyen la capacidad de abrir el tráfico cifrado (se verá en el último tema)."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "exam",
           "text": "Dos preguntas típicas: «¿dónde se sitúa un control de fugas de red?» → **cerca del perímetro, para analizar transferencias**. «¿Dónde lo despliego para que nadie copie documentos en su equipo?» → **en la estación de trabajo**. Trampa: opciones como «en un servidor de identidad para validar credenciales» o «en un proxy inverso de servidores públicos» mezclan otras herramientas."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "key",
           "text": "DLP de red = perímetro y tráfico saliente; DLP de estación = uso local en cada equipo; DLP de centro de datos = información almacenada."
         }
@@ -202,15 +219,18 @@
       "pages": [6, 6],
       "blocks": [
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Para bloquear un dato sensible, el DLP primero tiene que **saber reconocerlo**. Hay varias técnicas; cada una sirve para un tipo de información distinto. Antes de verlas, un concepto que usan dos de ellas:"
         },
         {
+          "rombo": "Temario p. 6 (hash en EDM, huella en IDM)",
           "type": "term",
           "term": "Hash y huella",
           "text": "Un **hash** es un resumen numérico de longitud fija que se calcula a partir de un dato: el mismo dato da siempre el mismo hash y basta cambiar una letra para que el hash cambie. Una **huella** (fingerprint) de un documento es un conjunto de hashes de sus fragmentos que permite reconocerlo aunque se haya modificado en parte. Así el DLP puede comparar sin guardar copias legibles de la información."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "table",
           "title": "Técnicas de detección de un DLP",
           "head": ["Técnica", "Cómo funciona", "Para qué es buena"],
@@ -233,6 +253,7 @@
         },
         {"type":"code","lang":"python","title":"Un DLP de juguete: DCM con expresiones regulares y Luhn","text":"import re\n\n# DCM: patrones que reconocen datos con formato conocido\nIBAN = re.compile(r\"\\bES\\d{2}(?: ?\\d{4}){5}\\b\")  # IBAN español\nTARJETA = re.compile(r\"\\b(?:\\d{4}[ -]?){3}\\d{4}\\b\")\n\ndef luhn(num):\n    \"\"\"Dígito de control de las tarjetas: descarta números al azar.\"\"\"\n    d = [int(c) for c in num if c.isdigit()][::-1]\n    total = sum(d[0::2]) + sum(sum(divmod(2 * x, 10)) for x in d[1::2])\n    return total % 10 == 0\n\ndef dlp(texto):\n    hallazgos = IBAN.findall(texto)\n    hallazgos += [t for t in TARJETA.findall(texto) if luhn(t)]\n    return (\"BLOQUEAR\", hallazgos) if hallazgos else (\"PERMITIR\", [])\n\ncorreos = [  # datos de ejemplo (tarjeta de pruebas, no real)\n    \"Adjunto el acta de la reunión del martes.\",\n    \"Mi tarjeta es 4111 1111 1111 1111, cad. 12/29\",\n    \"Pedido 1234 5678 9012 3456 enviado ayer\",\n    \"Transferid a ES91 2100 0418 4502 0005 1332\",\n]\nfor c in correos:\n    accion, datos = dlp(c)\n    print(f\"{accion:<9}{datos}\")","output":"PERMITIR []\nBLOQUEAR ['4111 1111 1111 1111']\nPERMITIR []\nBLOQUEAR ['ES91 2100 0418 4502 0005 1332']","note":"Las expresiones regulares son la técnica **DCM**: reconocen cualquier tarjeta o IBAN por su formato, aunque el DLP no lo haya visto nunca. Fíjate en el tercer correo: la expresión de tarjeta **sí encaja** con «1234 5678 9012 3456», pero no supera el **dígito de control de Luhn**, así que se permite. Sin esa comprobación, el DLP bloquearía números de pedido: un **falso positivo**."},
         {
+          "rombo": "Clase 11/11: proceso de detección",
           "type": "steps",
           "title": "El proceso de detección de un DLP (clase)",
           "items": [
@@ -245,14 +266,17 @@
           ]
         },
         {
+          "rombo": "Clase 11/11: ejemplo del PDF de nóminas",
           "type": "p",
           "text": "**El dato en uso, un momento delicado.** Un PDF de nóminas puede estar cifrado en el disco (en reposo), pero para leerlo hay que **abrirlo**: en ese momento se descifra y se carga en la memoria RAM. Por eso la arquitectura de un DLP tiene piezas distintas para cada estado (almacenamiento para el dato en reposo, red para el dato en tránsito y un monitor para el dato en uso) y, sobre todo, debe ir **ligada a la política de la organización**: lo que en una empresa es una fuga, en otra puede estar permitido."
         },
         {
+          "rombo": "Temario p. 6 · test del tema, pregunta 2",
           "type": "exam",
           "text": "La palabra clave decide la respuesta: **expresiones regulares o palabras clave → DCM**; **huella + porcentaje de similitud → IDM**; **valores exactos registrados con hash → EDM**; **análisis estadístico sin huella → VML**. Las opciones incorrectas suelen describir las otras técnicas con una frase parecida."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "key",
           "text": "EDM compara valores exactos; IDM, huellas de documentos con un umbral de similitud; VML, estadística sobre datos no estructurados; DCM, patrones y expresiones regulares; y la detección de tipo de fichero mira el formato, incluso dentro de comprimidos."
         }
@@ -264,6 +288,7 @@
       "pages": [7, 8],
       "blocks": [
         {
+          "rombo": "Temario p. 7-8",
           "type": "p",
           "text": "Normalmente, cuando abres una web, tu ordenador habla directamente con el servidor de esa web. Con un **proxy**, tu ordenador le pide la página al proxy, el proxy la pide en tu nombre, la recibe y te la entrega. En ese paso intermedio puede **mirar, filtrar, registrar o guardar** lo que pasa."
         },
@@ -272,12 +297,14 @@
           "text": "Es como un secretario que hace todas las llamadas por ti: tú le dices con quién quieres hablar, él decide si esa llamada está permitida, la hace, y además apunta en una libreta a quién llamó cada persona y a qué hora."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "term",
           "term": "Proxy (servidor intermediario)",
           "text": "Punto de conexión entre los ordenadores de una red y los sitios remotos de Internet. Se coloca **entre dos redes**, de forma que todo el tráfico que se intercambian tiene que circular a través de él, y actúa como un filtro de esas conexiones."
         },
-        {"type":"figure","src":"figuras/redes/t05-proxy-intermediario.svg","title":"Sin proxy y con proxy","caption":"Con proxy, tu equipo no habla con la web: se lo pide al proxy y él la pide en tu nombre.","alt":"Arriba, sin proxy: tu equipo se conecta directamente con el servidor web. Abajo, con proxy: los equipos de la red interna envían sus peticiones al proxy, que mira y filtra, registra quién y cuándo y guarda copias en caché, y él pide la página al servidor de Internet en su nombre. Desde fuera solo se ve el proxy."},
+        {"rombo":"Temario p. 8","type":"figure","src":"figuras/redes/t05-proxy-intermediario.svg","title":"Sin proxy y con proxy","caption":"Con proxy, tu equipo no habla con la web: se lo pide al proxy y él la pide en tu nombre.","alt":"Arriba, sin proxy: tu equipo se conecta directamente con el servidor web. Abajo, con proxy: los equipos de la red interna envían sus peticiones al proxy, que mira y filtra, registra quién y cuándo y guarda copias en caché, y él pide la página al servidor de Internet en su nombre. Desde fuera solo se ve el proxy."},
         {
+          "rombo": "Temario p. 7",
           "type": "list",
           "title": "Para qué se instala un proxy",
           "items": [
@@ -293,10 +320,12 @@
           "text": "Una academia instala un proxy. Los alumnos solo pueden navegar si se identifican con usuario y contraseña, no pueden entrar en redes sociales en horario de clase y no pueden descargar ficheros .exe. Además, todas las visitas quedan registradas para revisarlas si hay un incidente."
         },
         {
+          "rombo": "Test del tema, pregunta 4",
           "type": "exam",
           "text": "En «Un proxy: A) restringir que los usuarios entren a ciertas zonas de la red; B) evitar los ataques a nivel de protocolo o aplicación desde el exterior», **ambas** son propósitos de un proxy según el temario, así que la respuesta es «A y B son correctas». Fíjate en que el enunciado del banco tiene una errata gramatical (las opciones van en infinitivo): léelo como «sirve para…»."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "Un proxy se interpone entre dos redes, todo el tráfico pasa por él y por eso puede restringir accesos, permitir o denegar Internet, frenar ataques de protocolo o aplicación y ocultar la red interna."
         }
@@ -308,10 +337,12 @@
       "pages": [7, 8],
       "blocks": [
         {
+          "rombo": "Temario p. 7-8",
           "type": "p",
           "text": "No todos los proxies hacen lo mismo. El temario distingue seis tipos. La clave para no confundirlos es preguntarse **a quién sirve** (a los empleados que salen o a los servidores que reciben visitas) y **cuánto entiende** del tráfico (si solo reenvía paquetes o entiende la aplicación)."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "table",
           "title": "Los seis tipos de proxy",
           "head": ["Tipo", "Qué hace", "Rasgo para reconocerlo"],
@@ -324,13 +355,15 @@
             ["Proxy inverso", "Se pone **delante de los servidores** web. Ofrece un punto común para todas las peticiones y las **reparte entre varios servidores según su carga y disponibilidad**.", "Balanceo de carga en granjas de servidores."]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t05-proxy-tipos-capas.svg","title":"Los tipos de proxy sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese proxy entiende. Simplificado: caché, transparente e inverso no se dibujan como barra.","alt":"A la izquierda, la pila TCP/IP: aplicación (OSI 5 a 7), transporte (OSI 4), internet o red (OSI 3) y acceso a la red (OSI 1 y 2). A la derecha, tres barras: el proxy NAT cubre red y transporte (traduce direcciones IP y puertos y oculta la red); el de circuito cubre solo transporte (reenvía TCP y UDP sin mirar dentro); el de aplicación cubre desde la red hasta la aplicación (entiende un protocolo concreto, por ejemplo HTTP, y lo filtra). En acceso a la red no decide ningún proxy. Abajo, una nota: caché, transparente e inverso trabajan con la web y no se distinguen por la capa, sino por a quién sirven."},
+        {"rombo":"Temario p. 7-8 (tipos de proxy)","type":"figure","src":"figuras/redes/t05-proxy-tipos-capas.svg","title":"Los tipos de proxy sobre la **pila TCP/IP**","caption":"Cada barra cubre las capas que ese proxy entiende. Simplificado: caché, transparente e inverso no se dibujan como barra.","alt":"A la izquierda, la pila TCP/IP: aplicación (OSI 5 a 7), transporte (OSI 4), internet o red (OSI 3) y acceso a la red (OSI 1 y 2). A la derecha, tres barras: el proxy NAT cubre red y transporte (traduce direcciones IP y puertos y oculta la red); el de circuito cubre solo transporte (reenvía TCP y UDP sin mirar dentro); el de aplicación cubre desde la red hasta la aplicación (entiende un protocolo concreto, por ejemplo HTTP, y lo filtra). En acceso a la red no decide ningún proxy. Abajo, una nota: caché, transparente e inverso trabajan con la web y no se distinguen por la capa, sino por a quién sirven."},
         {
+          "rombo": "Temario p. 7 (proxy NAT)",
           "type": "term",
           "term": "NAT (Network Address Translation, traducción de direcciones de red)",
           "text": "Técnica por la que un router cambia las direcciones IP privadas de los equipos internos por su dirección pública al salir a Internet, y deshace el cambio en las respuestas. Desde fuera solo se ve una dirección."
         },
         {
+          "rombo": "Temario p. 7 (proxy web caché)",
           "type": "term",
           "term": "Caché",
           "text": "Almacén de copias de lo que ya se ha pedido, para servirlo de nuevo sin volver a buscarlo al origen. Como tener en la mesa los libros que más consultas en lugar de ir cada vez a la biblioteca."
@@ -340,6 +373,7 @@
           "text": "Un proxy «normal» (de salida) es el portero que controla a los empleados cuando salen. El **proxy inverso** es la recepcionista de un gran restaurante con varias salas: todos los clientes llegan a la misma puerta y ella los reparte a la sala que tenga mesas libres. Los clientes nunca ven la cocina ni saben cuántas salas hay."
         },
         {
+          "rombo": "Temario p. 8 · clase 11/11 (ejemplo de los cuatro servidores)",
           "type": "steps",
           "title": "Proxy inverso en una granja web",
           "items": [
@@ -349,21 +383,25 @@
             "Recibe la respuesta de web2 y se la entrega al cliente como si fuera suya."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"Proxy inverso: una sola puerta para la granja web","caption":"El cliente nunca sabe qué servidor le atendió.","actors":[{"icon":"browser","title":"Navegador del cliente"},{"icon":"sitemap","title":"Proxy inverso"},{"icon":"server","title":"web2","text":"uno de varios servidores"}],"steps":[{"from":0,"to":1,"text":"Pide www.tienda.com"},{"note":"Elige el servidor menos cargado","at":1},{"from":1,"to":2,"text":"Reenvía la petición"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta, como si fuera suya","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 8 · clase 11/11","type":"diagram","kind":"sequence","title":"Proxy inverso: una sola puerta para la granja web","caption":"El cliente nunca sabe qué servidor le atendió.","actors":[{"icon":"browser","title":"Navegador del cliente"},{"icon":"sitemap","title":"Proxy inverso"},{"icon":"server","title":"web2","text":"uno de varios servidores"}],"steps":[{"from":0,"to":1,"text":"Pide www.tienda.com"},{"note":"Elige el servidor menos cargado","at":1},{"from":1,"to":2,"text":"Reenvía la petición"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta, como si fuera suya","reply":true,"tone":"good"}]},
         {
+          "rombo": "Clase 11/11: ejemplos del profesor",
           "type": "example",
           "title": "Los dos proxies que puso de ejemplo el profesor",
           "text": "**Transparente**: en su empresa, todo el tráfico pasa sin que el empleado lo note por un proxy que, entre otras cosas, **bloquea las herramientas de inteligencia artificial no aprobadas** por el departamento de sistemas (solo se permite la que la empresa paga), para evitar problemas de licencias y de fuga de datos. El empleado solo nota que la web no carga. **Inverso**: una empresa tiene su modelo de IA replicado en varios servidores; los usuarios usan una sola dirección y el proxy inverso (por ejemplo, con el software Nginx) envía cada petición al servidor **menos cargado**. Así funcionan las webs grandes: detrás de una dirección hay cientos de servidores."
         },
         {
+          "rombo": "Clase 11/11: «es una buena pregunta de test»",
           "type": "exam",
           "text": "Buena pregunta de test según el profesor: **¿debe el empleado ser administrador de su equipo corporativo?** No. El proxy de empresa se configura **a nivel de sistema operativo** y lo hace el administrador; si el empleado tuviera permisos de administración, podría desactivarlo (configurarlo solo en el navegador tampoco sirve: el usuario elige «sin proxy» y listo). El empleado debe tener **solo los permisos que necesita** (principio de mínimo privilegio)."
         },
         {
+          "rombo": "Test del tema, pregunta 3",
           "type": "exam",
           "text": "Trampa clásica: «¿qué proxy es el más indicado para balancear carga? A) de aplicación, B) web caché, C) transparente, D) ninguna». La respuesta es **D**, porque el que balancea carga es el **proxy inverso** y no aparece en la lista. No te dejes llevar por el transparente: da caché y seguridad, pero no reparte peticiones entre servidores. Otra trampa: el proxy transparente se reconoce porque **no requiere configuración en el cliente**; el que «se configura explícitamente en cada navegador» es justo lo contrario."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "Inverso = delante de los servidores, reparte carga. Transparente = sin configurar nada en el cliente. Circuito = reenvía sin filtrar. Caché = guarda lo más visitado. Aplicación = filtra un protocolo concreto. NAT = traduce direcciones y oculta la red."
         }
@@ -379,11 +417,13 @@
           "text": "Una empresa tiene decenas de sistemas que escriben logs: el servidor web, el cortafuegos, el controlador de dominio, el antivirus, la VPN. Cada log por separado parece inofensivo. El peligro está en las **relaciones**: diez accesos fallidos en la web, seguidos de un acceso correcto en la VPN con el mismo usuario desde otro país, seguidos de una descarga masiva de ficheros."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "term",
           "term": "SIEM (Security Information and Event Management, gestión de información y eventos de seguridad)",
           "text": "Sistema que **captura en tiempo real** los eventos de seguridad generados en la red de una empresa, procedentes de **muchas fuentes**, los analiza y **genera alertas** para que los operadores actúen."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "table",
           "title": "Componentes de un SIEM",
           "head": ["Módulo", "Dónde está", "Qué hace"],
@@ -394,8 +434,9 @@
             ["Interfaz", "Consola web o aplicación.", "Sirve para **configurar** el SIEM y para **operarlo**: muestra al operador las alertas."]
           ]
         },
-        {"type":"diagram","kind":"hub","title":"SIEM: muchas fuentes, un servidor que correlaciona","caption":"Cada fuente lleva un agente (sonda) que recoge sus registros.","hub":{"icon":"server-cog","title":"Servidor SIEM","text":"Correlaciona los eventos","tone":"accent","chips":[{"icon":"database","text":"Base de datos"},{"icon":"bell","text":"Interfaz con alertas"}]},"members":[{"icon":"world-www","title":"Servidor web"},{"icon":"flame","title":"Cortafuegos"},{"icon":"hierarchy-3","title":"Controlador de dominio"},{"icon":"shield-check","title":"Antivirus"},{"icon":"lock","title":"VPN"}],"direction":"in","arrow":"los agentes envían logs"},
+        {"rombo":"Temario p. 9","type":"diagram","kind":"hub","title":"SIEM: muchas fuentes, un servidor que correlaciona","caption":"Cada fuente lleva un agente (sonda) que recoge sus registros.","hub":{"icon":"server-cog","title":"Servidor SIEM","text":"Correlaciona los eventos","tone":"accent","chips":[{"icon":"database","text":"Base de datos"},{"icon":"bell","text":"Interfaz con alertas"}]},"members":[{"icon":"world-www","title":"Servidor web"},{"icon":"flame","title":"Cortafuegos"},{"icon":"hierarchy-3","title":"Controlador de dominio"},{"icon":"shield-check","title":"Antivirus"},{"icon":"lock","title":"VPN"}],"direction":"in","arrow":"los agentes envían logs"},
         {
+          "rombo": "Temario p. 9-10",
           "type": "steps",
           "title": "Cómo trabaja un SIEM",
           "items": [
@@ -405,6 +446,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 9 · test del tema, pregunta 6",
           "type": "term",
           "term": "Correlación de eventos",
           "text": "Analizar logs **de diferentes fuentes** para **encontrar relaciones** entre ellos (mismo usuario, misma IP, secuencia temporal) y entender qué está ocurriendo en conjunto. No es lo mismo que almacenar (guardar no interpreta nada) ni que limpiar duplicados o cambiar formatos (eso es preparar los datos)."
@@ -417,23 +459,28 @@
         {"type":"figure","src":"figuras/redes/t05-siem-correlacion.svg","title":"Cómo correlaciona un SIEM el ataque en dos pasos","caption":"El caso práctico de arriba, dibujado: recolección, correlación y alerta.","alt":"A la izquierda, dos logs: el servidor web registra a las 03:10 un intento de acceso al panel de administración desde la IP 203.0.113.7, y el servidor de autenticación registra a las 03:12 un inicio de sesión correcto de admin desde la misma IP; abajo, otros logs sin relación. Todos llegan al servidor SIEM, que primero los recoge y guarda sin que se puedan borrar, después los correlaciona (misma IP, dos minutos después, cuenta privilegiada, de madrugada) y por último lanza una alerta de posible intrusión al operador."},
         {"type":"code","lang":"python","title":"Correlación en un SIEM: fallos en la web y acceso correcto","text":"from datetime import datetime, timedelta\n\n# Logs de dos fuentes distintas (ya recogidos por los agentes)\nweb = [(\"03:05\", \"203.0.113.7\", \"admin\", \"FALLO\"),\n       (\"03:06\", \"203.0.113.7\", \"admin\", \"FALLO\"),\n       (\"03:08\", \"198.51.100.4\", \"lucia\", \"FALLO\"),\n       (\"03:10\", \"203.0.113.7\", \"admin\", \"FALLO\")]\nauth = [(\"03:12\", \"203.0.113.7\", \"admin\", \"OK\"),\n        (\"09:15\", \"198.51.100.4\", \"lucia\", \"OK\")]\n\ndef t(hhmm):\n    return datetime.strptime(hhmm, \"%H:%M\")\n\n# Normalizar: unir las fuentes en una sola línea de tiempo\neventos = sorted([(t(h), ip, u, r) for h, ip, u, r in web + auth])\n\n# Regla de correlación: 3 fallos o más y luego un acceso correcto\n# desde la MISMA IP en menos de 10 minutos\nVENTANA = timedelta(minutes=10)\nfor hora, ip, usuario, res in eventos:\n    if res != \"OK\":\n        continue\n    fallos = [e for e in eventos if e[1] == ip and e[3] == \"FALLO\"\n              and timedelta(0) < hora - e[0] <= VENTANA]\n    estado = \"ALERTA\" if len(fallos) >= 3 else \"normal\"\n    print(f\"{hora:%H:%M} {ip:<13} {usuario:<6} OK tras \"\n          f\"{len(fallos)} fallos -> {estado}\")","output":"03:12 203.0.113.7   admin  OK tras 3 fallos -> ALERTA\n09:15 198.51.100.4  lucia  OK tras 0 fallos -> normal","note":"Ningún log por separado es alarmante: el servidor web solo ve intentos fallidos y el de autenticación, un acceso **correcto**. El SIEM los une en una línea de tiempo y aplica una **regla de correlación** (misma IP, 3 fallos o más, acceso correcto en menos de 10 minutos): salta la **ALERTA** para admin desde 203.0.113.7. El fallo de lucia a las 03:08 queda fuera de la ventana de su acceso de las 09:15, así que no cuenta."},
         {
+          "rombo": "Clase 11/11: por qué el SIEM da inteligencia",
           "type": "p",
           "text": "**Por qué el SIEM da «inteligencia» (clase).** Cada herramienta solo ve su parcela: el IDS ve que pasa un fichero con una cadena sospechosa, pero no sabe qué empleado lo abrió; el DLP sabe con detalle qué usuario accedió a qué fichero. **Combinando** ambas fuentes se saca una conclusión que ninguna tenía por separado. Eso es, dijo el profesor, el **análisis inteligente de amenazas** que da nombre a la asignatura. Internamente, el SIEM **normaliza** los datos de entrada (registros de aplicaciones, dispositivos, bases de datos, sistemas operativos, y datos de contexto como escaneos de vulnerabilidades o información de usuarios), los **correlaciona** y genera alertas, incidentes o informes. Al tener más información, **reduce los falsos positivos**."
         },
         {
+          "rombo": "Clase 11/11: ejemplo del empleado descontento",
           "type": "example",
           "title": "Ejemplo de clase: el empleado que se va",
           "text": "Un empleado descontento quiere llevarse datos antes de anunciar que deja la empresa. 1) El **DLP** detecta y bloquea cinco intentos de enviar datos sensibles a una cuenta personal. Por sí solo podría ser un uso legítimo. 2) El **SIEM** lo cruza con los registros de inicio de sesión: ha ocurrido **por la noche**, fuera de horario. 3) Además, un **HIDS** (IDS de equipo) avisa de un **cambio de permisos**. Juntando las tres piezas, lo que parecía un evento normal pasa a ser una **alerta crítica** y se investiga como incidente."
         },
         {
+          "rombo": "Clase 11/11: «esto puede ser una pregunta de examen»",
           "type": "exam",
           "text": "El profesor dijo que **un ejemplo de correlación puede ser pregunta de examen**. El suyo: **Snort** detecta que se ha **descargado** un fichero y, por separado, el **DLP** detecta ese fichero **volviendo hacia fuera** hacia un servidor. Cada señal sola es poco; juntas indican algo crítico (posible malware que entra y luego saca datos). Recuerda también que la relación **DLP–SIEM es bidireccional**: el DLP envía al SIEM sus eventos (intentos bloqueados de sacar datos) y el SIEM devuelve al DLP contexto de amenazas para **ajustar sus políticas**, normalmente mediante conectores y API."
         },
         {
+          "rombo": "Test del tema, pregunta 5",
           "type": "exam",
           "text": "Definición segura: un SIEM **recibe logs de diferentes fuentes, los correlaciona y presenta los resultados al usuario** en forma de alertas. Trampas: «evita fugas de información» (DLP), «analiza el tráfico entrante para permitir solo ciertos protocolos» (cortafuegos), «elimina duplicados antes de almacenar» (eso no es correlación). El componente que se instala **en las fuentes** es el **agente**; el que correlaciona es el **servidor**."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "key",
           "text": "Agentes recogen, la base de datos guarda, el servidor correlaciona y la interfaz muestra alertas. Correlacionar es relacionar eventos de varias fuentes para ver un ataque que ningún log muestra por sí solo."
         }
@@ -445,15 +492,17 @@
       "pages": [11, 12],
       "blocks": [
         {
+          "rombo": "Temario p. 11",
           "type": "p",
           "text": "**Squid** es un proxy caché libre, muy usado en Linux. Los clientes le mandan sus peticiones web; si ya tiene el objeto pedido en su caché (porque alguien lo pidió antes), responde directamente; si no, lo pide a Internet, lo entrega y se guarda una copia. Así la web va más rápida y se gasta menos ancho de banda. Además, como todo pasa por él, sirve para **controlar el acceso**."
         },
-        {"type":"diagram","kind":"sequence","title":"Squid como caché: la primera vez y la segunda","caption":"Si ya tiene la copia, responde sin salir a Internet: más rápido y menos ancho de banda.","actors":[{"icon":"users","title":"Clientes"},{"icon":"server-cog","title":"Squid"},{"icon":"world","title":"Internet"}],"steps":[{"from":0,"to":1,"text":"Pide una página","tone":"accent"},{"note":"No la tiene en caché","at":1},{"from":1,"to":2,"text":"La pide a Internet","tone":"accent"},{"from":2,"to":1,"text":"La página","reply":true,"tone":"accent"},{"note":"Guarda una copia","at":1},{"from":1,"to":0,"text":"Entrega la página","reply":true,"tone":"accent"},{"from":0,"to":1,"text":"Otro cliente pide lo mismo","tone":"good"},{"note":"Ya la tiene en caché","at":1},{"from":1,"to":0,"text":"Responde directamente desde la caché","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 11","type":"diagram","kind":"sequence","title":"Squid como caché: la primera vez y la segunda","caption":"Si ya tiene la copia, responde sin salir a Internet: más rápido y menos ancho de banda.","actors":[{"icon":"users","title":"Clientes"},{"icon":"server-cog","title":"Squid"},{"icon":"world","title":"Internet"}],"steps":[{"from":0,"to":1,"text":"Pide una página","tone":"accent"},{"note":"No la tiene en caché","at":1},{"from":1,"to":2,"text":"La pide a Internet","tone":"accent"},{"from":2,"to":1,"text":"La página","reply":true,"tone":"accent"},{"note":"Guarda una copia","at":1},{"from":1,"to":0,"text":"Entrega la página","reply":true,"tone":"accent"},{"from":0,"to":1,"text":"Otro cliente pide lo mismo","tone":"good"},{"note":"Ya la tiene en caché","at":1},{"from":1,"to":0,"text":"Responde directamente desde la caché","reply":true,"tone":"good"}]},
         {
           "type": "analogy",
           "text": "Es como la fotocopiadora de la biblioteca de un colegio: la primera vez que un alumno pide un artículo se trae del archivo central; las siguientes veces se entrega la copia que ya está en el mostrador, y el bibliotecario decide qué alumnos pueden pedir qué cosas."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "list",
           "title": "Características de Squid según el temario",
           "items": [
@@ -468,19 +517,23 @@
           ]
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Se instala en una distribución basada en Debian con el gestor de paquetes, y toda su configuración vive en un único fichero de texto: **/etc/squid/squid.conf**."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "code",
           "title": "Instalación",
           "text": "# apt-get install squid"
         },
         {
+          "rombo": "Test del tema, preguntas 7 y 8",
           "type": "exam",
           "text": "Squid es un **proxy web** (con caché). No es un IDS (Intrusion Detection System, sistema de detección de intrusiones), ni un NIDS (Network IDS, detector de intrusiones en red), ni un cortafuegos de red. Y si preguntan qué permite Squid entre control de acceso, integración con Directorio Activo y SSL/TLS, la respuesta es **todas**. Si preguntan qué aporta la caché ante una petición repetida: **responder con el objeto ya almacenado**; la caché no se salta la política de acceso, no sustituye la autenticación ni garantiza que la copia esté siempre al día."
         },
         {
+          "rombo": "Temario p. 11-12",
           "type": "key",
           "text": "Squid es un proxy web caché: acelera la navegación sirviendo copias y aplica control de acceso; se configura en /etc/squid/squid.conf."
         }
@@ -492,20 +545,24 @@
       "pages": [12, 14],
       "blocks": [
         {
+          "rombo": "Temario p. 12-14",
           "type": "p",
           "text": "Toda la configuración de acceso de Squid se apoya en dos tipos de línea. Si entiendes estas dos, entiendes el resto del tema."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "term",
           "term": "ACL (Access Control List, lista de control de acceso)",
           "text": "En Squid, una línea **acl** define una **condición con nombre**: «llamo X a todo lo que cumpla tal cosa». Su forma es acl nombre tipo valores. El tipo indica qué se mira: la IP de origen (src), el destino (dst), el dominio de destino (dstdomain), la URL (url_regex), la hora (time), la MAC (arp), si el usuario se ha autenticado (proxy_auth)…"
         },
         {
+          "rombo": "Temario p. 13-16",
           "type": "term",
           "term": "http_access",
           "text": "Línea que **aplica** las condiciones: http_access allow (permitir) o deny (denegar) seguido de nombres de acl. Las acl de una misma línea deben cumplirse **todas a la vez** (es un «y»), y un **!** delante de un nombre significa «que **no** se cumpla». Squid revisa las líneas http_access **de arriba abajo** y aplica la primera que encaja; por eso se termina con http_access deny all, que deniega lo que no se haya permitido antes."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "code",
           "title": "Lectura de una regla",
           "text": "acl localhost src 127.0.0.1/32\nacl password proxy_auth REQUIRED\n\nhttp_access allow localnet password   # permite si viene de la red local Y el usuario se ha autenticado\nhttp_access allow localhost          # permite al propio servidor\nhttp_access deny all                 # todo lo demás, denegado"
@@ -514,21 +571,25 @@
           "type": "analogy",
           "text": "Las acl son las etiquetas que el portero sabe reconocer («empleado», «lleva tarjeta», «es fin de semana»). Las http_access son las órdenes que sigue en orden: «si es empleado Y lleva tarjeta, pasa; si no, no pasa»."
         },
-        {"type":"diagram","kind":"flow","title":"Squid lee http_access de arriba abajo","caption":"Se aplica la primera línea que encaja; por eso deny all va al final.","items":[{"icon":"browser","title":"Petición del cliente"},{"icon":"user-check","title":"allow localnet password","text":"Red local Y autenticado"},{"icon":"server","title":"allow localhost","text":"El propio servidor"},{"icon":"x","title":"deny all","text":"Todo lo demás, denegado","tone":"bad"}],"links":["¿encaja la primera?","si no, la siguiente","si no, la última"]},
+        {"rombo":"Temario p. 14","type":"diagram","kind":"flow","title":"Squid lee http_access de arriba abajo","caption":"Se aplica la primera línea que encaja; por eso deny all va al final.","items":[{"icon":"browser","title":"Petición del cliente"},{"icon":"user-check","title":"allow localnet password","text":"Red local Y autenticado"},{"icon":"server","title":"allow localhost","text":"El propio servidor"},{"icon":"x","title":"deny all","text":"Todo lo demás, denegado","tone":"bad"}],"links":["¿encaja la primera?","si no, la siguiente","si no, la última"]},
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "Tras cualquier cambio en squid.conf hay que decirle al servicio que **recargue** la configuración. El temario lo repite al final de cada ejemplo:"
         },
         {
+          "rombo": "Temario p. 14",
           "type": "code",
           "title": "Aplicar los cambios",
           "text": "# service squid reload"
         },
         {
+          "rombo": "Temario p. 14",
           "type": "exam",
           "text": "Si preguntan qué se hace tras editar squid.conf, la respuesta es **recargar el servicio Squid** (service squid reload). No basta con tocar el navegador, ni regenerar el informe de SARG, ni editar solo el fichero de usuarios."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "key",
           "text": "acl define condiciones con nombre; http_access las aplica en orden con allow o deny, uniendo con «y» y negando con «!»; y todo cambio se aplica con service squid reload."
         }
@@ -540,10 +601,12 @@
       "pages": [12, 14],
       "blocks": [
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Squid puede permitir o denegar la navegación según la **IP** o según el **usuario**. El ejemplo del temario usa el módulo **NCSA**, que valida a los usuarios contra un fichero de texto con contraseñas cifradas, creado con la utilidad **htpasswd** (del paquete apache2-utils). Esos usuarios son **independientes** de los usuarios del sistema operativo."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "steps",
           "title": "Pasos para exigir autenticación",
           "items": [
@@ -557,29 +620,35 @@
           ]
         },
         {
+          "rombo": "Temario p. 12-14",
           "type": "code",
           "title": "Comandos y configuración del ejemplo",
           "text": "# apt-get install apache2-utils\n# touch /etc/squid/usrpass\n# chmod 600 /etc/squid/usrpass\n# chown proxy:proxy /etc/squid/usrpass\n# htpasswd /etc/squid/usrpass ana\n\n# En /etc/squid/squid.conf:\nauth_param basic program /usr/lib/squid/ncsa_auth /etc/squid/usrpass\nacl password proxy_auth REQUIRED\nhttp_access allow localnet password\nhttp_access allow localhost\nhttp_access deny all\n\n# service squid reload"
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "proxy_auth REQUIRED",
           "text": "Condición que se cumple solo si el usuario **se ha autenticado en el proxy** con un usuario válido. Puesta en http_access, significa que no se navega sin identificarse ante Squid. No tiene nada que ver con que el servidor de destino pida contraseña."
         },
-        {"type":"diagram","kind":"sequence","title":"Squid con autenticación NCSA: sin usuario no se navega","caption":"La regla http_access allow localnet password solo se cumple tras identificarse en el proxy.","actors":[{"icon":"user","title":"Usuario"},{"icon":"server-cog","title":"Squid"},{"icon":"world","title":"Internet"}],"steps":[{"from":0,"to":1,"text":"Petición web sin identificarse","tone":"bad"},{"note":"proxy_auth REQUIRED: no cumple","at":1},{"from":0,"to":1,"text":"Usuario y contraseña","tone":"accent"},{"note":"ncsa_auth comprueba el fichero usrpass","at":1},{"from":1,"to":2,"text":"Petición permitida","tone":"good"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 13-14","type":"diagram","kind":"sequence","title":"Squid con autenticación NCSA: sin usuario no se navega","caption":"La regla http_access allow localnet password solo se cumple tras identificarse en el proxy.","actors":[{"icon":"user","title":"Usuario"},{"icon":"server-cog","title":"Squid"},{"icon":"world","title":"Internet"}],"steps":[{"from":0,"to":1,"text":"Petición web sin identificarse","tone":"bad"},{"note":"proxy_auth REQUIRED: no cumple","at":1},{"from":0,"to":1,"text":"Usuario y contraseña","tone":"accent"},{"note":"ncsa_auth comprueba el fichero usrpass","at":1},{"from":1,"to":2,"text":"Petición permitida","tone":"good"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 14 (LDAP)",
           "type": "p",
           "text": "Squid también puede autenticar contra un directorio **LDAP** (Lightweight Directory Access Protocol, protocolo para consultar directorios de usuarios como OpenLDAP o el propio Directorio Activo), indicando en auth_param el programa squid_ldap_auth, la rama del directorio donde están los usuarios y la IP del servidor LDAP."
         },
         {
+          "rombo": "Clase 11/11: «esto es una buena pregunta de test»",
           "type": "exam",
           "text": "Pregunta de test que propuso el profesor en clase: en una configuración de Squid, los equipos de la red local deben autenticarse, pero se deja entrar al **propio servidor (localhost) sin contraseña**. ¿Es buena práctica? **No.** Ningún usuario, ni siquiera el propio equipo, debería acceder sin autenticarse: lo contrario rompe la **defensa en profundidad**. Descarta «sí, por comodidad» o «sí, porque localhost ya conoce la contraseña». Fíjate en que el ejemplo de configuración del tema (y su esquema) deja pasar a localhost después de la regla con contraseña: entiéndelo como ejemplo didáctico, no como recomendación."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "exam",
           "text": "«¿Qué expresa proxy_auth REQUIRED?» → que **se requiere autenticación del usuario en el proxy**. Trampas: «el acceso se decide solo por IP de origen» (eso sería una acl src), «el destino pide autenticación al servidor final» (confunde proxy con servidor web) o «cualquier usuario local ya está autenticado» (al revés: hay que autenticarse)."
         },
         {
+          "rombo": "Temario p. 12-14",
           "type": "key",
           "text": "Con NCSA y htpasswd se crea una lista de usuarios propia de Squid; la acl proxy_auth REQUIRED exige que el usuario se identifique ante el proxy antes de navegar."
         }
@@ -591,10 +660,12 @@
       "pages": [14, 25],
       "blocks": [
         {
+          "rombo": "Temario p. 14-21",
           "type": "p",
           "text": "Todos los filtros del temario siguen el mismo patrón de tres pasos: **crear un fichero con la lista**, **declararlo con una acl del tipo adecuado** y **usarlo en http_access** (normalmente negado con !), y al final recargar Squid. Lo único que cambia es el **tipo de acl**, y eso es justo lo que pregunta el test."
         },
         {
+          "rombo": "Temario p. 14-25",
           "type": "table",
           "title": "Tipos de acl usados en el tema",
           "head": ["Tipo de acl", "Qué compara", "Ejemplo del tema"],
@@ -609,31 +680,37 @@
           ]
         },
         {
+          "rombo": "Temario p. 16-21",
           "type": "code",
           "title": "Ficheros de ejemplo y su declaración",
           "text": "# /etc/squid/restric-dominios\n.facebook.com\nwww.juegos.com\n\n# /etc/squid/restrict-extensiones   (\\. = un punto literal, $ = final de la URL)\n\\.exe$\n\\.mp3$\n\n# /etc/squid/squid.conf\nacl restric-exp-reg url_regex \"/etc/squid/restric-exp-reg\"\nacl restric-dominios dstdomain \"/etc/squid/restric-dominios\"\nacl restrict-extensiones urlpath_regex \"/etc/squid/restrict-extensiones\"\nhttp_access allow localnet password !restric-exp-reg !restric-dominios !restrict-extensiones"
         },
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Fíjate en la última línea: se permite navegar si vienes de la red local **y** te has autenticado **y no** coincides con las palabras prohibidas **y no** vas a un dominio prohibido **y no** descargas una extensión prohibida."
         },
-        {"type":"figure","src":"figuras/redes/t05-squid-acl-capas.svg","title":"Qué compara cada tipo de **acl** de Squid","caption":"Los tipos de acl de la tabla, colocados sobre la petición que reciben.","alt":"Una petición web troceada: enlace (MAC 00:14:22:…), IP (192.168.1.25 hacia el servidor), TCP (puertos) y petición HTTP de aplicación con tres partes: dominio www.juegos.com, ruta /setup.exe y usuario ana. Debajo, corchetes con el tipo de acl que compara cada parte: arp la MAC, src/dst la IP, dstdomain el dominio, urlpath_regex la ruta, url_regex la URL completa con palabras clave y proxy_auth si el usuario se ha autenticado. Dos recuadros: arp solo funciona en la misma VLAN porque la MAC no atraviesa routers; time no mira el paquete, sino la hora."},
+        {"rombo":"Temario p. 14-25","type":"figure","src":"figuras/redes/t05-squid-acl-capas.svg","title":"Qué compara cada tipo de **acl** de Squid","caption":"Los tipos de acl de la tabla, colocados sobre la petición que reciben.","alt":"Una petición web troceada: enlace (MAC 00:14:22:…), IP (192.168.1.25 hacia el servidor), TCP (puertos) y petición HTTP de aplicación con tres partes: dominio www.juegos.com, ruta /setup.exe y usuario ana. Debajo, corchetes con el tipo de acl que compara cada parte: arp la MAC, src/dst la IP, dstdomain el dominio, urlpath_regex la ruta, url_regex la URL completa con palabras clave y proxy_auth si el usuario se ha autenticado. Dos recuadros: arp solo funciona en la misma VLAN porque la MAC no atraviesa routers; time no mira el paquete, sino la hora."},
         {
+          "rombo": "Temario p. 21-22",
           "type": "term",
           "term": "Restricción por horario (acl de tipo time)",
           "text": "Se escribe directamente en squid.conf. Cada letra es un día en inglés: S domingo, M lunes, T martes, W miércoles, H jueves (tHursday, para no repetir la T), F viernes y A sábado (sAturday). Evita, por ejemplo, que se dejen descargas toda la noche que saturen las actualizaciones."
         },
         {
+          "rombo": "Temario p. 22",
           "type": "code",
           "title": "Horario laboral",
           "text": "acl entre_semana time MTWHF 08:30-19:30\nhttp_access allow entre_semana localnet"
         },
         {
+          "rombo": "Temario p. 23",
           "type": "term",
           "term": "Dirección MAC (Media Access Control)",
           "text": "Identificador de 48 bits grabado en cada tarjeta de red, escrito con 12 dígitos hexadecimales (por ejemplo 00:14:22:41:9C:8A): los 6 primeros identifican al fabricante y los 6 últimos son el número de serie. Se consulta con ipconfig en Windows o ifconfig en Linux. Para filtrar por MAC, el proxy debe estar en la **misma VLAN** (Virtual LAN, red local virtual) que los usuarios, porque la MAC no atraviesa routers."
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "code",
           "title": "Permitir solo ciertas MAC",
           "text": "acl permit-mac-direcciones arp \"/etc/squid/permit-mac-direcciones\"\nhttp_access allow permit-mac-direcciones"
@@ -645,10 +722,12 @@
         },
         {"type":"code","lang":"python","title":"Simular las acl de Squid: dstdomain, url_regex y urlpath_regex","text":"import re\nfrom urllib.parse import urlsplit\n\n# Squid de juguete: tres acl y una línea http_access (simplificado)\nDOMINIOS = [\".facebook.com\", \"www.juegos.com\"]          # dstdomain\nPALABRAS = re.compile(r\"torrent|chat\")                  # url_regex\nEXTENSIONES = re.compile(r\"\\.(exe|mp3)$\", re.I)  # urlpath_regex -i\n\ndef dstdomain(host):\n    # «.facebook.com» vale para el dominio y todos sus subdominios\n    return any(host == d.lstrip(\".\") or (d[0] == \".\" and\n               host.endswith(d)) for d in DOMINIOS)\n\ndef http_access(url):\n    u = urlsplit(url)\n    # allow ... !restric-exp-reg !restric-dominios !restrict-extensiones\n    if not (PALABRAS.search(url) or dstdomain(u.hostname)\n            or EXTENSIONES.search(u.path)):\n        return \"allow\"\n    return \"deny\"  # nadie más ha encajado: http_access deny all\n\nfor url in [\"http://www.unir.net/master\",\n            \"https://m.facebook.com/perfil\",\n            \"http://descargas.example.com/setup.EXE\",\n            \"http://www.example.org/foro-torrent/\",\n            \"http://www.juegos.com.example.net/\"]:\n    print(f\"{http_access(url):<6} {url}\")","output":"allow  http://www.unir.net/master\ndeny   https://m.facebook.com/perfil\ndeny   http://descargas.example.com/setup.EXE\ndeny   http://www.example.org/foro-torrent/\nallow  http://www.juegos.com.example.net/","note":"Cada función imita un **tipo de acl**: `dstdomain` mira solo el dominio (y «.facebook.com» atrapa también m.facebook.com), `url_regex` busca palabras en la URL entera y `urlpath_regex` mira la ruta (aquí con `-i`, sin distinguir mayúsculas, por eso cae «setup.EXE»). Ojo a la última URL: www.juegos.com.example.net **no** es www.juegos.com, así que dstdomain la deja pasar; una url_regex con «juegos» sí la habría bloqueado."},
         {
+          "rombo": "Temario p. 14-25",
           "type": "exam",
           "text": "Asocia requisito y tipo: **bloquear dominios → dstdomain**; **palabras en la URL → url_regex**; **extensiones de archivo → urlpath_regex**; **días y horas → time**; **equipos concretos → arp (MAC)**; **usuario identificado → proxy_auth**. En las preguntas de aplicación, las opciones incorrectas suelen ser los otros tipos de acl."
         },
         {
+          "rombo": "Temario p. 14-25",
           "type": "key",
           "text": "Cada filtro es fichero + acl del tipo correcto + http_access (con ! para excluir) + reload. El tipo de acl indica qué se compara: url_regex, dstdomain, urlpath_regex, time o arp."
         }
@@ -660,10 +739,12 @@
       "pages": [25, 26],
       "blocks": [
         {
+          "rombo": "Temario p. 25",
           "type": "p",
           "text": "Además de las reglas de acceso, squid.conf necesita unos parámetros básicos de funcionamiento. Conviene saber qué hace cada uno porque el test los usa como distractores entre sí."
         },
         {
+          "rombo": "Temario p. 25",
           "type": "table",
           "title": "Parámetros de squid.conf",
           "head": ["Parámetro", "Para qué sirve", "Ejemplo"],
@@ -676,11 +757,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 26",
           "type": "term",
           "term": "SARG (Squid Analysis Report Generator, generador de informes de análisis de Squid)",
           "text": "Herramienta que **lee los logs de Squid** (access.log) y genera **informes web** con la actividad de cada equipo y usuario de la red: qué sitios visitó, cuánto descargó, a qué horas. No filtra ni bloquea nada: solo analiza y presenta."
         },
         {
+          "rombo": "Temario p. 26",
           "type": "code",
           "title": "Configuración y uso de SARG (/etc/sarg/sarg.conf)",
           "text": "access_log /var/log/squid/access.log   # log de Squid que se analiza\noutput_dir /var/www/sarg                # dónde se guardan los informes\ndate_format e                           # fecha en formato dd/mm/aa\noverwrite_report yes                    # sobrescribir informes anteriores\n\n# Generar los informes:\n# sarg -x\n# Verlos en el navegador: http://<ip-maquina-linux>/sarg"
@@ -690,14 +773,17 @@
           "text": "Squid es el portero que apunta en una libreta cada entrada y salida. SARG es el administrativo que coge esa libreta al final del día y hace gráficas bonitas para el jefe. El administrativo no decide quién entra."
         },
         {
+          "rombo": "Clase 11/11: qué se puede preguntar de Squid",
           "type": "p",
           "text": "**Qué se puede preguntar de Squid (clase).** El profesor explicó que no pedirá nada que no esté en el tema o no se haya visto en clase, ni configuraciones de memoria, pero sí que podría enseñarte un fragmento de configuración y pedirte que **expliques qué hace** (por ejemplo, que activa la autenticación con usuario y contraseña). Recordó además dos ideas prácticas: por defecto Squid **deniega todo** y hay que ir permitiendo, y antes de tocar squid.conf conviene **hacer una copia de seguridad** del fichero. Y algo que se olvida: el proxy por sí solo no hace nada si los equipos no están **configurados para enviar su tráfico a través de él**."
         },
         {
+          "rombo": "Test del tema, preguntas 9 y 10",
           "type": "exam",
           "text": "«Puerto de escucha del proxy» → **http_port** (con guion bajo; el PDF original lo escribe mal como httpport). No lo confundas con cache_dir (caché), error_directory (mensajes de error), access_log (log, de SARG), http_access (reglas) ni acl (condiciones). Sobre SARG: **genera informes a partir de los logs de Squid**; no es un cortafuegos, no es el proxy y no correlaciona alertas de toda la empresa (eso sería un SIEM)."
         },
         {
+          "rombo": "Temario p. 25-26",
           "type": "key",
           "text": "http_port fija el puerto del proxy, cache_dir la caché y error_directory los mensajes de error. SARG convierte el access.log de Squid en informes de actividad por usuario y equipo."
         }
@@ -707,14 +793,14 @@
       "id": "squid-capturas",
       "title": "Preguntas con captura: leer una configuración de Squid",
       "blocks": [
-        {"type": "p", "text": "El profesor avisó de que en el examen puede aparecer una **captura de una diapositiva** con configuración de Squid y una pregunta del tipo «¿qué hace esta línea?» o «¿qué es esto?». No hay que saberse nada de memoria: basta con **reconocer cada tipo de línea** por su primera palabra y leer las reglas en orden. Este apartado entrena eso con la diapositiva «Squid: habilitar autenticación» que se vio en clase."},
-        {"type": "figure", "src": "figuras/redes/t05-squid-auth-captura.svg", "title": "La diapositiva de clase, línea a línea", "alt": "Arriba, un recuadro oscuro de terminal con seis líneas numeradas de squid.conf: 1 auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/passwords; 2 acl password proxy_auth REQUIRED; 3 http_access allow localnet password; 4 http_access allow localhost, marcada en rojo; 5 http_access deny all; 6 sudo systemctl restart squid. Debajo, seis tarjetas con el mismo número: 1 basic_ncsa_auth valida contra el fichero /etc/squid/passwords; 2 la acl password significa usuario autenticado ante el proxy; 3 red local y con clave, se permite; 4 localhost sin clave, mala práctica; 5 deny all va la última; 6 reiniciar el servicio para aplicar los cambios. Nota final: en el temario el programa se llama ncsa_auth y el fichero usrpass.", "caption": "Reconstrucción de la configuración que se enseñó en clase. Cada número de la captura corresponde a una tarjeta: qué hace esa línea y por qué está ahí. La línea 4 (en rojo) es la que el profesor señaló: deja entrar a localhost sin contraseña."},
-        {"type": "p", "text": "**Cómo leer la captura, línea por línea.** (1) **auth_param** dice **qué programa comprueba las contraseñas** (basic_ncsa_auth, el módulo NCSA) y **contra qué fichero** (/etc/squid/passwords, creado con htpasswd). (2) **acl password proxy_auth REQUIRED** crea una condición llamada «password» que solo se cumple si el usuario **se ha identificado ante el proxy**. (3) **http_access allow localnet password** permite navegar si vienes de la red local **y** te has autenticado. (4) **http_access allow localhost** deja pasar al propio servidor **sin pedirle clave**. (5) **http_access deny all** deniega todo lo que no haya encajado antes. (6) **systemctl restart squid** reinicia el servicio para aplicar los cambios."},
-        {"type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["auth_param basic program …", "**Autenticación**: qué programa valida usuario y contraseña.", "Empieza por **auth_**."], ["basic_ncsa_auth o ncsa_auth", "El **módulo NCSA**: valida contra un fichero de texto propio de Squid.", "«ncsa» = fichero de claves, no usuarios del sistema."], ["/etc/squid/passwords o /etc/squid/usrpass", "El **fichero de usuarios y claves** (cifradas) que lee NCSA.", "Se crea con **htpasswd** (paquete apache2-utils)."], ["squid_ldap_auth", "Autenticación contra un **directorio LDAP** (OpenLDAP, Directorio Activo).", "Lleva la IP del servidor LDAP y la rama de usuarios."], ["acl nombre proxy_auth REQUIRED", "Condición: **usuario autenticado en el proxy**.", "REQUIRED = obligatorio identificarse."], ["acl nombre src 192.168.1.0/24", "Condición por **IP de origen** (de dónde viene la petición).", "src = source, origen."], ["acl nombre dstdomain …", "Condición por **dominio de destino**.", "Listas como .facebook.com."], ["acl nombre url_regex …", "**Palabras** o expresiones regulares en la URL completa.", "torrent, chat…"], ["acl nombre urlpath_regex …", "**Extensiones** o rutas: \\.exe$, \\.mp3$.", "El $ marca el final de la URL."], ["acl nombre time MTWHF 08:30-19:30", "Condición de **horario** (días y horas).", "Letras de días + horas."], ["acl nombre arp …", "Condición por **dirección MAC**.", "arp = traduce IP a MAC."], ["http_access allow a b", "**Permite** si se cumplen a **y** b a la vez.", "Varias acl en una línea = «y»."], ["http_access allow a !b", "Permite si a se cumple y b **no**.", "! = negación."], ["http_access deny all", "**Deniega todo lo demás**.", "Siempre al final."], ["http_port 3128", "**Puerto** en el que escucha el proxy.", "port = puerto."], ["cache_dir ufs /var/spool/squid …", "**Directorio y tamaño de la caché**.", "cache = caché."], ["sarg -x / access.log", "**Informes** de navegación a partir del log de Squid.", "SARG = generador de informes."], ["service squid reload / systemctl restart squid", "**Aplicar los cambios** de squid.conf.", "reload recarga sin parar; restart reinicia."]]},
+        {"rombo":"Clase 11/11: «os doy una imagen de esta… qué está haciendo»","type": "p", "text": "El profesor avisó de que en el examen puede aparecer una **captura de una diapositiva** con configuración de Squid y una pregunta del tipo «¿qué hace esta línea?» o «¿qué es esto?». No hay que saberse nada de memoria: basta con **reconocer cada tipo de línea** por su primera palabra y leer las reglas en orden. Este apartado entrena eso con la diapositiva «Squid: habilitar autenticación» que se vio en clase."},
+        {"rombo":"Clase 11/11: configuración de autenticación enseñada en clase","type": "figure", "src": "figuras/redes/t05-squid-auth-captura.svg", "title": "La diapositiva de clase, línea a línea", "alt": "Arriba, un recuadro oscuro de terminal con seis líneas numeradas de squid.conf: 1 auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/passwords; 2 acl password proxy_auth REQUIRED; 3 http_access allow localnet password; 4 http_access allow localhost, marcada en rojo; 5 http_access deny all; 6 sudo systemctl restart squid. Debajo, seis tarjetas con el mismo número: 1 basic_ncsa_auth valida contra el fichero /etc/squid/passwords; 2 la acl password significa usuario autenticado ante el proxy; 3 red local y con clave, se permite; 4 localhost sin clave, mala práctica; 5 deny all va la última; 6 reiniciar el servicio para aplicar los cambios. Nota final: en el temario el programa se llama ncsa_auth y el fichero usrpass.", "caption": "Reconstrucción de la configuración que se enseñó en clase. Cada número de la captura corresponde a una tarjeta: qué hace esa línea y por qué está ahí. La línea 4 (en rojo) es la que el profesor señaló: deja entrar a localhost sin contraseña."},
+        {"rombo":"Clase 11/11 · temario p. 12-14","type": "p", "text": "**Cómo leer la captura, línea por línea.** (1) **auth_param** dice **qué programa comprueba las contraseñas** (basic_ncsa_auth, el módulo NCSA) y **contra qué fichero** (/etc/squid/passwords, creado con htpasswd). (2) **acl password proxy_auth REQUIRED** crea una condición llamada «password» que solo se cumple si el usuario **se ha identificado ante el proxy**. (3) **http_access allow localnet password** permite navegar si vienes de la red local **y** te has autenticado. (4) **http_access allow localhost** deja pasar al propio servidor **sin pedirle clave**. (5) **http_access deny all** deniega todo lo que no haya encajado antes. (6) **systemctl restart squid** reinicia el servicio para aplicar los cambios."},
+        {"rombo":"Temario p. 12-25","type": "table", "title": "Si en la captura ves… entonces es…", "head": ["Lo que aparece", "Qué es", "Pista para reconocerlo"], "rows": [["auth_param basic program …", "**Autenticación**: qué programa valida usuario y contraseña.", "Empieza por **auth_**."], ["basic_ncsa_auth o ncsa_auth", "El **módulo NCSA**: valida contra un fichero de texto propio de Squid.", "«ncsa» = fichero de claves, no usuarios del sistema."], ["/etc/squid/passwords o /etc/squid/usrpass", "El **fichero de usuarios y claves** (cifradas) que lee NCSA.", "Se crea con **htpasswd** (paquete apache2-utils)."], ["squid_ldap_auth", "Autenticación contra un **directorio LDAP** (OpenLDAP, Directorio Activo).", "Lleva la IP del servidor LDAP y la rama de usuarios."], ["acl nombre proxy_auth REQUIRED", "Condición: **usuario autenticado en el proxy**.", "REQUIRED = obligatorio identificarse."], ["acl nombre src 192.168.1.0/24", "Condición por **IP de origen** (de dónde viene la petición).", "src = source, origen."], ["acl nombre dstdomain …", "Condición por **dominio de destino**.", "Listas como .facebook.com."], ["acl nombre url_regex …", "**Palabras** o expresiones regulares en la URL completa.", "torrent, chat…"], ["acl nombre urlpath_regex …", "**Extensiones** o rutas: \\.exe$, \\.mp3$.", "El $ marca el final de la URL."], ["acl nombre time MTWHF 08:30-19:30", "Condición de **horario** (días y horas).", "Letras de días + horas."], ["acl nombre arp …", "Condición por **dirección MAC**.", "arp = traduce IP a MAC."], ["http_access allow a b", "**Permite** si se cumplen a **y** b a la vez.", "Varias acl en una línea = «y»."], ["http_access allow a !b", "Permite si a se cumple y b **no**.", "! = negación."], ["http_access deny all", "**Deniega todo lo demás**.", "Siempre al final."], ["http_port 3128", "**Puerto** en el que escucha el proxy.", "port = puerto."], ["cache_dir ufs /var/spool/squid …", "**Directorio y tamaño de la caché**.", "cache = caché."], ["sarg -x / access.log", "**Informes** de navegación a partir del log de Squid.", "SARG = generador de informes."], ["service squid reload / systemctl restart squid", "**Aplicar los cambios** de squid.conf.", "reload recarga sin parar; restart reinicia."]]},
         {"type": "steps", "title": "Método para cualquier captura de configuración", "items": ["Lee el **título o el comentario** de la diapositiva: suele decir el objetivo (autenticación, filtrar dominios, horario…).", "Clasifica cada línea por su **primera palabra**: auth_param autentica, acl **define** una condición, http_access la **aplica**.", "En cada acl mira el **tipo** (segunda palabra tras el nombre): proxy_auth, src, dstdomain, url_regex, urlpath_regex, time, arp.", "Lee las http_access **de arriba abajo**: gana la primera que encaja y deny all recoge el resto.", "Busca la **excepción**: una línea allow sin la acl de contraseña (como allow localhost) es justo lo que suelen preguntar.", "No te despistes con los **nombres**: rutas, nombres de fichero o de acl cambian entre versiones; la función es la misma."]},
         {"type": "p", "text": "**Por qué la captura no coincide letra a letra con el temario.** El temario escribe /usr/lib/squid/**ncsa_auth** y el fichero **usrpass**; la diapositiva usa /usr/lib/squid/**basic_ncsa_auth** y **passwords**. Las versiones modernas de Squid renombraron el programa añadiendo «basic_» delante, y el nombre del fichero lo elige el administrador. Igual pasa con el final: el temario recarga con **service squid reload** y la diapositiva reinicia con **sudo systemctl restart squid**. Las dos formas aplican los cambios: reload relee la configuración sin cortar el servicio y restart lo para y lo vuelve a arrancar."},
-        {"type": "exam", "text": "Preguntas típicas con esta captura: «¿qué indica /etc/squid/passwords?» → el **fichero de usuarios y contraseñas** contra el que valida NCSA (no las claves del sistema ni un log). «¿Qué hace http_access allow localnet password?» → permite a la **red local que además se haya autenticado**. «¿Qué ocurre con localhost?» → **entra sin autenticarse**, y eso **no es buena práctica** (rompe la defensa en profundidad). «¿Para qué sirve la última línea?» → **aplicar los cambios** reiniciando Squid."},
-        {"type": "key", "text": "En una captura de Squid, auth_param = quién valida la clave y contra qué fichero; acl = condición con nombre (su tipo dice qué compara); http_access = permitir o denegar en orden, con deny all al final; reload o restart = aplicar cambios. La línea que deja pasar sin clave es la trampa."}
+        {"rombo":"Clase 11/11 · temario p. 13-14","type": "exam", "text": "Preguntas típicas con esta captura: «¿qué indica /etc/squid/passwords?» → el **fichero de usuarios y contraseñas** contra el que valida NCSA (no las claves del sistema ni un log). «¿Qué hace http_access allow localnet password?» → permite a la **red local que además se haya autenticado**. «¿Qué ocurre con localhost?» → **entra sin autenticarse**, y eso **no es buena práctica** (rompe la defensa en profundidad). «¿Para qué sirve la última línea?» → **aplicar los cambios** reiniciando Squid."},
+        {"rombo":"Temario p. 12-14 · clase 11/11","type": "key", "text": "En una captura de Squid, auth_param = quién valida la clave y contra qué fichero; acl = condición con nombre (su tipo dice qué compara); http_access = permitir o denegar en orden, con deny all al final; reload o restart = aplicar cambios. La línea que deja pasar sin clave es la trampa."}
       ]
     }
   ],

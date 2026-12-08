@@ -31,6 +31,7 @@
           "text": "Piensa en la recepción de un hotel. Primero te piden el DNI para comprobar que eres quien dices ser: eso es **autenticar**. Después te dan una tarjeta que abre solo tu habitación y el gimnasio, pero no la cocina: eso es **autorizar**. Son dos pasos distintos y conviene no mezclarlos."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "term",
           "term": "Autenticación",
           "text": "Proceso de verificar la identidad de un usuario. En la web suele combinar un **identificador** (nombre de usuario o correo) con una **credencial** (contraseña, token, certificado…). Su objetivo es que solo los usuarios legítimos accedan a los recursos de la aplicación."
@@ -46,6 +47,7 @@
           "text": "Una «ficha» digital que el servidor entrega tras comprobar tu identidad y que presentas en las siguientes peticiones, como la pulsera de un festival: ya no enseñas la entrada, enseñas la pulsera."
         },
         {
+          "rombo": "Temario p. 4-7",
           "type": "table",
           "title": "Mapa de los métodos que recorre el tema",
           "head": ["Método", "Idea en una frase", "Dónde se usa"],
@@ -63,6 +65,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 5-6",
           "type": "term",
           "term": "SSO (Single Sign-On, inicio de sesión único)",
           "text": "Te identificas una vez y, sin volver a escribir la contraseña, accedes a varias aplicaciones. Kerberos y OAuth 2.0/OpenID Connect son ejemplos."
@@ -82,6 +85,7 @@
           "text": "El test juega a confundir autenticar (quién eres) con autorizar (qué puedes hacer). Si la opción habla de permisos sobre un recurso, habla de autorización; si habla de comprobar la identidad, de autenticación."
         },
         {
+          "rombo": "Temario p. 4-7",
           "type": "key",
           "text": "Autenticar es comprobar quién eres; hay muchos métodos, de los más simples (basic) a los más robustos (Kerberos, mTLS, MFA), y cada uno tiene sus ataques y defensas."
         }
@@ -98,9 +102,9 @@
         {"type":"list","title":"Otros proyectos de OWASP para diseñar la seguridad (diapositivas)","items":["**Secure Application Design Project**: guía para diseñar una arquitectura de aplicación segura.","**Proactive Controls**: los controles que todo desarrollador debería aplicar desde el principio.","**Secure Headers Project**: las cabeceras HTTP de seguridad y sus valores recomendados (se ven en el tema de sesiones)."]},
         {"type":"p","text":"¿De dónde salen los requisitos en una organización? Primero existe un **SGSI** (sistema de gestión de la seguridad de la información), como la ISO 27001, el ENS o el marco CSF del NIST. Obliga a analizar y gestionar los riesgos (con metodologías como MAGERIT u OCTAVE) y trae su catálogo de controles: la ISO 27002, la publicación especial 800-53 del NIST o las medidas del propio ENS. ASVS es la «bajada» de todo eso al terreno concreto de una aplicación web. Matiz que se aclaró en clase: ASVS es **solo para aplicaciones y servicios web**; las guías CCN-STIC de la actividad 1 bastionan un dominio Windows, que es otro ámbito, aunque también aplican controles del ENS."},
         {"type":"term","term":"CWE-287 (Improper Authentication, autenticación incorrecta)","text":"La entrada del catálogo CWE para los fallos de autenticación. Abarca credenciales por defecto o escritas en el código, contraseñas débiles o guardadas sin hash, mecanismos de autenticación débiles, validación incompleta de la sesión y la posibilidad de **saltarse** la autenticación por un fallo de lógica. Ejemplo citado en clase: en la aplicación vulnerable Mutillidae se podía entrar como administrador editando la cookie de la petición para añadir un valor del tipo «usuario = admin»."},
-        {"type":"diagram","kind":"flow","title":"El control de acceso tiene tres piezas","caption":"El rol puede viajar dentro de la sesión (como atributo) o dentro del JWT.","items":[{"icon":"id","title":"Autenticación","text":"¿Quién eres? Credenciales correctas"},{"icon":"cookie","title":"Sesión o JWT","text":"La «pulsera» de las siguientes peticiones"},{"icon":"shield-check","title":"Autorización","text":"¿Tu rol permite este recurso?","tone":"good"}],"links":["si es correcta","en cada petición"]},
-        {"type":"list","title":"Requisitos de autenticación que destacó la clase","items":["Validación estricta de las credenciales, siempre en el servidor.","Autenticación multifactor, por ejemplo con códigos de un solo uso (OTP, One-Time Password).","Contraseñas guardadas como **hash** con algoritmos robustos (la clase citó bcrypt), nunca en claro.","Una política de contraseñas: longitud, intentos máximos, caducidad.","Gestión segura de la sesión (tema siguiente) y autorización basada en roles."]},
-        {"type":"exam","text":"Posible pregunta de desarrollo anunciada por el profesor: **elaborar los requisitos de control de acceso** de una aplicación (por ejemplo, una tienda online descrita en el enunciado) en sus tres partes: autenticación, sesión y autorización. Pide ser **concreto**: qué método de los vistos en clase (mTLS, Kerberos, formularios, OAuth 2.0 con OpenID Connect…) y con qué parámetros (por ejemplo, en mTLS: RSA de 2048 bits, AES de 256 y SHA-512), qué cabeceras y con qué valores (HSTS con max-age e includeSubDomains, X-Frame-Options en DENY…), cookies con Secure, HttpOnly y SameSite=Strict, tiempos de sesión y una **matriz de control de acceso** con lo que puede hacer cada rol. Nada de rollo genérico ni de «algo que sé, algo que tengo, algo que soy» sin decir qué método se usa."},
+        {"rombo":"Clase 04/12: posible pregunta de desarrollo (control de acceso)","type":"diagram","kind":"flow","title":"El control de acceso tiene tres piezas","caption":"El rol puede viajar dentro de la sesión (como atributo) o dentro del JWT.","items":[{"icon":"id","title":"Autenticación","text":"¿Quién eres? Credenciales correctas"},{"icon":"cookie","title":"Sesión o JWT","text":"La «pulsera» de las siguientes peticiones"},{"icon":"shield-check","title":"Autorización","text":"¿Tu rol permite este recurso?","tone":"good"}],"links":["si es correcta","en cada petición"]},
+        {"rombo":"Temario p. 27, 39-40 y 46 · clase 06/11","type":"list","title":"Requisitos de autenticación que destacó la clase","items":["Validación estricta de las credenciales, siempre en el servidor.","Autenticación multifactor, por ejemplo con códigos de un solo uso (OTP, One-Time Password).","Contraseñas guardadas como **hash** con algoritmos robustos (la clase citó bcrypt), nunca en claro.","Una política de contraseñas: longitud, intentos máximos, caducidad.","Gestión segura de la sesión (tema siguiente) y autorización basada en roles."]},
+        {"rombo":"Clase 04/12: posible pregunta de desarrollo (control de acceso)","type":"exam","text":"Posible pregunta de desarrollo anunciada por el profesor: **elaborar los requisitos de control de acceso** de una aplicación (por ejemplo, una tienda online descrita en el enunciado) en sus tres partes: autenticación, sesión y autorización. Pide ser **concreto**: qué método de los vistos en clase (mTLS, Kerberos, formularios, OAuth 2.0 con OpenID Connect…) y con qué parámetros (por ejemplo, en mTLS: RSA de 2048 bits, AES de 256 y SHA-512), qué cabeceras y con qué valores (HSTS con max-age e includeSubDomains, X-Frame-Options en DENY…), cookies con Secure, HttpOnly y SameSite=Strict, tiempos de sesión y una **matriz de control de acceso** con lo que puede hacer cada rol. Nada de rollo genérico ni de «algo que sé, algo que tengo, algo que soy» sin decir qué método se usa."},
         {"type":"key","text":"Primero se diseñan los requisitos (OWASP ASVS, por categorías y niveles) y después se programan. Control de acceso = autenticación + sesión + autorización, y cada pieza hay que concretarla."}
       ]
     },
@@ -114,11 +118,13 @@
           "text": "Imagina que mandas tu PIN en una postal escrita al revés. Parece «disfrazado», pero cualquiera que lea la postal le da la vuelta y lo lee. Eso es Base64: un disfraz, no un candado."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "Base64",
           "text": "Una **codificación** que convierte cualquier dato en caracteres ASCII imprimibles (letras, números, + y /). No usa ninguna clave: se decodifica al instante con cualquier herramienta. **Codificar no es cifrar.**"
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "steps",
           "title": "Cómo funciona basic",
           "items": [
@@ -130,8 +136,9 @@
             "El servidor decodifica, compara con su base de datos y responde **200 OK** si coinciden o de nuevo 401 si no."
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t04-http-basic.svg","title":"HTTP basic paso a paso","caption":"Redibujado de las cabeceras de la figura del tema, con la cadena del caso práctico.","alt":"Diagrama de secuencia entre navegador y servidor. 1, GET /admin sin credenciales. 2, el servidor responde 401 Unauthorized con la cabecera WWW-Authenticate: Basic realm=Panel. 3, el navegador pide usuario y contraseña. 4, repite GET /admin con la cabecera Authorization: Basic YWRtaW46MTIzNA== (en rojo). 5, 200 OK. Debajo, un recuadro rojo: quien capture la cabecera la decodifica al instante sin ninguna clave, YWRtaW46MTIzNA== pasa por Base64 y sale admin:1234; por eso basic solo debe usarse con HTTPS."},
+        {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/sistemas/t04-http-basic.svg","title":"HTTP basic paso a paso","caption":"Redibujado de las cabeceras de la figura del tema, con la cadena del caso práctico.","alt":"Diagrama de secuencia entre navegador y servidor. 1, GET /admin sin credenciales. 2, el servidor responde 401 Unauthorized con la cabecera WWW-Authenticate: Basic realm=Panel. 3, el navegador pide usuario y contraseña. 4, repite GET /admin con la cabecera Authorization: Basic YWRtaW46MTIzNA== (en rojo). 5, 200 OK. Debajo, un recuadro rojo: quien capture la cabecera la decodifica al instante sin ninguna clave, YWRtaW46MTIzNA== pasa por Base64 y sale admin:1234; por eso basic solo debe usarse con HTTPS."},
         {
+          "rombo": "Temario p. 9",
           "type": "list",
           "title": "Riesgos",
           "items": [
@@ -148,11 +155,13 @@
         },
         {"type":"p","text":"Dos detalles de la demostración de clase, hecha con Burp Suite contra una web de prueba. Basic es un método **del servidor**: lo configura Apache, Tomcat u otro servidor de aplicaciones, no el código de la aplicación, y protege una parte concreta del sitio, el **realm**, que el servidor anuncia en la cabecera WWW-Authenticate. Además, los nombres engañan: la cabecera **Authorization** lleva en realidad la **autenticación**, y el código **401 Unauthorized** significa «no autenticado», no «no autorizado»; para «sé quién eres, pero no tienes permiso» existe el **403 Forbidden**."},
         {
+          "rombo": "Temario p. 8 · Test del tema (pregunta 1)",
           "type": "exam",
           "text": "Pregunta clásica: «¿cómo envía basic las credenciales?». La respuesta es **codificadas en Base64**. Trampas: «cifradas» (no hay clave), «hash MD5» (eso es digest) y «en claro» (técnicamente casi lo es, pero la respuesta que busca el test es Base64). Si te dicen que Base64 «mantiene secreta» la contraseña, la corrección es que hace falta transporte cifrado."
         },
         {"type":"exam","text":"Si una pregunta pone juntos 401 y 403: **401 = falta autenticarse** (o las credenciales no valen); **403 = ya se sabe quién eres, pero no tienes permiso**. Y recuerda la conclusión del profesor: basic cae con un simple sniffing o un ataque de hombre en medio, así que no debe usarse o, como mínimo, debe protegerse con TLS (mejor aún, mTLS)."},
         {
+          "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "Basic = usuario:contraseña en Base64 en cada petición. Base64 se revierte al instante, así que basic sin TLS equivale a regalar la contraseña."
         }
@@ -168,21 +177,25 @@
           "text": "El portero de una discoteca te dice cada noche una palabra distinta («hoy: calabaza»). Tú no le dices la contraseña del club: le das una cuenta hecha con la contraseña y la palabra del día. Él hace la misma cuenta y, si coincide, entras. Si alguien te escucha, su resultado no le sirve mañana, porque mañana la palabra será otra."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "term",
           "term": "Nonce (number used once)",
           "text": "Valor único, aleatorio y de un solo uso que genera el **servidor** en cada desafío. Hace que cada respuesta valga solo para ese desafío y es la pieza que, bien implementada, evita los **ataques de repetición**."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "Cnonce (client nonce)",
           "text": "Valor aleatorio que añade el **cliente** al cálculo. Refuerza el esquema, pero el parámetro clave contra la repetición que destaca el temario es el nonce del servidor."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "term",
           "term": "MD5 (Message Digest 5)",
           "text": "Función hash antigua de 128 bits que usa digest para calcular la respuesta. Hoy se considera débil."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "steps",
           "title": "Cómo funciona digest (RFC 2617)",
           "items": [
@@ -193,8 +206,9 @@
             "El servidor repite el cálculo con la contraseña que tiene guardada; si su hash coincide con el response, concede el acceso."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"Digest: el reto-respuesta con nonce, paso a paso","caption":"La contraseña nunca viaja: solo un hash que vale para ese nonce.","actors":[{"icon":"browser","title":"Cliente","text":"el navegador"},{"icon":"server","title":"Servidor"}],"steps":[{"from":0,"to":1,"text":"Pide el recurso protegido","tone":"warn"},{"from":1,"to":0,"text":"401 + realm + nonce (el reto)","reply":true,"tone":"warn"},{"note":"Calcula el hash MD5 (response)","at":0},{"from":0,"to":1,"text":"Authorization: usuario, nonce, URI, response","tone":"good"},{"note":"Repite el cálculo y compara","at":1},{"from":1,"to":0,"text":"Acceso concedido si coincide","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 11","type":"diagram","kind":"sequence","title":"Digest: el reto-respuesta con nonce, paso a paso","caption":"La contraseña nunca viaja: solo un hash que vale para ese nonce.","actors":[{"icon":"browser","title":"Cliente","text":"el navegador"},{"icon":"server","title":"Servidor"}],"steps":[{"from":0,"to":1,"text":"Pide el recurso protegido","tone":"warn"},{"from":1,"to":0,"text":"401 + realm + nonce (el reto)","reply":true,"tone":"warn"},{"note":"Calcula el hash MD5 (response)","at":0},{"from":0,"to":1,"text":"Authorization: usuario, nonce, URI, response","tone":"good"},{"note":"Repite el cálculo y compara","at":1},{"from":1,"to":0,"text":"Acceso concedido si coincide","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 13",
           "type": "table",
           "title": "Basic frente a digest",
           "head": ["Aspecto", "Basic", "Digest"],
@@ -206,6 +220,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 13",
           "type": "list",
           "title": "Límites de digest",
           "items": [
@@ -215,15 +230,17 @@
           ]
         },
         {"type":"code","lang":"python","title":"Basic se lee, digest no se puede repetir","text":"import base64, hashlib\n\ndef md5(texto):\n    return hashlib.md5(texto.encode()).hexdigest()\n\n# BASIC: lo que captura un espía se decodifica sin ninguna clave\ncabecera = \"Basic YWRtaW46MTIzNA==\"\nprint(\"basic  ->\", base64.b64decode(cabecera.split()[1]).decode())\n\n# DIGEST (RFC 2617, qop=auth) con los datos de ejemplo del RFC\nusuario, realm = \"Mufasa\", \"testrealm@host.com\"\nclave = \"Circle Of Life\"            # nunca viaja por la red\nmetodo, uri = \"GET\", \"/dir/index.html\"\nnc, cnonce, qop = \"00000001\", \"0a4f113b\", \"auth\"\n\ndef response(nonce):\n    ha1 = md5(f\"{usuario}:{realm}:{clave}\")\n    ha2 = md5(f\"{metodo}:{uri}\")\n    return md5(f\"{ha1}:{nonce}:{nc}:{cnonce}:{qop}:{ha2}\")\n\n# Nonces fijos solo para que el ejemplo sea reproducible\ncapturado = response(\"dcd98b7102dd2f0e8b11d0f600bfb0c093\")\nprint(\"digest ->\", capturado)\n\n# Mañana el servidor manda otro nonce y espera otro response\nesperado = response(\"5ccc069c403ebaf9f0171e9517f40e41\")\nprint(\"nuevo  ->\", esperado)\nprint(\"¿Sirve repetir el capturado?\", capturado == esperado)","output":"basic  -> admin:1234\ndigest -> 6629fae49393a05397450978507c4ef1\nnuevo  -> 600b914fe40a5ee0f679d0807a16ec4c\n¿Sirve repetir el capturado? False","note":"La cabecera basic capturada da `admin:1234` al instante: Base64 es un disfraz, no un candado. En digest la contraseña nunca viaja: solo el **response**, un MD5 de usuario, realm, contraseña, **nonce**, método y URI. Con los datos de ejemplo del RFC 2617 sale `6629fae4…`; cuando el servidor cambia de nonce espera otro valor (`600b914f…`), así que repetir lo capturado no sirve (`False`). Ojo: si el nonce se reutilizara o no caducara, el replay volvería a funcionar."},
-        {"type":"table","title":"Los parámetros de digest, de un vistazo","head":["Parámetro","Quién lo pone","Para qué sirve"],"rows":[["realm","Servidor","Nombre de la parte del sitio que se protege."],["nonce","Servidor","Valor aleatorio en hexadecimal que entra en el cálculo; debe caducar pronto."],["opaque","Servidor","Otro valor hexadecimal que el servidor usa para seguir la sesión (trazabilidad); el cliente lo devuelve tal cual."],["stale","Servidor","Bandera que avisa de que el nonce caducó: el navegador repite con el nuevo sin volver a pedir la contraseña."],["qop","Servidor (el cliente lo repite)","Calidad de protección: **auth** (solo autenticación) o **auth-int** (además, integridad del cuerpo de la petición)."],["algorithm","Servidor","Algoritmo de hash: MD5 o variantes."],["cnonce","Cliente","Valor aleatorio propio del cliente."],["nc","Cliente","Contador de peticiones hechas con el mismo nonce; el servidor comprueba que sube."],["response","Cliente","El hash final que demuestra que conoce la contraseña."]]},
-        {"type":"p","text":"La idea que el profesor repitió: mientras el nonce no caduca, el **response es el mismo** en cada petición, así que quien lo capture puede **repetir** peticiones y navegar como la víctima hasta que caduque. Por eso hay que configurar en el servidor un **tiempo de vida del nonce corto**, de segundos: las diapositivas dan 10 segundos como mínimo asignable y en Apache el valor por defecto es de 300 segundos, que conviene bajar según el tipo de aplicación. Así el response cambia en cada petición. El servidor debe recordar los nonces todavía vigentes y, si le llega uno caducado, responde 401 con stale=true."},
+        {"rombo":"Temario p. 11","type":"table","title":"Los parámetros de digest, de un vistazo","head":["Parámetro","Quién lo pone","Para qué sirve"],"rows":[["realm","Servidor","Nombre de la parte del sitio que se protege."],["nonce","Servidor","Valor aleatorio en hexadecimal que entra en el cálculo; debe caducar pronto."],["opaque","Servidor","Otro valor hexadecimal que el servidor usa para seguir la sesión (trazabilidad); el cliente lo devuelve tal cual."],["stale","Servidor","Bandera que avisa de que el nonce caducó: el navegador repite con el nuevo sin volver a pedir la contraseña."],["qop","Servidor (el cliente lo repite)","Calidad de protección: **auth** (solo autenticación) o **auth-int** (además, integridad del cuerpo de la petición)."],["algorithm","Servidor","Algoritmo de hash: MD5 o variantes."],["cnonce","Cliente","Valor aleatorio propio del cliente."],["nc","Cliente","Contador de peticiones hechas con el mismo nonce; el servidor comprueba que sube."],["response","Cliente","El hash final que demuestra que conoce la contraseña."]]},
+        {"rombo":"Temario p. 13 · clase 06/11: duración del nonce, «muy importante»","type":"p","text":"La idea que el profesor repitió: mientras el nonce no caduca, el **response es el mismo** en cada petición, así que quien lo capture puede **repetir** peticiones y navegar como la víctima hasta que caduque. Por eso hay que configurar en el servidor un **tiempo de vida del nonce corto**, de segundos: las diapositivas dan 10 segundos como mínimo asignable y en Apache el valor por defecto es de 300 segundos, que conviene bajar según el tipo de aplicación. Así el response cambia en cada petición. El servidor debe recordar los nonces todavía vigentes y, si le llega uno caducado, responde 401 con stale=true."},
         {"type":"list","title":"Cómo se monta digest en Apache, a grandes rasgos (demostración de clase; no cae en el test)","items":["Activar el módulo de digest y el de TLS: el sitio debe ir por HTTPS (puerto 443) con el certificado del servidor.","En la configuración del sitio, indicar el tipo de autenticación Digest, el realm, las URL protegidas y el fichero donde se guardan usuarios y contraseñas.","Ajustar el tiempo de vida del nonce (cuanto más corto, mejor) y la calidad de protección.","Crear los usuarios con la utilidad htdigest, que pide la contraseña y la guarda en ese fichero.","Habilitar el sitio y reiniciar Apache."]},
         {
+          "rombo": "Test del tema (preguntas 2 y 5)",
           "type": "exam",
           "text": "«Digest usa…»: nonce, response y hash; la respuesta es **todas las anteriores**. «¿Qué parámetro evita la repetición?»: el **nonce**. Trampas: MD5 (es el algoritmo, no evita nada por sí solo), response (es la respuesta que se quiere proteger) y cnonce (lo añade el cliente; el temario destaca el nonce del servidor). Un nonce que se repite en todas las sesiones es justo lo contrario de lo que se busca."
         },
-        {"type":"exam","text":"El profesor fue explícito: las **fórmulas** de digest (HA1, HA2 y response) **no hay que aprenderlas** para el examen; basta la idea: se concatenan el nonce con el usuario, la contraseña y otros parámetros y se aplica MD5. Lo que sí cae: el **nonce** evita la repetición si caduca pronto, auth-int añade integridad del cuerpo y stale avisa de que el nonce caducó."},
+        {"rombo":"Clase 06/11: fórmulas «no hay que aprenderlas», solo el concepto","type":"exam","text":"El profesor fue explícito: las **fórmulas** de digest (HA1, HA2 y response) **no hay que aprenderlas** para el examen; basta la idea: se concatenan el nonce con el usuario, la contraseña y otros parámetros y se aplica MD5. Lo que sí cae: el **nonce** evita la repetición si caduca pronto, auth-int añade integridad del cuerpo y stale avisa de que el nonce caducó."},
         {
+          "rombo": "Temario p. 11-13",
           "type": "key",
           "text": "Digest no envía la contraseña sino un hash MD5 que incluye un nonce del servidor; ese nonce, único y de vida corta, es lo que impide reutilizar respuestas capturadas."
         }
@@ -235,6 +252,7 @@
       "pages": [14, 19],
       "blocks": [
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "Ahora salimos de la web pública y entramos en la **intranet** de una empresa con Windows. Aquí la autenticación está **integrada en el dominio**: las cuentas viven en un directorio central y no en cada aplicación."
         },
@@ -244,11 +262,13 @@
           "text": "Un dominio es un grupo de equipos y usuarios con reglas y cuentas comunes. Active Directory es el directorio de Microsoft que guarda esas cuentas; el servidor que lo custodia es el **controlador de dominio (DC)**. En Linux, el temario menciona OpenLDAP como equivalente (LDAP, Lightweight Directory Access Protocol, es el protocolo para consultar directorios)."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "term",
           "term": "NTLM (NT LAN Manager)",
           "text": "Protocolo de **desafío-respuesta** de Microsoft. LAN significa Local Area Network (red de área local). El cliente no envía la contraseña: usa su hash para responder a un número aleatorio que le manda el servidor. NTLMv2 es la versión mejorada."
         },
         {
+          "rombo": "Temario p. 14-15",
           "type": "steps",
           "title": "Los tres mensajes de NTLMv2",
           "items": [
@@ -258,13 +278,15 @@
             "**Verificación:** si el servidor es el DC, comprueba él mismo; si no, reenvía desafío, respuesta y usuario al DC, que tiene el hash de la contraseña y repite el cálculo."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"Los tres mensajes de NTLMv2 y la verificación","caption":"Si el servidor es el propio DC, comprueba él mismo. La contraseña no viaja.","actors":[{"icon":"device-laptop","title":"Cliente"},{"icon":"server","title":"Servidor"},{"icon":"server-cog","title":"Controlador de dominio","text":"guarda el hash"}],"steps":[{"from":0,"to":1,"text":"NEGOTIATE (tipo 1): versiones soportadas","tone":"accent"},{"from":1,"to":0,"text":"CHALLENGE (tipo 2): desafío de 8 bytes","reply":true,"tone":"warn"},{"note":"HMAC-MD5 con el hash y los desafíos","at":0},{"from":0,"to":1,"text":"AUTHENTICATE (tipo 3): respuesta, usuario, dominio","tone":"good"},{"from":1,"to":2,"text":"Reenvía desafío, respuesta y usuario","tone":"good"},{"note":"Repite el cálculo con el hash","at":2},{"from":2,"to":1,"text":"Resultado de la verificación","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 15-17 (figuras 5 y 6)","type":"diagram","kind":"sequence","title":"Los tres mensajes de NTLMv2 y la verificación","caption":"Si el servidor es el propio DC, comprueba él mismo. La contraseña no viaja.","actors":[{"icon":"device-laptop","title":"Cliente"},{"icon":"server","title":"Servidor"},{"icon":"server-cog","title":"Controlador de dominio","text":"guarda el hash"}],"steps":[{"from":0,"to":1,"text":"NEGOTIATE (tipo 1): versiones soportadas","tone":"accent"},{"from":1,"to":0,"text":"CHALLENGE (tipo 2): desafío de 8 bytes","reply":true,"tone":"warn"},{"note":"HMAC-MD5 con el hash y los desafíos","at":0},{"from":0,"to":1,"text":"AUTHENTICATE (tipo 3): respuesta, usuario, dominio","tone":"good"},{"from":1,"to":2,"text":"Reenvía desafío, respuesta y usuario","tone":"good"},{"note":"Repite el cálculo con el hash","at":2},{"from":2,"to":1,"text":"Resultado de la verificación","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 15-16",
           "type": "term",
           "term": "HMAC (Hash-based Message Authentication Code)",
           "text": "Forma de usar un hash junto con una clave secreta para producir una «firma» que demuestra que quien la calcula conoce esa clave. NTLMv2 usa HMAC-MD5, más robusto que lo que usaba NTLMv1."
         },
         {
+          "rombo": "Temario p. 16-17",
           "type": "list",
           "title": "Ataques contra NTLMv2",
           "items": [
@@ -274,6 +296,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 17-18",
           "type": "steps",
           "title": "Ataque de repetición activo, paso a paso",
           "items": [
@@ -286,11 +309,13 @@
         {"type":"table","title":"Ataques a NTLMv2 según las diapositivas","head":["Ataque","¿Necesita ser administrador?"],"rows":[["Leer la **caché** de hashes o credenciales de quien inició sesión en la máquina (en local o por escritorio remoto).","Sí"],["Volcar la memoria de **lsass.exe**, el proceso de Windows que gestiona la autenticación.","Sí"],["Volcar la base de datos local de usuarios (**SAM**, Security Account Manager).","Sí"],["Capturar el diálogo desafío-respuesta en la red y romper después el hash.","No"],["Hombre en medio (MITM).","No"]]},
         {"type":"p","text":"En la práctica, el atacante consigue primero un usuario administrador aprovechando una vulnerabilidad pública (un CVE) de cualquier software instalado en alguna máquina del dominio y desde ahí vuelca credenciales; después tiene que romper el hash para sacar la contraseña. El ataque de repetición del paso a paso de arriba solo funciona si el servidor **repite un desafío**: por muchas peticiones que haga el atacante para coleccionar desafíos, si nunca se repiten, no tiene éxito."},
         {
+          "rombo": "Temario p. 5 y 16 · Test del tema (pregunta 7)",
           "type": "exam",
           "text": "«¿Qué métodos se suelen usar en Active Directory?» → **NTLM y Kerberos**. Digest es de HTTP, no del dominio. Recuerda también que NTLM es un protocolo obsoleto: Microsoft recomienda Kerberos, pero NTLM sigue presente por compatibilidad."
         },
-        {"type":"exam","text":"De la encuesta de clase: «¿cómo envía NTLM la prueba de la contraseña?» → con **HMAC-MD5**, un hash con clave secreta derivada del hash de la contraseña (no Base64, que es basic, ni MD5 a secas, que es digest). «¿Cómo se llaman los parámetros que calcula NTLMv2 y envía al servidor?» → **LMv2 y NTv2**, el equivalente al response de digest."},
+        {"rombo":"Temario p. 15-16","type":"exam","text":"De la encuesta de clase: «¿cómo envía NTLM la prueba de la contraseña?» → con **HMAC-MD5**, un hash con clave secreta derivada del hash de la contraseña (no Base64, que es basic, ni MD5 a secas, que es digest). «¿Cómo se llaman los parámetros que calcula NTLMv2 y envía al servidor?» → **LMv2 y NTv2**, el equivalente al response de digest."},
         {
+          "rombo": "Temario p. 14-17",
           "type": "key",
           "text": "NTLMv2 es desafío-respuesta con HMAC-MD5 y un desafío del cliente con marca de tiempo; mejora a NTLMv1, pero sigue expuesto a pass-the-hash, relay y repetición, y por eso se prefiere Kerberos."
         }
@@ -306,32 +331,38 @@
           "text": "Piensa en un parque de atracciones. En la taquilla de la entrada enseñas tu DNI una sola vez y te dan una **pulsera** (TGT). Con la pulsera vas a una caseta central (TGS) y pides un **vale** para la montaña rusa (tique de servicio). Al operario de la montaña rusa le das el vale, no el DNI. Tu identidad real solo se comprobó una vez, en la taquilla."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "term",
           "term": "KDC (Key Distribution Center, centro de distribución de claves)",
           "text": "El **tercero de confianza** de Kerberos. Verifica la identidad de usuarios y servicios sin que las contraseñas viajen por la red y emite tiques. Tiene dos piezas: el AS y el TGS. En Windows, el KDC está en el controlador de dominio."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "AS (Authentication Server, servidor de autenticación)",
           "text": "Parte del KDC que comprueba tus credenciales al iniciar sesión y te entrega el TGT."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "TGT (Ticket-Granting Ticket, tique de concesión de tiques)",
           "text": "La «pulsera»: el tique que sirve para **pedir tiques de servicio** sin volver a enviar la contraseña. Va cifrado con la clave secreta del TGS (la cuenta krbtgt), así que el cliente no puede leerlo ni modificarlo, e incluye una clave de sesión compartida con el cliente."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "TGS (Ticket-Granting Service, servicio de concesión de tiques)",
           "text": "Parte del KDC que recibe el TGT, lo valida y **emite el tique de servicio** para el servicio concreto que pides. Ojo: TGS es el **servicio** que concede; a veces se llama también TGS al tique que emite."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "Tique de servicio",
           "text": "El «vale» para un servicio concreto (un servidor de archivos, una web). Va cifrado con la clave secreta del servidor de destino, que lo descifra, obtiene la clave de sesión y comprueba quién eres."
         },
-        {"type":"diagram","kind":"sequence","title":"Kerberos paso a paso: del TGT al servicio","caption":"Tres fases: conseguir el TGT, cambiarlo por un tique y usarlo. La contraseña nunca viaja.","actors":[{"icon":"device-laptop","title":"Cliente"},{"icon":"id","title":"AS","text":"en el KDC"},{"icon":"ticket","title":"TGS","text":"en el KDC"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Pide autenticarse, sin contraseña en claro","tone":"accent"},{"note":"Verifica al usuario","at":1},{"from":1,"to":0,"text":"TGT (la «pulsera»)","reply":true,"tone":"accent"},{"from":0,"to":2,"text":"TGT + petición del servicio","tone":"warn"},{"note":"Descifra el TGT y verifica","at":2},{"from":2,"to":0,"text":"Tique de servicio (el «vale»)","reply":true,"tone":"warn"},{"from":0,"to":3,"text":"Presenta el tique de servicio","tone":"good"},{"note":"Lo descifra con su clave","at":3},{"from":3,"to":0,"text":"Canal autenticado establecido","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 20-21 (figura 10)","type":"diagram","kind":"sequence","title":"Kerberos paso a paso: del TGT al servicio","caption":"Tres fases: conseguir el TGT, cambiarlo por un tique y usarlo. La contraseña nunca viaja.","actors":[{"icon":"device-laptop","title":"Cliente"},{"icon":"id","title":"AS","text":"en el KDC"},{"icon":"ticket","title":"TGS","text":"en el KDC"},{"icon":"server","title":"Servidor de destino"}],"steps":[{"from":0,"to":1,"text":"Pide autenticarse, sin contraseña en claro","tone":"accent"},{"note":"Verifica al usuario","at":1},{"from":1,"to":0,"text":"TGT (la «pulsera»)","reply":true,"tone":"accent"},{"from":0,"to":2,"text":"TGT + petición del servicio","tone":"warn"},{"note":"Descifra el TGT y verifica","at":2},{"from":2,"to":0,"text":"Tique de servicio (el «vale»)","reply":true,"tone":"warn"},{"from":0,"to":3,"text":"Presenta el tique de servicio","tone":"good"},{"note":"Lo descifra con su clave","at":3},{"from":3,"to":0,"text":"Canal autenticado establecido","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 20",
           "type": "steps",
           "title": "El flujo completo",
           "items": [
@@ -343,8 +374,9 @@
             "(6) El servidor lo descifra con su clave, obtiene la clave de sesión y se establece un canal autenticado."
           ]
         },
-        { "type": "diagram", "kind": "hub", "title": "Kerberos: quién habla con quién", "caption": "El cliente se identifica una sola vez ante el KDC; al servidor solo le enseña un tique.", "hub": { "icon": "server-2", "title": "KDC", "text": "Tercero de confianza", "chips": [ { "icon": "user-check", "text": "AS: da el TGT" }, { "icon": "ticket", "text": "TGS: da tiques de servicio" } ] }, "direction": "both", "arrow": "La contraseña no viaja", "members": [ { "icon": "device-laptop", "title": "Cliente", "text": "Pide TGT y tique de servicio" }, { "icon": "folder-share", "title": "Servidor de destino", "text": "Recibe y descifra el tique" } ] },
+        {"rombo":"Temario p. 19-20", "type": "diagram", "kind": "hub", "title": "Kerberos: quién habla con quién", "caption": "El cliente se identifica una sola vez ante el KDC; al servidor solo le enseña un tique.", "hub": { "icon": "server-2", "title": "KDC", "text": "Tercero de confianza", "chips": [ { "icon": "user-check", "text": "AS: da el TGT" }, { "icon": "ticket", "text": "TGS: da tiques de servicio" } ] }, "direction": "both", "arrow": "La contraseña no viaja", "members": [ { "icon": "device-laptop", "title": "Cliente", "text": "Pide TGT y tique de servicio" }, { "icon": "folder-share", "title": "Servidor de destino", "text": "Recibe y descifra el tique" } ] },
         {
+          "rombo": "Temario p. 21-23",
           "type": "table",
           "title": "Ataques contra Kerberos",
           "head": ["Ataque", "Qué roba o abusa", "Alcance"],
@@ -358,6 +390,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 23",
           "type": "list",
           "title": "Recomendaciones",
           "items": [
@@ -369,13 +402,15 @@
         {"type":"p","text":"Matices de la clase. El KDC, con sus dos componentes (AS y TGS), es **un único servicio** que arranca obligatoriamente en el **controlador de dominio** al instalar Active Directory: no se puede partir en dos máquinas. Lo que sí debe ir en máquinas separadas es todo lo demás (el servidor web IIS, SQL Server, el servicio de certificados…); en el controlador solo deberían convivir Active Directory, DNS y DHCP. Así, una vulnerabilidad en un servicio no arrastra a los demás, y de paso se gana rendimiento."},
         {"type":"p","text":"La **vigencia de los tiques** se configura en la GPO del dominio, en la directiva Kerberos que viste en el tema 1. Cuanto más corta, menos tiempo sirve un tique robado, a cambio de obligar a reautenticarse más a menudo. El valor por defecto del tique de usuario es de 10 horas, más o menos una jornada laboral."},
         {"type":"table","title":"¿Qué ataques a Kerberos exigen ser administrador?","head":["Ataque","Qué necesita el atacante"],"rows":[["Overpass-the-hash / pass-the-key","Ser administrador: roba el hash de un usuario para pedir un TGT en su nombre."],["Pass-the-ticket","Ser administrador: roba de memoria un TGT o un tique de servicio (con herramientas como Mimikatz o un módulo de Metasploit)."],["Golden ticket","Ser administrador: el hash de la cuenta krbtgt, con el que forja TGT para quien quiera."],["Silver ticket","Ser administrador: el hash de la cuenta propietaria de un servicio, con el que forja tiques de ese servicio."],["Kerberoasting","**No** hace falta: basta un usuario del dominio. Triunfa si la cuenta de servicio tiene una contraseña débil."],["AS-REP Roasting","**No** hace falta: aprovecha cuentas que tienen desactivada la preautenticación."]]},
-        {"type":"term","term":"Preautenticación de Kerberos","text":"Primer paso del inicio de sesión en el que el cliente demuestra que conoce su contraseña enviando una **marca de tiempo cifrada con el hash de esa contraseña**. Si en las propiedades de una cuenta se marca que no la requiere, cualquiera puede pedir un TGT en nombre de ese usuario y llevarse la respuesta para romperla sin conexión: es el AS-REP Roasting."},
+        {"rombo":"Temario p. 22 (AS-REP Roasting)","type":"term","term":"Preautenticación de Kerberos","text":"Primer paso del inicio de sesión en el que el cliente demuestra que conoce su contraseña enviando una **marca de tiempo cifrada con el hash de esa contraseña**. Si en las propiedades de una cuenta se marca que no la requiere, cualquiera puede pedir un TGT en nombre de ese usuario y llevarse la respuesta para romperla sin conexión: es el AS-REP Roasting."},
         {
+          "rombo": "Test del tema (preguntas 3 y 4)",
           "type": "exam",
           "text": "Dos preguntas casi gemelas: «¿qué tique se usa para **obtener** tiques de servicio?» → **TGT**. «¿Qué componente **concede** el tique para un servicio concreto?» → **TGS**. Trampas: TFS (no existe en Kerberos), AES (es un algoritmo de cifrado, no un tique) y «el TGT por sí solo, sin contactar con otro servicio» (el TGT no abre servicios directamente). Y «Kerberos usa…» → **tiques**, no Base64 (basic), tokens (JWT) ni assertions (SAML)."
         },
-        {"type":"exam","text":"Para el test: los dos ataques a Kerberos que **no** necesitan administrador son **Kerberoasting** (contraseña débil en una cuenta de servicio) y **AS-REP Roasting** (cuenta sin preautenticación). Las recomendaciones salen de ahí: política fuerte de contraseñas, ninguna cuenta sin preautenticación, no ejecutar servicios con cuentas de usuario normales, cambiar las contraseñas periódicamente y permitir solo AES, mejor de 256 bits."},
+        {"type":"exam","text":"Según las diapositivas de clase (no está en el temario): los dos ataques a Kerberos que **no** necesitan administrador son **Kerberoasting** (contraseña débil en una cuenta de servicio) y **AS-REP Roasting** (cuenta sin preautenticación). Las recomendaciones salen de ahí: política fuerte de contraseñas, ninguna cuenta sin preautenticación, no ejecutar servicios con cuentas de usuario normales, cambiar las contraseñas periódicamente y permitir solo AES, mejor de 256 bits."},
         {
+          "rombo": "Temario p. 19-23",
           "type": "key",
           "text": "Kerberos: el KDC es el tercero de confianza; el AS da el TGT, el TGS cambia el TGT por tiques de servicio y la contraseña nunca viaja. Si cae la cuenta krbtgt, cae todo el dominio (golden ticket)."
         }
@@ -391,11 +426,13 @@
           "text": "Un JWT es como una acreditación de congreso plastificada con un sello oficial en relieve. Cualquiera puede **leer** lo que pone (nombre, rol, fecha de caducidad), pero nadie puede **cambiarlo** sin romper el sello. El personal no necesita consultar una lista: le basta comprobar el sello."
         },
         {
+          "rombo": "Temario p. 5 y 24",
           "type": "term",
           "term": "JWT (JSON Web Token)",
           "text": "Token en formato JSON (JavaScript Object Notation, un formato de texto para datos del tipo «clave»: valor) firmado digitalmente. Es **sin estado** (stateless): el servidor no guarda la sesión, toda la información va en el token."
         },
         {
+          "rombo": "Temario p. 24",
           "type": "steps",
           "title": "Cómo funciona",
           "items": [
@@ -407,6 +444,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 25",
           "type": "table",
           "title": "Las tres partes, separadas por puntos y en Base64",
           "head": ["Parte", "Qué contiene", "Ejemplo"],
@@ -416,8 +454,9 @@
             ["Signature (firma)", "Header y payload firmados con una clave", "HMAC-SHA256 con un secreto del backend"]
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t04-jwt-partes.svg","title":"Un JWT por dentro: header, payload y firma","caption":"Redibujado de la figura del tema (header, claims y signature), con un token generado para el ejemplo.","alt":"Arriba, un token JWT real en dos líneas, con tres tramos de color separados por puntos: naranja (header), morado (payload) y azul (firma); es lo que viaja en la cabecera Authorization: Bearer. Debajo, tres recuadros con cada parte decodificada. Header: alg HS256 y typ JWT, el tipo y el algoritmo de firma. Payload: user_name ana, roles user y exp, que cualquiera puede leer. Firma: HMAC-SHA256 de header punto payload con un secreto, que solo el backend puede calcular. Al pie: Base64 no cifra; la firma solo garantiza integridad, no confidencialidad."},
+        {"rombo":"Temario p. 25-27 (figuras 11-13)","type":"figure","src":"figuras/sistemas/t04-jwt-partes.svg","title":"Un JWT por dentro: header, payload y firma","caption":"Redibujado de la figura del tema (header, claims y signature), con un token generado para el ejemplo.","alt":"Arriba, un token JWT real en dos líneas, con tres tramos de color separados por puntos: naranja (header), morado (payload) y azul (firma); es lo que viaja en la cabecera Authorization: Bearer. Debajo, tres recuadros con cada parte decodificada. Header: alg HS256 y typ JWT, el tipo y el algoritmo de firma. Payload: user_name ana, roles user y exp, que cualquiera puede leer. Firma: HMAC-SHA256 de header punto payload con un secreto, que solo el backend puede calcular. Al pie: Base64 no cifra; la firma solo garantiza integridad, no confidencialidad."},
         {
+          "rombo": "Temario p. 25-26",
           "type": "list",
           "title": "Claims habituales",
           "items": [
@@ -429,12 +468,14 @@
           ]
         },
         {
+          "rombo": "Temario p. 27",
           "type": "term",
           "term": "Firma y su propósito",
           "text": "La firma garantiza la **integridad**: si alguien cambia una coma del header o del payload, la firma deja de cuadrar y el servidor lo detecta. **No** da confidencialidad: el payload está solo en Base64 y cualquiera lo lee. Para ocultarlo hace falta JWE (JSON Web Encryption)."
         },
-        { "type": "diagram", "kind": "compare", "title": "Qué protege la firma de un JWT", "columns": [ { "icon": "shield-check", "title": "Sí protege", "tone": "good", "items": [ "Integridad: detecta cualquier cambio", "Si alguien toca el payload, la firma no cuadra" ] }, { "icon": "eye", "title": "No protege", "tone": "bad", "items": [ "Confidencialidad: el payload se lee", "Solo está en Base64", "Para ocultarlo hace falta JWE" ] } ] },
+        {"rombo":"Temario p. 27 y 31", "type": "diagram", "kind": "compare", "title": "Qué protege la firma de un JWT", "columns": [ { "icon": "shield-check", "title": "Sí protege", "tone": "good", "items": [ "Integridad: detecta cualquier cambio", "Si alguien toca el payload, la firma no cuadra" ] }, { "icon": "eye", "title": "No protege", "tone": "bad", "items": [ "Confidencialidad: el payload se lee", "Solo está en Base64", "Para ocultarlo hace falta JWE" ] } ] },
         {
+          "rombo": "Temario p. 27-28",
           "type": "table",
           "title": "Algoritmos de firma",
           "head": ["Algoritmo", "Tipo de clave", "Comentario"],
@@ -445,6 +486,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 24",
           "type": "list",
           "title": "Ventajas e inconvenientes",
           "items": [
@@ -454,10 +496,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 25 y 27",
           "type": "exam",
           "text": "«¿Qué contiene un JWT?» → **cabecera, carga y firma**. Trampas: «usuario, contraseña y certificado» o «clave pública, privada y de sesión». «¿Qué protege la firma?» → la **integridad**, no la confidencialidad (la carga se lee), ni la caducidad (eso lo comprueba exp), ni da permisos ilimitados."
         },
         {
+          "rombo": "Temario p. 25-27",
           "type": "key",
           "text": "Un JWT es header.payload.signature en Base64: se lee sin clave, pero no se puede modificar sin invalidar la firma. Firma = integridad, no secreto."
         }
@@ -469,10 +513,12 @@
       "pages": [28, 32],
       "blocks": [
         {
+          "rombo": "Temario p. 28-32",
           "type": "p",
           "text": "Casi todos los fallos con JWT vienen de que el servidor **confía** en el token sin comprobarlo del todo. La regla mental: un JWT es un papel que llega del cliente; antes de creerlo, compruebas el sello, la fecha, quién lo firmó y para quién era."
         },
         {
+          "rombo": "Temario p. 28-31",
           "type": "table",
           "title": "Vulnerabilidades y su remedio",
           "head": ["Vulnerabilidad", "Qué pasa", "Recomendación"],
@@ -490,6 +536,7 @@
         },
         {"type":"figure","src":"figuras/sistemas/t04-jwt-alg-none.svg","title":"El ataque «alg: none» y por qué falla en un servidor bien hecho","caption":"Lo mismo que hace el ejemplo de código de este apartado, en un dibujo.","alt":"Arriba, dos recuadros. Token de ana decodificado: header con alg HS256, payload con user_name ana y roles user, y una firma. Una flecha roja lleva al token manipulado: alg none, roles admin (en rojo) y la firma vacía; leer y editar no necesita ninguna clave porque es solo Base64. Abajo, el token manipulado llega a dos servidores. El servidor mal hecho obedece al alg del token, no comprueba la firma y acepta: ana es admin. El servidor bien hecho tiene HS256 fijado, calcula la firma con su secreto, no cuadra y rechaza el token."},
         {
+          "rombo": "Temario p. 29",
           "type": "term",
           "term": "HSM (Hardware Security Module)",
           "text": "Dispositivo físico especializado en guardar claves criptográficas de forma que no puedan extraerse. Key Vault es el servicio equivalente en la nube de Azure."
@@ -500,11 +547,13 @@
           "text": "Ataque en el que el atacante consigue ejecutar su JavaScript en la página de la víctima. Desde ahí puede leer todo lo que JavaScript alcanza, como localStorage."
         },
         {
+          "rombo": "Temario p. 29",
           "type": "term",
           "term": "Refresh token",
           "text": "Un segundo token, de vida más larga y bien guardado, que solo sirve para pedir nuevos tokens de acceso de vida corta sin volver a escribir la contraseña."
         },
         {
+          "rombo": "Temario p. 30-32",
           "type": "table",
           "title": "Las validaciones que nunca deben faltar",
           "head": ["Campo", "Pregunta que responde", "Si no se valida…"],
@@ -522,10 +571,12 @@
         },
         {"type":"code","lang":"python","title":"Un JWT firmado a mano: rol cambiado y alg none","text":"import base64, hashlib, hmac, json\n\ndef b64(datos):  # Base64URL sin relleno «=», como usa JWT\n    return base64.urlsafe_b64encode(datos).rstrip(b\"=\").decode()\ndef parte(obj):\n    return b64(json.dumps(obj, separators=(\",\", \":\")).encode())\ndef leer(p):  # decodificar no necesita ninguna clave\n    return json.loads(base64.urlsafe_b64decode(p + \"==\"))\n\nSECRETO = b\"secreto-del-backend\"  # fijo solo para el ejemplo\ndef firma(base):  # HMAC-SHA256 de «cabecera.payload»\n    return b64(hmac.digest(SECRETO, base.encode(), \"sha256\"))\n\ndef verificar(token):  # BIEN: HS256 fijado en el servidor\n    base, _, f = token.rpartition(\".\")\n    return hmac.compare_digest(f, firma(base))\n\ndef verificar_mal(token):  # MAL: obedece al «alg» del propio token\n    alg = leer(token.split(\".\")[0])[\"alg\"]\n    return alg == \"none\" or verificar(token)\n\nc, p = parte({\"alg\": \"HS256\", \"typ\": \"JWT\"}), parte({\"rol\": \"user\"})\ntoken = f\"{c}.{p}.{firma(c + '.' + p)}\"\nprint(\"payload leído sin clave:\", leer(token.split(\".\")[1]))\nadmin, f = parte({\"rol\": \"admin\"}), token.split(\".\")[2]\npruebas = {\"original\": token, \"rol cambiado\": f\"{c}.{admin}.{f}\",\n           \"alg none\": parte({\"alg\": \"none\"}) + f\".{admin}.\"}\nfor nombre, t in pruebas.items():\n    print(f\"{nombre:13} bien={verificar(t)!s:5} mal={verificar_mal(t)}\")","output":"payload leído sin clave: {'rol': 'user'}\noriginal      bien=True  mal=True\nrol cambiado  bien=False mal=False\nalg none      bien=False mal=True","note":"El payload se lee **sin clave** (`{'rol': 'user'}`): la firma da integridad, no confidencialidad. Si el atacante cambia el rol a admin y reutiliza la firma, ningún verificador lo acepta (`False`), porque el HMAC deja de cuadrar. Pero con **alg none** el verificador que obedece a la cabecera del token dice `mal=True`: cualquiera fabrica tokens. El correcto fija HS256 en el servidor y lo rechaza; por eso la tabla pide «deshabilitar none y fijar los algoritmos permitidos»."},
         {
+          "rombo": "Temario p. 28-31",
           "type": "exam",
           "text": "Patrón de las preguntas aplicadas: te describen un fallo y preguntas qué falta. Acepta alg none → puede aceptar contenido sin firma auténtica. Token firmado pero caducado → falta validar la expiración. ¿Por qué comprobar el emisor? → para no aceptar tokens de fuentes no confiables. ¿Y la audiencia? → para verificar que estaba destinado a este servicio. Se filtra la clave privada → se pueden crear tokens falsos que parecen legítimos (no solo leerlos)."
         },
         {
+          "rombo": "Temario p. 31-32",
           "type": "key",
           "text": "El servidor nunca se fía del token: fija los algoritmos, verifica firma, exp, iss y aud, protege y rota su clave, usa tokens cortos y los guarda en cookies HttpOnly y Secure."
         }
@@ -541,16 +592,19 @@
           "text": "En una web normal con HTTPS, el banco te enseña su carné, pero tú no enseñas el tuyo. En mTLS es como la entrada a una sede diplomática: tú compruebas la placa del guardia y el guardia comprueba tu acreditación. Los dos se identifican."
         },
         {
+          "rombo": "Temario p. 33",
           "type": "term",
           "term": "TLS (Transport Layer Security)",
           "text": "El protocolo que cifra el tráfico (el candado de HTTPS). En su uso normal **solo el servidor** se autentica ante el cliente con su certificado."
         },
         {
+          "rombo": "Temario p. 6 y 33",
           "type": "term",
           "term": "mTLS (mutual TLS, TLS mutuo)",
           "text": "Variante en la que **cliente y servidor** se autentican entre sí mediante **certificados digitales** durante el handshake (el saludo inicial de TLS). Muy usado entre microservicios y API."
         },
         {
+          "rombo": "Temario p. 33",
           "type": "steps",
           "title": "El handshake de mTLS",
           "items": [
@@ -560,12 +614,14 @@
             "El servidor valida certificado y firma; se completa el handshake con una conexión cifrada y mutuamente autenticada."
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t04-mtls-handshake.svg","title":"El handshake de mTLS","caption":"Simplificado de la figura del tema sobre las fases del handshake TLS.","alt":"Diagrama de secuencia entre cliente y servidor. 1, ClientHello con los cifrados que soporta. 2, ServerHello y el certificado del servidor, más un CertificateRequest («enséñame el tuyo»), resaltado en naranja. El cliente verifica el certificado del servidor. 3, en naranja, el cliente envía su certificado y una firma que prueba que tiene la clave privada. El servidor valida certificado y firma. 4, una barra oscura: conexión cifrada y autenticada en los dos sentidos. Al pie: en naranja, lo que mTLS añade al TLS normal."},
+        {"rombo":"Temario p. 34 (figura 13)","type":"figure","src":"figuras/sistemas/t04-mtls-handshake.svg","title":"El handshake de mTLS","caption":"Simplificado de la figura del tema sobre las fases del handshake TLS.","alt":"Diagrama de secuencia entre cliente y servidor. 1, ClientHello con los cifrados que soporta. 2, ServerHello y el certificado del servidor, más un CertificateRequest («enséñame el tuyo»), resaltado en naranja. El cliente verifica el certificado del servidor. 3, en naranja, el cliente envía su certificado y una firma que prueba que tiene la clave privada. El servidor valida certificado y firma. 4, una barra oscura: conexión cifrada y autenticada en los dos sentidos. Al pie: en naranja, lo que mTLS añade al TLS normal."},
         {
+          "rombo": "Temario p. 34",
           "type": "p",
           "text": "Un error clásico es cifrar **solo el inicio de sesión** y volver a HTTP después. El identificador de sesión (la cookie) queda entonces expuesto y cualquiera en la misma red puede copiarlo y suplantar al usuario: es el **secuestro de sesión** (session hijacking). Firesheep, una extensión de Firefox de 2010, lo hacía con un clic en wifis públicas; BlackSheep servía para detectarla. Conclusión: **se cifra toda la sesión**."
         },
         {
+          "rombo": "Temario p. 35-36",
           "type": "table",
           "title": "Ataques a mTLS",
           "head": ["Ataque", "Idea"],
@@ -578,6 +634,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 36",
           "type": "list",
           "title": "Defensas y recomendaciones TLS",
           "items": [
@@ -592,11 +649,13 @@
         {"type":"p","text":"Sobre el **hombre en medio**: con TLS normal (solo certificado de servidor), un proxy como Burp Suite o ZAP intercepta sin problema si la víctima acepta el certificado falso que el proxy fabrica al vuelo. Con mTLS el atacante necesita además un **certificado de cliente válido** emitido por la misma CA, robándolo o comprometiendo la CA, e instalarlo en su herramienta (en formato PKCS#12). Por eso mTLS es mucho más robusto, aunque nunca al 100 %. Su precio es más latencia y más carga: las pruebas de rendimiento y de resistencia a la denegación de servicio deben hacerse antes de pasar a producción."},
         {"type":"example","title":"Demostración de clase: hombre en medio con envenenamiento ARP (no cae en el test)","text":"Para colocarse en medio dentro de una red local, el atacante envenena las tablas ARP: envía respuestas ARP falsas para que la víctima y el objetivo asocien la IP del otro a la dirección MAC del atacante (en clase, con Ettercap desde Parrot). Después activa el reenvío de paquetes en su sistema, para actuar como router, y redirige el tráfico web hacia el puerto de su proxy (ZAP), donde ve y puede modificar peticiones y respuestas sin que la víctima haya configurado ningún proxy. Si la víctima navega por Internet, el «objetivo» es el router. Detectarlo mirando a mano la tabla ARP es inviable: se necesita un IDS (sistema de detección de intrusiones). Y la defensa de fondo es mTLS."},
         {
+          "rombo": "Temario p. 33-34 y 47",
           "type": "exam",
           "text": "«¿Qué distingue a mTLS?» → **cliente y servidor se autentican con certificados**. Trampas: «solo el servidor» (TLS normal), «solo el cliente» o «contraseña compartida». «¿Por qué cifrar toda la sesión?» → porque el identificador de sesión puede quedar expuesto después de autenticarse; sigue siendo sensible."
         },
-        {"type":"exam","text":"Respuestas de la encuesta de clase sobre TLS: longitud mínima recomendada de clave **RSA: 2048 bits**; clave **AES: 256 bits**, que además es el máximo de AES (los «miles de bits» son siempre de RSA). TLS usa SHA, AES **y** RSA, todas. Problemas de TLS: rendimiento, hombre en medio y CVE de sus implementaciones, todas."},
+        {"rombo":"Temario p. 36 (RSA 2048, AES 256)","type":"exam","text":"Respuestas de la encuesta de clase sobre TLS: longitud mínima recomendada de clave **RSA: 2048 bits**; clave **AES: 256 bits**, que además es el máximo de AES (los «miles de bits» son siempre de RSA). TLS usa SHA, AES **y** RSA, todas. Problemas de TLS: rendimiento, hombre en medio y CVE de sus implementaciones, todas."},
         {
+          "rombo": "Temario p. 33-36",
           "type": "key",
           "text": "mTLS = identificación mutua por certificados en el handshake. Su punto débil es la confianza en la CA y las claves privadas, y tiene coste de rendimiento. TLS siempre en toda la sesión, no solo en el login."
         }
@@ -612,6 +671,7 @@
           "text": "Es el guardarropa de un teatro: entregas el abrigo (tus credenciales) y te dan un **número** (el ID de sesión). El abrigo se queda dentro (la sesión, en el servidor) y tú solo llevas el número. Si alguien te roba el número, se lleva tu abrigo."
         },
         {
+          "rombo": "Temario p. 37",
           "type": "steps",
           "title": "Cómo funciona",
           "items": [
@@ -622,13 +682,14 @@
             "El servidor busca el ID y sabe quién eres."
           ]
         },
-        {"type":"figure","src":"figuras/sistemas/t04-login-formulario.svg","title":"Login con formulario, paso a paso","caption":"Redibujado de la figura del tema sobre la autenticación con formulario.","alt":"Diagrama de secuencia con tres columnas: navegador, aplicación web y base de datos. 1, el navegador pide la página de login; 2, la aplicación devuelve el formulario; 3, el navegador envía usuario y contraseña por HTTPS; 4, la aplicación comprueba en la base de datos si coinciden (hash más sal). 5a, si no coinciden, una flecha roja devuelve «credenciales incorrectas» y el navegador muestra «inténtalo de nuevo». 5b, si coinciden, una flecha verde devuelve la sesión creada con la cabecera Set-Cookie: SESSIONID=…; HttpOnly; Secure; la aplicación guarda la sesión y renueva el ID. Al pie: desde ahí el navegador envía la cookie en cada petición."},
+        {"rombo":"Temario p. 38 (figura 14)","type":"figure","src":"figuras/sistemas/t04-login-formulario.svg","title":"Login con formulario, paso a paso","caption":"Redibujado de la figura del tema sobre la autenticación con formulario.","alt":"Diagrama de secuencia con tres columnas: navegador, aplicación web y base de datos. 1, el navegador pide la página de login; 2, la aplicación devuelve el formulario; 3, el navegador envía usuario y contraseña por HTTPS; 4, la aplicación comprueba en la base de datos si coinciden (hash más sal). 5a, si no coinciden, una flecha roja devuelve «credenciales incorrectas» y el navegador muestra «inténtalo de nuevo». 5b, si coinciden, una flecha verde devuelve la sesión creada con la cabecera Set-Cookie: SESSIONID=…; HttpOnly; Secure; la aplicación guarda la sesión y renueva el ID. Al pie: desde ahí el navegador envía la cookie en cada petición."},
         {
           "type": "term",
           "term": "Cookie",
           "text": "Pequeño dato que el servidor pide al navegador que guarde y le devuelva automáticamente en cada petición a ese sitio."
         },
         {
+          "rombo": "Temario p. 39",
           "type": "list",
           "title": "Debilidades",
           "items": [
@@ -638,6 +699,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 40",
           "type": "table",
           "title": "Atributos de una cookie de sesión segura",
           "head": ["Atributo", "Qué hace", "Contra qué protege"],
@@ -648,6 +710,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 39-40",
           "type": "list",
           "title": "Recomendaciones",
           "items": [
@@ -665,11 +728,13 @@
         {"type":"p","text":"La diferencia de fondo con todo lo anterior: basic, digest, NTLM, Kerberos y mTLS se configuran **en el servidor** (Apache, IIS, el controlador de dominio). La autenticación por formulario se programa **dentro de la aplicación**, con las librerías de su framework (Spring Security en Java, ASP.NET en Microsoft…). Las credenciales no van en cabeceras sino como **parámetros POST** en el cuerpo de la petición; se comprueban contra una base de datos de usuarios con las contraseñas guardadas como hash (bcrypt, por ejemplo); y solo si son correctas se crea el ID de sesión, que se guarda en el servidor junto con sus atributos (por ejemplo, el rol)."},
         {"type":"list","title":"Cuándo volver a pedir la autenticación (diapositivas)","items":["Cuando cambian los derechos de acceso del usuario (su rol).","Antes de acceder a datos o funciones especialmente protegidos.","Cuando la aplicación accede a un recurso de terceros (otra aplicación o un servicio web)."]},
         {
+          "rombo": "Temario p. 40",
           "type": "exam",
           "text": "«La cookie no debe ser accesible por JavaScript» → **HttpOnly**. No confundas: Secure = solo por HTTPS; SameSite = no viaja en peticiones entre sitios (CSRF); Path solo limita las rutas a las que se envía."
         },
-        {"type":"exam","text":"Pista del profesor: si en el examen aparece «explica el método de autenticación X: fortalezas, debilidades y ataques que puede sufrir», basta con lo explicado en clase. El proyecto completo de Spring Boot con formulario seguro (en la carpeta «para profundizar») sirve para ampliar, no para memorizarlo."},
+        {"rombo":"Clase 20/11: posible pregunta «explica el método: fortalezas, debilidades»","type":"exam","text":"Pista del profesor: si en el examen aparece «explica el método de autenticación X: fortalezas, debilidades y ataques que puede sufrir», basta con lo explicado en clase. El proyecto completo de Spring Boot con formulario seguro (en la carpeta «para profundizar») sirve para ampliar, no para memorizarlo."},
         {
+          "rombo": "Temario p. 37-40",
           "type": "key",
           "text": "En formularios lo valioso es el ID de sesión de la cookie: HttpOnly, Secure y SameSite, renovarlo al entrar y HTTPS siempre. Las contraseñas se guardan con bcrypt o Argon2 y los intentos se limitan."
         }
@@ -685,11 +750,13 @@
           "text": "Para sacar dinero del cajero necesitas la tarjeta (algo que tienes) y el PIN (algo que sabes). Si te roban solo la tarjeta, no basta. Eso es MFA: dos llaves de tipos distintos."
         },
         {
+          "rombo": "Temario p. 41",
           "type": "term",
           "term": "MFA (Multi-Factor Authentication) / 2FA (Two-Factor Authentication)",
           "text": "Exigir **dos o más factores** de verificación de **categorías distintas**. Pedir dos contraseñas no es MFA: son dos factores de la misma categoría."
         },
         {
+          "rombo": "Temario p. 41",
           "type": "table",
           "title": "Las tres categorías de factores",
           "head": ["Categoría", "Qué es", "Ejemplos"],
@@ -700,16 +767,19 @@
           ]
         },
         {
+          "rombo": "Temario p. 41",
           "type": "p",
           "text": "MFA aumenta mucho la seguridad (un factor robado no basta), a cambio de añadir fricción y complejidad."
         },
-        {"type":"diagram","kind":"tree","title":"¿Es autenticación multifactor de verdad?","caption":"Pedir dos contraseñas no es MFA: son de la misma categoría.","question":{"icon":"key","title":"¿Pide más de un factor?"},"branches":[{"label":"No","result":{"icon":"lock-open","title":"Un solo factor","text":"Si lo roban, basta para entrar","tone":"warn"}},{"label":"Sí","tree":{"question":{"icon":"fingerprint","title":"¿Son de categorías distintas?","text":"Saber, tener o ser"},"branches":[{"label":"Sí","result":{"icon":"shield-check","title":"MFA real","text":"Ej.: contraseña + llave física","tone":"good"}},{"label":"No","result":{"icon":"shield-x","title":"No es MFA","text":"Ej.: contraseña + pregunta de seguridad","tone":"bad"}}]}}]},
+        {"rombo":"Temario p. 41","type":"diagram","kind":"tree","title":"¿Es autenticación multifactor de verdad?","caption":"Pedir dos contraseñas no es MFA: son de la misma categoría.","question":{"icon":"key","title":"¿Pide más de un factor?"},"branches":[{"label":"No","result":{"icon":"lock-open","title":"Un solo factor","text":"Si lo roban, basta para entrar","tone":"warn"}},{"label":"Sí","tree":{"question":{"icon":"fingerprint","title":"¿Son de categorías distintas?","text":"Saber, tener o ser"},"branches":[{"label":"Sí","result":{"icon":"shield-check","title":"MFA real","text":"Ej.: contraseña + llave física","tone":"good"}},{"label":"No","result":{"icon":"shield-x","title":"No es MFA","text":"Ej.: contraseña + pregunta de seguridad","tone":"bad"}}]}}]},
         {
+          "rombo": "Temario p. 41-42",
           "type": "term",
           "term": "Passwordless (sin contraseña)",
           "text": "Métodos que eliminan la contraseña, que es un punto débil frecuente: **enlaces mágicos** (un enlace único y de un solo uso que llega al correo), **códigos únicos** temporales por SMS o correo y **WebAuthn**, estándar del W3C (World Wide Web Consortium) que usa criptografía de clave pública con llaves de seguridad o biometría."
         },
         {
+          "rombo": "Temario p. 42",
           "type": "list",
           "title": "Riesgos de passwordless",
           "items": [
@@ -720,6 +790,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 43",
           "type": "list",
           "title": "Recomendaciones",
           "items": [
@@ -728,10 +799,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 41-43",
           "type": "exam",
           "text": "«Contraseña + código de una llave física» → **conocimiento y posesión**. «Contraseña + pregunta de seguridad» → dos factores de conocimiento: no es MFA real. «Un enlace mágico se reutiliza» → el control que falta es **invalidarlo tras el primer uso**."
         },
         {
+          "rombo": "Temario p. 41-43",
           "type": "key",
           "text": "MFA = combinar categorías distintas (saber, tener, ser). Passwordless quita la contraseña, pero sus enlaces y códigos deben ser de un solo uso y de vida muy corta."
         }
@@ -747,11 +820,13 @@
           "text": "Dejas el coche a un aparcacoches. No le das las llaves de casa, sino una **llave de aparcacoches** que arranca el coche pero no abre el maletero. OAuth 2.0 es esa llave limitada: da acceso concreto sin entregar tu contraseña. OpenID Connect añade además una **tarjeta de identificación** que dice quién eres."
         },
         {
+          "rombo": "Temario p. 6 y 44",
           "type": "term",
           "term": "OAuth 2.0",
           "text": "Marco de **autorización delegada**: permite a una aplicación (el cliente) obtener acceso limitado a tus recursos en otro servicio (el servidor de recursos) sin conocer tus credenciales. Ejemplo: una app que pide permiso para leer tu perfil de Google."
         },
         {
+          "rombo": "Temario p. 44",
           "type": "steps",
           "title": "Flujo básico con código de autorización",
           "items": [
@@ -764,12 +839,14 @@
           ]
         },
         {
+          "rombo": "Temario p. 45",
           "type": "term",
           "term": "OIDC (OpenID Connect)",
           "text": "**Capa de autenticación** construida sobre OAuth 2.0. Al final del flujo entrega un **ID token**, que es un JWT con información del usuario, para que la aplicación sepa quién es."
         },
-        {"type":"diagram","kind":"sequence","title":"OAuth 2.0 con código de autorización, paso a paso","caption":"La aplicación nunca ve tu contraseña: recibe un código y lo cambia por un token.","actors":[{"icon":"user","title":"Tú"},{"icon":"code","title":"Aplicación cliente"},{"icon":"cloud","title":"Servicio externo","text":"login y API"}],"steps":[{"note":"Quiere acceso a tus datos","at":1},{"from":1,"to":0,"text":"Te redirige al login del servicio","tone":"accent"},{"from":0,"to":2,"text":"Inicias sesión y autorizas a la app","tone":"accent"},{"from":2,"to":0,"text":"Te devuelve con un código","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"Llegas a la app con el código","tone":"warn"},{"from":1,"to":2,"text":"Cambia el código por un token","tone":"good"},{"from":2,"to":1,"text":"Token de acceso (+ ID token con OIDC)","reply":true,"tone":"good"},{"from":1,"to":2,"text":"Llama a la API con el token"},{"from":2,"to":1,"text":"Tus datos, sin tu contraseña","reply":true}]},
+        {"rombo":"Temario p. 44-45 (figura 12)","type":"diagram","kind":"sequence","title":"OAuth 2.0 con código de autorización, paso a paso","caption":"La aplicación nunca ve tu contraseña: recibe un código y lo cambia por un token.","actors":[{"icon":"user","title":"Tú"},{"icon":"code","title":"Aplicación cliente"},{"icon":"cloud","title":"Servicio externo","text":"login y API"}],"steps":[{"note":"Quiere acceso a tus datos","at":1},{"from":1,"to":0,"text":"Te redirige al login del servicio","tone":"accent"},{"from":0,"to":2,"text":"Inicias sesión y autorizas a la app","tone":"accent"},{"from":2,"to":0,"text":"Te devuelve con un código","reply":true,"tone":"warn"},{"from":0,"to":1,"text":"Llegas a la app con el código","tone":"warn"},{"from":1,"to":2,"text":"Cambia el código por un token","tone":"good"},{"from":2,"to":1,"text":"Token de acceso (+ ID token con OIDC)","reply":true,"tone":"good"},{"from":1,"to":2,"text":"Llama a la API con el token"},{"from":2,"to":1,"text":"Tus datos, sin tu contraseña","reply":true}]},
         {
+          "rombo": "Temario p. 45",
           "type": "table",
           "title": "OAuth 2.0 frente a OIDC",
           "head": ["Aspecto", "OAuth 2.0", "OpenID Connect"],
@@ -779,8 +856,9 @@
             ["Qué entrega", "Código de autorización y token de acceso", "Además, un ID token (JWT)"]
           ]
         },
-        { "type": "diagram", "kind": "compare", "title": "OAuth 2.0 frente a OpenID Connect", "columns": [ { "icon": "key", "title": "OAuth 2.0", "text": "Autorización", "tone": "accent", "items": [ "¿Qué puede hacer esta app en tu nombre?", "Entrega código y token de acceso" ] }, { "icon": "id", "title": "OpenID Connect", "text": "Autenticación sobre OAuth", "tone": "good", "items": [ "¿Quién es este usuario?", "Añade un ID token (un JWT)" ] } ] },
+        {"rombo":"Temario p. 45", "type": "diagram", "kind": "compare", "title": "OAuth 2.0 frente a OpenID Connect", "columns": [ { "icon": "key", "title": "OAuth 2.0", "text": "Autorización", "tone": "accent", "items": [ "¿Qué puede hacer esta app en tu nombre?", "Entrega código y token de acceso" ] }, { "icon": "id", "title": "OpenID Connect", "text": "Autenticación sobre OAuth", "tone": "good", "items": [ "¿Quién es este usuario?", "Añade un ID token (un JWT)" ] } ] },
         {
+          "rombo": "Temario p. 45",
           "type": "list",
           "title": "Ventajas e inconvenientes",
           "items": [
@@ -791,11 +869,13 @@
         {"type":"steps","title":"El flujo de la demostración de clase (Spring Authorization Server)","items":["El usuario quiere un recurso desde la aplicación cliente.","Se autentica en el **servidor de autorización** (en la demo, con usuario y contraseña) y recibe un **código de autorización**.","La aplicación cliente presenta ese código junto con su propio identificador y secreto de cliente (una segunda autenticación) y obtiene un **token de acceso** en formato JWT, además de un refresh token.","Con el token de acceso pide recursos al **servidor de recursos** (una API). La API verifica la firma del JWT con la clave pública del servidor de autorización, lee el rol y decide: si el rol no basta, responde **403 Forbidden**."]},
         {"type":"p","text":"En la petición del código viajan también un **nonce**, para que nadie pueda repetir la petición y obtener el mismo token, y un parámetro **state**, que liga la respuesta con la petición que la originó (el profesor lo comparó con un ID de sesión). El token de la demostración caducaba a los 300 segundos aproximadamente: una ventana de uso corta es lo deseable, y el refresh token permite renovarlo sin volver a escribir la contraseña. OAuth 2.0 aporta la autorización y OpenID Connect la autenticación: por eso el profesor lo llama un método **mixto**."},
         {
+          "rombo": "Temario p. 44 · Test del tema (pregunta 6)",
           "type": "exam",
           "text": "«OAuth 2.0 usa…» → **token de acceso y código de autorización** (la A y la B). «¿Qué aporta OIDC sobre OAuth?» → **una capa de autenticación**. Trampas: «autorización sin identidad» (eso es OAuth solo), «sustituye al cifrado del transporte» o «almacena contraseñas»."
         },
-        {"type":"exam","text":"Lo que el profesor pidió recordar de JWT: **ventana de uso corta** (caducidad pronto) y esquema de firma **RS256** (clave privada para firmar, pública para verificar) en lugar de **HS256** (HMAC-SHA256 con un secreto compartido), que es el menos seguro aunque sea el habitual por defecto. El secreto o la clave de firma vive solo en el servidor; el JWT, solo en el cliente."},
+        {"rombo":"Temario p. 27-28 · clase 20/11: «ventana de uso corta»","type":"exam","text":"Lo que el profesor pidió recordar de JWT: **ventana de uso corta** (caducidad pronto) y esquema de firma **RS256** (clave privada para firmar, pública para verificar) en lugar de **HS256** (HMAC-SHA256 con un secreto compartido), que es el menos seguro aunque sea el habitual por defecto. El secreto o la clave de firma vive solo en el servidor; el JWT, solo en el cliente."},
         {
+          "rombo": "Temario p. 44-45",
           "type": "key",
           "text": "OAuth 2.0 delega permisos con código de autorización y token de acceso; OIDC añade la identidad con un ID token en formato JWT."
         }
@@ -811,6 +891,7 @@
           "text": "Para cerrar, el tema reúne lo que hay que revisar al diseñar la autenticación de cualquier aplicación. Antes, conviene tener claros los tres ataques generales que han ido saliendo con distintos métodos."
         },
         {
+          "rombo": "Test del tema (pregunta 9)",
           "type": "table",
           "title": "Ataques generales a la autenticación",
           "head": ["Ataque", "Qué hace", "Defensa típica"],
@@ -821,17 +902,20 @@
           ]
         },
         {
+          "rombo": "Temario p. 46",
           "type": "term",
           "term": "Salt (sal)",
           "text": "Dato aleatorio que se añade a la contraseña antes de calcular su hash y se guarda junto a él (como prefijo o sufijo). Así, dos usuarios con la misma contraseña tienen hashes distintos y el atacante no puede usar tablas de hashes precalculadas. Como su longitud es conocida, verificar la contraseña no plantea problemas."
         },
         {"type":"code","lang":"python","title":"Hash sin sal frente a sal y PBKDF2","text":"import hashlib, hmac\n\nclave = b\"verano2024\"  # Ana y Luis eligen la misma contraseña\n\n# MAL: SHA-256 sin sal. Mismo hash para los dos usuarios...\nrapido = hashlib.sha256(clave).hexdigest()\nprint(\"sin sal, ana y luis:\", rapido[:20], \"(iguales)\")\n# ...y una tabla precalculada de contraseñas comunes lo revierte\ntabla = {hashlib.sha256(p).hexdigest(): p\n         for p in (b\"123456\", b\"qwerty\", b\"verano2024\")}\nprint(\"tabla precalculada  ->\", tabla.get(rapido))\n\n# BIEN: sal distinta por usuario + PBKDF2 con 600 000 vueltas\n# (sales fijas solo para que sea reproducible; en la realidad,\n#  os.urandom(16). bcrypt y Argon2 siguen la misma idea)\nVUELTAS = 600_000\nsales = {\"ana\": bytes(16), \"luis\": bytes(range(16))}\nguardado = {}\nfor u, sal in sales.items():\n    h = hashlib.pbkdf2_hmac(\"sha256\", clave, sal, VUELTAS)\n    guardado[u] = (sal, h)  # en la BD se guarda la sal junto al hash\n    print(f\"con sal, {u:4}:\", h.hex()[:20])\nprint(\"tabla precalculada  ->\", tabla.get(guardado[\"ana\"][1].hex()))\n\ndef comprobar(u, intento):  # el login repite el cálculo\n    sal, h = guardado[u]\n    otro = hashlib.pbkdf2_hmac(\"sha256\", intento, sal, VUELTAS)\n    return hmac.compare_digest(h, otro)\nprint(\"login ana:\", comprobar(\"ana\", clave), comprobar(\"ana\", b\"x\"))","output":"sin sal, ana y luis: df68f64ec5738ae87633 (iguales)\ntabla precalculada  -> b'verano2024'\ncon sal, ana : 4c1e7d4c08f6f5c9e983\ncon sal, luis: 8e96175b880fdaceb9ae\ntabla precalculada  -> None\nlogin ana: True False","note":"Sin sal, Ana y Luis tienen el **mismo hash** y una tabla precalculada devuelve `verano2024` al momento. Con una **sal** distinta por usuario los hashes cambian (`4c1e…` frente a `8e96…`) y la tabla ya no encuentra nada (`None`). PBKDF2 repite el cálculo 600 000 veces, así que cada intento de fuerza bruta cuesta 600 000 veces más que un SHA-256 suelto. Para comprobar el login se guarda la sal junto al hash y se repite el cálculo: `True` con la buena, `False` con otra."},
         {
+          "rombo": "Temario p. 46",
           "type": "term",
           "term": "CAPTCHA",
           "text": "Completely Automated Public Turing test to tell Computers and Humans Apart: una prueba para distinguir personas de programas automáticos. Frena la fuerza bruta."
         },
         {
+          "rombo": "Temario p. 46",
           "type": "list",
           "title": "Lista de comprobación",
           "items": [
@@ -847,14 +931,17 @@
           ]
         },
         {
+          "rombo": "Temario p. 47",
           "type": "p",
           "text": "La idea final del temario: **combinar** varios métodos para lograr la máxima seguridad, adaptando el diseño a cada caso. mTLS debería ser uno de los factores obligatorios, teniendo en cuenta su coste de rendimiento y el riesgo de denegación de servicio, y TLS debe cubrir **toda la sesión**, no solo la autenticación."
         },
         {
+          "rombo": "Test del tema (preguntas 9 y 10)",
           "type": "exam",
           "text": "Las preguntas generales suelen tener «todas las anteriores» como respuesta: ataques a la autenticación → repetición, fuerza bruta **y** MITM; recomendaciones → política robusta de contraseñas, CAPTCHA **y** salt. Si cada opción es un ataque o una defensa válida del tema, la respuesta es la que las reúne."
         },
         {
+          "rombo": "Temario p. 46-47",
           "type": "key",
           "text": "Autenticación segura = contraseñas fuertes guardadas con hash y salt, freno a la automatización (CAPTCHA, límite de intentos), sin credenciales en el código y varios métodos combinados bajo TLS."
         }

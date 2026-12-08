@@ -675,3 +675,19 @@ body.hide-questions .tema-section-questions{display:none!important}
 body.hide-questions .tema-section{grid-template-columns:minmax(0,1fr)!important}
 body.hide-questions .tq-show{display:inline-flex}
 .studied-row:has(.tq-show){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* ◆ materia de examen frente a contexto añadido */
+:root{--rb-gold:#a87a00;--rb-bg:#fbf5e1;--rb-line:#e3cf8f}
+[data-theme=dark]{--rb-gold:#e8b931;--rb-bg:#2a2410;--rb-line:#5c4c1c}
+.rb{position:relative}
+.rb-on{padding-left:28px;margin-left:-28px}
+.rb-mark{position:absolute;left:0;top:.15em;width:24px;height:26px;padding:0;border:0;background:none;color:var(--rb-gold);font-size:20px;line-height:26px;cursor:pointer;border-radius:4px}
+.rb-mark:hover,.rb-mark:focus-visible{background:var(--color-tint)}
+.rb-why{margin:4px 0 14px;padding:6px 10px;border-left:3px solid var(--rb-gold);background:var(--rb-bg);color:var(--color-text);font-size:.88rem;border-radius:0 6px 6px 0}
+.rb-ctx{opacity:.55;transition:opacity var(--motion)}
+.rb-ctx:hover,.rb-ctx:focus-within{opacity:1}
+.solo-rombo .rb-ctx{display:none}
+.rb-legend{margin:0 0 24px;padding:14px 16px;border:1px solid var(--rb-line);background:var(--rb-bg);color:var(--color-text);border-radius:var(--radius-panel)}
+.rb-legend p{margin:0 0 8px}
+.rb-dot{color:var(--rb-gold);font-size:1.15em}
+.rb-ctx-sample{opacity:.55;font-style:italic}
+@media (max-width:700px){.rb-on{margin-left:0}}

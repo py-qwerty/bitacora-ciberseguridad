@@ -34,15 +34,18 @@
           "text": "Piensa en una biblioteca. El **libro** es el contenido: sus páginas. La **ficha del catálogo** dice el título con el que está registrado, en qué estantería está, cuándo llegó y quién lo prestó. Si arrancas la ficha, el libro sigue en la estantería, pero ya nadie sabe dónde buscarlo. Un archivo es el libro; el sistema de ficheros es el catálogo."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "term",
           "term": "Archivo o fichero informático",
           "text": "Un **conjunto de bytes relacionados entre sí**, que forman una información que **se puede usar de forma individual** y que está **guardada en un dispositivo de almacenamiento** (disco, memoria USB, tarjeta SD…). Las tres partes de la definición van juntas."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Fíjate en lo que la definición **no** dice: un conjunto de bytes no tiene nombre, ni extensión, ni propietario, ni fechas. El archivo es **solo la información**. Todo lo demás (nombre, extensión, ruta o carpeta, usuario propietario, fechas de creación, modificación y acceso) lo gestiona el **sistema de ficheros**, que es independiente del archivo."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "p",
           "text": "Matiz importante: el propio archivo puede llevar dentro **metadatos** que repiten o amplían parte de esa información, por ejemplo el título y el autor de una fotografía. Pero eso son datos dentro del contenido, no el nombre con el que el sistema de ficheros lo registra."
         },
@@ -52,6 +55,7 @@
           "text": "El primer sector de un disco con particionado clásico. Guarda el código que inicia el arranque y la **tabla de particiones** (dónde empieza y acaba cada partición). No guarda nombres de archivos."
         },
         {
+          "rombo": "Temario p. 5 y 8-9",
           "type": "table",
           "title": "Dónde vive cada dato de un archivo",
           "head": ["Dato", "Dónde se guarda"],
@@ -63,12 +67,14 @@
             ["Tabla de particiones", "En el MBR (o en la GPT en discos modernos)"]
           ]
         },
-        {"type":"term","term":"Espacio slack (holgura)","text":"Escribir bit a bit sería lentísimo, así que el disco agrupa los bytes en **sectores** (normalmente de 512 bytes) y el sistema operativo agrupa sectores en **clústeres**, la unidad mínima que se lee o escribe. Un archivo de 1.238 bytes ocupa igualmente un clúster entero (por ejemplo, 4.096 bytes). El hueco que sobra es el **slack**, y las diapositivas lo dividen en dos: el **RAM slack**, lo que queda hasta el final del último sector que usa el archivo (el nombre viene de que antiguamente se rellenaba con restos de la memoria), y el **file slack**, los sectores siguientes del clúster que el archivo no ha tocado. En el file slack pueden quedar **restos de archivos borrados** que ocupaban antes ese clúster: oro para el forense."},
+        {"rombo":"Diapositivas «Recuperación de archivos» (espacio slack) · clase 26/10","type":"term","term":"Espacio slack (holgura)","text":"Escribir bit a bit sería lentísimo, así que el disco agrupa los bytes en **sectores** (normalmente de 512 bytes) y el sistema operativo agrupa sectores en **clústeres**, la unidad mínima que se lee o escribe. Un archivo de 1.238 bytes ocupa igualmente un clúster entero (por ejemplo, 4.096 bytes). El hueco que sobra es el **slack**, y las diapositivas lo dividen en dos: el **RAM slack**, lo que queda hasta el final del último sector que usa el archivo (el nombre viene de que antiguamente se rellenaba con restos de la memoria), y el **file slack**, los sectores siguientes del clúster que el archivo no ha tocado. En el file slack pueden quedar **restos de archivos borrados** que ocupaban antes ese clúster: oro para el forense."},
         {
+          "rombo": "Temario p. 5",
           "type": "exam",
           "text": "«¿Qué es un archivo?» con tres opciones que son trozos de la definición (bytes relacionados, información usable de forma individual, información almacenada) y una cuarta «todas las anteriores»: la respuesta es **todas**. Y si preguntan dónde se almacena el **nombre**, es en el **sistema de ficheros**; ni dentro del archivo ni en el MBR."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "key",
           "text": "Un archivo es solo un conjunto de bytes con sentido propio. El nombre, la extensión, las fechas y el propietario los guarda el sistema de ficheros, aparte."
         }
@@ -84,15 +90,18 @@
           "text": "Si a una botella de vino le pegas una etiqueta que dice «agua», sigue siendo vino. Para saber qué hay dentro no lees la etiqueta: lo pruebas. La **extensión** (.jpg, .pdf, .txt) es la etiqueta; la **firma** es el sabor."
         },
         {
+          "rombo": "Temario p. 5",
           "type": "term",
           "term": "Firma de archivo (magic number, número mágico)",
           "text": "Conjunto de bytes situado **al principio** del archivo que **identifica el tipo de archivo** que es. Un archivo es lo que dice su firma, no lo que dice su extensión."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Cambiar la extensión **no cambia nada del contenido**: para un forense es igual que cambiar el nombre. Por eso las herramientas forenses identifican los archivos por su firma. Casi todos los formatos tienen firma; las excepciones son los de **texto plano** (TXT, XML, JavaScript, HTML…), que son solo caracteres legibles."
         },
         {
+          "rombo": "Temario p. 6-7 (figura 3)",
           "type": "p",
           "text": "Algunos formatos tienen además una **firma de final**. El ejemplo del tema es la imagen **JPG**, que empieza por FF D8 y termina por FF D9. Esto es muy útil para recortar el archivo cuando se rescata de un disco sin ayuda del sistema de ficheros."
         },
@@ -102,6 +111,7 @@
           "text": "American Standard Code for Information Interchange: la tabla que asigna un carácter a cada valor de byte (por ejemplo, 0x50 es la letra P). Por eso muchas firmas se pueden «leer» como letras: %PDF, GIF8, MZ."
         },
         {
+          "rombo": "Temario p. 8 (figura 4)",
           "type": "table",
           "title": "Firmas típicas (figura 4 del temario)",
           "head": ["Hexadecimal", "Como texto ASCII", "Tipo de archivo"],
@@ -119,8 +129,9 @@
           "type": "p",
           "text": "Curiosidad que ayuda a razonar: un DOCX y un ZIP comparten firma porque un documento de Office moderno **es** un ZIP con ficheros XML dentro. La firma dice el formato del contenedor."
         },
-        {"type":"figure","src":"figuras/forense/t05-firma-extension.svg","title":"La firma manda, no la extensión","caption":"El caso práctico de **lista_compra.txt**, visto en el editor hexadecimal. Las firmas de abajo son las de la figura 4 del temario.","alt":"Un archivo llamado lista_compra.txt se abre en un editor hexadecimal. Sus primeros bytes son 25 50 44 46, resaltados, seguidos de 2D 31 2E 36 y otros. Como texto ASCII se lee %PDF-1.6. Conclusión: 25 50 44 46 es la firma %PDF, así que es un PDF. Debajo, seis firmas del temario: FF D8 FF E0 JPG, 89 50 4E 47 PNG, 47 49 46 38 GIF, 50 4B 03 04 ZIP o DOCX, 4D 5A EXE y 49 44 33 MP3. Cambiar la extensión no cambia ni un byte."},
+        {"rombo":"Temario p. 8 · clase 26/10 (PDF renombrado a .txt)","type":"figure","src":"figuras/forense/t05-firma-extension.svg","title":"La firma manda, no la extensión","caption":"El caso práctico de **lista_compra.txt**, visto en el editor hexadecimal. Las firmas de abajo son las de la figura 4 del temario.","alt":"Un archivo llamado lista_compra.txt se abre en un editor hexadecimal. Sus primeros bytes son 25 50 44 46, resaltados, seguidos de 2D 31 2E 36 y otros. Como texto ASCII se lee %PDF-1.6. Conclusión: 25 50 44 46 es la firma %PDF, así que es un PDF. Debajo, seis firmas del temario: FF D8 FF E0 JPG, 89 50 4E 47 PNG, 47 49 46 38 GIF, 50 4B 03 04 ZIP o DOCX, 4D 5A EXE y 49 44 33 MP3. Cambiar la extensión no cambia ni un byte."},
         {
+          "rombo": "Temario p. 7",
           "type": "list",
           "title": "Cómo averiguar la firma de un archivo",
           "items": [
@@ -140,6 +151,7 @@
           "text": "Un empleado sospechoso de llevarse planos de la empresa guarda en su pendrive un archivo «lista_compra.txt». El perito no se queda con la extensión: comprueba la firma, ve 25 50 44 46 (%PDF) y descubre que es un PDF con los planos. Renombrar no ocultó nada."
         },
         {
+          "rombo": "Clase 26/10: demostración del profesor",
           "type": "list",
           "title": "La demostración del profesor con un PDF",
           "items": [
@@ -150,16 +162,19 @@
           ]
         },
         {
+          "rombo": "Clase 26/10: explicado por el profesor",
           "type": "term",
           "term": "Firma ELF",
           "text": "Firma de los ejecutables de **Linux**, igual que «MZ» lo es de los de Windows. Importa cuando alguien sube binarios a un servidor (por ejemplo, tras explotar una vulnerabilidad en una web): se comprueba la firma para saber qué tipo de ejecutable es. Si una protección solo mira la firma, un atacante podría cambiar esos primeros bytes para engañarla; por eso el forense también compara el hash del archivo con el original."
         },
         {"type":"code","lang":"python","title":"Identificar el tipo real por la firma, no por la extensión","text":"# Firmas (magic numbers) de la tabla del tema: primeros bytes\nFIRMAS = {b'\\xFF\\xD8\\xFF': 'JPG', b'\\x89PNG': 'PNG', b'GIF8': 'GIF',\n          b'PK\\x03\\x04': 'ZIP/DOCX/XLSX', b'MZ': 'EXE',\n          b'%PDF': 'PDF', b'ID3': 'MP3'}\n\ndef tipo_real(contenido):\n    for firma, tipo in FIRMAS.items():\n        if contenido.startswith(firma):   # ¿empieza por la firma?\n            return tipo\n    return 'sin firma (¿texto plano?)'\n\n# Contenidos fabricados: nombre con el que se guardó -> bytes\npendrive = {\n    'lista_compra.txt': b'%PDF-1.6\\n...planos de la fabrica...',\n    'notas.txt': b'\\xFF\\xD8\\xFF\\xE0\\x00\\x10JFIF\\x00...',\n    'informe.docx': b'PK\\x03\\x04\\x14\\x00\\x06\\x00...',\n    'leeme.txt': b'Recordar comprar pan',\n}\nfor nombre, datos in pendrive.items():\n    print(f'{nombre:17} {datos[:4].hex(\" \").upper():12}',\n          '->', tipo_real(datos))","output":"lista_compra.txt  25 50 44 46  -> PDF\nnotas.txt         FF D8 FF E0  -> JPG\ninforme.docx      50 4B 03 04  -> ZIP/DOCX/XLSX\nleeme.txt         52 65 63 6F  -> sin firma (¿texto plano?)","note":"El programa ni mira la extensión: compara los **primeros bytes** con la tabla de firmas del tema. «lista_compra.txt» empieza por `25 50 44 46` (**%PDF**): es el PDF de los planos del caso práctico; «notas.txt» empieza por `FF D8 FF E0`: es una foto JPG; el DOCX lleva la firma **PK** de ZIP porque por dentro es un ZIP. «leeme.txt» no casa con ninguna firma: el texto plano no tiene. Es lo mismo que hace el comando `file`."},
         {
+          "rombo": "Temario p. 5-6",
           "type": "exam",
           "text": "Trampas en la definición de firma: **al final** en vez de al principio, o que identifica su **función** en vez de su **tipo**. Correcta: bytes **al principio** que identifican el **tipo**. Tampoco es la extensión, ni una fecha, ni el propietario, ni una firma electrónica. Y si cambias la extensión, el contenido **permanece igual**: no se convierte, ni se reescribe la cabecera."
         },
         {
+          "rombo": "Temario p. 5-7",
           "type": "key",
           "text": "La extensión es una etiqueta que cualquiera cambia; la firma (magic number) son los primeros bytes y dice el tipo real. Se comprueba con un editor hexadecimal o con el comando file."
         }
@@ -175,15 +190,18 @@
           "text": "Una carta lleva dentro, al pie, la firma de quien la escribió y la fecha (eso viaja con la carta). En el sobre, el cartero apunta cuándo la recibió y en qué buzón la dejó (eso es de la oficina de correos). Los metadatos son lo que va **dentro** de la carta; el sistema de ficheros es lo que apunta **correos**."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "term",
           "term": "Metadatos",
           "text": "**Datos que describen a otros datos.** En informática, los asociados a los archivos que dan información sobre ellos: fechas de creación o edición, autor o autores, una descripción del contenido… Cada formato tiene los suyos."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "Casi cualquier archivo puede llevar metadatos, pero donde más se encuentran es en **documentos ofimáticos** (textos, hojas de cálculo, presentaciones), **fotografías e imágenes** y **archivos de vídeo y audio**. Los metadatos **forman parte del propio archivo**: si copias el archivo a otro disco, viajan con él."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "table",
           "title": "Una fotografía JPG: qué guarda cada uno",
           "head": ["Metadatos (dentro del archivo)", "Sistema de ficheros (fuera del archivo)"],
@@ -196,6 +214,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 10",
           "type": "list",
           "title": "Estándares para guardar metadatos",
           "items": [
@@ -215,6 +234,7 @@
           "text": "Para saber dónde se tomó una foto no sirve mirar el nombre de la carpeta («Vacaciones Cádiz»), ni el tamaño, ni las fechas del sistema de ficheros (que cambian al copiar el archivo). Hay que examinar los **metadatos internos de ubicación** (GPS en Exif), si existen, y valorar su fiabilidad: se pueden editar o borrar."
         },
         {
+          "rombo": "Clase 26/10: lo que contó el profesor",
           "type": "list",
           "title": "Los metadatos en la práctica (lo que contó el profesor)",
           "items": [
@@ -227,12 +247,14 @@
             "Anécdota que se cuenta: la ubicación de un conocido fundador de antivirus que huía se habría descubierto por los metadatos de una foto que publicó. Tómalo como una leyenda ilustrativa."
           ]
         },
-        {"type":"p","text":"Dos detalles de las diapositivas. Primero, además de las fechas de creación, modificación y último acceso, NTFS guarda una cuarta: la fecha en que cambió **la propia entrada del sistema de ficheros** (por ejemplo, al **renombrar** el archivo), que algunas herramientas llaman «Date Changed (MFT)». Segundo, en la práctica los metadatos más jugosos suelen ser el **autor**, los **usuarios que lo han editado**, la **fecha de última impresión**, el **tiempo de edición**, el **modelo de cámara** y las **coordenadas GPS**. Además de ExifTool y FOCA, el profesor cita **MediaInfo** para vídeo y audio."},
+        {"rombo":"Diapositivas «Recuperación de archivos»","type":"p","text":"Dos detalles de las diapositivas. Primero, además de las fechas de creación, modificación y último acceso, NTFS guarda una cuarta: la fecha en que cambió **la propia entrada del sistema de ficheros** (por ejemplo, al **renombrar** el archivo), que algunas herramientas llaman «Date Changed (MFT)». Segundo, en la práctica los metadatos más jugosos suelen ser el **autor**, los **usuarios que lo han editado**, la **fecha de última impresión**, el **tiempo de edición**, el **modelo de cámara** y las **coordenadas GPS**. Además de ExifTool y FOCA, el profesor cita **MediaInfo** para vídeo y audio."},
         {
+          "rombo": "Temario p. 8-9",
           "type": "exam",
           "text": "La definición de metadatos es literal: «datos que describen a otros datos». Trampas: «información que almacena el **sistema de ficheros**» o «solo el nombre y la ruta». Eso es justo lo que **no** son los metadatos del archivo. Si preguntan qué dato es del sistema de ficheros y no del contenido de una foto, la respuesta es el **nombre y la ruta**; la cámara, el título o las coordenadas son metadatos internos."
         },
         {
+          "rombo": "Temario p. 8-10",
           "type": "key",
           "text": "Metadatos = datos sobre datos, guardados dentro del archivo (Exif, ID3, XMP). Nombre, ruta, propietario y fechas del archivo son del sistema de ficheros."
         }
@@ -243,15 +265,18 @@
       "title": "Flujos de datos alternativos (ADS): la cara oculta de un archivo",
       "blocks": [
         {
+          "rombo": "Clase 26/10: el ejemplo de la Luna del profesor",
           "type": "analogy",
           "text": "Como la Luna, un archivo de Windows puede tener una **cara que no se ve**. El Explorador te enseña un archivo y su tamaño, pero detrás puede haber otros compartimentos ocultos, cada uno con su propio contenido."
         },
         {
+          "rombo": "Clase 26/10: «que lo sepáis que existe»",
           "type": "term",
           "term": "Flujo de datos alternativo (ADS, Alternate Data Stream)",
           "text": "Característica de **NTFS** (el sistema de ficheros de Windows) por la que una misma referencia a un archivo puede apuntar a **varias secuencias de bytes**. La que ves al abrirlo es el flujo principal (mainstream); las demás son flujos alternativos. También pueden tenerlos las carpetas."
         },
         {
+          "rombo": "Clase 26/10",
           "type": "p",
           "text": "Si no pides expresamente un flujo, el sistema te da siempre el principal. Así, un mismo archivo puede esconder en otro flujo un texto, una imagen o incluso un **ejecutable**, y Windows no lo muestra por defecto."
         },
@@ -281,10 +306,12 @@
         },
         {"type":"figure","src":"figuras/forense/t05-ads.svg","title":"Un archivo con dos flujos","caption":"El ejemplo de «informe.pdf:oculto.txt:$DATA», dibujado.","alt":"El archivo informe.pdf, una sola referencia que el Explorador muestra con 1 MB, apunta a dos flujos. El flujo principal es el PDF que se ve al abrirlo y cuenta en el tamaño. El flujo alternativo, informe.pdf:oculto.txt, con borde discontinuo, no se ve ni cuenta en el tamaño y podría ser un ejecutable. Para verlo se usa dir /r o AlternateStreamView; los antivirus antiguos solo leían el flujo principal."},
         {
+          "rombo": "Clase 26/10: lo que dijo el profesor",
           "type": "exam",
           "text": "Según el profesor, esto no se pregunta con detalle, pero sí conviene entenderlo: es una característica de NTFS, el flujo principal es el que se ve, y los alternativos no se muestran por defecto ni cuentan en el tamaño. Si lo quieres ampliar, investiga usos legítimos y maliciosos por tu cuenta."
         },
         {
+          "rombo": "Clase 26/10",
           "type": "key",
           "text": "Un archivo NTFS puede tener flujos de datos alternativos ocultos: no se ven por defecto ni suman al tamaño mostrado. Se detectan con dir /r o con herramientas como AlternateStreamView."
         }
@@ -296,10 +323,12 @@
       "pages": [10, 11],
       "blocks": [
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "Este caso muestra por qué los metadatos interesan tanto a un investigador. En **febrero de 2003** el Gobierno del Reino Unido publicó en su web, en formato **DOC** (Word antiguo), un dossier sobre la seguridad en Iraq y sus servicios de inteligencia. Nadie se acordó de limpiar los metadatos."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "list",
           "title": "Lo que revelaron los metadatos del documento",
           "items": [
@@ -315,10 +344,12 @@
           "text": "Si mandas un currículum en Word que reutilizaste de un amigo, el campo «Autor» puede seguir diciendo su nombre. Un forense, o un reclutador curioso, lo ve en Archivo → Propiedades. Antes de publicar un documento conviene revisar y borrar sus metadatos."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "exam",
           "text": "Si sale este caso, recuerda los cuatro hallazgos: revisiones, copia a disquete, autores y plagio. La idea que se evalúa es que los metadatos aportan información de investigación que no se ve en el contenido visible."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "key",
           "text": "Los metadatos pueden revelar autores, historial de revisiones y movimientos de un documento: son una fuente de pruebas y también un riesgo de fuga de información."
         }
@@ -334,29 +365,35 @@
           "text": "Cuando una biblioteca da de baja un libro, no lo quema: tacha su ficha y pone la estantería como «libre». El libro sigue ahí hasta que llega otro y ocupa su hueco. Si coges el libro antes de que lo tapen, lo lees entero; si ya han metido otro encima a medias, solo lees los capítulos que quedaron."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "Imagina un vídeo de 16 GB. En el disco no está en un único bloque: está **repartido en varias partes**. Cuando lo borras, el sistema operativo **no lo elimina físicamente**: lo **marca como eliminado** (o quita su enlace del índice del sistema de ficheros) y anota que ese espacio **está disponible**."
         },
         {
+          "rombo": "Temario p. 12",
           "type": "p",
           "text": "¿Por qué no lo borra de verdad? Porque eso exigiría **escribir ceros** sobre los 16 GB, y tardaría lo mismo que copiar el vídeo. Marcarlo es instantáneo. Ese atajo de rendimiento es lo que permite a los forenses recuperar datos."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "term",
           "term": "Borrado lógico",
           "text": "El borrado normal: se marcan las referencias o el espacio como libres **sin sobrescribir necesariamente** los datos. El sistema ya no muestra el archivo al usuario, pero sus bytes siguen en el disco."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "Sobrescritura",
           "text": "Cuando una escritura posterior ocupa parte del espacio liberado y reemplaza los bytes antiguos. Puede dejar el archivo inicial **parcial o totalmente irrecuperable**."
         },
-        {"type":"figure","src":"figuras/forense/t05-borrado-sobrescritura.svg","title":"Borrar frente a sobrescribir","caption":"Redibujado de las figuras del tema con **video.mkv** y **video2.avi**.","alt":"Tres filas. En la primera, la entrada video.mkv apunta a sus partes: parte 1, parte 2, parte n y FIN. En la segunda, la entrada está tachada (borrado lógico) pero las partes siguen ahí y el espacio queda marcado como disponible. En la tercera, un nuevo archivo video2.avi ocupa el hueco de la parte 2. Se recupera la parte 1, la n y el FIN, pero la parte 2 se ha perdido; una foto así saldría cortada o con zonas grises."},
+        {"rombo":"Temario p. 12-13 (figuras 6 a 8)","type":"figure","src":"figuras/forense/t05-borrado-sobrescritura.svg","title":"Borrar frente a sobrescribir","caption":"Redibujado de las figuras del tema con **video.mkv** y **video2.avi**.","alt":"Tres filas. En la primera, la entrada video.mkv apunta a sus partes: parte 1, parte 2, parte n y FIN. En la segunda, la entrada está tachada (borrado lógico) pero las partes siguen ahí y el espacio queda marcado como disponible. En la tercera, un nuevo archivo video2.avi ocupa el hueco de la parte 2. Se recupera la parte 1, la n y el FIN, pero la parte 2 se ha perdido; una foto así saldría cortada o con zonas grises."},
         {
+          "rombo": "Temario p. 13",
           "type": "p",
           "text": "Si una foto JPG se sobrescribe a medias, al recuperarla puede salir solo la parte de arriba y el resto gris o con colores aleatorios. En un caso cotidiano no es grave, pero si es la **única prueba** de una falsificación y está muy dañada, quizá no haya nada que presentar en el informe."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "list",
           "title": "Archivos muy sensibles a la corrupción",
           "items": [
@@ -366,15 +403,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "En estos formatos, aunque recuperes casi todo el archivo, si se pierden ciertas estructuras esenciales **todo el conjunto** queda ilegible. Una pérdida pequeña tiene consecuencias grandes."
         },
         {"type":"code","lang":"python","title":"Borrado lógico frente a sobrescritura","text":"import hashlib\n\ndef h(b):\n    return hashlib.sha256(b).hexdigest()[:12]   # huella corta\n\ndisco = bytearray(64)                      # disco de juguete\nfoto = b'FOTO:falsificacion-firma-original!'  # 34 bytes\ndisco[8:8 + len(foto)] = foto\n# Índice del sistema de ficheros: nombre -> (inicio, tamaño, estado)\nindice = {'prueba.jpg': [8, len(foto), 'activo']}\nprint('Original      ', h(foto))\n\n# 1) Borrado lógico: solo se toca la ficha del índice\nindice['prueba.jpg'][2] = 'borrado'\nini, tam, estado = indice['prueba.jpg']\nprint('Tras borrar   ', h(disco[ini:ini + tam]), estado)\n\n# 2) Otro archivo nuevo ocupa parte del espacio liberado\ndisco[30:50] = b'X' * 20\nleido = bytes(disco[ini:ini + tam])\niguales = sum(a == b for a, b in zip(leido, foto))\nprint('Sobrescrito   ', h(leido), leido)\nprint(f'Bytes que sobreviven: {iguales}/{tam}',\n      f'({100 * iguales // tam} %)')","output":"Original       63626cffee5f\nTras borrar    63626cffee5f borrado\nSobrescrito    4aedea88d30b b'FOTO:falsificacion-firXXXXXXXXXXXX'\nBytes que sobreviven: 22/34 (64 %)","note":"Al «borrar» solo cambia el **estado en el índice**: el hash del contenido sigue siendo idéntico al original (`63626cffee5f`), así que se recupera entero. Cuando un archivo nuevo ocupa parte del hueco, el hash cambia y solo sobreviven **22 de 34 bytes (64 %)**: el principio de la foto se salva y el final está pisado, como la JPG que sale con la parte de abajo gris. Sobrescribir deja el archivo **parcial o totalmente irrecuperable**."},
         {
+          "rombo": "Temario p. 12-13",
           "type": "exam",
           "text": "Opciones trampa sobre el borrado: «sobrescribe inmediatamente con ceros», «crea una copia en otra partición» o «siempre pasa por la papelera». El borrado normal **solo marca como disponible**. Sobre la sobrescritura: puede volver el archivo **parcial o totalmente irrecuperable**; no afecta solo al nombre ni solo a las fechas, ni permite siempre recuperarlo íntegro."
         },
         {
+          "rombo": "Temario p. 12-14",
           "type": "key",
           "text": "Borrar es tachar la ficha, no quemar el libro: los bytes siguen ahí hasta que se sobrescriben. Ejecutables, cifrados, comprimidos y bases de datos se vuelven ilegibles con poco daño."
         }
@@ -386,10 +426,12 @@
       "pages": [14, 15],
       "blocks": [
         {
+          "rombo": "Temario p. 14",
           "type": "p",
           "text": "Cuantas más cosas le pasan a un archivo después de borrarlo, más información se pierde. El temario lo resume en dos tablas que conviene entender, no memorizar. Llamaremos **datos asociados** a la información que el sistema de ficheros guarda del archivo: nombre, ruta, fechas, propietario."
         },
         {
+          "rombo": "Temario p. 14 (tabla 1)",
           "type": "table",
           "title": "Tabla 1. Qué se pierde y qué se recupera",
           "head": ["Lo que hace el usuario", "Qué ocurre", "Qué podemos recuperar"],
@@ -401,6 +443,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 15 (tabla 2)",
           "type": "table",
           "title": "Tabla 2. Qué tipo de recuperación hace falta",
           "head": ["Situación", "Tipo de recuperación", "Probabilidad"],
@@ -412,6 +455,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 14-15",
           "type": "steps",
           "title": "Cómo razonar cualquier pregunta de este tipo",
           "items": [
@@ -425,13 +469,15 @@
           "title": "Caso práctico",
           "text": "Una administrativa borra «nominas_2024.xlsx» y vacía la papelera. Si el perito llega pronto, la entrada sigue en el índice marcada como borrada: recupera el archivo con su nombre y sus fechas. Si durante semanas se instalaron programas, la entrada pudo reutilizarse: con suerte aparece un «f0012345.xlsx» sin nombre ni fechas originales. Si además se pisaron sus datos, quizá solo salga media hoja o nada."
         },
-        {"type":"diagram","kind":"tree","title":"¿Se puede recuperar el archivo borrado?","caption":"Cuantas más cosas le pasan al archivo tras borrarlo, menos se recupera.","question":{"icon":"help-circle","title":"¿Sigue en la papelera?"},"branches":[{"label":"Sí","result":{"icon":"check","title":"Todo","text":"No hace falta recuperación","tone":"good"}},{"label":"No","tree":{"question":{"icon":"list-check","title":"¿El índice conserva su entrada?","text":"Aunque esté marcada como borrada"},"branches":[{"label":"Sí","result":{"icon":"folder","title":"Todo: contenido y datos asociados","text":"Recuperación básica (FTK Imager, Autopsy)","tone":"good"}},{"label":"No","tree":{"question":{"icon":"replace","title":"¿Se han sobrescrito los datos?"},"branches":[{"label":"No","result":{"icon":"file","title":"Solo el contenido","text":"En bruto: sin nombre ni fechas","tone":"warn"}},{"label":"Sí","result":{"icon":"x","title":"Una parte o nada","text":"Según cuánto se haya sobrescrito","tone":"bad"}}]}}]}}]},
-        {"type":"p","text":"Las notas al pie de las tablas dan una equivalencia útil: que se sobrescriba **la entrada del índice** es parecido a un **formateo rápido** (solo se regeneran los archivos del sistema de ficheros, los datos siguen ahí); que se sobrescriban **los datos** es parecido a un **formateo lento** o a un **borrado seguro**. Y en la recuperación básica las diapositivas citan también **Recuva** junto a FTK Imager y Autopsy."},
+        {"rombo":"Temario p. 14-15","type":"diagram","kind":"tree","title":"¿Se puede recuperar el archivo borrado?","caption":"Cuantas más cosas le pasan al archivo tras borrarlo, menos se recupera.","question":{"icon":"help-circle","title":"¿Sigue en la papelera?"},"branches":[{"label":"Sí","result":{"icon":"check","title":"Todo","text":"No hace falta recuperación","tone":"good"}},{"label":"No","tree":{"question":{"icon":"list-check","title":"¿El índice conserva su entrada?","text":"Aunque esté marcada como borrada"},"branches":[{"label":"Sí","result":{"icon":"folder","title":"Todo: contenido y datos asociados","text":"Recuperación básica (FTK Imager, Autopsy)","tone":"good"}},{"label":"No","tree":{"question":{"icon":"replace","title":"¿Se han sobrescrito los datos?"},"branches":[{"label":"No","result":{"icon":"file","title":"Solo el contenido","text":"En bruto: sin nombre ni fechas","tone":"warn"}},{"label":"Sí","result":{"icon":"x","title":"Una parte o nada","text":"Según cuánto se haya sobrescrito","tone":"bad"}}]}}]}}]},
+        {"rombo":"Temario p. 14-15 · diapositivas","type":"p","text":"Las notas al pie de las tablas dan una equivalencia útil: que se sobrescriba **la entrada del índice** es parecido a un **formateo rápido** (solo se regeneran los archivos del sistema de ficheros, los datos siguen ahí); que se sobrescriban **los datos** es parecido a un **formateo lento** o a un **borrado seguro**. Y en la recuperación básica las diapositivas citan también **Recuva** junto a FTK Imager y Autopsy."},
         {
+          "rombo": "Temario p. 14-15",
           "type": "exam",
           "text": "El test hace cuatro preguntas casi idénticas y cambia solo el escenario: **papelera → todo**; **marcado como borrado en el índice → todo**; **entrada del índice eliminada → solo el contenido**; **sobrescritura parcial → una parte, según cuánto se haya sobrescrito**. No confundas «marcado como borrado» (la ficha sigue, tachada) con «entrada eliminada» (la ficha ya no está)."
         },
         {
+          "rombo": "Temario p. 14-15",
           "type": "key",
           "text": "Mientras la ficha del índice exista, aunque esté tachada, se recupera todo. Sin ficha, solo el contenido. Con los datos pisados, solo lo que sobreviva."
         }
@@ -447,16 +493,19 @@
           "text": "Recuperación **básica**: buscas el libro mirando el catálogo, aunque la ficha esté tachada; te dice título, estantería y fecha. Recuperación **en bruto**: el catálogo se ha perdido, así que recorres todas las estanterías abriendo cada tomo y reconociendo los libros por su primera página. Encuentras el contenido, pero no sabrás con qué título estaba registrado."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "term",
           "term": "Recuperación básica",
           "text": "Usar programas que acceden **a bajo nivel al sistema de ficheros** y muestran tanto los archivos existentes como los **marcados como eliminados**. Exige que el sistema de ficheros conserve el **enlace** al archivo. Recupera el **contenido y los datos asociados** (nombre, fechas…). Herramientas: **FTK Imager, Autopsy, Recuva**."
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "term",
           "term": "Recuperación en bruto (file carving, «tallado» de archivos)",
           "text": "**Buscar firmas de archivo a lo largo de todo el dispositivo** (o de una partición concreta). Funciona aunque se haya perdido el enlace en el sistema de ficheros, pero recupera **solo el contenido**: sin nombre, ruta ni fechas originales. Herramientas: **Recuva, PhotoRec, R-Studio**."
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "table",
           "title": "Comparación rápida",
           "head": ["Aspecto", "Básica", "En bruto"],
@@ -469,21 +518,24 @@
           ]
         },
         {
+          "rombo": "Temario p. 16",
           "type": "term",
           "term": "Falso positivo",
           "text": "Algo que el programa interpreta como un archivo pero no lo es: por ejemplo, unos bytes que por casualidad empiezan como una firma. El resultado no se abre o tiene bytes sin sentido."
         },
         {
+          "rombo": "Temario p. 16",
           "type": "p",
           "text": "Por eso los resultados de una recuperación en bruto **se verifican antes de interpretarlos**. Si un supuesto documento no se abre y sus bytes son incoherentes, puede ser un **falso positivo** o un archivo **parcialmente sobrescrito**. El nombre que le pone la herramienta (f0012345.pdf) es inventado y no prueba nada."
         },
-        {"type":"diagram","kind":"flow","title":"Recuperación en bruto (file carving) paso a paso","caption":"No necesita el sistema de ficheros, pero solo recupera el contenido.","items":[{"icon":"search","title":"Recorrer el soporte","text":"Todo el dispositivo o una partición"},{"icon":"fingerprint","title":"Encontrar una firma","text":"Ej.: FF D8 al inicio de un JPG"},{"icon":"file","title":"Leer hasta el final","text":"Firma de final, si existe (FF D9)"},{"icon":"checklist","title":"Verificar el resultado","text":"Ojo a falsos positivos y sobrescritos","tone":"warn"},{"icon":"file-text","title":"Solo contenido","text":"Sin nombre, ruta ni fechas originales"}],"links":["buscar","recortar","comprobar","resultado"]},
+        {"rombo":"Temario p. 15-16","type":"diagram","kind":"flow","title":"Recuperación en bruto (file carving) paso a paso","caption":"No necesita el sistema de ficheros, pero solo recupera el contenido.","items":[{"icon":"search","title":"Recorrer el soporte","text":"Todo el dispositivo o una partición"},{"icon":"fingerprint","title":"Encontrar una firma","text":"Ej.: FF D8 al inicio de un JPG"},{"icon":"file","title":"Leer hasta el final","text":"Firma de final, si existe (FF D9)"},{"icon":"checklist","title":"Verificar el resultado","text":"Ojo a falsos positivos y sobrescritos","tone":"warn"},{"icon":"file-text","title":"Solo contenido","text":"Sin nombre, ruta ni fechas originales"}],"links":["buscar","recortar","comprobar","resultado"]},
         {
           "type": "code",
           "title": "Lo que suele generar un carving con PhotoRec",
           "text": "recup_dir.1/\n  f0002048.jpg   <- sin nombre original: lo genera la herramienta\n  f0002416.pdf\n  f0009880.docx  <- puede no abrir: falso positivo o sobrescrito"
         },
         {
+          "rombo": "Clase 26/10: notas del profesor",
           "type": "list",
           "title": "Notas prácticas de la clase",
           "items": [
@@ -494,10 +546,12 @@
         },
         {"type":"code","lang":"python","title":"Carving: tallar archivos por cabecera y pie","text":"import hashlib, random\n\nrandom.seed(7)  # basura fija solo para que el ejemplo sea reproducible\ndef basura(n):\n    return bytes(random.randrange(256) for _ in range(n))\n\n# Dos archivos «borrados» entre basura, sin sistema de ficheros\njpg = b'\\xFF\\xD8\\xFF\\xE0' + b'pixeles de la foto' + b'\\xFF\\xD9'\npdf = b'%PDF-1.6\\nplanos confidenciales\\n%%EOF'\nfalso = b'\\xFF\\xD8\\xFF' + basura(5) + b'\\xFF\\xD9'  # parece un JPG\ndisco = basura(40) + jpg + basura(30) + pdf + basura(9) + falso\n\nFIRMAS = [('jpg', b'\\xFF\\xD8\\xFF', b'\\xFF\\xD9'),   # cabecera, pie\n          ('pdf', b'%PDF', b'%%EOF')]\nfor ext, cab, pie in FIRMAS:\n    ini = disco.find(cab)                 # busca la cabecera\n    while ini != -1:\n        fin = disco.find(pie, ini)        # y el pie a continuación\n        if fin == -1:\n            break\n        trozo = disco[ini:fin + len(pie)]\n        huella = hashlib.sha256(trozo).hexdigest()[:10]\n        print(f'f{ini:07d}.{ext} {len(trozo):2} B sha256 {huella}…',\n              trozo[4:14])\n        ini = disco.find(cab, fin)\nprint('Originales: jpg', hashlib.sha256(jpg).hexdigest()[:10],\n      '| pdf', hashlib.sha256(pdf).hexdigest()[:10])","output":"f0000040.jpg 24 B sha256 b2f69b23cb… b'pixeles de'\nf0000139.jpg 10 B sha256 de84e07eec… b'M\\xca\\x18%\\xff\\xd9'\nf0000094.pdf 36 B sha256 2ee0c3fab2… b'-1.6\\nplano'\nOriginales: jpg b2f69b23cb | pdf 2ee0c3fab2","note":"Sin índice ni nombres, el programa recorre los bytes buscando la **cabecera** (`FF D8 FF`, `%PDF`) y corta hasta el **pie** (`FF D9`, `%%EOF`). Los nombres `f0000040.jpg` salen del offset: son inventados, como los de PhotoRec. El JPG y el PDF tallados tienen el mismo hash que los originales, pero `f0000139.jpg` es un **falso positivo**: 10 bytes de basura que por casualidad empiezan y acaban como un JPG. Por eso todo lo tallado **se verifica antes de interpretarlo**."},
         {
+          "rombo": "Temario p. 15-16",
           "type": "exam",
           "text": "«¿En qué consiste la recuperación en bruto?» → la búsqueda de **firmas** a lo largo de todo el dispositivo o de una partición. Las opciones «programas que acceden a bajo nivel al sistema de ficheros y muestran archivos existentes / eliminados» describen la **básica**. Otras trampas: que el bruto recupera siempre nombres y rutas, que evita los falsos positivos o que necesita el enlace intacto; las tres son falsas. Recuva aparece en las dos listas de herramientas."
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "key",
           "text": "Básica = sigue el enlace del sistema de ficheros y recupera todo. En bruto = busca firmas por todo el soporte, recupera solo contenido y puede dar falsos positivos."
         }
@@ -509,6 +563,7 @@
       "pages": [16, 20],
       "blocks": [
         {
+          "rombo": "Temario p. 16-17",
           "type": "p",
           "text": "Para ver qué hace por dentro un programa de recuperación básica, el temario recorre paso a paso una imagen con sistema de ficheros **FAT**. En otros sistemas de ficheros el procedimiento se parece, pero no es igual."
         },
@@ -518,11 +573,13 @@
           "text": "Sistema de ficheros sencillo y antiguo, todavía habitual en memorias USB y tarjetas SD. Su «catálogo» son las entradas de directorio y una tabla que encadena los clústeres de cada archivo."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "term",
           "term": "Sector y clúster",
           "text": "El **sector** es la unidad mínima que lee el disco (aquí, 512 bytes). El **clúster** es un grupo de sectores que el sistema de ficheros asigna de golpe (aquí, 8 sectores = 4096 bytes). Un archivo siempre ocupa clústeres **completos**. Estos tamaños se leen en el **sector de arranque** de la partición."
         },
         {
+          "rombo": "Temario p. 17-18 (tabla 3)",
           "type": "steps",
           "title": "Los pasos del ejemplo",
           "items": [
@@ -539,6 +596,7 @@
           "text": "Nombre de hasta 8 caracteres más extensión de 3, como HORMIGA.JPG. Los nombres largos se guardan en entradas extra llamadas LFN (Long File Name)."
         },
         {
+          "rombo": "Temario p. 18 (tabla 4)",
           "type": "table",
           "title": "Primer byte de una entrada FAT",
           "head": ["Valor", "Significado"],
@@ -548,26 +606,31 @@
             ["0x05", "El nombre empieza realmente por el carácter cuyo código es 0xE5 (se guarda como 0x05 para no confundirlo con un borrado)"]
           ]
         },
-        {"type":"figure","src":"figuras/forense/t05-fat-entrada.svg","title":"La entrada borrada de ?ORMIGA.JPG","caption":"Los datos del ejemplo del temario: primer clúster 2 y 183.857 bytes.","alt":"Una entrada FAT de 32 bytes dividida en campos: primer byte E5, nombre ORMIGA, extensión JPG, atributos, fechas de creación, acceso y modificación, primer clúster 2 y tamaño 183.857 bytes. Un recuadro explica que 0xE5 marca el archivo como eliminado y que solo se pierde la primera letra. Debajo, el cálculo: 183.857 entre 512 da 360 sectores, entre 8 da 45 clústeres, del 2 al 46. Una fila de clústeres verdes del 2 al 46, el último lleno solo en parte, y el 47, donde empieza ?EADOW."},
+        {"rombo":"Temario p. 19-20 (figura 11)","type":"figure","src":"figuras/forense/t05-fat-entrada.svg","title":"La entrada borrada de ?ORMIGA.JPG","caption":"Los datos del ejemplo del temario: primer clúster 2 y 183.857 bytes.","alt":"Una entrada FAT de 32 bytes dividida en campos: primer byte E5, nombre ORMIGA, extensión JPG, atributos, fechas de creación, acceso y modificación, primer clúster 2 y tamaño 183.857 bytes. Un recuadro explica que 0xE5 marca el archivo como eliminado y que solo se pierde la primera letra. Debajo, el cálculo: 183.857 entre 512 da 360 sectores, entre 8 da 45 clústeres, del 2 al 46. Una fila de clústeres verdes del 2 al 46, el último lleno solo en parte, y el 47, donde empieza ?EADOW."},
         {
+          "rombo": "Temario p. 18-20",
           "type": "p",
           "text": "Al borrar, FAT solo sustituye la **primera letra** del nombre por 0xE5. Por eso se pierde esa letra (de ahí el «?ORMIGA», que seguramente era HORMIGA) pero se conservan fechas, clúster inicial y tamaño: es el escenario de «marcado como borrado» en el que se recupera todo, salvo adivinar la primera letra."
         },
         {
+          "rombo": "Temario p. 20 (cálculo del ejemplo)",
           "type": "code",
           "title": "Cálculo de clústeres de _ORMIGA.JPG",
           "text": "Tamaño del archivo      = 183.857 bytes\nSector                  = 512 bytes\nSectores por clúster    = 8   (8 x 512 = 4096 bytes por clúster)\n\n183.857 / 512 = 359,09  -> se redondea hacia arriba: 360 sectores\n360 / 8       = 45 clústeres\n\nPrimer clúster = 2  -> ocupa del clúster 2 al 46 (45 clústeres)\n(el siguiente archivo borrado, ?EADOW, empieza en el clúster 47)"
         },
         {
+          "rombo": "Temario p. 20",
           "type": "p",
           "text": "La regla general: **clústeres = tamaño ÷ tamaño de clúster, redondeado hacia arriba**, porque no se puede ocupar medio clúster. Ejemplo: 9000 bytes con clústeres de 4096 → 9000 / 4096 = 2,2 → **3 clústeres** (dos solo dan 8192 bytes)."
         },
         {"type":"code","lang":"python","title":"Leer entradas FAT de 32 bytes y localizar los borrados","text":"import math, struct\n\n# Entrada de directorio FAT de 32 bytes (simplificada: solo los\n# campos que usa el tema; el resto, a cero)\ndef entrada(nombre83, primer_cluster, tamano):\n    return struct.pack('<11sB14sH I', nombre83, 0x20, b'\\0' * 14,\n                       primer_cluster, tamano)\n# 11 bytes de nombre, atributo, fechas..., clúster (2 B), tamaño (4 B)\n\nraiz = bytearray(entrada(b'HORMIGA JPG', 2, 183857)\n                 + entrada(b'MEADOW  JPG', 47, 95000)\n                 + entrada(b'LEEME   TXT', 71, 1200))\nraiz[0] = raiz[32] = 0xE5   # «borrar» = cambiar solo el 1.er byte\n\nSECTOR, SPC = 512, 8    # bytes por sector, sectores por clúster\nfor i in range(0, len(raiz), 32):\n    nom, _, _, clus, tam = struct.unpack('<11sB14sH I', raiz[i:i+32])\n    estado = 'BORRADO' if nom[0] == 0xE5 else 'activo'\n    visible = '?' + nom[1:].decode() if nom[0] == 0xE5 else nom.decode()\n    sectores = math.ceil(tam / SECTOR)          # hacia arriba\n    clusters = math.ceil(sectores / SPC)\n    print(f'{visible} {estado:7} {tam:>6} B -> {sectores} sectores',\n          f'= {clusters} clúst. (del {clus} al {clus + clusters - 1})')","output":"?ORMIGA JPG BORRADO 183857 B -> 360 sectores = 45 clúst. (del 2 al 46)\n?EADOW  JPG BORRADO  95000 B -> 186 sectores = 24 clúst. (del 47 al 70)\nLEEME   TXT activo    1200 B -> 3 sectores = 1 clúst. (del 71 al 71)","note":"Cada entrada mide **32 bytes**: nombre 8.3 (11 bytes), atributo, fechas (aquí a cero), **primer clúster** en el byte 26 y **tamaño** en el 28. «Borrar» solo ha cambiado el primer byte por **0xE5**, por eso se ven «?ORMIGA» y «?EADOW» pero conservan clúster y tamaño. Con ellos sale el mismo cálculo del temario: 183.857 B → **360 sectores** → **45 clústeres**, del 2 al 46, y ?EADOW empieza justo en el 47. Fíjate en LEEME: 1200 B ocupan un clúster entero de 4096."},
         {
+          "rombo": "Temario p. 18-20",
           "type": "exam",
           "text": "En los cálculos, la trampa es redondear hacia abajo. Siempre hacia arriba: si sobra un solo byte, necesita otro clúster entero. Y recuerda que en FAT un archivo borrado se reconoce porque su entrada empieza por **0xE5**."
         },
         {
+          "rombo": "Temario p. 18-20",
           "type": "key",
           "text": "En FAT, borrar cambia la primera letra del nombre por 0xE5 y deja fechas, clúster inicial y tamaño. Con eso se calcula qué clústeres leer, redondeando siempre hacia arriba."
         }
@@ -579,11 +642,13 @@
       "pages": [21, 22],
       "blocks": [
         {
+          "rombo": "Temario p. 21",
           "type": "term",
           "term": "SSD (Solid State Drive, unidad de estado sólido)",
           "text": "Dispositivo de almacenamiento que guarda los datos en **memorias flash** (chips, como los de un pendrive), en lugar de en los **discos magnéticos** giratorios de un disco duro tradicional. No es RAM (la RAM pierde los datos al apagar; la flash no) ni cinta."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Las peculiaridades de la memoria flash hacen que recuperar archivos borrados en un SSD sea **mucho más complejo** que en un disco duro. Hay dos características culpables: la **nivelación del desgaste** (wear leveling) y el **recolector de basura** (garbage collector) junto con el **comando TRIM**. Las tres juntas son las que más afectan."
         },
@@ -592,16 +657,19 @@
           "text": "Imagina un aparcamiento cuyas plazas se estropean tras cierto número de usos. Si todo el mundo aparca en las plazas junto a la puerta, esas se rompen pronto y las del fondo quedan nuevas. El vigilante decide repartir los coches por todas las plazas para que se gasten por igual. Resultado: los coches de una misma familia acaban desperdigados por todo el aparcamiento."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "term",
           "term": "Nivelación del desgaste (wear leveling)",
           "text": "Cada bloque de memoria flash aguanta un **número máximo de ciclos de escritura** (el temario dice lectura/escritura); pasado ese límite empieza a fallar. La nivelación del desgaste **reparte la información por todos los bloques de forma uniforme** para que todos se usen un número parecido de veces y ninguno falle antes de tiempo."
         },
         {
+          "rombo": "Temario p. 22",
           "type": "p",
           "text": "Consecuencia forense: esa distribución uniforme provoca una **alta fragmentación**. Los trozos de un archivo quedan dispersos por bloques no contiguos, y la **recuperación en bruto** (que busca una firma y lee a continuación) tiene mucho más difícil reconstruir el archivo."
         },
-        {"type":"figure","src":"figuras/forense/t05-wear-leveling.svg","title":"Nivelación del desgaste en un SSD","caption":"Redibujado de la figura del tema **Device without / with Wear Leveling**.","alt":"Dos filas de rejillas de bloques flash. Sin nivelación, las escrituras van siempre a los mismos tres bloques, que acaban gastados (en rojo) y fallan antes de tiempo. Con nivelación, las escrituras se reparten por bloques dispersos de toda la rejilla; por eso los trozos de un archivo quedan en bloques no contiguos y el carving lo tiene mucho más difícil."},
+        {"rombo":"Temario p. 22 (figura 13)","type":"figure","src":"figuras/forense/t05-wear-leveling.svg","title":"Nivelación del desgaste en un SSD","caption":"Redibujado de la figura del tema **Device without / with Wear Leveling**.","alt":"Dos filas de rejillas de bloques flash. Sin nivelación, las escrituras van siempre a los mismos tres bloques, que acaban gastados (en rojo) y fallan antes de tiempo. Con nivelación, las escrituras se reparten por bloques dispersos de toda la rejilla; por eso los trozos de un archivo quedan en bloques no contiguos y el carving lo tiene mucho más difícil."},
         {
+          "rombo": "Temario p. 21-23",
           "type": "table",
           "title": "Disco duro frente a SSD desde el punto de vista forense",
           "head": ["Aspecto", "Disco duro (HDD)", "SSD"],
@@ -614,10 +682,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "exam",
           "text": "Si preguntan qué tecnología usa un SSD: **memoria flash** (no platos magnéticos, ni cinta, ni RAM volátil). Si preguntan qué busca la nivelación del desgaste: **repartir el uso de los bloques para que se desgasten por igual**; no hace los bloques contiguos ni deja cada archivo fijo en el mismo bloque. Su efecto forense: **dificulta la recuperación en bruto** por la fragmentación."
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "key",
           "text": "El SSD usa memoria flash, que se gasta. Para gastarla por igual reparte los datos por todos los bloques, y esa fragmentación complica la recuperación en bruto."
         }
@@ -629,6 +699,7 @@
       "pages": [22, 23],
       "blocks": [
         {
+          "rombo": "Temario p. 22",
           "type": "p",
           "text": "Por su tecnología, un SSD **no puede escribir en un bloque que ya tiene datos**: primero tiene que borrarlo (ponerlo a cero) y después escribir. Los primeros SSD se volvían cada vez más lentos, porque al reutilizar un bloque marcado como borrado tenían que hacer dos operaciones en lugar de una."
         },
@@ -637,16 +708,19 @@
           "text": "Es como una pizarra: no puedes escribir encima de lo que ya hay; primero hay que pasar el borrador. Si el profesor espera a necesitar la pizarra para borrarla, pierde tiempo en clase. Mejor que el alumno de guardia le avise de qué partes ya no sirven y las borre en el recreo."
         },
         {
+          "rombo": "Temario p. 23",
           "type": "term",
           "term": "Comando TRIM",
           "text": "Orden con la que el **sistema operativo** (que debe ser compatible) **le dice al SSD qué bloques están marcados como borrados**, es decir, que ya no contienen datos útiles. No es una sigla: trim significa «recortar»."
         },
         {
+          "rombo": "Temario p. 23",
           "type": "term",
           "term": "Recolector de basura (garbage collector)",
           "text": "Proceso interno del SSD que, **cuando el disco está inactivo**, **borra físicamente** los bloques que TRIM le ha señalado, para que la próxima escritura sea rápida."
         },
         {
+          "rombo": "Temario p. 23 (figura 14)",
           "type": "steps",
           "title": "Qué pasa con un archivo borrado en un SSD con TRIM",
           "items": [
@@ -657,25 +731,29 @@
           ]
         },
         {
+          "rombo": "Temario p. 23",
           "type": "p",
           "text": "Lo que mejoró muchísimo el rendimiento de los SSD funciona, en la práctica, como un **borrado seguro** automático: con el paso del tiempo los archivos borrados se eliminan físicamente, lo que **dificulta e incluso impide** su recuperación."
         },
         {
+          "rombo": "Temario p. 23",
           "type": "p",
           "text": "Para limitar el problema existen herramientas forenses que acceden al dispositivo a bajo nivel y lo **«bloquean»**, para que el recolector no siga borrando durante la investigación. Pero tienen un límite claro: **lo que ya se eliminó antes de la adquisición sigue siendo irrecuperable**. Ni bloquear ahora, ni hacer otra copia de la imagen, ni cambiar el algoritmo hash lo devuelven."
         },
-        {"type":"diagram","kind":"sequence","title":"Un archivo borrado en un SSD con TRIM","caption":"Bloquear el SSD frena futuros borrados, pero no devuelve lo ya eliminado.","actors":[{"icon":"user","title":"Usuario"},{"icon":"device-desktop","title":"Sistema operativo","text":"compatible con TRIM"},{"icon":"cpu","title":"SSD","text":"con recolector de basura"},{"icon":"microscope","title":"Perito"}],"steps":[{"from":0,"to":1,"text":"Borra el archivo"},{"note":"Lo marca como borrado","at":1},{"from":1,"to":2,"text":"TRIM: estos bloques ya no se usan","tone":"warn"},{"note":"Inactivo: pone esos bloques a cero","at":2},{"from":3,"to":2,"text":"Bloquea el SSD y lo adquiere","tone":"good"},{"note":"Lo ya borrado no se recupera","at":2}]},
+        {"rombo":"Temario p. 23 (figura 14)","type":"diagram","kind":"sequence","title":"Un archivo borrado en un SSD con TRIM","caption":"Bloquear el SSD frena futuros borrados, pero no devuelve lo ya eliminado.","actors":[{"icon":"user","title":"Usuario"},{"icon":"device-desktop","title":"Sistema operativo","text":"compatible con TRIM"},{"icon":"cpu","title":"SSD","text":"con recolector de basura"},{"icon":"microscope","title":"Perito"}],"steps":[{"from":0,"to":1,"text":"Borra el archivo"},{"note":"Lo marca como borrado","at":1},{"from":1,"to":2,"text":"TRIM: estos bloques ya no se usan","tone":"warn"},{"note":"Inactivo: pone esos bloques a cero","at":2},{"from":3,"to":2,"text":"Bloquea el SSD y lo adquiere","tone":"good"},{"note":"Lo ya borrado no se recupera","at":2}]},
         {
           "type": "example",
           "title": "Caso práctico",
           "text": "Un cliente entrega su portátil con SSD una semana después de que un empleado borrase unos correos. El perito bloquea el dispositivo y lo adquiere, pero debe explicar al cliente que, si el recolector de basura ya vació esos bloques, **no hay forma de reconstruirlos**: la protección sirve hacia delante, no hacia atrás. En un SSD, la rapidez con que se interviene el equipo es decisiva."
         },
-        {"type":"diagram","kind":"tree","title":"¿Disco duro o SSD con TRIM?","caption":"En un SSD, la rapidez con que se interviene el equipo es decisiva.","question":{"icon":"database","title":"¿Qué tipo de disco es?"},"branches":[{"label":"Disco duro","result":{"icon":"check","title":"Recuperación relativamente viable","text":"Lo borrado sigue hasta sobrescribirse","tone":"good"}},{"label":"SSD","tree":{"question":{"icon":"clock","title":"¿El recolector ya borró los bloques?","text":"Tras TRIM, en ratos de inactividad"},"branches":[{"label":"Sí","result":{"icon":"x","title":"Irrecuperable","text":"Bloquear ahora no lo devuelve","tone":"bad"}},{"label":"No","result":{"icon":"lock","title":"Bloquear y adquirir ya","text":"Frena borrados; el carving sigue siendo difícil","tone":"warn"}}]}}]},
+        {"rombo":"Temario p. 22-23","type":"diagram","kind":"tree","title":"¿Disco duro o SSD con TRIM?","caption":"En un SSD, la rapidez con que se interviene el equipo es decisiva.","question":{"icon":"database","title":"¿Qué tipo de disco es?"},"branches":[{"label":"Disco duro","result":{"icon":"check","title":"Recuperación relativamente viable","text":"Lo borrado sigue hasta sobrescribirse","tone":"good"}},{"label":"SSD","tree":{"question":{"icon":"clock","title":"¿El recolector ya borró los bloques?","text":"Tras TRIM, en ratos de inactividad"},"branches":[{"label":"Sí","result":{"icon":"x","title":"Irrecuperable","text":"Bloquear ahora no lo devuelve","tone":"bad"}},{"label":"No","result":{"icon":"lock","title":"Bloquear y adquirir ya","text":"Frena borrados; el carving sigue siendo difícil","tone":"warn"}}]}}]},
         {
+          "rombo": "Temario p. 21-23",
           "type": "exam",
           "text": "TRIM **comunica qué bloques ya no están en uso** para facilitar su eliminación interna. Trampas: que desactiva los procesos internos de borrado, que guarda copias de los bloques borrados o que asigna propietarios. Y si preguntan qué características de los SSD afectan más a la recuperación: nivelación del desgaste, recolector de basura **y** TRIM, es decir, **todas**."
         },
         {
+          "rombo": "Temario p. 22-23",
           "type": "key",
           "text": "TRIM avisa al SSD de qué bloques sobran y el recolector de basura los borra físicamente cuando el disco descansa. Bloquear el disco frena futuros borrados, pero no devuelve lo ya eliminado."
         }

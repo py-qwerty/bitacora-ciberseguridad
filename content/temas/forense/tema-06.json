@@ -46,14 +46,17 @@
           "text": "El material que se analiza: normalmente una imagen forense (copia exacta, bit a bit) de un disco, un pendrive o un móvil. Se trabaja sobre la copia para no alterar el original."
         },
         {
+          "rombo": "Temario p. 4",
           "type": "p",
           "text": "Como cada caso y cada sistema son distintos, el tema no da una receta cerrada, sino un **esquema general**: los pasos que se dan en la mayoría de los análisis. Tanto el esquema como las herramientas que se citan son **orientativos** y pueden cambiar según el caso."
         },
         {
+          "rombo": "Temario p. 5-6",
           "type": "p",
           "text": "El esquema tiene **solo dos fases**. El pre-análisis va desde el inicio hasta la verificación de firmas de archivo; el análisis va desde la búsqueda de palabras clave y archivos de interés hasta el final."
         },
         {
+          "rombo": "Temario p. 6 · clase 05/11: esquema que hay que saber escribir literalmente",
           "type": "table",
           "head": [
             "Fase",
@@ -74,13 +77,15 @@
           ],
           "title": "Las dos fases del esquema"
         },
-        {"type":"diagram","kind":"flow","title":"Fase 1, pre-análisis: preparar la evidencia","caption":"Seis pasos en este orden, casi iguales en todos los casos y muy automatizables.","items":[{"icon":"refresh","title":"1. Recuperar borrados","text":"Primero básica, después en bruto"},{"icon":"lock","title":"2. Cifrados","text":"Localizarlos y descifrarlos si se puede"},{"icon":"archive","title":"3. Descomprimir","text":"ZIP, RAR y elementos embebidos"},{"icon":"box","title":"4. Máquinas virtuales","text":"Software de virtualización y discos virtuales"},{"icon":"hash","title":"5. Hash de todo","text":"Filtrar conocidos y sospechosos"},{"icon":"file-code","title":"6. Firmas y extensiones","text":"Manda la firma, no la extensión"}]},
+        {"rombo":"Temario p. 6 (figura 1, pasos del pre-análisis)","type":"diagram","kind":"flow","title":"Fase 1, pre-análisis: preparar la evidencia","caption":"Seis pasos en este orden, casi iguales en todos los casos y muy automatizables.","items":[{"icon":"refresh","title":"1. Recuperar borrados","text":"Primero básica, después en bruto"},{"icon":"lock","title":"2. Cifrados","text":"Localizarlos y descifrarlos si se puede"},{"icon":"archive","title":"3. Descomprimir","text":"ZIP, RAR y elementos embebidos"},{"icon":"box","title":"4. Máquinas virtuales","text":"Software de virtualización y discos virtuales"},{"icon":"hash","title":"5. Hash de todo","text":"Filtrar conocidos y sospechosos"},{"icon":"file-code","title":"6. Firmas y extensiones","text":"Manda la firma, no la extensión"}]},
         {
+          "rombo": "Temario p. 6",
           "type": "p",
           "text": "Una regla para no perderte: si el paso **prepara o filtra** datos (recuperar, descifrar, descomprimir, calcular hashes, comprobar firmas), es pre-análisis. Si **busca respuestas** (palabras clave, sistema operativo, comunicaciones, contenido de los archivos), es análisis."
         },
-        {"type":"diagram","kind":"flow","title":"Fase 2, análisis: responder a las preguntas del caso","caption":"Cuatro pasos, muy personalizados según el encargo. No existe fase de post-análisis.","items":[{"icon":"search","title":"1. Palabras clave","text":"Y archivos de interés (regex y reglas)"},{"icon":"settings","title":"2. Sistema operativo","text":"Versión, usuarios, programas, logs y dispositivos"},{"icon":"world","title":"3. Comunicaciones","text":"P2P/FTP, correo, navegadores y nube"},{"icon":"file-text","title":"4. Archivos relevantes","text":"Bases de datos y ofimáticos; especialista si hace falta"}]},
+        {"rombo":"Temario p. 6-7 (figura 1, pasos del análisis)","type":"diagram","kind":"flow","title":"Fase 2, análisis: responder a las preguntas del caso","caption":"Cuatro pasos, muy personalizados según el encargo. No existe fase de post-análisis.","items":[{"icon":"search","title":"1. Palabras clave","text":"Y archivos de interés (regex y reglas)"},{"icon":"settings","title":"2. Sistema operativo","text":"Versión, usuarios, programas, logs y dispositivos"},{"icon":"world","title":"3. Comunicaciones","text":"P2P/FTP, correo, navegadores y nube"},{"icon":"file-text","title":"4. Archivos relevantes","text":"Bases de datos y ofimáticos; especialista si hace falta"}]},
         {
+          "rombo": "Clase 05/11: «el esquema de la asignatura de cara al examen»",
           "type": "list",
           "title": "Cómo plantea el profesor este esquema",
           "items": [
@@ -96,18 +101,21 @@
           "term": "Alucinación (de una IA)",
           "text": "Cuando un modelo de IA genera una respuesta que suena convincente pero es falsa o inventada. En forense, todo lo que proponga una IA hay que verificarlo en la evidencia."
         },
-        {"type":"p","text":"El profesor lo compara con montar un mueble de IKEA o seguir una receta: antes de empezar sacas todas las piezas y los tornillos, o preparas todos los ingredientes. El pre-análisis tiene además **dos mitades con sentidos opuestos**. Primero se **desmenuza** la evidencia para tener toda la información posible (recuperar borrados, descifrar, descomprimir, abrir máquinas virtuales). Después se hace lo contrario: con tanta información, hay que **separar el grano de la paja** (hashes para apartar lo conocido y señalar lo sospechoso, y verificación de firmas)."},
-        {"type":"diagram","kind":"compare","title":"Las dos mitades del pre-análisis","caption":"Primero se amplía la información disponible; después se filtra.","columns":[{"icon":"packages","title":"Desmenuzar","text":"tener toda la información","tone":"accent","items":["Recuperar archivos borrados","Buscar y descifrar cifrados","Descomprimir y extraer embebidos","Abrir máquinas virtuales (y repetir)"]},{"icon":"filter","title":"Separar grano y paja","text":"quedarse con lo útil","tone":"good","items":["Hash: apartar lo conocido","Hash: señalar malware o lo buscado","Firmas: destapar archivos renombrados"]}]},
-        {"type":"list","title":"Tres formas de hacer cada paso (lo repite el profesor en todos los temas de análisis)","items":["**Suites forenses** (Autopsy, FTK, EnCase): con sus módulos o plugins hacen casi todo el pre-análisis de una vez. Es lo que se usa en el día a día profesional.","**Pequeñas herramientas específicas**: programas sueltos para una tarea concreta (por ejemplo, un detector de cifrados o un visor del Registro).","**A mano**: abrir el archivo, leer el log con un editor o un comando. Es lo más lento, pero enseña de verdad dónde está cada dato y permite comprobar lo que dice la suite."]},
+        {"rombo":"Clase 17/11: el símil del mueble de IKEA del profesor","type":"p","text":"El profesor lo compara con montar un mueble de IKEA o seguir una receta: antes de empezar sacas todas las piezas y los tornillos, o preparas todos los ingredientes. El pre-análisis tiene además **dos mitades con sentidos opuestos**. Primero se **desmenuza** la evidencia para tener toda la información posible (recuperar borrados, descifrar, descomprimir, abrir máquinas virtuales). Después se hace lo contrario: con tanta información, hay que **separar el grano de la paja** (hashes para apartar lo conocido y señalar lo sospechoso, y verificación de firmas)."},
+        {"rombo":"Clase 17/11: desmenuzar y después filtrar","type":"diagram","kind":"compare","title":"Las dos mitades del pre-análisis","caption":"Primero se amplía la información disponible; después se filtra.","columns":[{"icon":"packages","title":"Desmenuzar","text":"tener toda la información","tone":"accent","items":["Recuperar archivos borrados","Buscar y descifrar cifrados","Descomprimir y extraer embebidos","Abrir máquinas virtuales (y repetir)"]},{"icon":"filter","title":"Separar grano y paja","text":"quedarse con lo útil","tone":"good","items":["Hash: apartar lo conocido","Hash: señalar malware o lo buscado","Firmas: destapar archivos renombrados"]}]},
+        {"rombo":"Temario p. 8 (suites forenses) · clase 17/11","type":"list","title":"Tres formas de hacer cada paso (lo repite el profesor en todos los temas de análisis)","items":["**Suites forenses** (Autopsy, FTK, EnCase): con sus módulos o plugins hacen casi todo el pre-análisis de una vez. Es lo que se usa en el día a día profesional.","**Pequeñas herramientas específicas**: programas sueltos para una tarea concreta (por ejemplo, un detector de cifrados o un visor del Registro).","**A mano**: abrir el archivo, leer el log con un editor o un comando. Es lo más lento, pero enseña de verdad dónde está cada dato y permite comprobar lo que dice la suite."]},
         {
+          "rombo": "Test del tema (pregunta 1) · Temario p. 5",
           "type": "exam",
           "text": "Trampa clásica: «pre-análisis, análisis y **post-análisis**». El esquema del tema no tiene fase de post-análisis; son **dos** fases. Tampoco vale «análisis y post-análisis». Cuando una opción ubique un paso en el «post-análisis», descártala sin dudar."
         },
         {
+          "rombo": "Temario p. 6 · test del tema (preguntas 2-4)",
           "type": "exam",
           "text": "Otra trampa: preguntar en qué fase va un paso concreto. Cifrados, máquinas virtuales, hashes, firmas, descompresión y recuperación de borrados son **pre-análisis**. Palabras clave y sistema operativo son **análisis**."
         },
         {
+          "rombo": "Temario p. 6",
           "type": "key",
           "text": "Dos fases: el pre-análisis prepara (6 pasos, muy automatizables) y el análisis responde a las preguntas del caso (4 pasos, muy personalizados). No existe post-análisis en este esquema."
         }
@@ -126,6 +134,7 @@
           "text": "Borrar un archivo se parece a arrancar la ficha de un libro del catálogo de una biblioteca: el libro sigue en la estantería hasta que alguien ponga otro en su hueco. Si encuentras la ficha arrancada en la papelera, sabes título, autor y fecha de préstamo. Si solo encuentras el libro suelto, tienes el contenido, pero no su ficha."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "Cuando se elimina un archivo, normalmente solo se marca como borrado en el **índice del sistema de ficheros**; los datos siguen en el disco mientras no se **sobrescriban**. En los discos **SSD** hay un matiz: el propio disco puede borrar físicamente esos bloques por su cuenta, y entonces ya no se recuperan."
         },
@@ -140,10 +149,12 @@
           "text": "Disco de memoria flash, sin piezas móviles. Para mantener su rendimiento libera internamente los bloques borrados (por ejemplo, con la orden TRIM), lo que dificulta la recuperación."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "El tema propone recuperar en **dos rondas**:"
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "table",
           "head": [
             "Tipo",
@@ -178,10 +189,12 @@
           "text": "Un ordenador de una oficina lo usan tres empleados. Encuentras, por recuperación en bruto, un Excel con datos de clientes. Tienes el contenido, pero no sabes qué usuario del sistema era su propietario ni cuándo se modificó. Si lo hubieras recuperado por la vía básica, el sistema de ficheros te diría que era de la cuenta «mgarcia» y que se modificó el 3 de marzo. Por eso se hace primero la básica y después la de bruto."
         },
         {
+          "rombo": "Temario p. 9",
           "type": "exam",
           "text": "Si preguntan por la limitación de la recuperación en bruto, la respuesta es que **pueden faltar** atributos externos como el **propietario** o las **fechas** del sistema de ficheros. Trampas: «mantiene siempre rutas y propietarios» (falso), «suprime los metadatos internos» (falso: los internos siguen en el archivo) o «basta para atribuir autoría» (nunca)."
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "Primero recuperación básica (archivo + datos del sistema de ficheros) y después en bruto (solo contenido, buscando cabeceras). La de bruto pierde propietario y fechas externas, lo que importa mucho en equipos compartidos."
         }
@@ -205,14 +218,17 @@
           "text": "Transformar datos con una clave para que solo quien la tenga pueda leerlos. Un **archivo cifrado** es un documento suelto protegido; un **volumen cifrado** es una partición o un contenedor entero protegido (por ejemplo, con BitLocker o VeraCrypt)."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "p",
           "text": "Cada vez aparecen más elementos cifrados en las evidencias, y suelen ser de **gran interés**: si alguien se molestó en cifrar un documento, es probable que contenga algo relevante. Para encontrarlos se usan programas como **Passware Encryption Analyzer** o **Encrypted Disk Detector** (de Magnet Forensics), que escanean la evidencia; muchas suites forenses ya traen complementos que lo hacen."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "Se buscan en el **pre-análisis** para empezar **cuanto antes** a intentar descifrarlos, porque romper una contraseña puede llevar mucho tiempo. Aun así, no siempre se consigue, sobre todo con un cifrado o una contraseña robustos."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "term",
           "term": "Documentar una limitación",
           "text": "Dejar escrito en el informe qué parte de la evidencia no se ha podido examinar y por qué. Así quien lea el informe (un juez, un cliente) conoce el alcance real del trabajo."
@@ -223,6 +239,7 @@
           "text": "En el portátil de un directivo aparece un contenedor VeraCrypt de 20 GB. Tras días de ataque por diccionario, no se obtiene la contraseña. El perito no puede decir «no contenía nada relevante» ni «es prueba de un delito». Lo correcto es escribir: «Se localizó un volumen cifrado de 20 GB en la ruta X; no ha sido posible acceder a su contenido»."
         },
         {
+          "rombo": "Clase 05/11: fuerza bruta en paralelo, «pesca de arrastre»",
           "type": "list",
           "title": "La fuerza bruta en la práctica (clase)",
           "items": [
@@ -233,17 +250,20 @@
             "Cada vez hay más elementos cifrados. Si alguien se molestó en cifrar, suele interesar dedicarle tiempo."
           ]
         },
-        {"type":"figure","src":"figuras/forense/t06-cifrado-paralelo.svg","title":"El cifrado se ataca pronto y en paralelo","caption":"Por eso los cifrados se buscan en el pre-análisis: romper la clave puede tardar días.","alt":"Una línea de trabajo del perito con tres fases: pre-análisis, análisis e informe. En el pre-análisis se detecta un elemento cifrado (un candado) y desde ahí arranca una barra de fuerza bruta o diccionario, acelerada con GPU, que corre en paralelo hasta el final. Hay dos salidas: se obtiene la clave y se analiza el contenido, o no se consigue y se documenta la limitación, con la frase: se localizó un volumen cifrado de 20 GB en la ruta X; no ha sido posible acceder a su contenido."},
-        {"type":"p","text":"¿Cómo sabe un detector que algo está cifrado si no puede leerlo? Además de las **extensiones típicas** de programas de cifrado, mira sobre todo la **entropía**: lo cifrado parece ruido, con todos los valores de byte repartidos casi por igual, mientras que un texto o una imagen normal tienen patrones. Las herramientas como Passware Encryption Analyzer dan además pistas para el siguiente paso (qué método se usó, si la clave es fuerte, si hay alguna debilidad conocida). Si se consigue descifrar, hay más información para buscar; si no, **se documenta** y ya está."},
+        {"rombo":"Temario p. 10 · clase 05/11","type":"figure","src":"figuras/forense/t06-cifrado-paralelo.svg","title":"El cifrado se ataca pronto y en paralelo","caption":"Por eso los cifrados se buscan en el pre-análisis: romper la clave puede tardar días.","alt":"Una línea de trabajo del perito con tres fases: pre-análisis, análisis e informe. En el pre-análisis se detecta un elemento cifrado (un candado) y desde ahí arranca una barra de fuerza bruta o diccionario, acelerada con GPU, que corre en paralelo hasta el final. Hay dos salidas: se obtiene la clave y se analiza el contenido, o no se consigue y se documenta la limitación, con la frase: se localizó un volumen cifrado de 20 GB en la ruta X; no ha sido posible acceder a su contenido."},
+        {"rombo":"Clase 17/11: los detectores buscan por entropía","type":"p","text":"¿Cómo sabe un detector que algo está cifrado si no puede leerlo? Además de las **extensiones típicas** de programas de cifrado, mira sobre todo la **entropía**: lo cifrado parece ruido, con todos los valores de byte repartidos casi por igual, mientras que un texto o una imagen normal tienen patrones. Las herramientas como Passware Encryption Analyzer dan además pistas para el siguiente paso (qué método se usó, si la clave es fuerte, si hay alguna debilidad conocida). Si se consigue descifrar, hay más información para buscar; si no, **se documenta** y ya está."},
         {
+          "rombo": "Temario p. 10",
           "type": "exam",
           "text": "Ante «¿qué hacer si no se puede descifrar?», la respuesta es **documentar esa limitación**. Las trampas tientan con suposiciones: que no guarda relación con el caso, que todo lo cifrado prueba algo ilícito, o presentar como examinado lo que no se abrió. Las tres son conclusiones sin base."
         },
         {
+          "rombo": "Test del tema (pregunta 2)",
           "type": "exam",
           "text": "¿En qué fase se identifican los volúmenes cifrados? En el **pre-análisis**. No en el análisis, ni en un inexistente post-análisis; y desde luego sí se identifican."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "key",
           "text": "Los cifrados se buscan pronto (pre-análisis) para intentar descifrarlos cuanto antes; si no se puede, se documenta, sin suponer nada sobre su contenido."
         }
@@ -262,20 +282,24 @@
           "text": "Imagina que buscas una foto concreta en una casa. Revisas todos los marcos y álbumes, pero la foto está pegada dentro de un cuaderno cerrado. Si no abres los cuadernos, nunca la verás. Los archivos comprimidos y los documentos con imágenes son esos cuadernos cerrados."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "term",
           "term": "Archivo comprimido o empaquetado",
           "text": "Un archivo que contiene otros dentro, normalmente reducidos de tamaño: .ZIP, .RAR, .7Z… Para el buscador del sistema, es un único bloque opaco."
         },
         {
+          "rombo": "Temario p. 10-11",
           "type": "term",
           "term": "Elemento embebido",
           "text": "Un archivo metido dentro de otro: una imagen pegada en un Word, una hoja de cálculo insertada en un PowerPoint, un adjunto dentro de un correo."
         },
         {
+          "rombo": "Temario p. 10",
           "type": "p",
           "text": "Descomprimir y **extraer los elementos embebidos** permite aplicarles a ellos también las búsquedas y los filtros (hashes, firmas, palabras clave). Si no se hace, ese contenido queda fuera del análisis."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "p",
           "text": "Dato muy útil: los documentos modernos de Microsoft Office (**DOCX, XLSX, PPTX**) son en realidad **archivos ZIP** con una estructura de carpetas. Las imágenes que contienen están ahí dentro como archivos independientes. Los formatos antiguos (DOC, PPT) también pueden llevar objetos embebidos."
         },
@@ -289,12 +313,14 @@
           "title": "Caso práctico",
           "text": "Buscas el logotipo de una empresa competidora en el equipo de un empleado sospechoso de espionaje industrial. Una búsqueda de archivos .png o .jpg no lo encuentra. Al extraer los elementos embebidos de los informes .docx, aparece como word/media/image3.png dentro de tres documentos."
         },
-        {"type":"figure","src":"figuras/forense/t06-docx-zip.svg","title":"Un DOCX es un ZIP con carpetas","caption":"El caso práctico del logotipo: la imagen está en **word/media** dentro del documento.","alt":"El archivo informe.docx, que en realidad es un ZIP, se abre y muestra un árbol: [Content_Types].xml, la carpeta word con document.xml (el texto) y la carpeta media con image1.png e image3.png, resaltada como el logotipo buscado. Si no se extrae lo embebido, la búsqueda de imágenes no la ve; extraída, se le aplican hashes, firmas y palabras clave."},
+        {"rombo":"Temario p. 11 (figura 4)","type":"figure","src":"figuras/forense/t06-docx-zip.svg","title":"Un DOCX es un ZIP con carpetas","caption":"El caso práctico del logotipo: la imagen está en **word/media** dentro del documento.","alt":"El archivo informe.docx, que en realidad es un ZIP, se abre y muestra un árbol: [Content_Types].xml, la carpeta word con document.xml (el texto) y la carpeta media con image1.png e image3.png, resaltada como el logotipo buscado. Si no se extrae lo embebido, la búsqueda de imágenes no la ve; extraída, se le aplican hashes, firmas y palabras clave."},
         {
+          "rombo": "Temario p. 11",
           "type": "exam",
           "text": "Pregunta típica: no encuentras una imagen que sospechas que está en informes ofimáticos. La respuesta es **extraer los elementos embebidos**. Trampas: repetir la misma búsqueda, buscar solo por nombres de fotografías o descartar los documentos porque «su extensión no es de imagen»."
         },
         {
+          "rombo": "Temario p. 11",
           "type": "key",
           "text": "Lo que está dentro de un ZIP o de un documento no se ve hasta que se extrae. Los DOCX/XLSX/PPTX son ZIP: sus imágenes solo aparecen al abrirlos por dentro."
         }
@@ -322,6 +348,7 @@
           "text": "Por eso una MV puede contener evidencias **distintas** de las del equipo anfitrión: alguien puede hacer todo lo comprometedor dentro de ella."
         },
         {
+          "rombo": "Temario p. 11-12",
           "type": "steps",
           "items": [
             "**Empieza por las aplicaciones de virtualización instaladas** (VirtualBox, VMware, Hyper-V…). Si hay una, es lógico pensar que hay máquinas virtuales gestionadas por ella.",
@@ -331,6 +358,7 @@
           "title": "Cómo localizarlas, según el tema"
         },
         {
+          "rombo": "Temario p. 12",
           "type": "table",
           "head": [
             "Formato",
@@ -372,15 +400,18 @@
           "text": "Función de Windows 10 y 11 que instala un Linux dentro de Windows; se comprueba escribiendo «wsl» en la consola. En muchas oficinas se bloquea (es un programa que se puede impedir), pero los desarrolladores la usan, y los atacantes también, para ejecutar binarios de Linux (incluso puede haber una Kali dentro). Para el forense, su «disco» es un archivo dentro del Windows (el profesor lo situó en la carpeta AppData del usuario, aunque no confirmó la ruta exacta); se copia y se analiza como un **disco duro adicional**."
         },
         {
+          "rombo": "Clase 05/11: los hipervisores más comunes",
           "type": "p",
           "text": "Los hipervisores más comunes son VirtualBox y VMware, y en servidores hay muchos más (como Proxmox). Los discos virtuales suelen estar **entre los archivos más pesados** del equipo (de varios a cientos de gigas) y casi nadie les cambia la extensión, así que son fáciles de localizar por tamaño."
         },
         {"type":"figure","src":"figuras/forense/t06-vm-anidada.svg","title":"Una máquina virtual dentro de la evidencia","caption":"La casa de muñecas de la analogía: un equipo entero dentro de un archivo.","alt":"Tres recuadros anidados. El exterior es la imagen del equipo anfitrión Windows, con su carpeta de usuario, programas, registro y eventos. Dentro, un disco virtual ana-kali.vmdk, un archivo de 60 GB que se localiza por la aplicación instalada, su configuración y la firma del archivo. Dentro de este, otro sistema operativo completo con sus propios usuarios, programas, archivos e historial: evidencias distintas. Debajo, los formatos VDI, VMDK, VHD o VHDX, HDD y QCOW."},
         {
+          "rombo": "Test del tema (pregunta 6)",
           "type": "exam",
           "text": "La pregunta del test enumera tres afirmaciones: es un paso del pre-análisis, lo ideal es empezar por las aplicaciones de virtualización y también se localizan por sus discos. Las tres son ciertas, así que la respuesta es **«todas las anteriores»**. En otra variante, el indicio correcto son los **archivos de disco virtual y los registros del software de virtualización**, no las cuentas de usuario, los apagados o el cortafuegos."
         },
         {
+          "rombo": "Temario p. 11-12",
           "type": "key",
           "text": "Buscar MV es un paso del pre-análisis: primero el software de virtualización y sus registros, después los discos virtuales (VDI, VMDK, VHD/VHDX, HDD, QED/QCOW) por extensión o por firma."
         }
@@ -409,10 +440,12 @@
           "title": "El hash depende del contenido, no del nombre"
         },
         {
+          "rombo": "Temario p. 12 · test del tema (pregunta 5)",
           "type": "p",
           "text": "En el pre-análisis se calcula el hash de **todos** los archivos con un objetivo: **filtrarlos** y clasificarlos en «buenos» (conocidos y lícitos) o «sospechosos». Así se reduce muchísimo lo que hay que mirar a mano."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "list",
           "items": [
             "**Hashes de archivos conocidos y legítimos**: los de Windows, Office, Adobe, Photoshop… Si un archivo coincide, se puede apartar.",
@@ -423,12 +456,14 @@
           "title": "Contra qué se comparan los hashes"
         },
         {
+          "rombo": "Temario p. 13",
           "type": "term",
           "term": "NSRL (National Software Reference Library)",
           "text": "Base de datos del NIST (National Institute of Standards and Technology, el instituto de normalización de EE. UU.) con el hash de unos **280 millones** de archivos de programas comerciales. Sirve para **descartar archivos lícitos**."
         },
-        {"type":"diagram","kind":"hub","title":"Contra qué se compara el hash de cada archivo","caption":"Siempre con el mismo algoritmo: un MD5 nunca coincide con un SHA-1.","hub":{"icon":"hash","title":"Hash de cada archivo","text":"Huella del contenido, no del nombre","tone":"accent"},"members":[{"icon":"shield-check","title":"Conocidos y legítimos","text":"NSRL: Windows, Office… se apartan","tone":"good"},{"icon":"bug","title":"Malware","text":"Hashes de archivos maliciosos","tone":"bad"},{"icon":"eye-off","title":"Contenido ilegal","text":"Se localiza sin verlo uno a uno","tone":"bad"},{"icon":"target","title":"Archivos del caso","text":"Por ejemplo, los documentos robados","tone":"warn"}],"direction":"out","arrow":"se compara con"},
+        {"rombo":"Temario p. 12-13","type":"diagram","kind":"hub","title":"Contra qué se compara el hash de cada archivo","caption":"Siempre con el mismo algoritmo: un MD5 nunca coincide con un SHA-1.","hub":{"icon":"hash","title":"Hash de cada archivo","text":"Huella del contenido, no del nombre","tone":"accent"},"members":[{"icon":"shield-check","title":"Conocidos y legítimos","text":"NSRL: Windows, Office… se apartan","tone":"good"},{"icon":"bug","title":"Malware","text":"Hashes de archivos maliciosos","tone":"bad"},{"icon":"eye-off","title":"Contenido ilegal","text":"Se localiza sin verlo uno a uno","tone":"bad"},{"icon":"target","title":"Archivos del caso","text":"Por ejemplo, los documentos robados","tone":"warn"}],"direction":"out","arrow":"se compara con"},
         {
+          "rombo": "Temario p. 13",
           "type": "p",
           "text": "Un requisito importantísimo: **usar el mismo algoritmo**. Un hash MD5 y un hash SHA-1 del mismo archivo son cadenas distintas; si tu base de datos tiene MD5 y tú calculas SHA-1, nunca encontrarás coincidencias."
         },
@@ -439,30 +474,36 @@
         },
         {"type":"diagram","kind":"sequence","title":"Buscar documentos robados por su hash","caption":"El hash depende del contenido, no del nombre: renombrar no oculta.","actors":[{"icon":"building","title":"Empresa","text":"denuncia el robo"},{"icon":"user","title":"Perito"},{"icon":"device-floppy","title":"Pendrive","text":"del exempleado"}],"steps":[{"from":0,"to":1,"text":"SHA-256 de los 40 documentos","tone":"accent"},{"from":1,"to":2,"text":"Calcula el SHA-256 de cada archivo"},{"from":2,"to":1,"text":"Hashes de todos sus archivos","reply":true},{"note":"Nombres cambiados: «vacaciones1.jpg», «notas.txt»","at":2},{"note":"Compara las dos listas de hashes","at":1},{"from":1,"to":0,"text":"12 coincidencias encontradas","reply":true,"tone":"good"}]},
         {
+          "rombo": "Clase 05/11: «vamos a pescar y vamos a quitar el agua»",
           "type": "analogy",
           "text": "Es como pescar: tú quieres los peces, no el agua. Quitar el software conocido (Windows, Office…) es quitar el agua, para centrarte en lo importante. Pero la presencia de ciertas herramientas conocidas puede ser relevante."
         },
         {
+          "rombo": "Clase 05/11: ejemplo del profesor (Discord, Zoom, Steam)",
           "type": "example",
           "title": "Conocido no siempre es irrelevante",
           "text": "Discord es una aplicación legítima y muy conocida (chat de voz, comunidades, compartición de archivos y de pantalla). Su hash no te interesa en un ordenador doméstico, pero en un **entorno corporativo** es raro que esté instalada y puede ser un canal de salida de información. Filtrar lo conocido sirve para centrarte; no significa ignorar qué programas había."
         },
         {
+          "rombo": "Clase 05/11: bases cerradas de las fuerzas de seguridad",
           "type": "p",
           "text": "Algunas bases de hashes de contenido declarado ilegal son **cerradas**: las tienen las fuerzas y cuerpos de seguridad y no se pueden compartir. Además, editar ligeramente un vídeo o una imagen cambia por completo su hash. Esa es la razón de ser del **hash borroso** que verás a continuación."
         },
         {"type":"code","lang":"python","title":"Filtrar archivos por hash contra bases de conocidos y buscados","text":"import hashlib\n\ndef sha256(b):\n    return hashlib.sha256(b).hexdigest()\n\n# Archivos del pendrive del exempleado (nombre -> contenido fabricado)\npendrive = {\n    'vacaciones1.jpg': b'plano motor v3',\n    'notas.txt':       b'presupuesto 2025 confidencial',\n    'setup.exe':       b'instalador oficial de un programa',\n    'lista.txt':       b'leche, pan, huevos',\n}\n# Bases de hashes: conocidos legítimos (tipo NSRL) y los del caso\nconocidos = {sha256(b'instalador oficial de un programa')}\nrobados = {sha256(b'plano motor v3'),\n           sha256(b'presupuesto 2025 confidencial')}\n\nfor nombre, datos in pendrive.items():\n    hu = sha256(datos)               # huella del CONTENIDO\n    if hu in robados:\n        veredicto = 'COINCIDE con un documento robado'\n    elif hu in conocidos:\n        veredicto = 'conocido y legítimo: se aparta'\n    else:\n        veredicto = 'desconocido: revisar a mano'\n    print(f'{nombre:16} {hu[:10]}…  {veredicto}')\n\n# Mismo archivo, otro algoritmo: nunca coincide con una base SHA-256\nmd5 = hashlib.md5(b'plano motor v3').hexdigest()\nprint('MD5 en la base SHA-256?', md5 in robados)","output":"vacaciones1.jpg  51ab04ec0c…  COINCIDE con un documento robado\nnotas.txt        8a51e1e444…  COINCIDE con un documento robado\nsetup.exe        3e6ef0b8a3…  conocido y legítimo: se aparta\nlista.txt        e003072c9b…  desconocido: revisar a mano\nMD5 en la base SHA-256? False","note":"Es el caso práctico del exempleado en pequeño: «vacaciones1.jpg» y «notas.txt» **coinciden** con hashes de documentos robados aunque el nombre no tenga nada que ver, porque el hash depende del **contenido**. El instalador coincide con la base de conocidos (como la NSRL) y se aparta; solo queda «lista.txt» para revisar a mano. La última línea muestra la trampa del algoritmo: el MD5 del mismo archivo **nunca** aparece en una base de SHA-256."},
-        {"type":"example","title":"El notepad.exe que no era notepad.exe (clase del 17 de noviembre)","text":"Un alumno propuso que los archivos del sistema, como el Bloc de notas (notepad.exe), no hace falta mirarlos. Otro objetó que podían estar **modificados**: un malware puede llamarse notepad.exe. La clave es el hash. Si el hash de ese notepad.exe **coincide** con el del original de Microsoft (por ejemplo, en la NSRL), no aporta nada y se **descarta**. Si **no coincide**, alguien ha puesto otra cosa con ese nombre y se **señala** como sospechoso. Descartar o señalar: esas son las dos salidas de este paso."},
-        {"type":"exam","text":"Un archivo con el **nombre** de un programa conocido pero con un **hash distinto** del original no se aparta: se **señala**, porque es justo lo que haría un malware para pasar desapercibido. Solo se descarta lo que coincide por hash con la base de archivos conocidos."},
+        {"rombo":"Clase 17/11: ejemplo del notepad.exe","type":"example","title":"El notepad.exe que no era notepad.exe (clase del 17 de noviembre)","text":"Un alumno propuso que los archivos del sistema, como el Bloc de notas (notepad.exe), no hace falta mirarlos. Otro objetó que podían estar **modificados**: un malware puede llamarse notepad.exe. La clave es el hash. Si el hash de ese notepad.exe **coincide** con el del original de Microsoft (por ejemplo, en la NSRL), no aporta nada y se **descarta**. Si **no coincide**, alguien ha puesto otra cosa con ese nombre y se **señala** como sospechoso. Descartar o señalar: esas son las dos salidas de este paso."},
+        {"rombo":"Clase 17/11: «descartar o señalar»","type":"exam","text":"Un archivo con el **nombre** de un programa conocido pero con un **hash distinto** del original no se aparta: se **señala**, porque es justo lo que haría un malware para pasar desapercibido. Solo se descarta lo que coincide por hash con la base de archivos conocidos."},
         {
+          "rombo": "Test del tema (pregunta 5)",
           "type": "exam",
           "text": "El hash **no** sirve para comprobar si la extensión coincide con el contenido: eso es la **verificación de firmas** (paso 6). Si una opción dice eso para el hash, es la trampa. Tampoco es «contraproducente» calcularlo, ni recupera contenido sobrescrito, ni identifica al autor, ni se invierte para obtener el texto."
         },
         {
+          "rombo": "Temario p. 13",
           "type": "exam",
           "text": "Comparar hashes de **distintos algoritmos** nunca da coincidencia: no «tienen el mismo significado». Y un archivo renombrado sin cambios se encuentra comparando su hash, no su nombre ni su carpeta."
         },
         {
+          "rombo": "Temario p. 12-13",
           "type": "key",
           "text": "Hash = huella del contenido. Se calcula a todos los archivos para filtrarlos contra bases como la NSRL (buenos) o listas de malware y de archivos buscados (sospechosos), siempre con el mismo algoritmo."
         }
@@ -481,15 +522,18 @@
           "text": "La huella dactilar exige coincidencia exacta. Pero si buscas a alguien que se ha dejado barba y se ha puesto gafas, necesitas otra cosa: un reconocimiento facial que diga «se parece en un 85 %». Eso es el hash borroso."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "p",
           "text": "El hash convencional es **muy sensible**: si alguien cambia una sola coma de un documento robado, su hash ya no coincide y la búsqueda por hash no lo encuentra."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "term",
           "term": "Hash borroso (fuzzy hashing)",
           "text": "Técnica que **trocea** el archivo en pequeños fragmentos, calcula el hash de cada trozo y compara cuántos trozos coinciden. El resultado es un **porcentaje de similitud** entre dos archivos, no un sí o un no. Se usa sobre todo con **imágenes, código fuente y muestras de malware**."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "table",
           "head": [
             "Aspecto",
@@ -520,8 +564,9 @@
           ],
           "title": "Convencional frente a borroso"
         },
-        {"type":"figure","src":"figuras/forense/t06-hash-borroso.svg","title":"Cómo compara el hash borroso","caption":"El caso de **plan_comercial.docx** editado: el hash normal falla y el borroso da un 92 %.","alt":"Dos filas de doce trozos: el documento original plan_comercial y la copia editada. Once trozos coinciden, unidos por líneas; uno, el octavo, es distinto y está marcado en rojo. Debajo, el hash convencional SHA-256 no coincide y no encuentra la copia; el hash borroso, por ejemplo ssdeep, cuenta 11 de 12 trozos iguales, alrededor de un 92 %. Es una pista que luego se confirma comparando los documentos."},
+        {"rombo":"Temario p. 14","type":"figure","src":"figuras/forense/t06-hash-borroso.svg","title":"Cómo compara el hash borroso","caption":"El caso de **plan_comercial.docx** editado: el hash normal falla y el borroso da un 92 %.","alt":"Dos filas de doce trozos: el documento original plan_comercial y la copia editada. Once trozos coinciden, unidos por líneas; uno, el octavo, es distinto y está marcado en rojo. Debajo, el hash convencional SHA-256 no coincide y no encuentra la copia; el hash borroso, por ejemplo ssdeep, cuenta 11 de 12 trozos iguales, alrededor de un 92 %. Es una pista que luego se confirma comparando los documentos."},
         {
+          "rombo": "Temario p. 14 · diapositivas de clase (ssdeep)",
           "type": "p",
           "text": "Hay varios algoritmos (por ejemplo, ssdeep para archivos en general o dHash para imágenes) y se eligen según lo que se busque. Suelen venir como scripts sueltos o como complementos de las suites forenses."
         },
@@ -531,12 +576,14 @@
           "text": "El documento robado «plan_comercial.docx» aparece en el equipo de un sospechoso, pero con el título cambiado y un párrafo añadido. Su SHA-256 ya no coincide. Con hash borroso, la herramienta indica un 92 % de similitud: es una pista fuerte que luego hay que confirmar abriendo y comparando ambos documentos."
         },
         {"type":"code","lang":"python","title":"Hash convencional frente a hash borroso (versión de juguete)","text":"import hashlib\n\ndef trozos(texto, n=16):\n    # Simplificación de hash borroso: trocea en bloques fijos de n\n    # bytes y guarda el hash de cada uno (ssdeep corta por contenido)\n    return [hashlib.md5(texto[i:i + n]).hexdigest()\n            for i in range(0, len(texto), n)]\n\ndef similitud(a, b):\n    ta, tb = trozos(a), trozos(b)\n    comunes = sum(x in tb for x in ta)          # trozos que coinciden\n    return 100 * comunes // max(len(ta), len(tb))\n\noriginal = (b'PLAN COMERCIAL 2025. Objetivo: abrir tres tiendas en '\n            b'Valencia y lanzar la gama premium en otono. Margen 32%.')\neditado = original.replace(b'32%', b'35%')     # cambia un solo byte\notro = b'Acta de la reunion de vecinos: arreglar el ascensor. ' * 2\n\nfor nombre, doc in [('editado', editado), ('otro', otro)]:\n    igual = hashlib.sha256(doc).digest() == \\\n        hashlib.sha256(original).digest()\n    print(f'{nombre:8} SHA-256 igual: {igual!s:5}  similitud:',\n          f'{similitud(original, doc)} %')","output":"editado  SHA-256 igual: False  similitud: 85 %\notro     SHA-256 igual: False  similitud: 0 %","note":"Cambiar **un solo byte** (32 % → 35 %) basta para que el SHA-256 ya no coincida, pero troceando el documento y comparando el hash de cada trozo la similitud sigue en el **85 %** (6 de 7 trozos iguales): una pista fuerte que luego se confirma abriendo ambos. Un documento sin relación da **0 %**. Es una simplificación: ssdeep corta los trozos según el contenido, para que insertar texto no descoloque todos los trozos siguientes."},
-        {"type":"p","text":"El ejemplo de la clase: si a una fotografía le cambias **un solo píxel** de tono, o le pones una marca de agua en una esquina, la imagen es prácticamente la misma pero su hash normal cambia por completo. Con el hash borroso, los trozos de la zona intacta siguen coincidiendo y la similitud sale alta. Con el código pasa igual: basta reordenar las importaciones, renombrar variables o añadir un comentario para que el malware tenga otro hash. Por eso el hash normal sirve mal para detectar contenido ilícito o malware retocado."},
+        {"rombo":"Clase 17/11: ejemplo del píxel y la marca de agua","type":"p","text":"El ejemplo de la clase: si a una fotografía le cambias **un solo píxel** de tono, o le pones una marca de agua en una esquina, la imagen es prácticamente la misma pero su hash normal cambia por completo. Con el hash borroso, los trozos de la zona intacta siguen coincidiendo y la similitud sale alta. Con el código pasa igual: basta reordenar las importaciones, renombrar variables o añadir un comentario para que el malware tenga otro hash. Por eso el hash normal sirve mal para detectar contenido ilícito o malware retocado."},
         {
+          "rombo": "Temario p. 14",
           "type": "exam",
           "text": "El hash borroso **estima similitud**. No demuestra igualdad exacta, no recupera la versión original ni descifra nada. Si un archivo fue editado ligeramente, la respuesta es el hash borroso; descartar la relación por no coincidir el hash convencional es la trampa."
         },
         {
+          "rombo": "Temario p. 14",
           "type": "key",
           "text": "Hash convencional para copias exactas; hash borroso para parecidos (imágenes, código, malware, documentos editados). Su resultado orienta, no prueba por sí solo."
         }
@@ -555,11 +602,13 @@
           "text": "La extensión de un archivo es la etiqueta de un bote; la firma es lo que hay dentro. Cualquiera puede pegar la etiqueta «azúcar» en un bote de sal. Para saberlo, hay que probarlo."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "term",
           "term": "Extensión",
           "text": "Las letras tras el punto del nombre (.jpg, .pdf, .docx). Solo es parte del nombre: se cambia en un segundo renombrando el archivo."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "term",
           "term": "Firma de archivo (cabecera o «número mágico»)",
           "text": "Los primeros bytes del contenido, que identifican su formato real. Es lo que **de verdad** indica el tipo de archivo."
@@ -570,10 +619,12 @@
           "title": "Algunas firmas conocidas (en hexadecimal)"
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "p",
           "text": "La **verificación de firmas** compara la extensión con la firma de cada archivo. La mayoría de las herramientas forenses lo hacen solas y **avisan** cuando no coinciden; por ejemplo, el módulo Mismatch File Search de OSForensics."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "p",
           "text": "Cambiar la extensión o esconder el archivo en una ruta extraña es una técnica de ocultación **muy rudimentaria**, pero todavía muy usada, y es un **signo claro de intención de ocultar** algo. Aun así, una discrepancia es un indicio que hay que investigar en su contexto: a veces la causa es inocente (un programa que guarda con una extensión propia)."
         },
@@ -592,13 +643,15 @@
           "title": "Un caso comentado en clase",
           "text": "El profesor recordó un informe de 2015 de una empresa de seguridad sobre una amenaza persistente avanzada (APT): el malware publicaba una imagen en una red social y el mensaje (procesos abiertos, IP de origen, usuario que lo ejecutaba) iba escondido en la escala de grises de la imagen, no en el texto ni en lo que se veía. Lo cuenta de memoria, así que tómalo como ilustración. Moraleja: una imagen «normal» puede llevar datos; compara tamaños, firmas y hashes."
         },
-        {"type":"example","title":"La contabilidad B entre las fotos de vacaciones (clase)","text":"El contable que lleva una contabilidad paralela en «contabilidad.xls» la renombra como una foto más y la deja en la carpeta de las vacaciones de 2022. Al buscar por nombre o por carpeta no aparece, pero su **firma** sigue siendo la de una hoja de cálculo: la verificación de firmas la marca porque la extensión dice imagen y el contenido dice Excel."},
-        {"type":"exam","text":"Matiz que subrayó el profesor: la verificación de firmas solo sirve para **señalar** los archivos cuya firma **no** coincide con la extensión. **No** permite descartar los que sí coinciden: una imagen ilícita guardada con su nombre y extensión correctos tiene la firma bien y sigue siendo relevante."},
+        {"rombo":"Clase 17/11: ejemplo de la contabilidad B","type":"example","title":"La contabilidad B entre las fotos de vacaciones (clase)","text":"El contable que lleva una contabilidad paralela en «contabilidad.xls» la renombra como una foto más y la deja en la carpeta de las vacaciones de 2022. Al buscar por nombre o por carpeta no aparece, pero su **firma** sigue siendo la de una hoja de cálculo: la verificación de firmas la marca porque la extensión dice imagen y el contenido dice Excel."},
+        {"rombo":"Clase 17/11: «no puedo descartar» los que coinciden","type":"exam","text":"Matiz que subrayó el profesor: la verificación de firmas solo sirve para **señalar** los archivos cuya firma **no** coincide con la extensión. **No** permite descartar los que sí coinciden: una imagen ilícita guardada con su nombre y extensión correctos tiene la firma bien y sigue siendo relevante."},
         {
+          "rombo": "Test del tema (pregunta 5) · Temario p. 15",
           "type": "exam",
           "text": "Ojo con mezclar pasos: comprobar que la extensión coincide con el contenido es la **verificación de firmas**, no el cálculo del hash. Y una discrepancia indica que **conviene investigar** si el formato real está oculto o mal identificado; no prueba un delito ni que el contenido se destruyera, y la extensión no describe mejor el formato que los bytes."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "key",
           "text": "Manda la firma, no la extensión. Verificar firmas es el último paso del pre-análisis y destapa archivos renombrados para ocultarlos."
         }
@@ -613,6 +666,7 @@
       ],
       "blocks": [
         {
+          "rombo": "Temario p. 17",
           "type": "p",
           "text": "Con la evidencia preparada, empieza la **fase de análisis**, la más **personalizada**: depende de las preguntas del caso. En una **revelación de secretos** (filtrar información confidencial) interesan los programas de correo y sus bases de datos; en una **falsificación de documentos**, el software de retoque fotográfico y las impresoras y escáneres configurados."
         },
@@ -621,16 +675,19 @@
           "text": "Buscar palabras clave es como usar Ctrl+F, pero sobre todo el disco y con superpoderes: mira también **dentro** de los archivos y en el **espacio libre** (donde quedan restos de borrados). Y las expresiones regulares son como decir «búscame cualquier matrícula», en vez de «búscame la 1234-ABC»."
         },
         {
+          "rombo": "Temario p. 17 · test del tema (pregunta 7)",
           "type": "p",
           "text": "La **búsqueda de palabras clave** sirve cuando hay que obtener documentos relacionados con ciertas palabras: los que mencionan a una **persona**, un **lugar** o unos **secretos empresariales**. Se diferencia del buscador del sistema en que también busca en el espacio libre y en el interior de los archivos, y en que admite expresiones regulares."
         },
         {
+          "rombo": "Temario p. 17-18 · test del tema (pregunta 8)",
           "type": "term",
           "term": "Expresión regular (regex)",
           "text": "Una secuencia de caracteres que forma un **patrón de búsqueda**. Se compara con un texto más amplio para localizar todas las coincidencias. Mezcla caracteres normales (que se buscan tal cual) con **metacaracteres**, que tienen un significado especial."
         },
-        {"type":"figure","src":"figuras/forense/t06-regex-matricula.svg","title":"Una expresión regular, pieza a pieza","caption":"El patrón del ejemplo del tema: dos mayúsculas, guion y cuatro dígitos.","alt":"La expresión \\b[A-Z]{2}-[0-9]{4}\\b dividida en cinco piezas: límite de palabra, dos letras mayúsculas, guion, cuatro dígitos y límite de palabra. Encajan AB-1234 y CD-5678. No encajan AB-12 (pocos dígitos), A-1234 (una letra) ni ab-1234 (minúsculas). La herramienta busca el patrón en todo el disco, incluido el espacio libre."},
+        {"type":"figure","src":"figuras/forense/t06-regex-matricula.svg","title":"Una expresión regular, pieza a pieza","caption":"Un patrón de ejemplo: dos mayúsculas, guion y cuatro dígitos.","alt":"La expresión \\b[A-Z]{2}-[0-9]{4}\\b dividida en cinco piezas: límite de palabra, dos letras mayúsculas, guion, cuatro dígitos y límite de palabra. Encajan AB-1234 y CD-5678. No encajan AB-12 (pocos dígitos), A-1234 (una letra) ni ab-1234 (minúsculas). La herramienta busca el patrón en todo el disco, incluido el espacio libre."},
         {
+          "rombo": "Temario p. 18 (metacaracteres)",
           "type": "table",
           "head": [
             "Metacarácter",
@@ -682,20 +739,24 @@
           "title": "Patrón: dos mayúsculas, guion, cuatro dígitos"
         },
         {
+          "rombo": "Temario p. 18",
           "type": "code",
           "text": "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$",
           "title": "Direcciones de correo (ejemplo del tema)"
         },
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "El tema muestra también un patrón para **números de tarjeta de crédito** válidos de varias familias (Visa, MasterCard, American Express…). Las herramientas forenses traen regex **precargadas** y permiten añadir las tuyas."
         },
         {
+          "rombo": "Temario p. 18-19",
           "type": "term",
           "term": "Archivos de interés",
           "text": "Archivos que cumplen unas características definidas mediante **reglas**: fechas, tamaño, ruta, tipo, nombre. Por ejemplo, ofimáticos creados entre dos fechas o imágenes de entre 1 MB y 100 MB."
         },
         {
+          "rombo": "Temario p. 19",
           "type": "p",
           "text": "Las reglas se agrupan y se **reutilizan entre casos**: «programas de cifrado», «monederos de criptomonedas», «carpetas o archivos con la palabra privado». Un ejemplo es el módulo Interesting Files Identifier de **Autopsy**. Son muy útiles en **fugas de información** (archivos accedidos entre ciertas fechas) y en **malware** (archivos descargados o ejecutados en un intervalo)."
         },
@@ -707,7 +768,7 @@
         {
           "type": "term",
           "term": "Búsqueda ciega",
-          "text": "Búsqueda amplia de palabras relacionadas con el caso, con sinónimos y variantes en varios idiomas (por ejemplo, «secreto», «confidencial», «confidential», «uso restringido», «no compartir»). Encuentra archivos que, a priori, no parecían tener relación con el caso."
+          "text": "Otro nombre de la búsqueda por palabras clave: se llama «ciega» porque permite encontrar información relacionada con el caso **sin que el perito tenga que revisar el contenido** de cada archivo (la herramienta busca también en el espacio libre y dentro de los archivos). Así lo definen las diapositivas y la clase del 17/11."
         },
         {
           "type": "example",
@@ -715,9 +776,10 @@
           "text": "Imagina que hay que averiguar si una empleada preparaba su salida de la empresa: se miran archivos temporales y marcas de tiempo de un currículum, o cuándo avisó a un compañero. No es «técnica dura», pero aporta datos al caso. Y en investigaciones grandes (ordenadores y móviles de un investigado) hay que leer una cantidad enorme de material."
         },
         {"type":"code","lang":"python","title":"Palabras clave y expresiones regulares sobre texto recuperado","text":"import re\n\n# Texto recuperado de varios archivos y del espacio libre (fabricado)\ntexto = '''Pedido AB-1234 enviado a ana.ruiz@example.com\nref ab-1234 (minusculas) y A-1234 (una letra) y CD-56789\nDOCUMENTO CONFIDENCIAL - no compartir. Copia a j.perez@example.org\ncasamiento del primo; la casa nueva queda en la calle Mayor'''\n\n# El patrón del tema: dos mayúsculas, guion, cuatro dígitos\ncodigos = re.findall(r'\\b[A-Z]{2}-[0-9]{4}\\b', texto)\nprint('Códigos:', codigos)\n\n# Correos: búsqueda por la FORMA, sin conocer las direcciones\ncorreos = re.findall(r'[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', texto)\nprint('Correos:', correos)\n\n# \\b = límite de palabra: «casa» no encaja dentro de «casamiento»\nprint('casa sin \\\\b:', len(re.findall(r'casa', texto)),\n      '| con \\\\b:', len(re.findall(r'\\bcasa\\b', texto)))\n\n# Búsqueda ciega: sinónimos y variantes, sin distinguir mayúsculas\nciega = r'confidencial|confidential|no compartir|uso restringido'\nprint('Búsqueda ciega:', re.findall(ciega, texto, re.IGNORECASE))","output":"Códigos: ['AB-1234']\nCorreos: ['ana.ruiz@example.com', 'j.perez@example.org']\ncasa sin \\b: 2 | con \\b: 1\nBúsqueda ciega: ['CONFIDENCIAL', 'no compartir']","note":"El patrón del tema `\\b[A-Z]{2}-[0-9]{4}\\b` solo encaja con **AB-1234**: descarta `ab-1234` (minúsculas), `A-1234` (una letra) y `CD-56789`, porque tras cuatro dígitos viene otro y `\\b` exige fin de palabra. Los correos se encuentran por su **forma** sin conocerlos. «casa» aparece 2 veces a secas pero **1** con `\\b` (no cuenta «casamiento»). La búsqueda ciega con sinónimos e `IGNORECASE` encuentra **CONFIDENCIAL** y «no compartir»."},
-        {"type":"p","text":"Las diapositivas y la clase del 17 de noviembre dan otro sentido a **búsqueda ciega**: buscar información del caso **sin que el perito tenga que leer el contenido** de los archivos. Al analizar un equipo ajeno siempre existe el riesgo de invadir la **intimidad** de su dueño, que es un derecho fundamental. Si el encargo es relacionar el ordenador con una empresa, se buscan sus términos y solo se revisan los archivos que los contienen; los análisis médicos que haya en el disco no se abren, porque no salen en la búsqueda. Con el correo pasa lo mismo y además está el **secreto de las comunicaciones**: el informe dice, por ejemplo, que hay tres correos que mencionan a esa empresa, sin leerlos. Para ver su contenido hace falta permiso o autorización judicial."},
-        {"type":"exam","text":"Las dos acepciones de búsqueda ciega encajan: es una búsqueda **amplia** de términos del caso (con sinónimos y variantes) que permite encontrar archivos **sin que el perito revise su contenido**. ¿Y si por error se abre un archivo que no se debía? Según el profesor, se **cierra** en el acto y **no se deja constancia** de su contenido en ningún sitio; lo que no se puede hacer es usarlo o documentarlo."},
+        {"rombo":"Diapositivas de clase · clase 17/11 (búsqueda ciega)","type":"p","text":"Las diapositivas y la clase del 17 de noviembre dan otro sentido a **búsqueda ciega**: buscar información del caso **sin que el perito tenga que leer el contenido** de los archivos. Al analizar un equipo ajeno siempre existe el riesgo de invadir la **intimidad** de su dueño, que es un derecho fundamental. Si el encargo es relacionar el ordenador con una empresa, se buscan sus términos y solo se revisan los archivos que los contienen; los análisis médicos que haya en el disco no se abren, porque no salen en la búsqueda. Con el correo pasa lo mismo y además está el **secreto de las comunicaciones**: el informe dice, por ejemplo, que hay tres correos que mencionan a esa empresa, sin leerlos. Para ver su contenido hace falta permiso o autorización judicial."},
+        {"rombo":"Diapositivas de clase · clase 17/11","type":"exam","text":"Las dos acepciones de búsqueda ciega encajan: es una búsqueda **amplia** de términos del caso (con sinónimos y variantes) que permite encontrar archivos **sin que el perito revise su contenido**. ¿Y si por error se abre un archivo que no se debía? Según el profesor, se **cierra** en el acto y **no se deja constancia** de su contenido en ningún sitio; lo que no se puede hacer es usarlo o documentarlo."},
         {
+          "rombo": "Test del tema (preguntas 7 y 8)",
           "type": "exam",
           "text": "La búsqueda de palabras clave es de la fase de **análisis** (no de pre-análisis ni de post-análisis) y **sí** sirve para documentos que mencionan a personas. Una expresión regular es un patrón de **búsqueda** (no «de análisis» ni «de respuesta»)."
         },
@@ -726,6 +788,7 @@
           "text": "En las preguntas de patrones, cuenta con cuidado: {4} exige **exactamente** cuatro, mientras que + acepta cualquier cantidad. Fíjate también en el orden letras/dígitos. Y para localizar muchas direcciones de correo que no conoces, lo adecuado es una regex que describa su estructura, no una dirección literal."
         },
         {
+          "rombo": "Temario p. 17-19",
           "type": "key",
           "text": "Palabras clave y archivos de interés abren la fase de análisis. Las regex describen la forma de lo que buscas; las reglas acotan por fecha, tamaño o ruta de forma reproducible, pero lo encontrado siempre se revisa."
         }
@@ -744,10 +807,12 @@
           "text": "El sistema operativo es el conserje del edificio: apunta quién vive en cada piso, qué muebles han entrado, quién llamó al timbre y a qué hora. Leer su libreta te dice qué se podía hacer en el edificio y qué se hizo."
         },
         {
+          "rombo": "Temario p. 20",
           "type": "p",
           "text": "Aquí se estudian los datos que registra el propio sistema: **registros de eventos**, **cuentas de usuario**, **actividad reciente**, programas instalados, hardware… El tema lo organiza como una lista de preguntas:"
         },
         {
+          "rombo": "Temario p. 20-21",
           "type": "table",
           "head": [
             "Qué se revisa",
@@ -787,20 +852,24 @@
           "text": "Gran base de datos interna donde Windows guarda su configuración: programas instalados, usuarios, dispositivos USB conectados, documentos abiertos recientemente…"
         },
         {
+          "rombo": "Temario p. 21",
           "type": "term",
           "term": "Registro de eventos (logs)",
           "text": "Diario del sistema: inicios de sesión, errores, instalaciones, apagados. Si alguien lo ha borrado o manipulado, eso mismo es un indicio."
         },
         {
+          "rombo": "Temario p. 21",
           "type": "p",
           "text": "Las suites forenses obtienen mucho de esto de forma automática, pero a menudo se recurre a herramientas de terceros: **Windows Registry Recovery** para el registro de Windows y **Event Log Explorer** para los eventos. El tema incluye además dos vídeos sobre la suite **Autopsy** y sus complementos."
         },
         {
+          "rombo": "Temario p. 20-21 (ejemplo de clonación de tarjetas)",
           "type": "example",
           "title": "Caso práctico",
           "text": "Caso de clonación de tarjetas: en el sistema aparece instalado un programa de escritura de bandas magnéticas, y el registro muestra que se conectó un lector-grabador USB cuatro veces en mayo. El software y el hardware hacían posible el hecho; los logs dicen cuándo."
         },
         {
+          "rombo": "Clase 05/11: cable de red, modo batería",
           "type": "list",
           "title": "Hechos del mundo real que dejan huella en el sistema",
           "items": [
@@ -810,15 +879,18 @@
           ]
         },
         {
+          "rombo": "Clase 05/11: el perito se limita a lo que ve",
           "type": "p",
           "text": "Ninguno es un archivo, pero indican actividad en el plano real. La regla del perito es limitarse a lo que ve: «a las 18:03 el equipo pasó a funcionar con batería», no «el sospechoso cogió un autobús». Si te preguntan si lo observado es **compatible** con una versión de los hechos, respondes sí o no con base técnica."
         },
         {"type":"code","lang":"python","title":"Unir dos registros en una sola línea temporal","text":"from datetime import datetime, timezone, timedelta\n\n# Dos fuentes con formatos distintos (eventos fabricados):\n# - registro de dispositivos USB: segundos desde 1970 (epoch Unix)\nusb = [(1715612580, 'Conectado lector-grabador USB'),\n       (1715613900, 'Desconectado lector-grabador USB')]\n# - log de un programa: hora local de Madrid como texto (UTC+2)\napp = [('2024-05-13 17:05:10', 'Abierto MagWriter.exe'),\n       ('2024-05-13 17:20:44', 'MagWriter: 38 tarjetas grabadas')]\n\nmadrid = timezone(timedelta(hours=2))       # horario de verano\neventos = []\nfor seg, texto in usb:                      # epoch -> fecha UTC\n    eventos.append((datetime.fromtimestamp(seg, timezone.utc),\n                    'USB', texto))\nfor txt, texto in app:                      # texto local -> UTC\n    local = datetime.strptime(txt, '%Y-%m-%d %H:%M:%S')\n    eventos.append((local.replace(tzinfo=madrid)\n                    .astimezone(timezone.utc), 'APP', texto))\n\n# Todo en UTC: ya se puede ordenar en una sola línea temporal\nfor momento, fuente, texto in sorted(eventos):\n    print(momento.strftime('%Y-%m-%d %H:%M:%S UTC'), fuente, texto)","output":"2024-05-13 15:03:00 UTC USB Conectado lector-grabador USB\n2024-05-13 15:05:10 UTC APP Abierto MagWriter.exe\n2024-05-13 15:20:44 UTC APP MagWriter: 38 tarjetas grabadas\n2024-05-13 15:25:00 UTC USB Desconectado lector-grabador USB","note":"Cada fuente apunta la hora a su manera: el registro USB en **segundos desde 1970** (epoch de Unix, en UTC) y el log del programa en **hora local** de Madrid (UTC+2 en mayo). Si se ordenaran tal cual, las 17:05 del programa parecerían posteriores a las 15:25 de la desconexión. Pasadas a **UTC**, la cronología es coherente con el caso de clonación: se conecta el grabador, se abre el programa, se graban tarjetas y se desconecta. El perito dice qué pasó y cuándo, no quién estaba delante."},
         {
+          "rombo": "Test del tema (pregunta 9)",
           "type": "exam",
           "text": "Las preguntas suelen enumerar varias tareas (versión no oficial, infección por virus, dispositivos conectados) y preguntar cuál pertenece al análisis del sistema operativo: son **todas**. Y la parte que estudia cuentas, privilegios y programas instalados es el **análisis del sistema operativo**, no el de comunicaciones ni la recuperación en bruto."
         },
         {
+          "rombo": "Temario p. 20-21",
           "type": "key",
           "text": "El análisis del sistema operativo dice qué se podía hacer con el equipo (versión, usuarios, programas, hardware) y qué se hizo (logs, dispositivos conectados)."
         }
@@ -837,10 +909,12 @@
           "text": "Si el sistema operativo es el conserje, las comunicaciones son el buzón, el teléfono y la puerta de la calle: por ahí entra y sale la información del edificio."
         },
         {
+          "rombo": "Temario p. 23-24",
           "type": "p",
           "text": "Se estudian los **componentes de red** y todo lo que conecta el equipo con el exterior:"
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "table",
           "head": [
             "Qué se revisa",
@@ -887,10 +961,12 @@
           "text": "Pequeño archivo que una web guarda en el navegador para recordarte (sesión iniciada, preferencias). Revela qué sitios se han visitado."
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "p",
           "text": "Herramientas como **ChromeHistoryView** (de NirSoft) extraen el historial de Chrome. Y las apps de nube son una vía clásica de salida de documentos: su configuración, sus registros y su carpeta local dicen qué se sincronizó y cuándo."
         },
         {
+          "rombo": "Temario p. 25 · clase 17/11",
           "type": "p",
           "text": "**Límite legal importante**: el correo, la mensajería y cualquier programa con comunicaciones privadas están protegidos por el **secreto de las comunicaciones**, un derecho fundamental reconocido en el artículo 18.3 de la Constitución. Leerlas sin autorización (orden judicial o base legal adecuada) puede ser un **delito** del Código Penal, castigado en su artículo 197 (descubrimiento y revelación de secretos)."
         },
@@ -905,16 +981,19 @@
           "text": "Una empresa sospecha que un empleado envió planos a un competidor. El perito puede analizar la configuración del cliente de correo y localizar los adjuntos de los planos, pero leer los mensajes personales del empleado requiere una base legal clara (consentimiento, política de uso conocida o autorización judicial). Si se salta esto, la prueba puede anularse y el perito puede incurrir en un delito."
         },
         {
+          "rombo": "Clase 05/11: borrado remoto por sincronización",
           "type": "p",
           "text": "Atención con las aplicaciones de **sincronización** (Google Drive, OneDrive…): si la persona investigada ha sido denunciada, puede ordenar cambios en remoto, como borrar un archivo en la nube que se sincroniza y desaparece del ordenador. Por eso el perito revisa **los registros de esas aplicaciones** por si hubo órdenes de borrado remoto. Según el profesor, es de lo que más le preocupa hoy."
         },
-        {"type":"diagram","kind":"sequence","title":"Borrado remoto con una app de sincronización","caption":"Por eso el perito revisa los registros de las apps de nube.","actors":[{"icon":"user-x","title":"Investigado","text":"ya denunciado"},{"icon":"cloud","title":"Nube","text":"Google Drive, OneDrive…"},{"icon":"device-laptop","title":"Ordenador","text":"sincronizado"},{"icon":"microscope","title":"Perito"}],"steps":[{"from":0,"to":1,"text":"Borra el archivo en la nube","tone":"bad"},{"from":1,"to":2,"text":"Sincroniza el borrado","tone":"bad"},{"note":"El archivo desaparece del ordenador","at":2},{"from":3,"to":2,"text":"Revisa los registros de la app","tone":"good"},{"from":2,"to":3,"text":"¿Hubo órdenes de borrado remoto?","reply":true,"tone":"good"}]},
-        {"type":"list","title":"Matices de la clase del 17 de noviembre sobre comunicaciones","items":["**Navegadores**: las búsquedas quedan registradas. El profesor recordó un caso real en España en el que el autor de un asesinato había buscado en Internet cómo usar un arma, y esa búsqueda apareció en el análisis.","**Correo local** (por ejemplo, Outlook guarda sus archivos en el equipo): con herramientas de búsqueda se puede decir cuántos correos se intercambiaron dos personas **sin leerlos**. Si el correo está **en la nube**, esas evidencias no están en el equipo: solo se accedería con las credenciales de la persona **y** autorización judicial.","**Tor y modo incógnito**: según la clase, las versiones actuales de Tor apenas dejan rastro (las antiguas dejaban caché con imágenes vistas), mientras que el modo incógnito de los navegadores sí puede dejar alguna información.","**Empresa y correo corporativo**: si los trabajadores firmaron una política que prohíbe el uso personal del correo y avisa de que la empresa puede examinarlo, revisarlo no es ilegal. Pero si recursos humanos pide al informático que lea el correo personal de una empleada, eso es ilegal, y un jefe no puede obligar a nadie a cometer un delito: quien lo hace asume las consecuencias."]},
+        {"rombo":"Clase 05/11","type":"diagram","kind":"sequence","title":"Borrado remoto con una app de sincronización","caption":"Por eso el perito revisa los registros de las apps de nube.","actors":[{"icon":"user-x","title":"Investigado","text":"ya denunciado"},{"icon":"cloud","title":"Nube","text":"Google Drive, OneDrive…"},{"icon":"device-laptop","title":"Ordenador","text":"sincronizado"},{"icon":"microscope","title":"Perito"}],"steps":[{"from":0,"to":1,"text":"Borra el archivo en la nube","tone":"bad"},{"from":1,"to":2,"text":"Sincroniza el borrado","tone":"bad"},{"note":"El archivo desaparece del ordenador","at":2},{"from":3,"to":2,"text":"Revisa los registros de la app","tone":"good"},{"from":2,"to":3,"text":"¿Hubo órdenes de borrado remoto?","reply":true,"tone":"good"}]},
+        {"rombo":"Clase 17/11","type":"list","title":"Matices de la clase del 17 de noviembre sobre comunicaciones","items":["**Navegadores**: las búsquedas quedan registradas. El profesor recordó un caso real en España en el que el autor de un asesinato había buscado en Internet cómo usar un arma, y esa búsqueda apareció en el análisis.","**Correo local** (por ejemplo, Outlook guarda sus archivos en el equipo): con herramientas de búsqueda se puede decir cuántos correos se intercambiaron dos personas **sin leerlos**. Si el correo está **en la nube**, esas evidencias no están en el equipo: solo se accedería con las credenciales de la persona **y** autorización judicial.","**Tor y modo incógnito**: según la clase, las versiones actuales de Tor apenas dejan rastro (las antiguas dejaban caché con imágenes vistas), mientras que el modo incógnito de los navegadores sí puede dejar alguna información.","**Empresa y correo corporativo**: si los trabajadores firmaron una política que prohíbe el uso personal del correo y avisa de que la empresa puede examinarlo, revisarlo no es ilegal. Pero si recursos humanos pide al informático que lea el correo personal de una empleada, eso es ilegal, y un jefe no puede obligar a nadie a cometer un delito: quien lo hace asume las consecuencias."]},
         {
+          "rombo": "Test del tema (pregunta 10)",
           "type": "exam",
           "text": "Para el test: en el análisis de comunicaciones se obtiene la **lista de páginas web visitadas**. La «lista de programas que permiten realizar el hecho» es del análisis del **sistema operativo**, y es falso que los componentes de red no se analicen. Si el archivo salió por la nube, revisa los **datos y la configuración de la app de sincronización**, no solo las cookies del navegador ni los eventos de apagado."
         },
         {
+          "rombo": "Temario p. 24-25",
           "type": "key",
           "text": "Comunicaciones = P2P/FTP, correo y mensajería, navegadores y apps de nube. Aportan muchísimo, pero el secreto de las comunicaciones marca un límite legal."
         }
@@ -933,10 +1012,12 @@
           "text": "Un cerrajero abre la caja fuerte y saca los papeles, pero no es quien sabe si las cuentas están maquilladas: para eso llamas a un contable. El perito informático localiza y recupera; el especialista interpreta."
         },
         {
+          "rombo": "Temario p. 26",
           "type": "p",
           "text": "El último paso es estudiar los archivos localizados que interesan: **bases de datos**, **documentos ofimáticos**, hojas de cálculo… El tipo de análisis depende del caso y de las preguntas concretas del encargo."
         },
         {
+          "rombo": "Temario p. 26",
           "type": "p",
           "text": "Según dónde trabajes, este paso puede corresponder a **peritos especializados** en la materia. En una **falsificación de las cuentas** de una empresa, lo normal es que el especialista en forense digital localice y recupere los archivos, y que los **especialistas en contabilidad** los analicen en busca de pruebas."
         },
@@ -951,20 +1032,24 @@
           "text": "En un caso de fraude, el perito informático recupera 300 hojas Excel borradas, con su hash y su fecha de modificación. Un auditor de cuentas las analiza y concluye que hay facturas duplicadas. Cada uno firma la parte que domina."
         },
         {
+          "rombo": "Clase 05/11: ejemplo del audio de WhatsApp",
           "type": "example",
           "title": "Más límites del perito digital",
           "text": "Te pasan un audio de WhatsApp y te preguntan si se grabó en casa o en la calle: eso lo responde un perito en **forense de audio** (que reconoce coches, un parque, voces de fondo). Tú puedes decir de dónde procede el archivo y cuándo se creó, no analizar su contenido sonoro. El profesor trazó la raya así: su trabajo acaba en la adquisición y en lo que se hizo en el equipo; si te ves capaz, puedes intentar lo demás, pero lo honesto es derivarlo."
         },
-        {"type":"p","text":"Una precisión que hizo el profesor sobre la última diapositiva: lo que se deriva a otro departamento es el **análisis** del archivo de interés, no su **obtención**. Localizar, recuperar y preservar el archivo es trabajo del perito informático; lo que puede escaparse de su pericia es valorar lo que dice."},
+        {"rombo":"Clase 17/11: se deriva el análisis, no la obtención","type":"p","text":"Una precisión que hizo el profesor sobre la última diapositiva: lo que se deriva a otro departamento es el **análisis** del archivo de interés, no su **obtención**. Localizar, recuperar y preservar el archivo es trabajo del perito informático; lo que puede escaparse de su pericia es valorar lo que dice."},
         {
+          "rombo": "Temario p. 26",
           "type": "exam",
           "text": "Si aparecen datos que exigen conocimientos de otra disciplina, la respuesta es **repartir**: el analista digital localiza y recupera; el especialista interpreta. Trampas: atribuir significado contable sin conocimientos, creer que la suite forense valida conclusiones económicas, u omitir los archivos porque «no son registros del sistema»."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "exam",
           "text": "Recuerda también la idea general: el análisis se **adapta al caso**. En una filtración por correo se priorizan las aplicaciones de correo, sus datos y los archivos transmitidos; no se reutilizan sin más los filtros de otro caso ni se revisan elementos sin relación."
         },
         {
+          "rombo": "Temario p. 26",
           "type": "key",
           "text": "El análisis termina con los archivos relevantes para el encargo; si su interpretación exige otra especialidad, el perito digital aporta los datos y otro experto los interpreta."
         }

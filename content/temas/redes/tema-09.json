@@ -30,21 +30,25 @@
           "text": "Imagina que tu empresa tiene dos oficinas en ciudades distintas y quiere enviar documentos confidenciales entre ellas. Puede construir una carretera privada solo para sus furgonetas (carísimo) o usar la autopista pública, pero metiendo los documentos en un **furgón blindado** con cerradura que solo se abre en destino. La autopista es Internet; el furgón blindado es la **VPN**."
         },
         {
+          "rombo": "Temario p. 4 y 6 · test del tema",
           "type": "term",
           "term": "VPN (Virtual Private Network, red privada virtual)",
           "text": "Red **virtual** construida sobre una red física que ya existe (normalmente Internet) para proteger la información que viaja entre redes o entre equipos. Es una extensión de la red local sobre una red pública o no controlada: quien se conecta trabaja como si estuviera dentro de la oficina."
         },
         {
+          "rombo": "Temario p. 4 (el túnel)",
           "type": "term",
           "term": "Túnel",
           "text": "Canal lógico que encapsula (mete dentro de otro paquete) y normalmente cifra el tráfico entre dos puntos. Lo que entra por un extremo del túnel sale por el otro protegido; fuera del túnel ya no hay protección."
         },
         {
+          "rombo": "Temario p. 7-8 (concentrador VPN)",
           "type": "term",
           "term": "Concentrador VPN (VPN gateway, pasarela VPN)",
           "text": "Equipo que termina los túneles VPN en el lado de la organización. Puede ser un aparato dedicado o una función incluida en un router o en un cortafuegos (los NGFW, Next-Generation Firewall o cortafuegos de nueva generación, suelen traerla)."
         },
         {
+          "rombo": "Temario p. 4 (servicios de seguridad de una VPN)",
           "type": "list",
           "title": "Servicios de seguridad que debe ofrecer una VPN",
           "items": [
@@ -55,15 +59,18 @@
           ]
         },
         {
+          "rombo": "Temario p. 4 y 6",
           "type": "p",
           "text": "Lo habitual es construir la VPN con **IPsec**, pero también se usan PPTP, L2F, L2TP, SSL/TLS o SSH para crear el túnel (los verás uno a uno más adelante). Frente a la alternativa de contratar **enlaces privados** con los ISP (Internet Service Provider, proveedores de acceso a Internet), la VPN es mucho **más barata y flexible**: sirve para unir sedes, para el teletrabajo e incluso para aislar comunicaciones muy sensibles dentro de la propia red de la organización. De hecho, hoy muchos enlaces «privados» de los operadores se implementan por dentro con una VPN IPsec."
         },
         {
+          "rombo": "Temario p. 6 (NIST y ENS)",
           "type": "term",
           "term": "NIST y ENS como referencias",
           "text": "El NIST (National Institute of Standards and Technology, Instituto Nacional de Estándares y Tecnología de EE. UU.) publica la guía SP 800-77 sobre VPN con IPsec. El ENS (Esquema Nacional de Seguridad), la norma española de seguridad para el sector público, cuenta con la guía CCN-STIC 836 del CCN (Centro Criptológico Nacional) sobre VPN. Son **guías de referencia** para diseñar bien una VPN, no requisitos técnicos sin los cuales una VPN no pueda existir."
         },
         {
+          "rombo": "Temario p. 6-10 (las tres arquitecturas)",
           "type": "table",
           "title": "Las tres arquitecturas de un vistazo",
           "head": ["Arquitectura", "Extremos del túnel", "¿Concentrador?", "¿Software en el cliente?"],
@@ -74,10 +81,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 6-10",
           "type": "exam",
           "text": "«Para establecer una arquitectura VPN…» es una pregunta trampa. No hace falta **siempre** un concentrador (en la VPN de equipo a equipo el túnel termina en el propio servidor), no es obligatorio cumplir el NIST o el ENS (son guías, no requisitos) y tampoco hay que contratar un enlace privado con el ISP (la VPN es precisamente la alternativa barata a eso). Por eso la respuesta es «Ninguna de las anteriores». Otra trampa: definir la VPN como «una red física dedicada» o como algo que «garantiza el anonimato»; es una red **virtual** sobre infraestructura existente y no da anonimato."
         },
         {
+          "rombo": "Temario p. 4 y 6",
           "type": "key",
           "text": "Una VPN es una red virtual que, sobre una red existente como Internet, ofrece autenticación, integridad, confidencialidad y no repudio. Es más barata que un enlace privado y no necesita siempre un concentrador."
         }
@@ -93,16 +102,19 @@
           "text": "Una carta en un sobre opaco es **privada**: nadie lee el contenido. Pero el cartero sabe quién la envía y a quién va dirigida. Una carta **anónima** es otra cosa: nadie sabe quién la escribió. La VPN es el sobre opaco; Tor, I2P y Freenet intentan que ni siquiera el cartero sepa quién habla con quién."
         },
         {
+          "rombo": "Temario p. 4-5 (una VPN no da anonimato)",
           "type": "p",
           "text": "Una VPN aporta confidencialidad, integridad y autenticación, pero **no anonimato**. El concentrador VPN sabe quién está en el otro extremo del túnel (te ha autenticado) y a qué servidores te estás conectando. Si alguien obliga al gestor de la VPN a entregar sus datos, tu identidad queda al descubierto."
         },
-        {"type":"figure","src":"figuras/redes/t09-vpn-anonimato.svg","title":"Quién sabe qué: VPN frente a Tor","caption":"La fila de Tor resume lo que verás en su apartado.","alt":"Dos filas. Fila VPN: tú, un túnel hasta el concentrador VPN y de ahí al servidor; bajo el concentrador, una caja roja: sabe quién eres y a qué servidor vas. Fila Tor: tú, nodo de entrada, nodo intermedio, nodo de salida y servidor. La entrada ve tu IP pero no el destino; el intermedio no sabe ni lo uno ni lo otro; la salida ve el destino pero no tu IP. Al pie: la VPN oculta el contenido, pero su gestor sabe quién habla con quién; en Tor ningún nodo conoce a la vez quién eres y adónde vas."},
+        {"rombo":"Temario p. 4-5 y 24","type":"figure","src":"figuras/redes/t09-vpn-anonimato.svg","title":"Quién sabe qué: VPN frente a Tor","caption":"La fila de Tor resume lo que verás en su apartado.","alt":"Dos filas. Fila VPN: tú, un túnel hasta el concentrador VPN y de ahí al servidor; bajo el concentrador, una caja roja: sabe quién eres y a qué servidor vas. Fila Tor: tú, nodo de entrada, nodo intermedio, nodo de salida y servidor. La entrada ve tu IP pero no el destino; el intermedio no sabe ni lo uno ni lo otro; la salida ve el destino pero no tu IP. Al pie: la VPN oculta el contenido, pero su gestor sabe quién habla con quién; en Tor ningún nodo conoce a la vez quién eres y adónde vas."},
         {
+          "rombo": "Temario p. 4",
           "type": "term",
           "term": "Anonimato",
           "text": "Propiedad por la que no se puede relacionar una comunicación con la persona que la hace. No es lo mismo que confidencialidad (ocultar el contenido)."
         },
         {
+          "rombo": "Temario p. 5 (motivos para buscar anonimato)",
           "type": "list",
           "title": "Motivos para buscar anonimato (unos legítimos y otros no)",
           "items": [
@@ -113,6 +125,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 5 (Freenet, I2P y Tor)",
           "type": "p",
           "text": "Las tres redes de anonimato del tema son **Freenet**, **I2P** y **Tor**. Ojo: ocultan la dirección IP de origen, pero **no pueden ocultar lo que tú mismo reveles**. Si entras en una red social por Tor y luego inicias sesión con tu cuenta personal, la red social sabe perfectamente quién eres: lo dice tu cuenta, no tu IP."
         },
@@ -126,6 +139,7 @@
           "text": "Si la pregunta plantea que alguien usa Tor y se identifica con su cuenta personal, la respuesta correcta es que **ocultar la IP no elimina la identidad que revelan la cuenta o el contenido**. Son falsas «Tor impide que la red social reconozca la cuenta», «la sesión deja de revelar datos» o «Freenet convierte la cuenta en anónima». Y si te preguntan qué da anonimato, una VPN sola **no** es la respuesta."
         },
         {
+          "rombo": "Temario p. 4-5",
           "type": "key",
           "text": "La VPN protege el contenido, pero su gestor sabe quién eres y adónde vas. Las redes de anonimato ocultan tu IP, pero no lo que tú reveles al identificarte."
         }
@@ -141,11 +155,13 @@
           "text": "Piensa en un tubo neumático que une los sótanos de dos edificios. Los empleados dejan el sobre en la bandeja de salida de siempre y el conserje se encarga de mandarlo por el tubo. Ellos no saben que existe el tubo: para ellos el otro edificio es «la planta de abajo»."
         },
         {
+          "rombo": "Temario p. 6-7",
           "type": "p",
           "text": "En una **VPN de sitio a sitio** se establece el túnel entre los **concentradores VPN de cada sede**. El enrutamiento de cada red se configura para que el tráfico dirigido a la otra sede pase automáticamente por el túnel. Así, todas las sedes trabajan **como si fueran la misma red interna**, con el mismo nivel de conectividad y seguridad."
         },
-        {"type":"figure","src":"figuras/redes/t09-sitio-a-sitio.svg","title":"VPN de sitio a sitio","caption":"Redibujado de la figura del tema: arquitectura de VPN de sitio a sitio.","alt":"A la izquierda, la sede A con tres ordenadores conectados por su red interna a un concentrador VPN, colocado en el borde de la sede; a la derecha, la sede B con dos ordenadores y su propio concentrador, también en el borde. Entre los dos concentradores, un túnel cifrado con un candado que cruza la nube de Internet. Al pie: el túnel une los concentradores y protege el tráfico mientras cruza Internet; los equipos no instalan nada, y dentro de cada sede no hay protección VPN."},
+        {"rombo":"Temario p. 7 (figura 1)","type":"figure","src":"figuras/redes/t09-sitio-a-sitio.svg","title":"VPN de sitio a sitio","caption":"Redibujado de la figura del tema: arquitectura de VPN de sitio a sitio.","alt":"A la izquierda, la sede A con tres ordenadores conectados por su red interna a un concentrador VPN, colocado en el borde de la sede; a la derecha, la sede B con dos ordenadores y su propio concentrador, también en el borde. Entre los dos concentradores, un túnel cifrado con un candado que cruza la nube de Internet. Al pie: el túnel une los concentradores y protege el tráfico mientras cruza Internet; los equipos no instalan nada, y dentro de cada sede no hay protección VPN."},
         {
+          "rombo": "Temario p. 7-8",
           "type": "list",
           "title": "Características",
           "items": [
@@ -162,10 +178,12 @@
         },
         {"type":"code","lang":"python","title":"El túnel entre sedes visto desde Internet: GRE frente a ESP","text":"from scapy.all import IP, TCP, Raw, GRE\nfrom scapy.layers.ipsec import SecurityAssociation, ESP\n\n# Un PC de Lisboa (10.2.x) abre una carpeta del servidor de Madrid\ninterno = (IP(src=\"10.2.0.15\", dst=\"10.1.0.20\")\n           / TCP(sport=51000, dport=443) / Raw(b\"carpeta: ventas\"))\n# Los concentradores VPN de cada sede (IP públicas de ejemplo)\nfuera = IP(src=\"198.51.100.2\", dst=\"203.0.113.1\")\n\n# a) Túnel GRE: encapsula (IP dentro de IP) pero NO cifra\ngre = fuera / GRE() / interno\n# b) Túnel IPsec ESP: encapsula y cifra (clave e IV fijos solo\n#    para que el ejemplo sea reproducible)\nsa = SecurityAssociation(ESP, spi=0x500, crypt_algo=\"AES-CBC\",\n                         crypt_key=b\"c\" * 16, tunnel_header=fuera,\n                         auth_algo=\"HMAC-SHA1-96\", auth_key=b\"k\" * 20)\nesp = sa.encrypt(interno, iv=b\"\\0\" * 16)\n\nfor nombre, p in [(\"GRE\", gre), (\"ESP túnel\", esp)]:\n    p = IP(bytes(p))  # lo que vería alguien en Internet\n    print(f\"{nombre}: {p.summary()}\")\n    print(f\"   externa: {p[IP].src} -> {p[IP].dst}\")\n    capas = p.payload.payload\n    if IP in capas:\n        print(f\"   interna: {capas[IP].src} -> {capas[IP].dst}\",\n              \"| datos:\", capas[Raw].load)\n    else:\n        print(\"   interna: (cifrada, no se ve nada)\")","output":"GRE: IP / GRE / IP / TCP 10.2.0.15:51000 > 10.1.0.20:https S / Raw\n   externa: 198.51.100.2 -> 203.0.113.1\n   interna: 10.2.0.15 -> 10.1.0.20 | datos: b'carpeta: ventas'\nESP túnel: 198.51.100.2 > 203.0.113.1 esp / ESP\n   externa: 198.51.100.2 -> 203.0.113.1\n   interna: (cifrada, no se ve nada)","note":"En los dos casos la cabecera **externa** solo muestra los concentradores (198.51.100.2 → 203.0.113.1): el PC de Lisboa y el servidor de Madrid no saben nada del túnel. Pero con **GRE** (el encapsulado que usa PPTP) el paquete interno va **en claro**: se leen las IP privadas y hasta «carpeta: ventas». Con **IPsec ESP en modo túnel** todo lo interno va cifrado. Encapsular no es cifrar."},
         {
+          "rombo": "Temario p. 6-8 · test del tema",
           "type": "exam",
           "text": "Pistas que apuntan a sitio a sitio: «varias sedes», «como si fueran la misma red local», «sin instalar clientes en los puestos», «entre pasarelas». Trampas: elegir **acceso remoto** (es para usuarios sueltos), Freenet/I2P/Tor (son redes de anonimato, no interconectan sedes) o SSH como «el protocolo más seguro» para este caso (SSH es para administradores y conexiones puntuales)."
         },
         {
+          "rombo": "Temario p. 7-8",
           "type": "key",
           "text": "Sitio a sitio = túnel entre los concentradores de las sedes, transparente para los equipos. Protege el tramo de Internet, no el interior de cada sede."
         }
@@ -181,16 +199,19 @@
           "text": "Es como tener una tarjeta que abre la puerta de servicio de la oficina desde tu casa: entras por un pasillo cerrado hasta la recepción. Pero una vez en recepción, el resto del edificio es el de siempre; el pasillo protegido termina ahí."
         },
         {
+          "rombo": "Temario p. 8",
           "type": "p",
           "text": "En la **VPN de acceso remoto** la organización despliega un **concentrador VPN** en su red y cada equipo remoto (el portátil del teletrabajador) instala y configura un **cliente VPN** para conectarse a él. Sirve tanto para conexiones ocasionales como para puestos de teletrabajo permanentes. Es la arquitectura típica del **teletrabajo**."
         },
-        {"type":"figure","src":"figuras/redes/t09-acceso-remoto.svg","title":"VPN de acceso remoto","caption":"Redibujado de la figura del tema: arquitectura de VPN de acceso remoto.","alt":"A la derecha, un equipo remoto con cliente VPN. Un túnel cifrado con candado cruza Internet hasta el concentrador VPN, en el borde de la sede de la organización. Dentro de la sede, del concentrador al servidor interno hay una línea discontinua marcada «sin VPN». Al pie: el túnel va del equipo remoto al concentrador; de ahí al servidor el tráfico sigue por la red interna sin el cifrado de la VPN."},
+        {"rombo":"Temario p. 8 (figura 2)","type":"figure","src":"figuras/redes/t09-acceso-remoto.svg","title":"VPN de acceso remoto","caption":"Redibujado de la figura del tema: arquitectura de VPN de acceso remoto.","alt":"A la derecha, un equipo remoto con cliente VPN. Un túnel cifrado con candado cruza Internet hasta el concentrador VPN, en el borde de la sede de la organización. Dentro de la sede, del concentrador al servidor interno hay una línea discontinua marcada «sin VPN». Al pie: el túnel va del equipo remoto al concentrador; de ahí al servidor el tráfico sigue por la red interna sin el cifrado de la VPN."},
         {
+          "rombo": "Temario p. 8-9 (split tunnel)",
           "type": "term",
           "term": "Split tunnel (túnel dividido)",
           "text": "Configuración en la que el cliente VPN **separa** el tráfico: lo que va dirigido a la organización entra en el túnel, y el tráfico general (buscar en Google, ver un vídeo) sale directamente por la conexión a Internet del trabajador. Lo decide la política de rutas: lo que no se enruta hacia la organización sale por el proveedor local."
         },
         {
+          "rombo": "Temario p. 8-9 · test del tema",
           "type": "table",
           "title": "Túnel completo frente a túnel dividido",
           "head": ["Aspecto", "Túnel completo", "Túnel dividido (split tunnel)"],
@@ -202,6 +223,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 9 · test del tema",
           "type": "p",
           "text": "**Límite importante**: la VPN de acceso remoto **no protege extremo a extremo**. El túnel termina en el concentrador; desde ahí hasta el servidor interno la comunicación sale del túnel y puede viajar **sin protección** por la red interna."
         },
@@ -210,13 +232,15 @@
           "title": "Caso práctico",
           "text": "Marta teletrabaja con split tunnel. Cuando abre la intranet (10.0.0.5), el tráfico entra en el túnel y llega al concentrador; de ahí al servidor de la intranet viaja por la LAN de la empresa sin el cifrado de la VPN. Cuando consulta el tiempo en una web pública, ese tráfico sale directamente por su router de casa."
         },
-        {"type":"diagram","kind":"sequence","title":"VPN de acceso remoto con túnel dividido","caption":"El túnel termina en el concentrador: no protege extremo a extremo.","actors":[{"icon":"device-laptop","title":"Portátil de Marta","text":"cliente VPN"},{"icon":"shield-lock","title":"Concentrador VPN"},{"icon":"server","title":"Servidor de la intranet"},{"icon":"world","title":"Web pública"}],"steps":[{"from":0,"to":1,"text":"Petición a la intranet, por el túnel","tone":"good"},{"from":1,"to":2,"text":"Sigue por la LAN, sin cifrado VPN","tone":"warn"},{"from":2,"to":0,"text":"Respuesta (vuelve por el concentrador)","reply":true},{"from":0,"to":3,"text":"Consulta el tiempo, directa por su router","tone":"accent"},{"from":3,"to":0,"text":"Respuesta, fuera del túnel","reply":true,"tone":"accent"}]},
+        {"rombo":"Temario p. 8-9","type":"diagram","kind":"sequence","title":"VPN de acceso remoto con túnel dividido","caption":"El túnel termina en el concentrador: no protege extremo a extremo.","actors":[{"icon":"device-laptop","title":"Portátil de Marta","text":"cliente VPN"},{"icon":"shield-lock","title":"Concentrador VPN"},{"icon":"server","title":"Servidor de la intranet"},{"icon":"world","title":"Web pública"}],"steps":[{"from":0,"to":1,"text":"Petición a la intranet, por el túnel","tone":"good"},{"from":1,"to":2,"text":"Sigue por la LAN, sin cifrado VPN","tone":"warn"},{"from":2,"to":0,"text":"Respuesta (vuelve por el concentrador)","reply":true},{"from":0,"to":3,"text":"Consulta el tiempo, directa por su router","tone":"accent"},{"from":3,"to":0,"text":"Respuesta, fuera del túnel","reply":true,"tone":"accent"}]},
         {"type":"code","lang":"python","title":"Túnel dividido: qué tráfico entra en la VPN","text":"import ipaddress\n\n# Rutas que el cliente VPN instala en el portátil de Marta.\n# Túnel dividido: solo las redes de la empresa entran en el túnel\n# (tabla de rutas simplificada: dos redes y una ruta por defecto).\nRUTAS_TUNEL = [ipaddress.ip_network(\"10.0.0.0/16\"),     # intranet\n               ipaddress.ip_network(\"172.16.0.0/20\")]   # servidores\n\ndef salida(destino, dividido=True):\n    ip = ipaddress.ip_address(destino)\n    if not dividido:\n        return \"túnel  (completo: todo a la empresa)\"\n    for red in RUTAS_TUNEL:\n        if ip in red:\n            return f\"túnel  (está en {red})\"\n    return \"Internet directo (fuera de la VPN)\"\n\ndestinos = {\"intranet\": \"10.0.0.5\", \"nóminas\": \"172.16.3.40\",\n            \"web del tiempo\": \"198.51.100.80\",\n            \"vídeo\": \"203.0.113.25\"}\nprint(\"== Túnel dividido (split tunnel) ==\")\nfor nombre, ip in destinos.items():\n    print(f\"{nombre:<15} {ip:<14} -> {salida(ip)}\")\nprint(\"== Túnel completo ==\")\nfor nombre, ip in list(destinos.items())[2:]:\n    print(f\"{nombre:<15} {ip:<14} -> {salida(ip, False)}\")","output":"== Túnel dividido (split tunnel) ==\nintranet        10.0.0.5       -> túnel  (está en 10.0.0.0/16)\nnóminas         172.16.3.40    -> túnel  (está en 172.16.0.0/20)\nweb del tiempo  198.51.100.80  -> Internet directo (fuera de la VPN)\nvídeo           203.0.113.25   -> Internet directo (fuera de la VPN)\n== Túnel completo ==\nweb del tiempo  198.51.100.80  -> túnel  (completo: todo a la empresa)\nvídeo           203.0.113.25   -> túnel  (completo: todo a la empresa)","note":"Con **split tunnel** solo lo que cae en las redes de la empresa (10.0.0.0/16 y 172.16.0.0/20) entra en el túnel; la web del tiempo y el vídeo salen **directos** por la conexión de Marta. Con **túnel completo** todo va a la empresa. Lo decide la tabla de rutas del cliente VPN, no una contraseña. Y recuerda: el tráfico a 10.0.0.5 viaja cifrado solo **hasta el concentrador**."},
         {
+          "rombo": "Temario p. 8-9 · test del tema",
           "type": "exam",
           "text": "Teletrabajo = **acceso remoto**. Sobre el split tunnel, la respuesta correcta es que separa el tráfico de la organización del que sale por Internet local; falsas: «envía todo por la organización» (eso es el túnel completo), «duplica el tráfico», «separa por contraseña» o «solo el tráfico cifrado usa el proveedor local». Y si preguntan por el límite del acceso remoto: el **tramo posterior al concentrador** puede quedar sin protección; el concentrador no extiende su cifrado a toda la LAN."
         },
         {
+          "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "Acceso remoto = cliente VPN en el equipo del trabajador + concentrador en la organización. El túnel termina en el concentrador, y con split tunnel solo el tráfico corporativo entra en él."
         }
@@ -232,11 +256,13 @@
           "text": "Ahora el pasillo cerrado no termina en recepción: va desde tu casa hasta la puerta del despacho concreto al que quieres entrar. No hay ningún tramo al descubierto."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "p",
           "text": "En la **VPN de equipo a equipo** el túnel se establece directamente entre **dos equipos finales**: el equipo remoto y el servidor. El propio servidor ejecuta el software VPN y termina el túnel, así que **no hace falta concentrador**. Como el túnel abarca el origen y el destino reales, **sí protege toda la comunicación de extremo a extremo**."
         },
-        {"type":"figure","src":"figuras/redes/t09-equipo-a-equipo.svg","title":"VPN de equipo a equipo","caption":"Redibujado de la figura del tema: arquitectura de VPN de equipo a equipo.","alt":"El mismo escenario que en el acceso remoto, pero sin concentrador: el túnel cifrado sale del equipo remoto con cliente VPN, cruza Internet, entra en la sede y llega hasta el propio servidor interno, que termina el túnel. Al pie: sin concentrador, el túnel llega hasta el servidor y la comunicación va protegida de extremo a extremo."},
+        {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/redes/t09-equipo-a-equipo.svg","title":"VPN de equipo a equipo","caption":"Redibujado de la figura del tema: arquitectura de VPN de equipo a equipo.","alt":"El mismo escenario que en el acceso remoto, pero sin concentrador: el túnel cifrado sale del equipo remoto con cliente VPN, cruza Internet, entra en la sede y llega hasta el propio servidor interno, que termina el túnel. Al pie: sin concentrador, el túnel llega hasta el servidor y la comunicación va protegida de extremo a extremo."},
         {
+          "rombo": "Temario p. 9 (administración remota)",
           "type": "list",
           "title": "Para qué se usa",
           "items": [
@@ -246,10 +272,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 14 y 17 (IPsec en transporte, SSH)",
           "type": "p",
           "text": "¿Con qué protocolo se monta? Con cualquiera que pueda unir dos equipos: **IPsec** en modo transporte (el pensado para este caso), **SSH** (túnel desde el cliente SSH hasta el servidor SSH) o **SSL/TLS** (que también autentica y cifra una conexión entre dos equipos)."
         },
         {
+          "rombo": "Temario p. 8-10 (qué tramo protege cada una)",
           "type": "table",
           "title": "¿Qué tramo protege cada arquitectura?",
           "head": ["Arquitectura", "Protegido", "Sin proteger"],
@@ -259,12 +287,14 @@
             ["Equipo a equipo", "Todo, de origen a destino", "Nada del recorrido"]
           ]
         },
-        {"type":"diagram","kind":"tree","title":"¿Qué arquitectura de VPN necesito?","caption":"Solo equipo a equipo protege también el tramo interno hasta el servidor.","question":{"icon":"help-circle","title":"¿Qué quieres conectar?"},"branches":[{"label":"Varias sedes","result":{"icon":"building","title":"Sitio a sitio","text":"Túnel entre concentradores; sin software en los equipos"}},{"label":"Teletrabajadores","result":{"icon":"device-laptop","title":"Acceso remoto","text":"Cliente VPN + concentrador de la organización"}},{"label":"Un equipo con un servidor","result":{"icon":"server","title":"Equipo a equipo","text":"Sin concentrador; protege de extremo a extremo"}}]},
+        {"rombo":"Temario p. 6-10","type":"diagram","kind":"tree","title":"¿Qué arquitectura de VPN necesito?","caption":"Solo equipo a equipo protege también el tramo interno hasta el servidor.","question":{"icon":"help-circle","title":"¿Qué quieres conectar?"},"branches":[{"label":"Varias sedes","result":{"icon":"building","title":"Sitio a sitio","text":"Túnel entre concentradores; sin software en los equipos"}},{"label":"Teletrabajadores","result":{"icon":"device-laptop","title":"Acceso remoto","text":"Cliente VPN + concentrador de la organización"}},{"label":"Un equipo con un servidor","result":{"icon":"server","title":"Equipo a equipo","text":"Sin concentrador; protege de extremo a extremo"}}]},
         {
+          "rombo": "Temario p. 9-10 · test del tema",
           "type": "exam",
           "text": "Si la pregunta dice «proteger también el tramo dentro de la red hasta el servidor final», «extremo a extremo» o «que el servicio de administración solo sea alcanzable tras establecer el canal con el servidor», la respuesta es **equipo a equipo**. Trampas: «túnel entre pasarelas de sedes» o «acceso remoto que termina en el perímetro» dejan tramos sin proteger. Y si preguntan qué protocolo sirve para equipo a equipo, IPsec, SSH y SSL/TLS valen: «todas las anteriores»."
         },
         {
+          "rombo": "Temario p. 9-10",
           "type": "key",
           "text": "Equipo a equipo = el túnel va del equipo origen al servidor destino, sin concentrador. Es la única arquitectura que protege de extremo a extremo y es ideal para administrar servidores."
         }
@@ -276,10 +306,12 @@
       "pages": [11, 13],
       "blocks": [
         {
+          "rombo": "Temario p. 11",
           "type": "p",
           "text": "La tecnología de una VPN se elige según la **capa** del modelo OSI en la que se quiera trabajar: enlace, red, transporte o aplicación. Empezamos por la más baja."
         },
         {
+          "rombo": "Temario p. 11-17 (tecnologías por capa)",
           "type": "table",
           "title": "Tecnologías VPN por capa",
           "head": ["Capa", "Tecnología principal", "Idea clave"],
@@ -290,37 +322,43 @@
             ["Aplicación (7)", "SSH (o modificar la aplicación)", "Túneles puntuales, sobre todo para administradores"]
           ]
         },
-        {"type":"figure","src":"figuras/redes/t09-vpn-capas.svg","title":"Qué tramo protege la VPN según la capa","caption":"Redibujado de la figura del tema: tecnologías VPN por capas.","alt":"Tres franjas horizontales: aplicación arriba, transporte y red en medio, enlace abajo. Dos ordenadores en los extremos se conectan a través de tres routers, y entre cada par de routers hay un enlace con dos conmutadores. En aplicación, una flecha de ordenador a ordenador: SSH, de extremo a extremo. En transporte y red, una flecha del primer router al último: SSL/TLS (transporte) e IPsec (red). En enlace, flechas cortas que cubren solo un enlace cada una: PPTP, L2F, L2TP. Al pie: cuanto más baja la capa, más corto el tramo protegido; la de enlace protege solo el cable donde se pone, pero al ir por debajo de IP vale para cualquier protocolo."},
+        {"rombo":"Temario p. 11 (figura 4)","type":"figure","src":"figuras/redes/t09-vpn-capas.svg","title":"Qué tramo protege la VPN según la capa","caption":"Redibujado de la figura del tema: tecnologías VPN por capas.","alt":"Tres franjas horizontales: aplicación arriba, transporte y red en medio, enlace abajo. Dos ordenadores en los extremos se conectan a través de tres routers, y entre cada par de routers hay un enlace con dos conmutadores. En aplicación, una flecha de ordenador a ordenador: SSH, de extremo a extremo. En transporte y red, una flecha del primer router al último: SSL/TLS (transporte) e IPsec (red). En enlace, flechas cortas que cubren solo un enlace cada una: PPTP, L2F, L2TP. Al pie: cuanto más baja la capa, más corto el tramo protegido; la de enlace protege solo el cable donde se pone, pero al ir por debajo de IP vale para cualquier protocolo."},
         {
           "type": "analogy",
           "text": "Una VPN de enlace es como blindar **un tramo concreto de cable**, por ejemplo el que une dos edificios del campus. Ese tramo queda protegido, pero el resto del viaje del paquete no."
         },
         {
+          "rombo": "Temario p. 11-12 · test del tema",
           "type": "p",
           "text": "Las VPN de enlace protegen **enlaces físicos concretos** (por ejemplo, entre dos departamentos en edificios distintos). Protegen la capa de enlace y las superiores, pero **solo en el enlace donde se implementan**, no de extremo a extremo. Al estar por **debajo de IP**, sirven para cualquier protocolo de red; las VPN de capas superiores dependen siempre de IP."
         },
-        {"type":"figure","src":"figuras/redes/t09-vpn-pila.svg","title":"Cada VPN en su capa y lo que protege","caption":"Cada tecnología trabaja en una capa y protege esa capa y las de encima.","alt":"A la izquierda, cuatro capas OSI de arriba abajo: aplicación (7), transporte (4), red (3, IP) y enlace (2). A la derecha, cuatro columnas con una caja oscura a la altura de la capa donde trabaja cada VPN y una franja verde encima que dice protege lo de encima. PPTP, L2F y L2TP en enlace, con franja hasta aplicación: protegen solo el enlace donde se ponen. IPsec (AH, ESP, IKE) en red, con franja sobre transporte y aplicación: entre equipos o entre redes, marcada como la recomendada. SSL/TLS en transporte, con franja sobre aplicación: una conexión con el navegador, portal web. SSH en aplicación, sin franja: un puerto, túnel puntual con ssh -L. Al pie: cuanto más abajo trabaja, más capas protege; pero la de enlace solo cubre un cable y las de capas superiores dependen siempre de IP."},
+        {"rombo":"Temario p. 11 (figura 4)","type":"figure","src":"figuras/redes/t09-vpn-pila.svg","title":"Cada VPN en su capa y lo que protege","caption":"Cada tecnología trabaja en una capa y protege esa capa y las de encima.","alt":"A la izquierda, cuatro capas OSI de arriba abajo: aplicación (7), transporte (4), red (3, IP) y enlace (2). A la derecha, cuatro columnas con una caja oscura a la altura de la capa donde trabaja cada VPN y una franja verde encima que dice protege lo de encima. PPTP, L2F y L2TP en enlace, con franja hasta aplicación: protegen solo el enlace donde se ponen. IPsec (AH, ESP, IKE) en red, con franja sobre transporte y aplicación: entre equipos o entre redes, marcada como la recomendada. SSL/TLS en transporte, con franja sobre aplicación: una conexión con el navegador, portal web. SSH en aplicación, sin franja: un puerto, túnel puntual con ssh -L. Al pie: cuanto más abajo trabaja, más capas protege; pero la de enlace solo cubre un cable y las de capas superiores dependen siempre de IP."},
         {
+          "rombo": "Temario p. 12 (PPP)",
           "type": "term",
           "term": "PPP (Point-to-Point Protocol, protocolo punto a punto)",
           "text": "Protocolo de enlace (RFC 1661) para conectar dos puntos directamente, el clásico de las conexiones por módem. Sus métodos de autenticación son PAP (Password Authentication Protocol, que envía la contraseña tal cual) y CHAP (Challenge Handshake Authentication Protocol, de desafío y respuesta). Las VPN de enlace añaden seguridad encima de PPP."
         },
         {
+          "rombo": "Temario p. 12 (PPTP) · test del tema",
           "type": "term",
           "term": "PPTP (Point-to-Point Tunneling Protocol)",
           "text": "Crea un túnel sobre PPP entre el cliente y el concentrador; ambos extremos instalan software PPTP. El túnel se construye con **GRE** (Generic Routing Encapsulation, RFC 2784), que encapsula los datos. Microsoft lo popularizó por lo fácil que era de configurar en sus servidores y le añadió su cifrado **MPPE** (Microsoft Point-to-Point Encryption) y la autenticación **MS-CHAP**. Hoy se considera **inseguro y se desaconseja** por las vulnerabilidades conocidas de PAP, CHAP, MS-CHAP y del cifrado de PPP."
         },
         {
+          "rombo": "Temario p. 12-13 (L2F)",
           "type": "term",
           "term": "L2F (Layer 2 Forwarding, reenvío de capa 2)",
           "text": "Protocolo de Cisco que crea el túnel entre el **ISP** y el concentrador de la organización. Solo une dispositivos de red, no equipos finales, así que el tramo entre el cliente y el ISP va **sin proteger**, y además dependes de que el ISP ofrezca el servicio."
         },
         {
+          "rombo": "Temario p. 13 (L2TP) · test del tema",
           "type": "term",
           "term": "L2TP (Layer 2 Tunneling Protocol, protocolo de túneles de capa 2)",
           "text": "Nace de combinar lo mejor de PPTP y L2F y es el más avanzado de los tres. Crea el túnel entre el cliente remoto y el concentrador (ambos con software L2TP). En autenticación añade **RADIUS** y **TACACS+** (servidores centralizados de autenticación) a PAP y CHAP. No cifra con fuerza por sí solo: se recomienda combinarlo con **IPsec** para obtener un **cifrado robusto** del túnel (la conocida pareja L2TP/IPsec)."
         },
         {
+          "rombo": "Temario p. 13 (resumen de la capa de enlace)",
           "type": "table",
           "title": "Resumen de la capa de enlace",
           "head": ["Protocolo", "Extremos del túnel", "Veredicto"],
@@ -331,10 +369,12 @@
           ]
         },
         {
+          "rombo": "Temario p. 13",
           "type": "exam",
           "text": "Si preguntan qué protocolo combina características de PPTP y L2F o cuál usar para una VPN de enlace, la respuesta es **L2TP** (SSH, HTTP o SMTP no son de enlace). Si proponen PPTP «por facilidad», recuerda que el tema lo considera **inseguro por vulnerabilidades conocidas**: no se arregla con contraseñas largas ni con direcciones privadas, y su problema no es de rendimiento. Lo que aporta IPsec a L2TP es **cifrado robusto**, no anonimato ni protección de datos en reposo. Y una VPN de enlace protege **solo el enlace donde se despliega**, no todo el recorrido."
         },
         {
+          "rombo": "Temario p. 11-13",
           "type": "key",
           "text": "En la capa de enlace: PPTP es inseguro, L2F deja un tramo al descubierto y L2TP es la buena opción, combinado con IPsec para cifrar. Solo protegen el enlace donde se implementan."
         }
@@ -350,11 +390,13 @@
           "text": "IPsec es como meter cada carta (cada paquete IP) en su propio sobre de seguridad. En **modo túnel** metes la carta entera, con remite y destinatario incluidos, dentro de un sobre nuevo dirigido a la oficina de correos del otro lado. En **modo transporte** dejas el sobre original con sus direcciones y solo blindas el contenido."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "term",
           "term": "IPsec (Internet Protocol Security)",
           "text": "Estándar que añade seguridad al propio protocolo IP. Protege la carga útil de IP (de la capa de transporte hacia arriba) y parte de la cabecera IP. Solo funciona con paquetes IP. Se estudia a fondo en el tema de protocolos de seguridad."
         },
         {
+          "rombo": "Temario p. 14 (AH, ESP, IKEv2)",
           "type": "list",
           "title": "Protocolos que forman IPsec",
           "items": [
@@ -364,6 +406,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 14 (modo túnel y transporte)",
           "type": "table",
           "title": "Los dos modos de IPsec",
           "head": ["Modo", "Arquitectura en la que se usa"],
@@ -373,14 +416,17 @@
           ]
         },
         {
+          "rombo": "Temario p. 14 (recomendación número uno)",
           "type": "p",
           "text": "Su gran inconveniente es que configurarlo exige **conocer muy bien el estándar**. Aun así, por su importancia, las VPN IPsec son la **recomendación número uno** siempre que la situación lo permita, y el NIST les dedica una guía completa (SP 800-77). En el vídeo del tema se configura una VPN IPsec en un router MikroTik."
         },
         {
+          "rombo": "Temario p. 14 y 17",
           "type": "exam",
           "text": "IPsec es de **capa de red**, no de aplicación: si preguntan por el protocolo más común en VPN de aplicación, IPsec es una trampa (la respuesta es SSH). Recuerda la pareja modo túnel ↔ sitio a sitio y acceso remoto; modo transporte ↔ equipo a equipo."
         },
         {
+          "rombo": "Temario p. 13-14",
           "type": "key",
           "text": "IPsec (AH, ESP e IKEv2) es la VPN de capa de red y la opción recomendada; es potente pero difícil de configurar. Modo túnel para sedes y acceso remoto, modo transporte para equipo a equipo."
         }
@@ -396,11 +442,13 @@
           "text": "Es como la ventanilla de un banco a la que llegas sin carné especial: te identificas en el mostrador (el portal web) y desde ahí te dan acceso a los servicios internos. No necesitas instalar nada, solo tu navegador."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "term",
           "term": "SSL/TLS (Secure Sockets Layer / Transport Layer Security)",
           "text": "Protocolo que cifra conexiones en la capa de transporte; es lo que pone el candado en las webs con HTTPS. SSL es su antecesor, hoy obsoleto, y TLS su versión actual."
         },
         {
+          "rombo": "Temario p. 15",
           "type": "list",
           "title": "Ventajas e idea de funcionamiento",
           "items": [
@@ -411,6 +459,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 15-16 (portal web)",
           "type": "steps",
           "title": "Cómo funciona una VPN SSL/TLS típica",
           "items": [
@@ -421,12 +470,14 @@
             "Para aplicaciones que no son web, el cliente instala un pequeño software que tuneliza la conexión, normalmente sobre HTTPS."
           ]
         },
-        {"type":"figure","src":"figuras/redes/t09-vpn-tls-portal.svg","title":"Una VPN SSL/TLS: el portal web como puerta de entrada","caption":"Simplificado: los nombres de las aplicaciones internas son de ejemplo.","alt":"A la izquierda, el equipo del usuario remoto, que solo tiene navegador. Un tubo verde con un candado cruza Internet: HTTPS (TLS). Llega al portal web VPN (el concentrador) dentro de la red de la organización. Del portal sale una flecha a un proxy, y del proxy, tres líneas a tres servidores: las aplicaciones web internas. Debajo, cuatro pasos numerados: abre el portal en el navegador; se identifica con usuario y contraseña; elige la aplicación interna; el proxy se conecta por HTTPS al servidor en su nombre. Nota: TLS casi siempre autentica solo al servidor; al usuario lo identifica después el portal."},
+        {"rombo":"Temario p. 15-16 (figura 5)","type":"figure","src":"figuras/redes/t09-vpn-tls-portal.svg","title":"Una VPN SSL/TLS: el portal web como puerta de entrada","caption":"Simplificado: los nombres de las aplicaciones internas son de ejemplo.","alt":"A la izquierda, el equipo del usuario remoto, que solo tiene navegador. Un tubo verde con un candado cruza Internet: HTTPS (TLS). Llega al portal web VPN (el concentrador) dentro de la red de la organización. Del portal sale una flecha a un proxy, y del proxy, tres líneas a tres servidores: las aplicaciones web internas. Debajo, cuatro pasos numerados: abre el portal en el navegador; se identifica con usuario y contraseña; elige la aplicación interna; el proxy se conecta por HTTPS al servidor en su nombre. Nota: TLS casi siempre autentica solo al servidor; al usuario lo identifica después el portal."},
         {
+          "rombo": "Temario p. 15 y 17",
           "type": "exam",
           "text": "SSL/TLS es la tecnología VPN de **capa de transporte**, no de aplicación: si la pregunta pide el protocolo más común en VPN de **aplicación**, SSL/TLS es la trampa y la respuesta es SSH. Pero SSL/TLS **sí** puede usarse para una conexión de equipo a equipo."
         },
         {
+          "rombo": "Temario p. 15-16",
           "type": "key",
           "text": "VPN SSL/TLS = capa de transporte, portal web, sin software en el cliente; ideal para dar acceso remoto a aplicaciones web."
         }
@@ -438,26 +489,31 @@
       "pages": [16, 17],
       "blocks": [
         {
+          "rombo": "Temario p. 16-17",
           "type": "p",
           "text": "En la capa de aplicación hay dos caminos: **(1) modificar la propia aplicación** para que cifre, cosa que a menudo no es posible (programas privativos, falta de recursos para desarrollarlo), o **(2) usar un protocolo de aplicación por el que tunelizar** la comunicación. La opción más frecuente es la segunda, con **SSH**."
         },
         {
+          "rombo": "Temario p. 17 (SSH)",
           "type": "term",
           "term": "SSH (Secure Shell, intérprete de órdenes seguro)",
           "text": "Protocolo de aplicación (RFC 4253) para abrir de forma segura una terminal en un equipo remoto que tenga un servidor SSH. Además permite crear un **túnel cifrado** desde el cliente SSH hasta el servidor SSH. Lo usan sobre todo los **administradores** de sistemas, porque configurarlo para cada cliente es costoso."
         },
-        {"type":"figure","src":"figuras/redes/t09-ssh-tunel.svg","title":"El túnel SSH del caso práctico, dibujado","caption":"Es el mismo ejemplo del caso práctico de este apartado: ssh -L hacia la base de datos interna.","alt":"Arriba, la orden ssh -L 15432:bd.interna.empresa.es:5432 admin@bastion.empresa.es. A la izquierda, el portátil del administrador, donde psql se conecta a localhost:15432. Un tubo verde con un candado, el túnel SSH cifrado, cruza Internet hasta bastion, el servidor SSH, dentro de la red interna de la empresa. De bastion a la base de datos (bd.interna, puerto 5432) sigue una línea naranja discontinua: ese tramo va sin el túnel. Al pie: lo que entra por el puerto local 15432 viaja cifrado hasta bastion, y bastion lo entrega a la base de datos, que solo acepta conexiones desde él."},
+        {"rombo":"Temario p. 17 (ejemplo de la base de datos interna)","type":"figure","src":"figuras/redes/t09-ssh-tunel.svg","title":"El túnel SSH del caso práctico, dibujado","caption":"Es el mismo ejemplo del caso práctico de este apartado: ssh -L hacia la base de datos interna.","alt":"Arriba, la orden ssh -L 15432:bd.interna.empresa.es:5432 admin@bastion.empresa.es. A la izquierda, el portátil del administrador, donde psql se conecta a localhost:15432. Un tubo verde con un candado, el túnel SSH cifrado, cruza Internet hasta bastion, el servidor SSH, dentro de la red interna de la empresa. De bastion a la base de datos (bd.interna, puerto 5432) sigue una línea naranja discontinua: ese tramo va sin el túnel. Al pie: lo que entra por el puerto local 15432 viaja cifrado hasta bastion, y bastion lo entrega a la base de datos, que solo acepta conexiones desde él."},
         {
+          "rombo": "Temario p. 17 (redirección local) · test del tema",
           "type": "term",
           "term": "Redirección local de puertos (local forwarding)",
           "text": "Función de SSH que enlaza un puerto de tu equipo con un puerto de un equipo remoto. Todo lo que se conecte a tu puerto local viaja cifrado por el túnel SSH y sale en el destino elegido."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "code",
           "title": "Sintaxis de la redirección local",
           "text": "ssh -L <PuertoLocal>:<EquipoRemoto>:<PuertoRemoto> usuario@<EquipoRemoto>"
         },
         {
+          "rombo": "Temario p. 17 (base de datos de la red interna)",
           "type": "example",
           "title": "Caso práctico: llegar a la base de datos interna",
           "text": "Un administrador necesita conectarse a una base de datos PostgreSQL (puerto 5432) de la red interna, que solo acepta conexiones desde el servidor SSH bastion.empresa.es. Ejecuta el comando de abajo y, a partir de ese momento, su programa de base de datos se conecta a localhost:15432 como si la base de datos estuviera en su portátil; en realidad el tráfico viaja cifrado por SSH hasta bastion, que lo entrega a la base de datos."
@@ -467,12 +523,14 @@
           "title": "Ejemplo",
           "text": "ssh -L 15432:bd.interna.empresa.es:5432 admin@bastion.empresa.es\npsql -h localhost -p 15432 -U informes"
         },
-        {"type":"diagram","kind":"tree","title":"¿Qué tecnología VPN uso?","caption":"Cada tecnología trabaja en una capa: enlace, red, transporte o aplicación.","question":{"icon":"help-circle","title":"¿Qué necesitas?"},"branches":[{"label":"Proteger un enlace físico","result":{"icon":"plug","title":"L2TP + IPsec","text":"Capa de enlace; PPTP es inseguro"}},{"label":"Unir redes o equipos","result":{"icon":"shield-lock","title":"IPsec","text":"Capa de red: la recomendación número uno","tone":"good"}},{"label":"Apps web con el navegador","result":{"icon":"browser","title":"SSL/TLS","text":"Capa de transporte: portal web"}},{"label":"Túnel puntual de administrador","result":{"icon":"terminal-2","title":"SSH","text":"Capa de aplicación: ssh -L"}}]},
+        {"rombo":"Temario p. 11-17","type":"diagram","kind":"tree","title":"¿Qué tecnología VPN uso?","caption":"Cada tecnología trabaja en una capa: enlace, red, transporte o aplicación.","question":{"icon":"help-circle","title":"¿Qué necesitas?"},"branches":[{"label":"Proteger un enlace físico","result":{"icon":"plug","title":"L2TP + IPsec","text":"Capa de enlace; PPTP es inseguro"}},{"label":"Unir redes o equipos","result":{"icon":"shield-lock","title":"IPsec","text":"Capa de red: la recomendación número uno","tone":"good"}},{"label":"Apps web con el navegador","result":{"icon":"browser","title":"SSL/TLS","text":"Capa de transporte: portal web"}},{"label":"Túnel puntual de administrador","result":{"icon":"terminal-2","title":"SSH","text":"Capa de aplicación: ssh -L"}}]},
         {
+          "rombo": "Temario p. 17 · test del tema",
           "type": "exam",
           "text": "«El protocolo más común para VPN de nivel de aplicación» es **SSH**; IPsec es de red, SSL/TLS de transporte y L2TP de enlace. Si te preguntan qué función de SSH sirve para transportar una conexión, es la **redirección local de puertos**; son distractores la concesión de tiques (eso es Kerberos), la asignación de direcciones (DHCP) o la traducción de direcciones (NAT)."
         },
         {
+          "rombo": "Temario p. 17",
           "type": "key",
           "text": "En la capa de aplicación la VPN típica es un túnel SSH; con ssh -L se redirige un puerto local hacia un servicio remoto a través del canal cifrado."
         }
@@ -488,15 +546,18 @@
           "text": "Imagina una biblioteca sin edificio: cada vecino guarda en su trastero algunas cajas cerradas con llave, sin saber qué contienen. Cuando alguien pide un libro, la petición pasa de vecino en vecino hasta que uno tiene la caja; nadie sabe quién escribió el libro ni quién lo pidió."
         },
         {
+          "rombo": "Temario p. 18 (red P2P) · test del tema",
           "type": "term",
           "term": "P2P (Peer-to-Peer, entre pares)",
           "text": "Red en la que no hay un servidor central: cada participante (nodo) es a la vez cliente y servidor, y todos contribuyen con recursos (disco, ancho de banda) para almacenar, encaminar y recuperar información."
         },
         {
+          "rombo": "Temario p. 18",
           "type": "p",
           "text": "**Freenet** es un sistema P2P para **publicar, replicar y recuperar información** protegiendo la identidad de **lectores y autores** mediante el anonimato. Lo inició Ian Clarke en 1999 en su trabajo de fin de estudios para luchar contra la censura en Internet; el precio es que también se usa para guardar contenido ilegal. Es una red **completamente descentralizada**, distinta de la web normal."
         },
         {
+          "rombo": "Temario p. 18 (características de Freenet)",
           "type": "list",
           "title": "Objetivos de diseño",
           "items": [
@@ -507,6 +568,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 18-19 (KSK, SSK y CSK)",
           "type": "table",
           "title": "Tipos de claves para los archivos",
           "head": ["Clave", "Cómo se obtiene", "Para qué sirve"],
@@ -517,11 +579,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 19",
           "type": "code",
           "title": "Una ruta de Freenet: protocolo, tipo de clave y descripción",
           "text": "freenet:KSK@text/philosophy/sun-tzu/art-of-war.doc"
         },
         {
+          "rombo": "Temario p. 19-20 (búsqueda)",
           "type": "steps",
           "title": "Cómo se busca un recurso",
           "items": [
@@ -532,12 +596,14 @@
             "El usuario descifra el archivo y verifica su firma con las claves correspondientes."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"Freenet: la búsqueda va de vecino en vecino","caption":"Si se agota el TTL sin encontrarlo, la respuesta es Reply Not Found.","actors":[{"icon":"user","title":"Tu nodo"},{"icon":"network","title":"Nodo vecino"},{"icon":"network","title":"Otro nodo"},{"icon":"archive","title":"Nodo con el archivo"}],"steps":[{"from":0,"to":1,"text":"Data Request (clave exacta)","tone":"accent"},{"from":1,"to":2,"text":"Reenvía la petición","tone":"accent"},{"from":2,"to":3,"text":"Reenvía la petición","tone":"accent"},{"note":"Tiene el archivo en su disco","at":3},{"from":3,"to":2,"text":"Data Reply","reply":true,"tone":"good"},{"from":2,"to":1,"text":"Data Reply (mismo camino)","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Data Reply","reply":true,"tone":"good"},{"note":"Descifra y verifica la firma","at":0}]},
+        {"rombo":"Temario p. 19-20 (figura 7)","type":"diagram","kind":"sequence","title":"Freenet: la búsqueda va de vecino en vecino","caption":"Si se agota el TTL sin encontrarlo, la respuesta es Reply Not Found.","actors":[{"icon":"user","title":"Tu nodo"},{"icon":"network","title":"Nodo vecino"},{"icon":"network","title":"Otro nodo"},{"icon":"archive","title":"Nodo con el archivo"}],"steps":[{"from":0,"to":1,"text":"Data Request (clave exacta)","tone":"accent"},{"from":1,"to":2,"text":"Reenvía la petición","tone":"accent"},{"from":2,"to":3,"text":"Reenvía la petición","tone":"accent"},{"note":"Tiene el archivo en su disco","at":3},{"from":3,"to":2,"text":"Data Reply","reply":true,"tone":"good"},{"from":2,"to":1,"text":"Data Reply (mismo camino)","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Data Reply","reply":true,"tone":"good"},{"note":"Descifra y verifica la firma","at":0}]},
         {
+          "rombo": "Temario p. 19-20",
           "type": "exam",
           "text": "Para encontrar un recurso en Freenet **se envía la búsqueda de nodo en nodo hasta dar con el que lo almacena**. Falsas: «se consulta un directorio centralizado» (eso es Tor) y «basta con una consulta local» (tu disco guarda archivos cifrados de otros, no lo que tú buscas). Que sea P2P significa que **los participantes contribuyen a almacenar y recuperar** la información; no hay servidor central ni el autor atiende cada petición. Su finalidad es **publicar y recuperar información con anonimato**, no unir sedes ni autenticar usuarios."
         },
         {
+          "rombo": "Temario p. 18-20",
           "type": "key",
           "text": "Freenet = almacén P2P descentralizado y cifrado que da anonimato a autores y lectores; se busca por clave exacta, saltando de vecino en vecino."
         }
@@ -553,11 +619,13 @@
           "text": "En I2P cada persona tiene dos buzones de correos secretos: uno de salida y otro de entrada, y cada uno es una cadena de intermediarios. Para escribirte, miro en una guía repartida entre todos dónde están tus buzones de entrada y echo mi carta desde mi buzón de salida. Además, junto varias cartas en un mismo paquete, como los dientes de una cabeza de ajo."
         },
         {
+          "rombo": "Temario p. 21 · test del tema",
           "type": "term",
           "term": "I2P (Invisible Internet Project, proyecto de Internet invisible)",
           "text": "Red de anonimato basada en una **mix network** (red de mezcla: los mensajes pasan por varios nodos que los mezclan para que no se pueda seguir su rastro), igual que Tor. Su objetivo es que **ni el cliente ni el servidor puedan identificarse entre sí**, ni tampoco terceros."
         },
         {
+          "rombo": "Temario p. 21 (material criptográfico)",
           "type": "table",
           "title": "Criptografía que usa I2P",
           "head": ["Algoritmo", "Tipo", "Uso"],
@@ -569,11 +637,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 21-22 (garlic routing)",
           "type": "term",
           "term": "Garlic routing (encaminamiento «de ajo»)",
           "text": "Evolución del onion routing de Tor según sus creadores: varios mensajes (los «dientes de ajo») se agrupan y viajan juntos, cifrados por capas, por el túnel de salida."
         },
         {
+          "rombo": "Temario p. 21-22 (túneles unidireccionales)",
           "type": "list",
           "title": "Túneles unidireccionales",
           "items": [
@@ -583,11 +653,13 @@
           ]
         },
         {
+          "rombo": "Temario p. 22 (DHT y netDB)",
           "type": "term",
           "term": "DHT (Distributed Hash Table, tabla hash distribuida) y netDB",
           "text": "Base de datos repartida entre muchos nodos, sin servidor central, donde se guarda y consulta información de forma segura. I2P la usa (con una variante del algoritmo Kademlia) como **netDB**: guarda los datos de contacto de los routers y de las direcciones .i2p, incluidos los túneles de entrada de cada destino."
         },
         {
+          "rombo": "Temario p. 22 (figura 9)",
           "type": "steps",
           "title": "Cómo Alice envía un mensaje a Bob",
           "items": [
@@ -596,12 +668,14 @@
             "Bob responde siguiendo el mismo proceso: busca en la DHT los túneles de entrada de Alice."
           ]
         },
-        {"type":"diagram","kind":"sequence","title":"I2P: Alice escribe a Bob y Bob contesta","caption":"Los túneles van en un solo sentido: mensaje y respuesta usan cuatro túneles.","actors":[{"icon":"user","title":"Alice"},{"icon":"database","title":"DHT (netDB)"},{"icon":"user-check","title":"Bob"}],"steps":[{"from":0,"to":1,"text":"¿Túneles de entrada de Bob?","tone":"accent"},{"from":1,"to":0,"text":"Túneles de entrada de Bob","reply":true,"tone":"accent"},{"from":0,"to":2,"text":"Mensaje: salida de Alice → entrada de Bob","tone":"good"},{"from":2,"to":1,"text":"¿Túneles de entrada de Alice?","tone":"warn"},{"from":1,"to":2,"text":"Túneles de entrada de Alice","reply":true,"tone":"warn"},{"from":2,"to":0,"text":"Respuesta: salida de Bob → entrada de Alice","reply":true,"tone":"good"}]},
+        {"rombo":"Temario p. 21-22 (figuras 8 y 9)","type":"diagram","kind":"sequence","title":"I2P: Alice escribe a Bob y Bob contesta","caption":"Los túneles van en un solo sentido: mensaje y respuesta usan cuatro túneles.","actors":[{"icon":"user","title":"Alice"},{"icon":"database","title":"DHT (netDB)"},{"icon":"user-check","title":"Bob"}],"steps":[{"from":0,"to":1,"text":"¿Túneles de entrada de Bob?","tone":"accent"},{"from":1,"to":0,"text":"Túneles de entrada de Bob","reply":true,"tone":"accent"},{"from":0,"to":2,"text":"Mensaje: salida de Alice → entrada de Bob","tone":"good"},{"from":2,"to":1,"text":"¿Túneles de entrada de Alice?","tone":"warn"},{"from":1,"to":2,"text":"Túneles de entrada de Alice","reply":true,"tone":"warn"},{"from":2,"to":0,"text":"Respuesta: salida de Bob → entrada de Alice","reply":true,"tone":"good"}]},
         {
+          "rombo": "Temario p. 22",
           "type": "exam",
           "text": "Para comunicarte con un nodo I2P **consultas la DHT**. Trampas: «directorio centralizado» (eso es Tor), «basta con conocer su IP» (precisamente se oculta) y «conocer sus túneles de **salida**» (necesitas sus túneles de **entrada**). La finalidad de I2P es que **cliente y servidor no se identifiquen entre sí**, no unir sedes ni autenticar equipos con certificados."
         },
         {
+          "rombo": "Temario p. 21-22",
           "type": "key",
           "text": "I2P = red de mezcla descentralizada con túneles unidireccionales (cuatro por ida y vuelta), garlic routing y una DHT para encontrar los túneles de entrada del destino."
         }
@@ -617,11 +691,13 @@
           "text": "Quieres enviar un regalo sin que se sepa que es tuyo. Lo metes en tres cajas, una dentro de otra, cada una cerrada con un candado distinto. El primer mensajero abre la caja exterior y solo ve «entrégala a B»; B abre la suya y ve «entrégala a C»; C abre la última y entrega el regalo. El primero sabe quién eres pero no adónde va; el último sabe adónde va pero no quién eres."
         },
         {
+          "rombo": "Temario p. 23 · test del tema (.onion)",
           "type": "term",
           "term": "Tor (The Onion Router, el router cebolla)",
           "text": "La red de anonimato más extendida. Funciona sobre Internet y busca anonimato y privacidad. Sus servicios ocultos tienen dominios con extensión **.onion**, que solo se pueden consultar estando conectado a Tor."
         },
         {
+          "rombo": "Temario p. 24 (los tres nodos)",
           "type": "list",
           "title": "Los tres nodos del circuito",
           "items": [
@@ -631,6 +707,7 @@
           ]
         },
         {
+          "rombo": "Temario p. 24",
           "type": "steps",
           "title": "Cómo se construye y usa un circuito",
           "items": [
@@ -641,18 +718,21 @@
             "El nodo de salida retira la última capa y entrega la petición al servidor final, que ve la IP del nodo de salida, no la de Alice."
           ]
         },
-        {"type":"diagram","kind":"flow","title":"El circuito de Tor: quién sabe qué","caption":"Cada nodo retira una capa y solo conoce el salto anterior y el siguiente.","items":[{"icon":"user","title":"Alice","text":"Pide tres nodos al directorio; cifra en capas"},{"icon":"door-enter","title":"Nodo de entrada","text":"Conoce tu IP, no el destino"},{"icon":"eye-off","title":"Nodo intermedio","text":"Solo conoce el anterior y el siguiente"},{"icon":"door-exit","title":"Nodo de salida","text":"Conoce el destino, no quién eres"},{"icon":"server","title":"Servidor final","text":"Ve la IP del nodo de salida"}],"links":["3 capas","quita 1 capa","quita 1 capa","quita la última"]},
+        {"rombo":"Temario p. 24 (figura 10)","type":"diagram","kind":"flow","title":"El circuito de Tor: quién sabe qué","caption":"Cada nodo retira una capa y solo conoce el salto anterior y el siguiente.","items":[{"icon":"user","title":"Alice","text":"Pide tres nodos al directorio; cifra en capas"},{"icon":"door-enter","title":"Nodo de entrada","text":"Conoce tu IP, no el destino"},{"icon":"eye-off","title":"Nodo intermedio","text":"Solo conoce el anterior y el siguiente"},{"icon":"door-exit","title":"Nodo de salida","text":"Conoce el destino, no quién eres"},{"icon":"server","title":"Servidor final","text":"Ve la IP del nodo de salida"}],"links":["3 capas","quita 1 capa","quita 1 capa","quita la última"]},
         {
+          "rombo": "Temario p. 24 (onion routing) · test del tema",
           "type": "term",
           "term": "Onion routing (encaminamiento cebolla)",
           "text": "Técnica de cifrado por capas sucesivas en la que **cada salto solo conoce el anterior y el siguiente**. Ningún nodo por sí solo puede unir origen y destino."
         },
-        {"type":"figure","src":"figuras/redes/t09-tor.svg","title":"Tor: el circuito y las capas de la cebolla","caption":"Redibujado del dibujo de Tor de las diapositivas de clase y de la figura del tema.","alt":"Arriba, en fila: Alice, el nodo de entrada, el nodo intermedio, el nodo de salida y el destino. Los tres nodos están dentro de la nube de la red Tor. Alice tiene tres llaves de colores, una por nodo, y cada nodo tiene la suya. Los tramos de Alice a la entrada, de la entrada al intermedio y del intermedio a la salida están en verde: cifrados dentro de Tor. El tramo de la salida al destino está en rojo: sin el cifrado de Tor; el destino ve la IP del nodo de salida. Debajo se ve lo que viaja en cada tramo: primero los datos dentro de tres capas (la de la salida por dentro, luego la del intermedio y la de la entrada por fuera), después dos capas, después una y al final los datos sin capas de Tor. Al pie: cada nodo quita solo la capa de su clave; ninguno sabe a la vez quién eres y adónde vas."},
+        {"rombo":"Temario p. 24 (figura 10) · diapositiva «Nuestro amigo Tor» (30/09)","type":"figure","src":"figuras/redes/t09-tor.svg","title":"Tor: el circuito y las capas de la cebolla","caption":"Redibujado del dibujo de Tor de las diapositivas de clase y de la figura del tema.","alt":"Arriba, en fila: Alice, el nodo de entrada, el nodo intermedio, el nodo de salida y el destino. Los tres nodos están dentro de la nube de la red Tor. Alice tiene tres llaves de colores, una por nodo, y cada nodo tiene la suya. Los tramos de Alice a la entrada, de la entrada al intermedio y del intermedio a la salida están en verde: cifrados dentro de Tor. El tramo de la salida al destino está en rojo: sin el cifrado de Tor; el destino ve la IP del nodo de salida. Debajo se ve lo que viaja en cada tramo: primero los datos dentro de tres capas (la de la salida por dentro, luego la del intermedio y la de la entrada por fuera), después dos capas, después una y al final los datos sin capas de Tor. Al pie: cada nodo quita solo la capa de su clave; ninguno sabe a la vez quién eres y adónde vas."},
         {
+          "rombo": "Temario p. 24",
           "type": "p",
           "text": "¿Cómo se rompería el anonimato? Una **misma entidad** tendría que controlar a la vez el **nodo de entrada** (que conoce el origen) y el **de salida** (que conoce el destino) para poder correlacionar el tráfico."
         },
         {
+          "rombo": "Temario p. 18-24",
           "type": "table",
           "title": "Freenet, I2P y Tor comparados",
           "head": ["Aspecto", "Freenet", "I2P", "Tor"],
@@ -665,10 +745,12 @@
         },
         {"type":"code","lang":"python","title":"La cebolla de Tor: tres claves, tres capas","text":"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Una clave simétrica acordada con cada nodo (fijas solo para que el\n# ejemplo sea reproducible; en Tor se negocian y son secretas)\ncircuito = [(\"entrada\", \"192.0.2.10\", b\"E\" * 16),\n            (\"intermedio\", \"198.51.100.20\", b\"M\" * 16),\n            (\"salida\", \"203.0.113.30\", b\"S\" * 16)]\nNONCE = b\"\\0\" * 12  # fijo solo para el ejemplo; nunca se repite\n\n# Alice envuelve de dentro afuera: primero la capa de la salida.\n# (Simplificado: en Tor real las celdas miden siempre lo mismo.)\nsiguientes = [\"198.51.100.20\", \"203.0.113.30\", \"bob.example:443\"]\ncarga = b\"Hola, Bob\"\nfor (nombre, _, clave), sig in zip(circuito[::-1], siguientes[::-1]):\n    carga = AESGCM(clave).encrypt(NONCE, sig.encode() + b\"|\" + carga,\n                                  None)\n    print(f\"Capa para {nombre:<10}: cebolla de {len(carga)} bytes\")\n\nanterior = \"Alice 192.168.1.33\"\nfor (nombre, ip, clave) in circuito:   # cada nodo quita SU capa\n    claro = AESGCM(clave).decrypt(NONCE, carga, None)\n    sig, carga = claro.split(b\"|\", 1)\n    print(f\"{nombre:<10} recibe de {anterior:<18} -> envía a \"\n          f\"{sig.decode()}\")\n    anterior = ip\nprint(\"Bob recibe:\", carga)","output":"Capa para salida    : cebolla de 41 bytes\nCapa para intermedio: cebolla de 70 bytes\nCapa para entrada   : cebolla de 100 bytes\nentrada    recibe de Alice 192.168.1.33 -> envía a 198.51.100.20\nintermedio recibe de 192.0.2.10         -> envía a 203.0.113.30\nsalida     recibe de 198.51.100.20      -> envía a bob.example:443\nBob recibe: b'Hola, Bob'","note":"Alice cifra **tres veces**, de dentro afuera, con una clave simétrica distinta por nodo (la cebolla crece: 41 → 70 → 100 bytes). Cada nodo quita **solo su capa** y descubre únicamente el siguiente salto: la **entrada** ve a Alice pero no a Bob; la **salida** ve bob.example pero no a Alice. Solo quien controlara a la vez entrada y salida podría unir ambos extremos."},
         {
+          "rombo": "Temario p. 22 y 24",
           "type": "exam",
           "text": "Para conectarte a Tor **se pide la información a un directorio centralizado**, no a una DHT (I2P) ni a los vecinos (Freenet). En onion routing cada capa se cifra con una **clave simétrica acordada con cada repetidor**; las claves públicas solo sirven para acordarlas. Cada salto retira **una** capa y conoce solo a sus vecinos: un nodo intermedio **no** necesita conocer origen ni destino ni la clave privada del cliente. El servidor final **no** ve la IP del cliente. Los servicios de Tor terminan en **.onion** (.i2p es de I2P)."
         },
         {
+          "rombo": "Temario p. 23-24",
           "type": "key",
           "text": "Tor = directorio central + tres nodos + una clave simétrica con cada uno + cifrado en capas. Cada nodo solo conoce el salto anterior y el siguiente; solo quien controle entrada y salida podría romper el anonimato."
         }
