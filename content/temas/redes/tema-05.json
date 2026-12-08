@@ -283,6 +283,54 @@
       ]
     },
     {
+      "id": "dlp-huella-ejemplo",
+      "title": "EDM e IDM con números: el hash exacto y la huella de un documento",
+      "pages": [
+        6,
+        6
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las dos técnicas de la tabla que usan hashes, **EDM** e **IDM**, se confunden con facilidad. Vamos a verlas trabajar con datos pequeños: para EDM, una empresa que registra los **DNI de tres clientes**; para IDM, un documento confidencial de una sola frase, «El plan estratégico 2027 prevé abrir tiendas en Lisboa y cerrar la fábrica de Toledo», y tres textos que salen por correo. Los hashes son reales (calculados con **SHA-256**, una función hash muy usada que verás en el tema 6); la forma de trocear el documento está **simplificada**: los productos reales usan métodos más elaborados, pero la idea es la misma."
+        },
+        {
+          "type": "term",
+          "term": "Fragmento (shingle)",
+          "text": "Trozo pequeño y solapado de un documento: aquí, cada pareja de **palabras seguidas** («el plan», «plan estratégico», «estratégico 2027»…). Una frase de 15 palabras da 14 fragmentos. Como se solapan, cambiar una palabra solo estropea los fragmentos que la contienen (dos), y el resto de la huella sigue intacta."
+        },
+        {
+          "type": "term",
+          "term": "Umbral de similitud",
+          "text": "El porcentaje mínimo, fijado en la **política** del DLP, a partir del cual dos documentos se consideran «el mismo». En el ejemplo, el **80 %**: si al menos el 80 % de los fragmentos del original aparecen en el texto que sale, se bloquea."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. EDM: registrar valores exactos.** Al configurar el DLP se le dan los DNI de los clientes y guarda **solo su hash**: si alguien roba la lista de huellas, no ve ningún DNI. Cuando sale un correo, el DLP busca lo que tenga forma de DNI (8 cifras y una letra), calcula su hash y mira si está en la lista. El hash de 87654321X empieza por **ac3eba7687** y está en la lista: se bloquea. 23456789D es un DNI válido, pero su hash (**247eefbdd1…**) no está: EDM lo deja pasar, porque solo reconoce los valores registrados. Un DCM con una expresión regular de DNI sí lo habría marcado."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t05-ej-edm.svg",
+          "title": "EDM: comparar hashes de valores exactos",
+          "caption": "Se compara el hash del dato, no el dato: el DLP no necesita guardar los DNI legibles.",
+          "alt": "Arriba, paso 1: tres DNI registrados, 12345678Z, 87654321X y 45678912S, cada uno con una flecha SHA-256 hacia su hash: 1c9f96328944627a…, ac3eba7687bcdb1b… y 1a1d79e0d5a97298…; al lado, «Lista de huellas del DLP: no contiene ningún DNI legible». Abajo, paso 2: dos correos. «Te paso el DNI 87654321X del cliente nuevo»: 87654321X da ac3eba7687bcdb1b…, está en la lista, BLOQUEAR. «Mi DNI es 23456789D, por si lo necesitas»: 23456789D da 247eefbdd1f8c188…, no está, PERMITIR. Nota: el segundo DNI es válido, pero no es de un cliente; EDM solo reconoce los valores registrados."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. IDM: la huella del documento.** El DLP trocea el original en sus **14 fragmentos**, calcula el hash de cada uno y guarda ese conjunto: es la **huella** indexada. Cuando sale un texto, hace lo mismo con él y cuenta cuántos hashes del original aparecen. La versión **B** solo cambia «abrir» por «inaugurar»: se pierden los fragmentos «prevé abrir» y «abrir tiendas», pero siguen **12 de 14** (86 %), por encima del 80 %: se bloquea, aunque el texto no sea idéntico. La versión **C** está reescrita y comparte 5 de 14 (36 %); un aviso de la oficina comparte 0. Esto es lo que EDM no puede hacer: con un hash del documento entero, cambiar una palabra lo cambiaría por completo."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t05-ej-idm.svg",
+          "title": "IDM: cuántos fragmentos del original sobreviven",
+          "caption": "La versión B supera el umbral del 80 % aunque tenga una palabra cambiada.",
+          "alt": "Arriba, los 14 fragmentos de dos palabras del original, cada uno con las 6 primeras cifras de su hash: el plan 624564, plan estratégico 76ff05, estratégico 2027 66788e, 2027 prevé 5868a8, prevé abrir 5140f0, abrir tiendas f3f7b3, tiendas en 51d52d, en lisboa 155f76, lisboa y e1e35c, y cerrar 16078e, cerrar la 18d1b7, la fábrica 894e46, fábrica de e52dba, de toledo eeb224. Junto a cada uno, si aparece en la versión B («abrir» cambiado por «inaugurar»): todos con ✓ salvo prevé abrir y abrir tiendas, con ✗. Abajo, tres barras de similitud con una línea discontinua en el umbral del 80 %: versión B 12/14 = 86 %, bloquear; versión C, reescrita, 5/14 = 36 %, permitir; versión D, otro texto, 0/14 = 0 %, permitir."
+        },
+        {"type":"code","lang":"python","title":"EDM e IDM: hash exacto frente a huella","text":"import hashlib, re\n\ndef h(texto):                          # SHA-256 en hexadecimal\n    return hashlib.sha256(texto.encode()).hexdigest()\n\n# EDM: el DLP guarda solo el hash de los DNI de los clientes\nregistrados = {h(d) for d in [\"12345678Z\", \"87654321X\", \"45678912S\"]}\nfor correo in [\"Te paso el DNI 87654321X del cliente nuevo\",\n               \"Mi DNI es 23456789D, por si lo necesitas\"]:\n    for dni in re.findall(r\"\\b\\d{8}[A-Z]\\b\", correo):\n        print(\"EDM\", dni, h(dni)[:10], h(dni) in registrados)\n\n# IDM (simplificado): huella = hashes de fragmentos de 2 palabras\ndef huella(texto):\n    p = re.findall(r\"\\w+\", texto.lower())\n    return {h(\" \".join(p[i:i + 2]))[:6] for i in range(len(p) - 1)}\n\noriginal = (\"El plan estratégico 2027 prevé abrir tiendas en Lisboa\"\n            \" y cerrar la fábrica de Toledo\")\nindice = huella(original)              # lo que guarda el DLP\notros = {\"B\": original.replace(\"abrir\", \"inaugurar\"),\n         \"C\": \"En 2027 la empresa quiere abrir tiendas en Oporto\"\n              \" y vender la fábrica de Toledo\"}\nfor nombre, texto in otros.items():\n    comunes = len(indice & huella(texto))\n    total = len(indice)\n    pct = 100 * comunes / total\n    accion = \"BLOQUEAR\" if pct >= 80 else \"permitir\"\n    print(f\"IDM {nombre}: {comunes}/{total} = {pct:.0f} %\", accion)","output":"EDM 87654321X ac3eba7687 True\nEDM 23456789D 247eefbdd1 False\nIDM B: 12/14 = 86 % BLOQUEAR\nIDM C: 5/14 = 36 % permitir","note":"**EDM** compara el hash completo: 87654321X da `ac3eba7687…`, que está entre los registrados (True); 23456789D, aunque es un DNI válido, no (False). **IDM** compara conjuntos de hashes de fragmentos: la versión B conserva **12 de 14** (86 %) y se bloquea; la C solo **5 de 14** (36 %) y pasa. Cambia otra palabra de B y verás cómo baja del 80 %."},
+        {"type":"key","text":"**EDM** guarda el hash de cada valor sensible y solo reconoce coincidencias **exactas** (un DNI registrado sí, otro DNI cualquiera no). **IDM** guarda la **huella** de un documento (los hashes de sus fragmentos) y mide qué **porcentaje** sobrevive en lo que sale: si supera el umbral de la política, lo considera el mismo documento aunque se haya retocado."}
+      ]
+    },
+    {
       "id": "proxy",
       "title": "El proxy: un intermediario obligatorio",
       "pages": [7, 8],
@@ -631,6 +679,7 @@
           "term": "proxy_auth REQUIRED",
           "text": "Condición que se cumple solo si el usuario **se ha autenticado en el proxy** con un usuario válido. Puesta en http_access, significa que no se navega sin identificarse ante Squid. No tiene nada que ver con que el servidor de destino pida contraseña."
         },
+        {"type":"term","term":"Autenticación basic (la palabra basic de auth_param)","text":"Es la forma más sencilla de pedir usuario y contraseña en HTTP. Con datos reales: el navegador pide una web; Squid contesta **407** («necesito que te identifiques ante el proxy»); el navegador te pide los datos y repite la petición con la cabecera **Proxy-Authorization: Basic YW5hOmNsYXZlMTIz**. Ese texto raro es «ana:clave123» en **Base64**, una codificación que **no es cifrado**: cualquiera que capture el tráfico la deshace al instante. Squid pasa usuario y contraseña a ncsa_auth, que busca la línea de ana en usrpass, por ejemplo **ana:$apr1$q3Xr9Lb2$x733o06fGW6rp6kX.j/M20**. Ahí no está la contraseña, sino su **hash con sal** (la sal, q3Xr9Lb2, es un valor aleatorio que se mezcla con la contraseña para que dos usuarios con la misma clave no tengan la misma línea): ncsa_auth calcula el hash de lo que has escrito con esa sal y, si coincide, te deja pasar."},
         {"rombo":"Temario p. 13-14","type":"diagram","kind":"sequence","title":"Squid con autenticación NCSA: sin usuario no se navega","caption":"La regla http_access allow localnet password solo se cumple tras identificarse en el proxy.","actors":[{"icon":"user","title":"Usuario"},{"icon":"server-cog","title":"Squid"},{"icon":"world","title":"Internet"}],"steps":[{"from":0,"to":1,"text":"Petición web sin identificarse","tone":"bad"},{"note":"proxy_auth REQUIRED: no cumple","at":1},{"from":0,"to":1,"text":"Usuario y contraseña","tone":"accent"},{"note":"ncsa_auth comprueba el fichero usrpass","at":1},{"from":1,"to":2,"text":"Petición permitida","tone":"good"},{"from":2,"to":1,"text":"Respuesta","reply":true,"tone":"good"},{"from":1,"to":0,"text":"Respuesta","reply":true,"tone":"good"}]},
         {
           "rombo": "Temario p. 14 (LDAP)",

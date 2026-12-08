@@ -318,6 +318,57 @@
       ]
     },
     {
+      "id": "source-sink-ejemplo",
+      "title": "SOURCE y SINK seguidos línea a línea: el valor de cada variable",
+      "pages": null,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "En la pregunta de código del examen te darán un fragmento Java y te pedirán la línea SOURCE, la línea SINK y completar un hueco. La forma segura de hacerlo es **seguir el dato línea a línea**, escribiendo qué vale cada variable cuando llega un ataque concreto. Lo hacemos con un fragmento de descarga de informes (inventado, al estilo de los del tema) y el payload de path traversal **../../../../etc/passwd**. El laboratorio del final repite el recorrido con un programa."
+        },
+        {
+          "type": "term",
+          "term": "Seguir el dato (análisis de flujo de datos o taint analysis)",
+          "text": "Recorrer el código en el orden en que se ejecuta y anotar, en cada línea, qué contiene cada variable y si lleva algo de la petición. Una variable es **limpia** si solo contiene valores que puso el programador (constantes); es **contaminada** si contiene, aunque sea en parte, un dato del usuario sin comprobar. Al juntar una limpia con una contaminada, el resultado sale contaminado. Es lo que hacen por dentro las herramientas SAST e IAST del tema 7."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Escribe el valor de cada variable con el ataque.** La línea 1 copia el parámetro informe en nombre: entra el texto del atacante tal cual. La línea 2 es una constante. La línea 3 pega las dos y ruta hereda la contaminación. Las líneas 3 y 4 todavía no hacen daño: construir una cadena o un objeto File no lee nada. El daño llega en la 5, cuando el sistema operativo resuelve los ../ y abre el fichero."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t06ss-ej-vulnerable.svg",
+          "title": "El fragmento vulnerable, con el valor de cada variable",
+          "caption": "El dato entra en la línea 1, contamina nombre y ruta, y la línea 5 abre /etc/passwd.",
+          "alt": "Arriba, la petición del atacante: /descargar?informe=../../../../etc/passwd. Seis líneas de código numeradas, cada una con el valor que produce debajo y una etiqueta a la derecha. Línea 1, String nombre = request.getParameter(\"informe\"): nombre vale ../../../../etc/passwd, etiqueta SOURCE: entra el dato. Línea 2, String base = \"/var/www/data/docs/\": base vale /var/www/data/docs/, constante del programa, etiqueta limpia en verde. Línea 3, String ruta = base + nombre: ruta vale /var/www/data/docs/../../../../etc/passwd, contaminada. Línea 4, File f = new File(ruta): f apunta a esa misma ruta, contaminada. Línea 5, InputStream in = new FileInputStream(f): el sistema resuelve los ../ y abre /etc/passwd, etiqueta SINK: se materializa. Línea 6, in.transferTo(response.getOutputStream()): el contenido de /etc/passwd viaja al atacante, daño hecho. Una flecha roja vertical a la izquierda baja de la línea 1 a la 5: el viaje del dato."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Pon nombre a las líneas.** Vulnerabilidad: **path traversal (CWE-22)**. SOURCE: la **línea 1**, donde entra el dato sin validar. SINK: la **línea 5**, la que hace la operación peligrosa (abrir el fichero) con la variable contaminada. Ojo con dos confusiones: la línea 3 no es el SINK aunque la ruta ya esté mal (solo propaga), y la 6 tampoco (es la consecuencia: envía lo que la 5 ya abrió)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Completa el hueco y repite el recorrido.** La defensa del tema con **ruta canónica**: se calcula la ruta real y, si no empieza por la carpeta permitida, se responde 403 antes de llegar al SINK. Al repetir el seguimiento con dos entradas se ve por qué funciona: el atacante se queda en la línea 6 y el usuario normal llega a su informe."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t06ss-ej-corregido.svg",
+          "title": "El hueco completado, con el ataque y con un usuario normal",
+          "caption": "La comprobación va justo antes del SINK y usa la ruta real, no el texto recibido.",
+          "alt": "Arriba, el código corregido en ocho líneas; las líneas 4 a 6, resaltadas en verde, son el hueco completado: 4, String ruta = f.getCanonicalPath(); 5, if (!ruta.startsWith(base.getCanonicalPath() + File.separator)) {; 6, response.sendError(403); return; }. La 7 es InputStream in = new FileInputStream(f) y la 8 envía el contenido. Debajo, dos columnas. Atacante, con informe = ../../../../etc/passwd: en la línea 4 la ruta canónica es /etc/passwd; en la línea 5, ¿empieza por /var/www/data/docs/? No, se sale de la carpeta; resultado en rojo: la línea 6 responde 403 y sale, la línea 7 (SINK) nunca se ejecuta. Usuario normal, con informe = ventas.pdf: ruta canónica /var/www/data/docs/ventas.pdf; sí sigue dentro de la carpeta; resultado en verde: la línea 7 (SINK) abre /var/www/data/docs/ventas.pdf."
+        },
+        {
+          "type": "p",
+          "text": "Con la otra defensa del tema, la **lista blanca**, el hueco iría justo después de la SOURCE: si nombre no está en el conjunto de informes permitidos (por ejemplo, ventas.pdf y gastos.pdf), se corta. En el examen basta con una de las dos. Y en la explicación, di siempre **por qué** corrige: el dato del atacante ya no puede llegar al SINK sin pasar por una comprobación que lo rechaza."
+        },
+        {"type":"code","lang":"python","title":"Marcar el dato y ver cómo se contagia hasta el SINK","text":"import posixpath\n\nclass Contaminada(str):\n    \"\"\"Texto que recuerda que vino del usuario (marca de taint).\"\"\"\n    def __add__(self, otro):            # contaminada + algo\n        return Contaminada(str(self) + otro)\n    def __radd__(self, otro):           # algo + contaminada\n        return Contaminada(otro + str(self))\n\ndef get_parameter(peticion, nombre):    # SOURCE: marca el dato\n    return Contaminada(peticion[nombre])\n\ndef descargar(peticion, comprobar):\n    nombre = get_parameter(peticion, \"informe\")        # línea 1\n    base = \"/var/www/data/docs/\"                       # línea 2\n    ruta = base + nombre                               # línea 3\n    print(\" \", \"base:\", type(base).__name__,\n          \"| nombre y ruta:\", type(ruta).__name__)\n    real = posixpath.normpath(ruta)   # como getCanonicalPath\n    if comprobar:                                      # hueco\n        if not real.startswith(base):\n            print(\"  403: se sale de la carpeta, SINK no alcanzado\")\n            return\n        ruta = str(ruta)          # comprobada: se le quita la marca\n    sucio = isinstance(ruta, Contaminada)\n    marca = \"CONTAMINADO\" if sucio else \"validado\"\n    print(f\"  SINK abre {real}  [dato {marca}]\")   # línea 5\n\nataque = {\"informe\": \"../../../../etc/passwd\"}\nprint(\"Sin comprobar, ataque:\");   descargar(ataque, False)\nprint(\"Comprobando, ataque:\");     descargar(ataque, True)\nprint(\"Comprobando, normal:\")\ndescargar({\"informe\": \"ventas.pdf\"}, True)","output":"Sin comprobar, ataque:\n  base: str | nombre y ruta: Contaminada\n  SINK abre /etc/passwd  [dato CONTAMINADO]\nComprobando, ataque:\n  base: str | nombre y ruta: Contaminada\n  403: se sale de la carpeta, SINK no alcanzado\nComprobando, normal:\n  base: str | nombre y ruta: Contaminada\n  SINK abre /var/www/data/docs/ventas.pdf  [dato validado]","note":"La clase `Contaminada` hace lo que tú haces a mano en la figura: marca el dato en la SOURCE (`get_parameter`) y la marca **se contagia** al concatenar, por eso `ruta` sale como `Contaminada` aunque `base` sea un `str` limpio. Sin comprobación, el SINK abre **/etc/passwd** con el dato contaminado; con el hueco completado, el ataque se corta con **403** antes del SINK y el usuario normal llega a **/var/www/data/docs/ventas.pdf** con el dato ya validado. Es el mismo fallo que el fragmento Java de las figuras: en Java el hueco se completa con `getCanonicalPath()` y `startsWith`. Las herramientas IAST del tema 7 siguen los datos de una forma parecida."},
+        {
+          "type": "key",
+          "text": "Para leer un fragmento vulnerable, escribe qué vale cada variable con un payload concreto. La SOURCE es la línea por la que entra el dato del usuario; la contaminación se contagia en cada concatenación; el SINK es la línea que hace la operación peligrosa con él. El hueco se completa con una comprobación que corta el camino antes del SINK."
+        }
+      ]
+    },
+    {
       "id": "inyeccion-sql",
       "title": "Inyección SQL (CWE-89): cuando el dato se convierte en orden",
       "pages": [14, 16],
@@ -963,6 +1014,61 @@
           "rombo": "Temario p. 49",
           "type": "key",
           "text": "Nunca dejes que un salto de línea del usuario llegue a una cabecera HTTP: elimínalo o codifícalo."
+        }
+      ]
+    },
+    {
+      "id": "response-splitting-ejemplo",
+      "title": "HTTP response splitting carácter a carácter: la respuesta concreta",
+      "pages": [
+        47,
+        49
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior da la idea y una cabecera inyectada. Aquí vemos la **respuesta HTTP entera, carácter a carácter**, con el ejemplo del tema (la cookie user_setting) y las dos variantes que se vieron en clase: con **un** salto de línea el atacante añade una cabecera; con **dos**, escribe el cuerpo de la página. Todas las respuestas las construye y las parte de verdad el laboratorio del final."
+        },
+        {
+          "type": "term",
+          "term": "Respuesta HTTP en crudo: línea de estado, cabeceras y cuerpo",
+          "text": "Lo que envía el servidor es texto, línea a línea: primero la **línea de estado** (HTTP/1.1 200 OK: versión y código del resultado), después las **cabeceras**, una por línea con la forma Nombre: valor, luego una **línea vacía** y por último el **cuerpo** (el HTML que pinta el navegador). Cada línea termina en CR LF y la línea vacía es solo CR LF. El navegador no tiene otra pista para saber dónde acaba una cabecera y dónde empieza el cuerpo."
+        },
+        {
+          "type": "term",
+          "term": "Decodificar la URL (codificación por porcentaje)",
+          "text": "En una URL, los caracteres especiales viajan como % seguido de su código en hexadecimal: %20 es un espacio, %0d es CR y %0a es LF. El servidor los **decodifica** (los convierte de vuelta) antes de dar el parámetro al programa, así que el código Java recibe los saltos de línea de verdad, no el texto «%0d%0a»."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Un salto de línea: una cabecera nueva.** El atacante pide la página con user_setting=oscuro%0d%0aSet-Cookie:%20admin=true. Tras decodificar, el valor es «oscuro», CR, LF y «Set-Cookie: admin=true». El servidor lo copia dentro de su cabecera Set-Cookie, así que el CR LF del atacante **termina la línea antes de tiempo** y lo que sigue se convierte en una cabecera más."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t06rs-ej-cabecera.svg",
+          "title": "Un %0d%0a convierte un valor en una cabecera nueva",
+          "caption": "Misma petición, con y sin el ataque: la cabecera roja la ha escrito el atacante.",
+          "alt": "Arriba, lo que envía el atacante en la URL: ?user_setting=oscuro%0d%0aSet-Cookie:%20admin=true. Debajo, los caracteres tras decodificar: las letras o, s, c, u, r, o en azul, CR y LF en rojo y el texto Set-Cookie: admin=true. Nota: %0d es CR (byte 0D) y %0a es LF (byte 0A), el final de línea de HTTP. Abajo, dos respuestas en crudo, cada línea terminada en una etiqueta CR LF. Con user_setting=oscuro: HTTP/1.1 200 OK; Set-Cookie: user_setting=oscuro; Content-Type: text/html; una línea vacía; <p>Preferencias guardadas</p>. Con el ataque: HTTP/1.1 200 OK; Set-Cookie: user_setting=oscuro; Set-Cookie: admin=true en rojo; Content-Type: text/html; línea vacía; el mismo cuerpo. Notas: la línea vacía separa cabeceras y cuerpo; la cabecera nueva la escribió el atacante y el navegador guarda la cookie admin=true."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Dos saltos de línea: un cuerpo nuevo.** Ahora envía oscuro%0d%0a%0d%0a seguido de un script. El primer CR LF cierra la cabecera Set-Cookie y el segundo forma una **línea vacía**: para el navegador, ahí terminan las cabeceras. Todo lo que viene después, empezando por el script del atacante, es el cuerpo de la página."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t06rs-ej-cuerpo.svg",
+          "title": "Con %0d%0a%0d%0a el atacante escribe el cuerpo",
+          "caption": "El navegador corta en la primera línea vacía, y esa la puso el atacante.",
+          "alt": "Arriba, la petición: ?user_setting=oscuro%0d%0a%0d%0a<script>alert(1)</script>. A la izquierda, los bytes que salen del servidor, cada línea con su CR LF: HTTP/1.1 200 OK; Set-Cookie: user_setting=oscuro; una línea vacía; <script>alert(1)</script> en rojo; Content-Type: text/html; otra línea vacía; <p>Preferencias guardadas</p>. A la derecha, cómo lo lee el navegador, con llaves: las dos primeras líneas son el inicio y las cabeceras, que acaban en la primera línea vacía; esa línea vacía, el CR LF que puso el atacante, es el fin de las cabeceras; todo lo demás, desde el script, es el cuerpo que pinta la página: XSS. Nota inferior: la cabecera Content-Type de verdad y el cuerpo original quedan dentro del cuerpo como texto; si el atacante escribe ahí una respuesta HTTP entera, un proxy o una caché intermedia puede tomarla como segunda respuesta y servirla a otros usuarios (cache poisoning)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. La defensa, sobre el mismo dato.** Con el replaceAll(\"[\\r\\n]\", \"\") del tema, el valor queda «oscuro<script>alert(1)</script>» en **una sola línea**: es un valor raro para la cookie, pero no crea cabeceras ni cuerpo nuevos, y el navegador nunca lo ejecuta porque está dentro de una cabecera. Con la solución de clase, URLEncoder.encode en UTF-8, cada CR LF se convierte en el texto %0D%0A, que no corta nada. Muchos servidores y librerías actuales ya rechazan los saltos de línea en las cabeceras, pero el fallo sigue estando en el código, y es lo que se pregunta."
+        },
+        {"type":"code","lang":"python","title":"Construir la respuesta y partirla como un navegador","text":"import re\nfrom urllib.parse import unquote, quote\n\ndef responder(user_setting):         # servidor que copia el dato\n    return (\"HTTP/1.1 200 OK\\r\\n\"\n            f\"Set-Cookie: user_setting={user_setting}\\r\\n\"\n            \"Content-Type: text/html\\r\\n\"\n            \"\\r\\n<p>Preferencias guardadas</p>\")\n\ndef navegador(resp):    # cabeceras hasta la primera línea vacía\n    cab, cuerpo = resp.split(\"\\r\\n\\r\\n\", 1)\n    return cab.split(\"\\r\\n\")[1:], cuerpo\n\npruebas = {\"normal\": \"oscuro\",\n           \"1 CRLF\": \"oscuro%0d%0aSet-Cookie:%20admin=true\",\n           \"2 CRLF\": \"oscuro%0d%0a%0d%0a<script>alert(1)</script>\"}\nfor nombre, url in pruebas.items():\n    valor = unquote(url)              # %0d -> \\r   %0a -> \\n\n    cabeceras, cuerpo = navegador(responder(valor))\n    print(f\"{nombre}:\")\n    for c in cabeceras:\n        print(\"   \", c)\n    print(f\"    cuerpo: {cuerpo[:25]!r}\")\n\nvalor = unquote(pruebas[\"2 CRLF\"])\nquitado = re.sub(r\"[\\r\\n]\", \"\", valor)   # como replaceAll del tema\ncodificado = quote(valor)                # como URLEncoder.encode\nfor etiqueta, v in ((\"quitar CR LF\", quitado),\n                    (\"codificar\", codificado)):\n    cab = navegador(responder(v))[0]\n    print(f\"{etiqueta:>12}: {len(cab)} cabeceras | {v[:28]}\")","output":"normal:\n    Set-Cookie: user_setting=oscuro\n    Content-Type: text/html\n    cuerpo: '<p>Preferencias guardadas'\n1 CRLF:\n    Set-Cookie: user_setting=oscuro\n    Set-Cookie: admin=true\n    Content-Type: text/html\n    cuerpo: '<p>Preferencias guardadas'\n2 CRLF:\n    Set-Cookie: user_setting=oscuro\n    cuerpo: '<script>alert(1)</script>'\nquitar CR LF: 2 cabeceras | oscuro<script>alert(1)</scri\n   codificar: 2 cabeceras | oscuro%0D%0A%0D%0A%3Cscript%","note":"En **normal** hay 2 cabeceras y el cuerpo es el de la aplicación. Con **1 CRLF** aparece una tercera cabecera, `Set-Cookie: admin=true`, que nadie programó. Con **2 CRLF** queda una sola cabecera y el cuerpo empieza por `<script>alert(1)</script>`: el navegador ejecutaría el script (XSS). Las dos defensas devuelven **2 cabeceras**: quitar CR y LF (el `replaceAll` del tema) deja el valor en una sola línea, y codificar (como `URLEncoder.encode` en clase) los convierte en `%0D%0A`, texto inofensivo. Es el mismo fallo que el código Java del apartado anterior."},
+        {
+          "type": "key",
+          "text": "Una respuesta HTTP es texto separado por CR LF, y la primera línea vacía separa cabeceras y cuerpo. Si un dato del usuario llega a una cabecera con %0d%0a, el atacante añade cabeceras; con %0d%0a%0d%0a, escribe el cuerpo (XSS o envenenamiento de caché). Quitar o codificar CR y LF antes de escribir la cabecera lo impide."
         }
       ]
     },

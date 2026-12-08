@@ -177,6 +177,7 @@
             ["Sobrescribir conexiones half-open", "Permitir que las conexiones nuevas reemplacen a las medio abiertas."]
           ]
         },
+        {"type":"term","term":"SYN cookie: cómo no guardar nada hasta el final del saludo","text":"El truco está en el número de secuencia inicial, el número desde el que TCP empieza a contar los bytes de la conexión y que el servidor envía en su SYN-ACK. En lugar de elegirlo al azar y apuntar la conexión en un TCB, el servidor lo **calcula** a partir de las direcciones y puertos del cliente, la hora y un secreto que solo él conoce, y no guarda nada. Si llega el ACK final, que trae ese número más uno, repite el cálculo: si cuadra, la conexión es auténtica y solo entonces crea el TCB. Los miles de SYN falsos que nunca contestan no le cuestan memoria. No tiene nada que ver con las cookies de los navegadores."},
         {
           "rombo": "Temario p. 9-10",
           "type": "list",
@@ -436,6 +437,67 @@
           "rombo": "Temario p. 16-18",
           "type": "key",
           "text": "ModSecurity es un WAF libre embebido en Apache que analiza en cinco fases, normaliza para evitar evasiones y usa las reglas CRS de OWASP."
+        }
+      ]
+    },
+    {
+      "id": "modsecurity-ejemplo",
+      "title": "ModSecurity en un caso real: tres peticiones por las cinco fases",
+      "pages": [
+        16,
+        18
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las cinco fases de ModSecurity y sus reglas se entienden mejor siguiendo **peticiones concretas**. Ponemos tres reglas escritas con la sintaxis real de ModSecurity (muy simplificadas frente a las cientos del CRS) delante de una tienda online y pasamos por ellas tres búsquedas: una normal, un ataque de inyección SQL disfrazado con mayúsculas y una que provoca un error de base de datos."
+        },
+        {
+          "type": "term",
+          "term": "Regla de ModSecurity (SecRule)",
+          "text": "Una línea con tres partes: SecRule **VARIABLE** \"**OPERADOR**\" \"**ACCIONES**\". La **variable** dice qué parte mirar: REQUEST_HEADERS:User-Agent (una cabecera), **ARGS** (todos los parámetros, ya decodificados) o RESPONSE_BODY (el cuerpo de la respuesta). El **operador** dice cómo compararla: @rx (expresión regular), @pm (lista de palabras) o @contains (contiene un texto). Las **acciones** dicen qué hacer: id (número de la regla), phase (en qué fase se evalúa), t: (una **transformación** previa, como t:lowercase, que pasa el texto a minúsculas), deny y status (bloquear y con qué código HTTP) y log con msg (anotarlo y con qué mensaje)."
+        },
+        {
+          "type": "code",
+          "title": "Las tres reglas del ejemplo",
+          "text": "# Leer el cuerpo de las peticiones (fase 2) y de las respuestas (fase 4)\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n\nSecRule REQUEST_HEADERS:User-Agent \"@pm sqlmap nikto\" \\\n    \"id:1001,phase:1,deny,status:403,log,msg:'Escaner de ataques'\"\n\nSecRule ARGS \"@rx union\\s+select\" \\\n    \"id:1002,phase:2,t:lowercase,deny,status:403,log,msg:'Inyeccion SQL'\"\n\nSecRule RESPONSE_BODY \"@contains SQL syntax\" \\\n    \"id:1003,phase:4,deny,status:500,log,msg:'Fuga de error SQL'\""
+        },
+        {
+          "type": "p",
+          "text": "La petición del atacante es un formulario de búsqueda. Mezcla mayúsculas y minúsculas (UnIoN SeLeCt) para que no la pille un filtro que busque «union select» tal cual, y viaja codificada (%27 es la comilla, %2C la coma, + el espacio):"
+        },
+        {
+          "type": "code",
+          "title": "Petición del ataque, tal como llega",
+          "text": "POST /tienda/buscar HTTP/1.1\nHost: tienda.example.com\nUser-Agent: Mozilla/5.0\nContent-Type: application/x-www-form-urlencoded\n\nq=lampara%27+UnIoN+SeLeCt+usuario%2Cclave+FROM+usuarios--"
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Fase 1, cabeceras.** La regla 1001 mira el User-Agent (el nombre del programa que hace la petición). En las tres peticiones es un navegador, Mozilla/5.0, así que no coincide. Si fuera sqlmap, la herramienta automática de inyección SQL, se cortaría aquí, antes incluso de leer el cuerpo."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Fase 2, cuerpo.** ModSecurity decodifica el formulario y obtiene ARGS:q = «lampara' UnIoN SeLeCt usuario,clave FROM usuarios--». La transformación t:lowercase lo convierte en «lampara' union select usuario,clave from usuarios--» y ahora la expresión union\\s+select (union, uno o más espacios, select) **coincide**: respuesta 403 y la petición **nunca llega a la aplicación**. Las búsquedas «lampara» y «lampara'» no contienen ese patrón y siguen."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Fases 3, 4 y 5, la respuesta y el registro.** La búsqueda con comilla sí rompe la consulta y la aplicación devuelve un error que contiene «You have an error in your SQL syntax», un regalo para el atacante. La regla 1003 lo ve en la fase 4 y lo cambia por un error 500 genérico. En la fase 5 se registran las dos alertas, con el id de la regla y la variable que coincidió."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t08ms-ej-fases.svg",
+          "title": "Tres peticiones por las cinco fases",
+          "caption": "La normal pasa entera; el ataque muere en la fase 2; el error SQL se tapa en la fase 4.",
+          "alt": "Tabla de tres columnas, una por petición: normal (q=lampara), ataque (q=lampara' UnIoN SeLeCt…) y comilla (q=lampara'); y filas por fase. Fase 1, cabeceras de la petición: en las tres, en verde, la regla 1001 ve un User-Agent normal. Fase 2, cuerpo de la petición: normal y comilla en verde, no tienen union select y siguen; el ataque en rojo, union select en minúsculas, 403. Fila de la aplicación: la normal responde 200 OK con 3 productos; el ataque no llega, la petición se cortó; la comilla responde 500, la consulta falla y escribe el error SQL. Fase 3, cabeceras de la respuesta: sin reglas, sigue, en normal y comilla; vacía en el ataque. Fase 4, cuerpo de la respuesta: la normal no tiene SQL syntax y se entrega; la comilla en rojo, la regla 1003 ve SQL syntax y la cambia por un error 500 genérico. Fase 5, registro: normal sin alertas; ataque, alerta id 1002 en ARGS:q con 403; comilla, alerta id 1003, fuga de error SQL. Nota: en el ataque las fases 3 y 4 no existen porque la aplicación nunca recibió la petición."
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en dos límites. La regla 1002 es una **lista negra**: un atacante que escriba union/**/select (un comentario SQL en lugar del espacio) la esquivaría, por eso el CRS usa reglas mucho más elaboradas y el tema prefiere las listas blancas. Y la regla 1003 no arregla nada: la consulta sigue siendo vulnerable y hay que corregir el código; el WAF solo gana tiempo."
+        },
+        {"type":"code","lang":"python","title":"Un ModSecurity de juguete: reglas por fases","text":"import re\nfrom urllib.parse import parse_qs\n\n# (id, fase, qué mira, patrón, t:lowercase) ModSecurity simplificado\nREGLAS = [(1001, 1, \"ua\", r\"sqlmap|nikto\", False),\n          (1002, 2, \"args\", r\"union\\s+select\", True),\n          (1003, 4, \"resp\", r\"SQL syntax\", False)]\n\ndef aplicacion(q):                       # tienda simulada\n    if \"'\" in q:                         # la comilla rompe la consulta\n        return \"You have an error in your SQL syntax near...\"\n    return \"<p>3 productos</p>\"\n\ndef modsecurity(ua, cuerpo):\n    datos = {\"ua\": ua}\n    q = parse_qs(cuerpo)[\"q\"][0]         # ARGS ya decodificados\n    datos[\"args\"] = q\n    for fase in (1, 2, 3, 4):\n        if fase == 3:                    # entre fase 2 y 3 responde\n            datos[\"resp\"] = aplicacion(q)\n        for id_, f, var, patron, minus in REGLAS:\n            if f != fase:\n                continue\n            valor = datos[var].lower() if minus else datos[var]\n            if re.search(patron, valor):\n                return f\"fase {fase}: regla {id_} -> bloqueada (log)\"\n    return f\"entregada: {datos['resp']}\"\n\nfor ua, cuerpo in [(\"Mozilla/5.0\", \"q=lampara\"),\n                   (\"Mozilla/5.0\", \"q=lampara%27+UnIoN+SeLeCt+clave\"),\n                   (\"Mozilla/5.0\", \"q=lampara%27\"),\n                   (\"sqlmap/1.8\", \"q=lampara\")]:\n    print(f\"{cuerpo}  (User-Agent: {ua})\")\n    print(\"   \", modsecurity(ua, cuerpo))","output":"q=lampara  (User-Agent: Mozilla/5.0)\n    entregada: <p>3 productos</p>\nq=lampara%27+UnIoN+SeLeCt+clave  (User-Agent: Mozilla/5.0)\n    fase 2: regla 1002 -> bloqueada (log)\nq=lampara%27  (User-Agent: Mozilla/5.0)\n    fase 4: regla 1003 -> bloqueada (log)\nq=lampara  (User-Agent: sqlmap/1.8)\n    fase 1: regla 1001 -> bloqueada (log)","note":"Cada petición recorre las fases en orden y se para en la primera regla que coincide. La búsqueda normal se **entrega** con sus 3 productos. El ataque con mayúsculas cae en la **fase 2, regla 1002**, porque se compara en minúsculas (`t:lowercase`). La comilla pasa las fases 1 y 2, la aplicación responde con su error SQL y la **regla 1003** lo tapa en la **fase 4**. Y con User-Agent `sqlmap/1.8` ni siquiera se lee el cuerpo: **fase 1, regla 1001**. Son las mismas tres peticiones de la figura, más la del escáner."},
+        {
+          "type": "key",
+          "text": "Cada regla de ModSecurity dice qué mirar (variable), cómo compararlo (operador) y qué hacer (acciones), y se evalúa en una fase concreta. Una petición atraviesa las fases en orden: si una regla de las fases 1 o 2 coincide, la aplicación ni se entera; las fases 3 y 4 vigilan la respuesta, y la 5 lo deja todo registrado."
         }
       ]
     },

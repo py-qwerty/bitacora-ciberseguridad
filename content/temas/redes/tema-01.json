@@ -752,6 +752,63 @@
       ]
     },
     {
+      "id": "mecanismos-ejemplo",
+      "title": "Dos mecanismos con datos reales: reto y respuesta, y relleno de tráfico",
+      "pages": [
+        21,
+        23
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dos de los mecanismos de la tabla suenan especialmente abstractos: el **intercambio de autentificación** «por reto y respuesta» y el **relleno de tráfico**. Vamos a verlos con datos de verdad. En el primero, **Ana** inicia sesión en un servidor sin que su clave viaje nunca por la red, y un **espía** que lo ha grabado todo intenta repetirlo al día siguiente (un **ataque de repetición**). En el segundo, una empresa contesta cifrado a la pregunta «¿Aceptáis la oferta de compra?» y el espía intenta adivinar la respuesta solo por el **tamaño** del mensaje (**análisis de tráfico**). Todos los valores salen del laboratorio del final."
+        },
+        {
+          "type": "term",
+          "term": "Reto (challenge) y nonce",
+          "text": "El **reto** es un número que el servidor elige **al azar** y envía al usuario para que demuestre que conoce la clave. Es un **nonce** («number used once», número de un solo uso): no se repite nunca, así que la respuesta correcta de hoy no vale para mañana. Se escribe en **hexadecimal** (cifras del 0 al 9 y letras de la a a la f), por ejemplo 7f3a9c21d4e6b058."
+        },
+        {
+          "type": "term",
+          "term": "HMAC (resumen con clave)",
+          "text": "Un **resumen** (hash) es una «huella» de longitud fija de cualquier dato: el mismo dato da siempre la misma huella y no se puede volver atrás (lo verás a fondo en el tema 6). El **HMAC** es un resumen que se calcula **mezclando el dato con una clave secreta**: solo quien conoce la clave puede obtener el resultado correcto. Aquí Ana y el servidor comparten la clave «clave-de-ana» y calculan HMAC(clave, reto)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. El reto y la respuesta.** El lunes, Ana pide entrar. El servidor le envía el reto **7f3a9c21d4e6b058**. El equipo de Ana calcula HMAC(clave, reto) y responde **9928b88e5db26f8f** (los resúmenes reales son más largos; aquí se recortan a 16 cifras para poder leerlos). El servidor hace el mismo cálculo con su copia de la clave, obtiene lo mismo y deja entrar a Ana. Fíjate en lo que ha viajado: un número al azar y un resumen. **La clave no ha pasado por la red**, así que escuchar no basta para robarla."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. El espía repite.** El espía grabó la respuesta del lunes y el martes la envía tal cual. Pero el servidor ha elegido un **reto nuevo**, **1b84e07a5c93f2d6**, y para ese reto la respuesta correcta es **9a195b80d85f4e86**. La grabada no coincide y el espía se queda fuera. Por eso el reto debe ser **aleatorio y de un solo uso**: si el servidor repitiera retos, la grabación sí funcionaría."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t01-ej-reto.svg",
+          "title": "Reto y respuesta: Ana entra, la repetición no",
+          "caption": "La respuesta depende de la clave **y** del reto: cambia en cada inicio de sesión.",
+          "alt": "Dos diagramas de mensajes. Izquierda, lunes, inicia sesión Ana: 1, el servidor envía a Ana el reto nuevo 7f3a9c21d4e6b058; 2, Ana calcula HMAC(clave, reto); 3, Ana envía la respuesta 9928b88e5db26f8f; 4, el servidor calcula lo mismo, 9928b88e5db26f8f; coinciden, Ana entra y la clave nunca ha viajado. Derecha, martes, el espía repite: 1, el servidor envía el reto nuevo 1b84e07a5c93f2d6; 2, el espía no sabe la clave y repite la respuesta del lunes; 3, envía 9928b88e5db26f8f; 4, el servidor calcula 9a195b80d85f4e86; no coinciden, fuera, porque el reto ha cambiado. Pie: clave compartida «clave-de-ana»; respuestas = HMAC-SHA256 recortado a 16 cifras hexadecimales."
+        },
+        {
+          "type": "term",
+          "term": "Relleno (padding)",
+          "text": "Bytes de más que se añaden a un mensaje **antes de cifrarlo** para que todos midan lo mismo; el receptor sabe dónde empieza el relleno y lo quita. En el ejemplo se añade un byte 80 (hexadecimal) y ceros hasta llegar a 32 bytes. El **relleno de tráfico** también incluye enviar **mensajes falsos** de vez en cuando, para que tampoco el ritmo de los mensajes delate nada."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. El tamaño delata.** La empresa cifra su respuesta con un buen algoritmo (AES), así que el espía no puede leerla. Pero el cifrado conserva la longitud: añade siempre 16 bytes de comprobación y nada más. «Sí» son **3 bytes** y sale un mensaje cifrado de **19**; «No, la rechazamos» son **17 bytes** y sale uno de **33**. Si el espía sabe qué se preguntó, el tamaño le dice la respuesta. **Paso 4. Con relleno**, los dos textos se completan hasta 32 bytes antes de cifrar y los dos mensajes cifrados miden **48 bytes**: la longitud ya no dice nada. Es justo lo que decía el apartado de ataques pasivos: el cifrado protege el **contenido**; para proteger los **patrones** hace falta relleno."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t01-ej-relleno.svg",
+          "title": "Relleno de tráfico: igualar los tamaños",
+          "caption": "El cifrado añade siempre 16 bytes; sin relleno, la diferencia de longitud se mantiene.",
+          "alt": "Pregunta conocida: «¿Aceptáis la oferta de compra?»; el espía solo ve longitudes. Sin relleno: «Sí», 3 bytes de texto, da un mensaje cifrado de 19 bytes; «No, la rechazamos», 17 bytes de texto, da 33 bytes; por la longitud se adivina la respuesta. Con relleno hasta 32 bytes: «Sí», 3 bytes más 29 de relleno, da 48 bytes; «No, la rechazamos», 17 bytes más 15 de relleno, da 48 bytes; las dos miden lo mismo y la longitud ya no dice nada."
+        },
+        {"type":"code","lang":"python","title":"Reto y respuesta, y relleno, con datos reales","text":"import hmac, hashlib\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# 1) Reto y respuesta. Clave y retos fijos solo para que el ejemplo\n#    sea reproducible; en la realidad, el reto es aleatorio cada vez\nCLAVE = b\"clave-de-ana\"          # la comparten Ana y el servidor\ndef respuesta(reto):     # HMAC: resumen CON clave (16 cifras)\n    return hmac.new(CLAVE, reto, hashlib.sha256).hexdigest()[:16]\n\nreto1 = bytes.fromhex(\"7f3a9c21d4e6b058\")\nreto2 = bytes.fromhex(\"1b84e07a5c93f2d6\")\nr_ana = respuesta(reto1)                   # lo que envía Ana\nprint(\"reto 1:\", reto1.hex(), \"-> Ana responde\", r_ana)\nprint(\"  ¿válida?\", r_ana == respuesta(reto1))\nprint(\"reto 2:\", reto2.hex(), \"-> el espía repite\", r_ana)\nprint(\"  ¿válida?\", r_ana == respuesta(reto2),\n      \"(esperaba\", respuesta(reto2) + \")\")\n\n# 2) Relleno de tráfico: el cifrado oculta el texto, no la longitud\naes = AESGCM(bytes(16))        # clave y nonce fijos (solo ejemplo)\ndef rellena(m, tam=32):                    # 80 y ceros hasta tam bytes\n    return (m + b\"\\x80\").ljust(tam, b\"\\x00\")\nfor m in [\"Sí\", \"No, la rechazamos\"]:\n    b = m.encode()\n    sin = len(aes.encrypt(bytes(12), b, None))\n    con = len(aes.encrypt(bytes(12), rellena(b), None))\n    print(f\"{m!r:<20} {len(b):>2} bytes  cifrado: {sin} sin relleno,\"\n          f\" {con} con relleno\")","output":"reto 1: 7f3a9c21d4e6b058 -> Ana responde 9928b88e5db26f8f\n  ¿válida? True\nreto 2: 1b84e07a5c93f2d6 -> el espía repite 9928b88e5db26f8f\n  ¿válida? False (esperaba 9a195b80d85f4e86)\n'Sí'                  3 bytes  cifrado: 19 sin relleno, 48 con relleno\n'No, la rechazamos'  17 bytes  cifrado: 33 sin relleno, 48 con relleno","note":"Con el reto 1, la respuesta de Ana `9928b88e5db26f8f` es válida (True). Con el reto 2, la misma respuesta repetida ya no vale (False): el servidor esperaba `9a195b80d85f4e86`. En la segunda parte, sin relleno los mensajes cifrados miden **19 y 33 bytes** (texto + 16 de comprobación) y delatan cuál es cuál; con relleno, los dos miden **48**. Prueba a cambiar un solo carácter de la clave: todas las respuestas cambian."},
+        {"type":"key","text":"**Reto y respuesta**: el servidor envía un número al azar de un solo uso y el usuario devuelve un resumen con clave (HMAC) de ese número; demuestra que conoce la clave **sin enviarla**, y una respuesta grabada no sirve con el siguiente reto (frena la **repetición**). **Relleno de tráfico**: igualar tamaños (y añadir mensajes falsos) para que el **análisis de tráfico** no deduzca nada de lo que el cifrado deja ver."}
+      ]
+    },
+    {
       "id": "modelo-seguridad-redes",
       "title": "El modelo de seguridad en redes: canal, secreto y árbitro",
       "pages": [24, 25],

@@ -873,6 +873,66 @@
       ]
     },
     {
+      "id": "adquisicion-ejemplo",
+      "title": "Una adquisición en frío con números: el pendrive EV-03, de dd al acta",
+      "pages": [
+        26,
+        32
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los dos apartados anteriores dan la receta: sanear el destino, bloquear el origen, copiar bit a bit y calcular **los tres hashes**. Vamos a seguirla de principio a fin con un caso concreto: el pendrive **EV-03**, intervenido apagado (adquisición **en frío**). Para que los números se puedan comprobar usamos un pendrive de juguete de **10.240.000 bytes** (unos 10 MB, **20.000 sectores** de 512 bytes); uno real tiene gigas, pero las cuentas y lo que se anota en el acta son idénticos."
+        },
+        {
+          "type": "term",
+          "term": "dd",
+          "text": "Programa de Linux y macOS que **copia bytes de un sitio a otro tal cual**, sin interpretar archivos ni carpetas: por eso sirve para hacer una copia bit a bit. Se le dice **if=** (input file: de dónde lee), **of=** (output file: dónde escribe) y **bs=** (block size: cuántos bytes copia de cada vez). Ojo: si se cambian if y of de sitio, se escribe sobre la evidencia; de ahí la importancia del bloqueador."
+        },
+        {
+          "type": "term",
+          "term": "/dev/sdb",
+          "text": "Nombre con el que Linux llama a un **disco entero** conectado al equipo: sda suele ser el disco interno, sdb el siguiente que se conecta (aquí, el pendrive a través del bloqueador), sdc el otro… Leer /dev/sdb es leer el dispositivo completo, del primer al último sector, no solo sus archivos: es una adquisición **física**."
+        },
+        {
+          "type": "term",
+          "term": "Registro (record) de dd",
+          "text": "Cada trozo que dd lee o escribe de una vez, del tamaño indicado en bs. Al terminar, dd informa de cuántos ha leído (**records in**) y escrito (**records out**) con el formato **completos+parciales**: «2+1» significa dos trozos completos y uno final más corto."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Preparar.** El disco de destino del laboratorio se ha sobrescrito con ceros y se ha comprobado (borrado seguro). El pendrive se conecta **a través del bloqueador hardware** y aparece como /dev/sdb. Antes de copiar nada se calcula su hash: **HA1** = 9795818b…6043e4cf (SHA-256, del dispositivo entero)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Copiar con dd.** La orden es **dd if=/dev/sdb of=EV-03.dd bs=4M**: lee el pendrive en trozos de 4 MiB (4.194.304 bytes) y los escribe en el archivo imagen EV-03.dd. Como 10.240.000 ÷ 4.194.304 = 2,44, caben **2 trozos completos** (8.388.608 bytes) y queda **uno parcial** de 1.851.392 bytes. Por eso dd responde **2+1 records in** y **2+1 records out**, y **10240000 bytes copied**. Lo que se comprueba en esa salida: que lo leído coincide con lo escrito y que los bytes copiados son **exactamente** el tamaño del dispositivo (20.000 sectores × 512)."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t03-ej-dd-registros.svg",
+          "title": "Por qué dd dice «2+1 registros»",
+          "caption": "Salida real de dd sobre el pendrive de juguete (sin la línea del tiempo y la velocidad, que varían).",
+          "alt": "Arriba, el pendrive EV-03 de 10.240.000 bytes (20.000 sectores de 512 bytes) dividido en tres bloques a escala: bloque 1 y bloque 2 de 4.194.304 bytes cada uno (2 registros completos de 4 MiB) y bloque 3 de 1.851.392 bytes (1 registro parcial). Abajo a la izquierda, un terminal: dd if=/dev/sdb of=EV-03.dd bs=4M, y la respuesta 2+1 records in, 2+1 records out, 10240000 bytes (10 MB, 9.8 MiB) copied. A la derecha: records in son los bloques leídos, records out los escritos, 2+1 son 2 completos más 1 más corto; si in = out y los bytes coinciden con el tamaño del pendrive, no falta nada."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Los otros dos hashes.** Con la copia terminada se vuelve a calcular el hash del pendrive (**HA2**) y el de la imagen (**HB**), con el **mismo algoritmo y el mismo alcance** (el dispositivo entero). Los tres salen iguales, carácter a carácter. **HA1 = HA2** demuestra que el pendrive no cambió durante la adquisición (el bloqueador funcionó); **HA1 = HB** demuestra que la imagen es una copia exacta. Si HA2 fuera distinto, algo escribió en la evidencia; si lo fuera HB, la copia está mal y hay que repetirla. Los tres valores, la orden usada y su salida se apuntan en el acta y abren la cadena de custodia."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t03-ej-dd-acta.svg",
+          "title": "Los tres hashes, apuntados en el acta",
+          "caption": "Los valores SHA-256 reales del pendrive de juguete (comprobados también con dd y shasum).",
+          "alt": "Una ficha de acta de adquisición de la evidencia EV-03, pendrive de 10 MB, con cinco filas numeradas. 1, destino saneado: disco de destino sobrescrito con ceros y comprobado antes de copiar. 2, HA1, origen antes, con bloqueador: 9795818b73c219c4cfb9b627a21ce34971ab0e352caadd3411d6c5466043e4cf. 3, copia bit a bit: dd bs=4M, 2+1 records in = 2+1 records out, 10240000 bytes. 4, HA2, origen después: el mismo valor. 5, HB, imagen EV-03.dd: el mismo valor. Resultado: HA1 = HA2 = HB con SHA-256 y el mismo alcance (el pendrive entero); HA1 = HA2 indica que el origen no cambió y HA1 = HB que la imagen es una copia exacta."
+        },
+        {"type":"code","lang":"python","title":"Simular dd bs=4M y comprobar los tres hashes","text":"import hashlib, random\nrandom.seed(3)        # contenido fijo solo para que sea reproducible\nSECTOR, BS = 512, 4 * 2**20               # sector y bs=4M de dd\npendrive = random.randbytes(20000 * SECTOR)   # «pendrive» de juguete\ndestino = bytearray(len(pendrive))        # destino ya borrado (ceros)\nprint('Destino a ceros:', destino.count(0) == len(destino))\n\ndef sha256(datos):\n    return hashlib.sha256(datos).hexdigest()\nha1 = sha256(pendrive)                    # HA1: origen, antes\n\n# dd if=pendrive of=imagen bs=4M: copia bloque a bloque y los cuenta\ncompletos = parciales = 0\nfor ini in range(0, len(pendrive), BS):\n    trozo = pendrive[ini:ini + BS]\n    destino[ini:ini + len(trozo)] = trozo\n    if len(trozo) == BS:\n        completos += 1\n    else:\n        parciales += 1                    # el último trozo, más corto\nprint(f'{completos}+{parciales} registros leídos')\nprint(f'{len(pendrive)} bytes = {len(pendrive) // SECTOR} sectores')\n\nha2, hb = sha256(pendrive), sha256(destino)   # HA2 origen; HB imagen\nfor nombre, h in [('HA1', ha1), ('HA2', ha2), ('HB ', hb)]:\n    print(nombre, h[:32], h[32:])\nprint('Coinciden los tres:', ha1 == ha2 == hb)","output":"Destino a ceros: True\n2+1 registros leídos\n10240000 bytes = 20000 sectores\nHA1 9795818b73c219c4cfb9b627a21ce349 71ab0e352caadd3411d6c5466043e4cf\nHA2 9795818b73c219c4cfb9b627a21ce349 71ab0e352caadd3411d6c5466043e4cf\nHB  9795818b73c219c4cfb9b627a21ce349 71ab0e352caadd3411d6c5466043e4cf\nCoinciden los tres: True","note":"El script copia el pendrive de juguete en trozos de 4 MiB, como `dd bs=4M`, y cuenta **2+1** registros: dos completos y uno parcial. Los **10240000** bytes son exactamente **20000** sectores, y los tres hashes (HA1 del origen antes, HA2 del origen después y HB de la copia) dan el mismo SHA-256, **9795818b…6043e4cf**, el que aparece en el acta. Si algo escribiera en el origen entre HA1 y HA2, aunque fuera un solo byte, HA2 dejaría de coincidir: es lo que se vio en el laboratorio del apartado anterior sin bloqueador."},
+        {
+          "type": "key",
+          "text": "Adquisición en frío paso a paso: destino saneado, origen tras el **bloqueador**, **HA1**, copia con **dd if=origen of=imagen bs=…** (comprobando que records in = records out, «completos+parciales», y que los bytes copiados son el tamaño del dispositivo), y después **HA2** del origen y **HB** de la imagen con el mismo algoritmo y alcance. HA1 = HA2: origen intacto; HA1 = HB: copia exacta. Todo se apunta en el acta."
+        }
+      ]
+    },
+    {
       "id": "supuestos-especiales",
       "title": "Supuestos especiales: críticos, parciales y almacenamiento",
       "pages": [33, 35],

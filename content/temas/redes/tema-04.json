@@ -1473,6 +1473,73 @@
       ]
     },
     {
+      "id": "snort-umbral-ejemplo",
+      "title": "Una regla de Snort con números: el escaneo SYN paso a paso",
+      "pages": [
+        21,
+        22
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La **regla de ejemplo 1** (detectar un escaneo SYN) se entiende mucho mejor si le pasamos paquetes concretos. Vamos a escribirla entera y a ver qué hace Snort con este tráfico hacia la red interna **192.168.1.0/24**: un **escáner** en 203.0.113.9 que envía **50 SYN** en 25 segundos (uno cada medio segundo, a los puertos 1 a 50), un **visitante normal** en 198.51.100.7 que abre 3 conexiones a la web, un equipo **interno** y un paquete **ACK** de una conexión ya abierta. Los números salen de una simulación que puedes ejecutar al final."
+        },
+        {
+          "type": "code",
+          "title": "La regla completa",
+          "text": "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Posible escaneo TCP SYN\"; flags:S; threshold:type both, track by_src, count 20, seconds 60; classtype:attempted-recon; sid:1000010; rev:1;)"
+        },
+        {
+          "type": "term",
+          "term": "Variables $HOME_NET y $EXTERNAL_NET",
+          "text": "Nombres que se definen **una sola vez** en snort.conf y que las reglas usan en lugar de escribir direcciones. **$HOME_NET** es la red que proteges (aquí, 192.168.1.0/24). **$EXTERNAL_NET** se suele definir como **!$HOME_NET**: el signo **!** significa «todo menos», así que es cualquier dirección que no sea de tu red."
+        },
+        {
+          "type": "term",
+          "term": "Flags TCP (banderas)",
+          "text": "Bits de la cabecera TCP que dicen qué tipo de mensaje es: **S** (SYN, «quiero abrir una conexión»), **A** (ACK, «confirmado»), **F** (FIN, «cierro»), **R** (RST, «corto»), **P** (PSH, «entrega ya estos datos»)… La opción **flags:S** se cumple solo si está encendido el SYN **y ningún otro**: un SYN-ACK no la cumple. Para «SYN y lo que sea» se escribe flags:S+."
+        },
+        {
+          "type": "term",
+          "term": "Evento",
+          "text": "Cada paquete que cumple **la cabecera y todas las opciones** de detección de una regla. Sin threshold, cada evento sería una alerta. Con threshold, Snort **cuenta** los eventos y decide cuáles se convierten en alerta."
+        },
+        {
+          "type": "term",
+          "term": "track by_src / by_dst",
+          "text": "Dice **qué se cuenta por separado**. Con **by_src** Snort lleva un contador distinto para cada **IP de origen**: los SYN del escáner no se suman a los del visitante. Con **by_dst** llevaría un contador por cada IP de destino (útil para ver a qué servidor atacan muchos a la vez)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. ¿El paquete cumple la regla?** Snort compara primero la **cabecera** (protocolo, origen, sentido y destino) y después las **opciones de detección** (aquí, flags:S). En cuanto algo no encaja, el paquete se descarta para esta regla. El paquete 1 (SYN del escáner al puerto 22) lo cumple todo. El 2 es TCP SYN, pero sale de **192.168.1.25**, que está dentro de $HOME_NET: no es «externo». El 3 viene de fuera y va hacia dentro, pero es un **ACK** de una conexión ya abierta: falla flags:S. El 4 es **UDP** y falla ya en el protocolo."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t04-ej-cabecera.svg",
+          "title": "Cuatro paquetes contra la cabecera y flags:S",
+          "caption": "Solo el paquete 1 es un **evento**; los demás se quedan en la primera comprobación que fallan.",
+          "alt": "Arriba, la regla troceada: alert (acción), tcp (protocolo), $EXTERNAL_NET any (origen), -> (sentido), $HOME_NET any (destino) y (flags:S; …) (opciones). Debajo, $HOME_NET = 192.168.1.0/24 y $EXTERNAL_NET = !$HOME_NET. Tabla con cuatro paquetes y las columnas tcp, origen fuera, destino dentro, flags:S y ¿cuenta?. Paquete 1, TCP S de 203.0.113.9 a 192.168.1.10 puerto 22: sí, sí, sí, sí; cuenta, es un evento. Paquete 2, TCP S de 192.168.1.25 al puerto 445: tcp sí, origen fuera NO, el resto sin mirar; no cuenta. Paquete 3, TCP A de 203.0.113.9 al puerto 80: sí, sí, sí y flags:S NO; no cuenta. Paquete 4, UDP de 203.0.113.9 al puerto 53: tcp NO, el resto sin mirar; no cuenta."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Contar los eventos de cada IP.** Con **track by_src** hay un contador para 203.0.113.9 y otro para 198.51.100.7. El del escáner sube de 1 a **50** (el evento n.º 20 llega a los 9,5 s y el n.º 40 a los 19,5 s); el del visitante solo llega a **3**. **seconds 60** es la **ventana de tiempo**: el contador de cada IP vale durante 60 segundos desde su primer evento y después vuelve a cero. Aquí los 50 SYN llegan en 24,5 s, así que todos caen en la misma ventana."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. ¿Qué alertas salen?** Depende del **type**, siempre con count 20. **limit** pone un **tope**: avisa de los 20 primeros eventos de cada IP y luego calla; no exige llegar a 20, así que también avisa de los 3 SYN del visitante (**23 alertas**). **threshold** avisa **cada vez** que el contador llega a un múltiplo de 20: en el n.º 20 y en el n.º 40 (**2 alertas**). **both** espera a llegar a 20, avisa **una vez** y calla el resto de la ventana (**1 alerta**, a los 9,5 s). Por eso la regla de escaneo usa both: una alerta limpia por escáner y ninguna por el visitante."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t04-ej-umbral.svg",
+          "title": "Los mismos eventos con limit, threshold y both",
+          "caption": "count 20, seconds 60 y track by_src: solo cambia el **type**.",
+          "alt": "Arriba, una línea de tiempo de 0 a 25 segundos. Fila del escáner 203.0.113.9: 50 barras, una cada 0,5 s, con la n.º 20 (9,5 s) y la n.º 40 (19,5 s) en rojo. Fila del visitante 198.51.100.7: 3 barras a los 3, 11 y 19 s; su contador llega a 3. Debajo, las alertas según el type. limit: 20 puntos rojos seguidos del escáner de 0 a 9,5 s y 3 puntos verdes del visitante; 23 alertas. threshold: dos puntos rojos, en el evento n.º 20 y en el n.º 40; 2 alertas. both: un único punto rojo en el n.º 20; 1 alerta. Nota final: los 50 SYN caben en una ventana de 60 s; pasado ese tiempo el contador de esa IP vuelve a 0."
+        },
+        {"type":"code","lang":"python","title":"La regla de escaneo SYN sobre 55 paquetes","text":"import ipaddress\nfrom scapy.all import IP, TCP\n\nHOME = ipaddress.ip_network(\"192.168.1.0/24\")       # $HOME_NET\n\ndef cumple(p):\n    # Cabecera: tcp $EXTERNAL_NET any -> $HOME_NET any; opción flags:S\n    return (TCP in p\n            and ipaddress.ip_address(p[IP].src) not in HOME\n            and ipaddress.ip_address(p[IP].dst) in HOME\n            and p[TCP].flags == \"S\")                  # SOLO el bit SYN\n\ndef syn(src, puerto, fl=\"S\"):\n    return IP(src=src, dst=\"192.168.1.10\") / TCP(dport=puerto, flags=fl)\n\n# 50 SYN del escáner (uno cada 0,5 s), 3 de un visitante y 2 que no\ntrafico = [(i / 2, syn(\"203.0.113.9\", 1 + i)) for i in range(50)]\ntrafico += [(t, syn(\"198.51.100.7\", 443)) for t in (3, 11, 19)]\ntrafico += [(5, syn(\"192.168.1.25\", 445)),\n            (6, syn(\"203.0.113.9\", 80, \"A\"))]\ntrafico.sort(key=lambda x: x[0])   # todo cabe en la ventana de 60 s\neventos = [(t, p[IP].src) for t, p in trafico if cumple(p)]\nprint(\"eventos:\", len(eventos), \"de\", len(trafico), \"paquetes\")\n\nfor tipo in (\"limit\", \"threshold\", \"both\"):     # count 20, seconds 60\n    cuenta, alertas = {}, []\n    for t, ip in eventos:\n        n = cuenta[ip] = cuenta.get(ip, 0) + 1    # track by_src\n        if ((tipo == \"limit\" and n <= 20) or\n                (tipo == \"threshold\" and n % 20 == 0) or\n                (tipo == \"both\" and n == 20)):\n            alertas.append(f\"{ip} n.º{n} a {t}s\")\n    print(f\"{tipo:<9} {len(alertas):>2} →\", alertas[-2:])","output":"eventos: 53 de 55 paquetes\nlimit     23 → ['198.51.100.7 n.º2 a 11s', '198.51.100.7 n.º3 a 19s']\nthreshold  2 → ['203.0.113.9 n.º20 a 9.5s', '203.0.113.9 n.º40 a 19.5s']\nboth       1 → ['203.0.113.9 n.º20 a 9.5s']","note":"De los 55 paquetes, **53 son eventos**: los 50 SYN del escáner y los 3 del visitante. El SYN interno (192.168.1.25) y el ACK no cumplen la regla y ni se cuentan. Con los mismos 53 eventos, **limit** da **23** alertas (las 2 últimas son del visitante, n.º 2 y n.º 3), **threshold** da **2** (n.º 20 a los 9,5 s y n.º 40 a los 19,5 s) y **both** solo **1** (n.º 20 a los 9,5 s). Prueba a cambiar `count` o a añadir más SYN al visitante."},
+        {"type":"key","text":"Snort primero mira si el paquete cumple la **cabecera** y las **opciones** de la regla: cada paquete que lo hace es un **evento**. Después, **threshold** cuenta los eventos (por IP de origen con track by_src, dentro de la ventana de seconds) y decide cuáles avisan: **limit** = los primeros count; **threshold** = cada count; **both** = uno solo al llegar a count."}
+      ]
+    },
+    {
       "id": "snort-capturas",
       "title": "Preguntas con captura: leer reglas y alertas de Snort",
       "blocks": [

@@ -517,6 +517,63 @@
       ]
     },
     {
+      "id": "win-usb-ejemplo",
+      "title": "Un pendrive en el Registro con datos: del número de serie a la cuenta de usuario",
+      "pages": [
+        17,
+        19
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El caso práctico anterior dice que USBSTOR identifica el pendrive, setupapi.dev.log da la primera conexión y MountPoints2 lo ata a un perfil. Vamos a hacerlo con valores concretos, como los vería el perito en un visor de Registro: un pendrive **Kingston DataTraveler 3.0** conectado a un portátil que usan dos cuentas, **jlopez** y **mgarcia**. Los datos son inventados, pero tienen el formato real; el laboratorio del final los procesa."
+        },
+        {
+          "type": "term",
+          "term": "Número de serie (de un dispositivo USB)",
+          "text": "Código que el fabricante graba dentro del pendrive y que este comunica a Windows al conectarlo. Distingue **ese** pendrive de otros iguales del mismo modelo, como el número de bastidor de un coche. Si el segundo carácter del código guardado es «&», el pendrive no tenía número propio y Windows se ha inventado uno: entonces no sirve para identificar el aparato físico."
+        },
+        {
+          "type": "term",
+          "term": "Volumen, letra de unidad y GUID",
+          "text": "Un **volumen** es una zona del disco con su propio sistema de ficheros (un pendrive suele tener uno). Windows le da una **letra** (E:, F:…) que puede cambiar en cada conexión, y además un **GUID** (identificador único global): un número de 128 bits escrito como {7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}, que no se repite y sirve de «matrícula» fija del volumen."
+        },
+        {
+          "type": "term",
+          "term": "UTF-16LE",
+          "text": "Una forma de guardar texto en la que **cada letra ocupa 2 bytes**, el primero el «pequeño» (little-endian). La «_» (5f) se guarda como 5f 00 y la «?» (3f) como 3f 00. Windows guarda así muchos textos del Registro; en un visor hexadecimal se reconocen por los 00 intercalados."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. USBSTOR: qué dispositivo era.** En SYSTEM\\CurrentControlSet\\Enum\\USBSTOR hay una subclave por modelo y, dentro, una por cada unidad física: Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\\60A44C3FAE22EEA0&0. Se lee por trozos: **Ven** (vendor, fabricante) = Kingston, **Prod** (producto) = DataTraveler_3.0, **Rev** (revisión del firmware) = PMAP y, tras la barra, el **número de serie** 60A44C3FAE22EEA0 (el «&0» final lo añade Windows)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. setupapi.dev.log: cuándo se conectó por primera vez.** Este archivo de texto (en Windows\\inf) apunta cada instalación de un dispositivo. Se busca el número de serie y la línea siguiente da la hora: «Section start 2026/03/12 18:02:31.417». Es la **primera** conexión de ese pendrive a este equipo, en **hora local** del equipo (por eso importa la zona horaria del Registro, vista en la tabla de arriba)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. MountedDevices: qué letra y qué volumen.** En SYSTEM\\MountedDevices, los valores «\\DosDevices\\E:» y «\\??\\Volume{7c2e9a51-…}» tienen como dato los mismos bytes: 5f 00 3f 00 3f 00 5f 00… Leídos como UTF-16LE dicen «_??_USBSTOR#Disk&Ven_Kingston…#60A44C3FAE22EEA0&0#…»: **el mismo número de serie**. Así se sabe que ese pendrive fue la unidad **E:** y que su volumen tiene el GUID {7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t07-ej-usb.svg",
+          "title": "Cuatro artefactos encadenados por el número de serie y el GUID",
+          "caption": "Cada fuente aporta un dato y comparte una «llave» con la siguiente: primero el número de serie, después el GUID del volumen.",
+          "alt": "Cuatro filas unidas por flechas. Fila 1, SYSTEM Enum USBSTOR: la clave Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP barra 60A44C3FAE22EEA0&0, es decir, Kingston DataTraveler 3.0 con número de serie 60A44C3FAE22EEA0. Flecha: mismo número de serie. Fila 2, setupapi.dev.log, fuera del Registro: Device Install del mismo USBSTOR y Section start 2026/03/12 18:02:31.417, primera conexión en hora local. Flecha: mismo número de serie. Fila 3, SYSTEM MountedDevices: los valores DosDevices E: y Volume {7c2e9a51-…} guardan los bytes 5f 00 3f 00, que en UTF-16LE dicen _??_USBSTOR…60A44C3FAE22EEA0. Flecha: mismo GUID de volumen. Fila 4, NTUSER.DAT de jlopez: MountPoints2 {7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}; en el de mgarcia no aparece; el volumen se montó en la sesión de jlopez."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. MountPoints2: en qué cuenta se usó.** Cada usuario tiene su NTUSER.DAT. En el de **jlopez**, Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MountPoints2 contiene una subclave con el nombre **{7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}**; en el de mgarcia, no. Conclusión técnica: el pendrive Kingston con número de serie 60A44C3FAE22EEA0 se conectó por primera vez el 12/03/2026 a las 18:02:31 (hora local), recibió la letra E: y se montó en la sesión de la cuenta jlopez. Como recuerda el tema, eso prueba la **conexión**, no qué archivos se copiaron; y la **última** conexión hay que buscarla en otras fuentes."
+        },
+        {"type":"code","lang":"python","title":"Encadenar USBSTOR, setupapi, MountedDevices y MountPoints2","text":"import re\n\n# Datos fabricados como los exportaría un visor de Registro\nusbstor = [r\"Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\"\n           r\"\\60A44C3FAE22EEA0&0\"]                 # SYSTEM\\...\\USBSTOR\nsetupapi = (r\">>>  [Device Install (Hardware initiated) - USBSTOR\"\n            r\"\\Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\"\n            r\"\\60A44C3FAE22EEA0&0]\" \"\\n\"\n            \">>>  Section start 2026/03/12 18:02:31.417\")\ndato = (\"_??_USBSTOR#Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\"\n        \"#60A44C3FAE22EEA0&0#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}\")\nGUID = \"{7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}\"\nmounted = {r\"\\DosDevices\\E:\": dato.encode(\"utf-16-le\"),   # binario\n           \"\\\\??\\\\Volume\" + GUID: dato.encode(\"utf-16-le\")}\nmountpoints2 = {\"jlopez\": [GUID], \"mgarcia\": []}  # de cada NTUSER.DAT\n\nfor clave in usbstor:\n    m = re.match(r\"Disk&Ven_(.*)&Prod_(.*)&Rev_(.*)\\\\(.*)&0\", clave)\n    fab, prod, rev, serie = m.groups()\n    print(\"Dispositivo:\", fab, prod, \"| n.º de serie:\", serie)\n    t = re.search(re.escape(serie) + r\".*\\n.*start (\\S+ \\S+)\", setupapi)\n    print(\"Primera instalación (hora local):\", t.group(1))\n    print(\"Primeros bytes en MountedDevices:\", dato.encode(\n        \"utf-16-le\")[:8].hex(\" \"))\n    for nombre, binario in mounted.items():\n        if serie in binario.decode(\"utf-16-le\"):   # 2 bytes/letra\n            print(\"  enlazado con\", nombre)\n            if nombre.startswith(\"\\\\??\\\\Volume\"):\n                vol = nombre[10:]               # el {GUID} del volumen\n    for usuario, guids in mountpoints2.items():\n        if vol in guids:\n            print(\"Volumen visto en el perfil de:\", usuario)","output":"Dispositivo: Kingston DataTraveler_3.0 | n.º de serie: 60A44C3FAE22EEA0\nPrimera instalación (hora local): 2026/03/12 18:02:31.417\nPrimeros bytes en MountedDevices: 5f 00 3f 00 3f 00 5f 00\n  enlazado con \\DosDevices\\E:\n  enlazado con \\??\\Volume{7c2e9a51-1d3b-11f1-a7c4-806e6f6e6963}\nVolumen visto en el perfil de: jlopez","note":"La expresión regular parte la clave de USBSTOR en fabricante, modelo y número de serie (**60A44C3FAE22EEA0**). Con ese número se encuentra en setupapi la primera instalación (**2026/03/12 18:02:31.417**, hora local). Los datos de MountedDevices empiezan por `5f 00 3f 00`: es texto UTF-16LE, dos bytes por letra; al decodificarlo aparece el número de serie en **\\DosDevices\\E:** y en el volumen **{7c2e9a51-…}**. Ese GUID solo está en el MountPoints2 de **jlopez**. Fíjate en que cada paso usa la llave que dio el anterior."},
+        {
+          "type": "key",
+          "text": "Para atribuir un pendrive se encadenan artefactos: USBSTOR da fabricante, modelo y número de serie; setupapi.dev.log, la primera conexión en hora local; MountedDevices une el número de serie con la letra y el GUID del volumen (texto en UTF-16LE); y MountPoints2 del NTUSER.DAT de cada usuario dice en qué cuenta se montó ese GUID."
+        }
+      ]
+    },
+    {
       "id": "win-eventos",
       "title": "El registro de eventos de Windows: el diario de a bordo",
       "pages": [

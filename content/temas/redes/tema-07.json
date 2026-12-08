@@ -611,6 +611,80 @@
       ]
     },
     {
+      "id": "wpa-handshake-ejemplo",
+      "title": "El 4-way handshake con números: de la contraseña a la clave que cifra",
+      "pages": [
+        13,
+        15
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior da la fórmula de la PTK y los cuatro mensajes del saludo. Ahora los seguimos con **datos reales** en una red **WPA2-Personal** (AES-CCMP): la red se llama **Cafeteria_WiFi**, su contraseña es **contraseña-del-bar**, y las MAC y los nonces son los mismos que en el laboratorio de arriba (sesión 1), así que verás aparecer las mismas claves. Los números los calcula un script, que comprueba sus funciones con los vectores de prueba del propio estándar 802.11i."
+        },
+        {
+          "type": "term",
+          "term": "Tramas EAPOL-Key",
+          "text": "EAPOL (EAP over LAN, EAP sobre red local) es el tipo de trama que transporta los mensajes de autenticación entre la estación y el AP. Los cuatro mensajes del handshake son tramas **EAPOL-Key**. Viajan **en claro** (solo la GTK va cifrada dentro del mensaje 3), así que cualquiera con una tarjeta wifi en modo monitor puede capturarlas."
+        },
+        {
+          "type": "term",
+          "term": "PBKDF2 (estirar la contraseña)",
+          "text": "Función que convierte una contraseña en una clave aplicando **HMAC-SHA1 4096 veces** seguidas, mezclada con el nombre de la red. Sirve para que cada intento de adivinar la contraseña cueste miles de operaciones en vez de una. Como el SSID entra en la cuenta, la misma contraseña da una PMK distinta en otra red."
+        },
+        {
+          "type": "term",
+          "term": "PRF (función pseudoaleatoria)",
+          "text": "Receta para fabricar tantos bytes de clave como hagan falta a partir de una clave y unos datos: se calcula HMAC-SHA1 con un contador (0, 1, 2…) y se pegan los resultados. Es la «f» de la fórmula de la PTK del temario. La etiqueta de texto «Pairwise key expansion» que entra en el cálculo solo sirve para que esta PRF no dé lo mismo que otros usos."
+        },
+        {
+          "type": "term",
+          "term": "KCK, KEK y TK",
+          "text": "Las tres piezas en que se trocea la PTK de WPA2 (128 bits cada una). **KCK** (Key Confirmation Key, clave de confirmación): calcula el **MIC** de los mensajes del handshake. **KEK** (Key Encryption Key, clave para cifrar claves): cifra la GTK del mensaje 3. **TK** (Temporal Key, clave temporal): la que cifra de verdad los datos con AES-CCMP. En TKIP la PTK mide 512 bits porque añade además las claves de Michael."
+        },
+        {
+          "type": "term",
+          "term": "Envolver una clave (key wrap)",
+          "text": "Cifrar una clave con otra clave para poder enviarla. WPA2 usa **AES Key Wrap** (RFC 3394): la GTK de 16 bytes sale envuelta en 24, porque se le añaden 8 bytes de comprobación para detectar si alguien la ha alterado."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. La PMK.** En modo Personal, estación y AP parten de la misma contraseña. Cada uno calcula por su cuenta PBKDF2(contraseña, SSID, 4096 vueltas) y obtiene una PMK de 256 bits que empieza por **51 8C 18 1F**. Fíjate en que no depende de nada aleatorio: es **la misma en cada conexión** mientras no cambie la contraseña."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. La PTK.** Se juntan las dos MAC y los dos nonces (cada pareja ordenada de menor a mayor, para que AP y estación los pongan en el mismo orden) y se pasan por la PRF con la PMK como clave. Salen 384 bits que se trocean: **KCK** = 41 22 F3 27…, **KEK** = EE 4B C6 A4… y **TK** = 1F C0 69 E8…"
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/wpa-ej-claves.svg",
+          "title": "De la contraseña a las tres claves de sesión",
+          "caption": "Solo la contraseña es secreta; todo lo de la caja de la derecha viaja en claro.",
+          "alt": "Arriba a la izquierda, la contraseña contraseña-del-bar y el nombre de la red Cafeteria_WiFi; una flecha marcada PBKDF2 por 4096 lleva a la PMK de 256 bits, que empieza por 51 8C 18 1F C7 19 20 09. Arriba a la derecha, una caja con lo que viaja en claro por el aire: MAC del AP 02:00:00:aa:bb:01, MAC de la estación 02:00:00:cc:dd:02, ANonce del AP 41 41 41 (AAA) y SNonce de la estación 53 53 53 (SSS). Las dos cajas entran en la PRF Pairwise key expansion, que produce la PTK de 384 bits troceada en tres claves de 128 bits: KCK, 41 22 F3 27 1F C1, que calcula el MIC del handshake; KEK, EE 4B C6 A4 6B 02, que cifra la GTK del mensaje 3; y TK, 1F C0 69 E8 E1 9E, que cifra los datos con AES-CCMP. Nota: ninguna de estas claves viaja por el aire."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Los cuatro mensajes.** (1) El AP envía su **ANonce**. (2) La estación ya tiene todo para calcular la PTK; envía su **SNonce** y un **MIC**: el HMAC-SHA1 con la KCK de la trama EAPOL-Key completa (121 bytes, con el hueco del MIC a ceros), recortado a 16 bytes: **F6 C4 DB 63…** El AP calcula la misma PTK y repite la cuenta; si le sale el mismo MIC, sabe que la estación conoce la contraseña, **sin que la contraseña haya viajado**. (3) El AP envía la GTK (aquí 00 11 22 … FF) envuelta con la KEK, **30 A4 E9 01…**, con su propio MIC: así demuestra que él también tiene la PMK y no es un AP falso. (4) La estación confirma y ambos instalan la TK. En la realidad el mensaje 3 envuelve la GTK junto con otros datos; aquí se simplifica a la GTK sola."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/wpa-ej-mensajes.svg",
+          "title": "Los cuatro mensajes, con lo que lleva cada uno",
+          "caption": "El MIC del mensaje 2 prueba que la estación conoce la contraseña sin enviarla.",
+          "alt": "Diagrama de secuencia entre la estación (móvil) a la izquierda y el punto de acceso a la derecha. Mensaje 1, del AP a la estación: ANonce = 41 41 41, 32 bytes, en claro. La estación calcula la PTK: KCK, KEK y TK. Mensaje 2, de la estación al AP: SNonce = 53 53 53 más MIC; MIC = HMAC-SHA1 con la KCK sobre la trama = F6 C4 DB 63 E2 A7; si cuadra, el AP sabe que la estación conoce la contraseña. El AP calcula la misma PTK y comprueba el MIC. Mensaje 3, del AP a la estación: GTK cifrada con la KEK más MIC; GTK envuelta 30 A4 E9 01 6B D3, 24 bytes; el AP demuestra que también tiene la PMK. Mensaje 4, de la estación al AP: recibido más MIC. Al pie: los dos instalan la TK y desde ahí cada trama de datos va cifrada con AES-CCMP."
+        },
+        {
+          "type": "p",
+          "text": "**Lo que este ejemplo enseña sobre los ataques.** Repasa la primera figura: la única pieza secreta es la contraseña. El SSID, las MAC, los dos nonces y la trama del mensaje 2 con su MIC se capturan del aire. Un espía que grabe un solo handshake puede llevárselo a casa y, para cada contraseña de una lista, rehacer PMK → PTK → KCK → MIC y comparar con el MIC capturado: es el **ataque de diccionario offline** contra WPA2-Personal. Las 4096 vueltas de PBKDF2 lo frenan, pero no lo impiden si la contraseña es corta o común. Por eso WPA3 sustituye este arranque por **SAE**. Y como la TK se instala al recibir el mensaje 3, reenviar ese mensaje obligaba a reinstalarla y reiniciar sus contadores: esa es la idea de **KRACK**."
+        },
+        {"type":"code","lang":"python","title":"Ataque de diccionario offline contra un handshake capturado","text":"import hashlib, hmac, struct\n\ndef prf(clave, etiqueta, datos, n):\n    \"\"\"PRF de 802.11i: HMAC-SHA1 repetido con un contador.\"\"\"\n    s = b\"\"\n    for i in range((n + 19) // 20):\n        bloque = etiqueta + b\"\\x00\" + datos + bytes([i])\n        s += hmac.new(clave, bloque, hashlib.sha1).digest()\n    return s[:n]\n\ndef mic(clave_wifi, ssid, ap, sta, an, sn, trama):\n    pmk = hashlib.pbkdf2_hmac(\"sha1\", clave_wifi.encode(), ssid,\n                              4096, 32)\n    datos = min(ap, sta) + max(ap, sta) + min(an, sn) + max(an, sn)\n    kck = prf(pmk, b\"Pairwise key expansion\", datos, 48)[:16]\n    return hmac.new(kck, trama, hashlib.sha1).digest()[:16]\n\n# Lo que el espía capturó del aire: todo esto viaja en claro\nSSID = b\"Cafeteria_WiFi\"\nAP, STA = bytes.fromhex(\"020000aabb01\"), bytes.fromhex(\"020000ccdd02\")\nAN, SN = b\"A\" * 32, b\"S\" * 32           # nonces del ejemplo\nrsn = bytes.fromhex(\"30140100000fac040100000fac040100000fac020000\")\ncuerpo = (b\"\\x02\" + struct.pack(\">HHQ\", 0x010A, 0, 1) + SN\n          + bytes(48) + struct.pack(\">H\", len(rsn)) + rsn)  # MIC a 0\ntrama = b\"\\x01\\x03\" + struct.pack(\">H\", len(cuerpo)) + cuerpo\nMIC_CAPTURADO = bytes.fromhex(\"f6c4db63e2a78e7fd8a7d533f11d884b\")\n\n# En su casa, sin tocar la red, prueba contraseñas de una lista\nfor c in [\"12345678\", \"cafeteria\", \"Cafeteria2024\",\n          \"contraseña-del-bar\", \"qwertyuiop\"]:\n    ok = mic(c, SSID, AP, STA, AN, SN, trama) == MIC_CAPTURADO\n    print(f\"{c:<20} {'¡ENCAJA!' if ok else 'no'}\")\n    if ok:\n        break","output":"12345678             no\ncafeteria            no\nCafeteria2024        no\ncontraseña-del-bar   ¡ENCAJA!","note":"Todo lo que usa el espía viene del aire: SSID, MAC, nonces y la trama del mensaje 2 con su MIC (`f6c4db63…`, el de la figura). La función `mic` repite lo que hace la estación legítima: PBKDF2 para la PMK, la PRF para la PTK, la KCK y el HMAC. Las tres primeras contraseñas dan otro MIC (**no**); **contraseña-del-bar** da exactamente el capturado (**¡ENCAJA!**) y el bucle se detiene. Nadie ha tocado la red ni la ha probado en directo: por eso se llama **offline** y por eso una contraseña de diccionario no protege una WPA2-Personal."},
+        {
+          "type": "key",
+          "text": "En WPA2-Personal la PMK sale de la contraseña y el SSID (PBKDF2); la PTK, de la PMK, las dos MAC y los dos nonces (PRF), y se trocea en KCK (MIC), KEK (cifra la GTK) y TK (cifra los datos). El MIC del mensaje 2 demuestra que se conoce la contraseña sin enviarla, pero también permite probar contraseñas offline a quien capture el handshake."
+        }
+      ]
+    },
+    {
       "id": "wpa-michael",
       "title": "WPA (III): integridad con Michael y sus contramedidas",
       "pages": [15, 16],
@@ -819,6 +893,7 @@
           "title": "La fase commit en notación de Diffie-Hellman (q = primo grande público)",
           "text": "Cliente: elige a, A          sA = (a + A) mod q     envía  sA  y  EA = PE^(-A)\nAP:      elige b, B          sB = (b + B) mod q     envía  sB  y  EB = PE^(-B)\n\nCliente: ss = (PE^sB · EB)^a = (PE^(b+B) · PE^(-B))^a = PE^(a·b)\nAP:      ss = (PE^sA · EA)^b = (PE^(a+A) · PE^(-A))^b = PE^(a·b)\n\nAmbos llegan al mismo secreto compartido ss sin haberlo enviado nunca."
         },
+        {"type":"example","title":"La fase commit con números de juguete","text":"Supón que la contraseña y las MAC han dado **PE = 4** y que todas las potencias se calculan con el resto de dividir entre **23** (las potencias de 4 se repiten cada **11**: 4¹¹ da otra vez 1, así que las sumas de exponentes se hacen módulo 11; ese 11 es la q de la fórmula). **Cliente**: elige a = 3 y A = 5; envía sA = (3 + 5) mod 11 = **8** y EA = 4⁻⁵ = **2** (porque 2 · 4⁵ deja resto 1). **AP**: elige b = 7 y B = 2; envía sB = (7 + 2) mod 11 = **9** y EB = 4⁻² = **13**. **El cliente calcula** 4⁹ = 13; 13 · 13 = 169, resto 8; y 8³ = 512, resto **6**. **El AP calcula** 4⁸ = 9; 9 · 2 = 18; y 18⁷, resto **6**. Los dos obtienen ss = 6, que es 4 elevado a a · b = 3 · 7 = 21, sin que el 6 haya viajado. Un espía ha visto 8, 2, 9 y 13, pero sin PE (es decir, sin la contraseña) no puede rehacer la cuenta, y con números de verdad, de cientos de bits, tampoco puede deshacerla."},
         {
           "rombo": "Temario p. 22",
           "type": "p",

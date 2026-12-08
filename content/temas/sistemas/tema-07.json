@@ -862,6 +862,95 @@
       ]
     },
     {
+      "id": "sast-dast-ejemplo",
+      "title": "SAST y DAST sobre la misma aplicación: qué ve cada uno",
+      "pages": [
+        19,
+        34
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las diferencias entre SAST y DAST se entienden mejor viéndolos trabajar **sobre la misma aplicación**. Tomamos una tienda online de ejemplo (inventada) con cuatro fallos y miramos qué encuentra cada análisis y qué se les escapa a los dos. Las respuestas de la base de datos que aparecen están comprobadas con una base de datos real en memoria."
+        },
+        {
+          "type": "term",
+          "term": "HttpOnly",
+          "text": "Atributo que el servidor añade a una cookie (Set-Cookie: …; HttpOnly) para que el JavaScript de la página **no pueda leerla**. Si la cookie de sesión no lo lleva, un XSS puede robarla con document.cookie y el atacante entra como la víctima."
+        },
+        {
+          "type": "p",
+          "text": "Los cuatro fallos de la tienda: **(1)** el buscador pega el texto del usuario dentro de la consulta SQL (CWE-89); **(2)** la contraseña de la base de datos está escrita en el código (CWE-798); **(3)** el servidor entrega la cookie de sesión sin HttpOnly; **(4)** cambiando el número en /pedido?id=1002, un cliente ve el pedido de otro (falta de autorización)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. El SAST lee el código sin ejecutarlo.** Construye un modelo del programa y busca caminos que vayan de una SOURCE (getParameter) a un SINK (executeQuery) sin una validación en medio. Aquí el camino cruza de BuscarServlet.java a ProductoDao.java por la llamada dao.buscar(q): solo lo sigue un análisis **interprocedural**. Uno intraprocedural, que mira cada función por separado, vería en buscar() un parámetro texto sin saber que viene del usuario. De paso, una regla léxica encuentra la cadena escrita en PASS."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t07sd-ej-sast.svg",
+          "title": "Lo que encuentra el SAST: la traza de un fichero a otro",
+          "caption": "El informe da la línea exacta del fallo y el camino completo del dato.",
+          "alt": "Dos ficheros de código. BuscarServlet.java: línea 10, String q = req.getParameter(\"q\"), marcada con el círculo 1 y la etiqueta SOURCE: entra q; línea 11, List<Producto> r = dao.buscar(q), círculo 2, llamada a otra función; línea 12, mostrar(r, resp). ProductoDao.java: línea 8, private static final String PASS = \"Tienda2026\", con la etiqueta contraseña en el código; línea 24, List<Producto> buscar(String texto); líneas 25 y 26, String sql = \"SELECT * FROM productos WHERE nombre = '\" + texto + \"'\", círculo 3, propagación: sql; línea 27, ResultSet rs = st.executeQuery(sql), círculo 4, SINK: se ejecuta. Una flecha roja une los círculos 1, 2, 3 y 4 pasando de un fichero al otro. Abajo, el informe SAST: CWE-89 Inyección SQL, gravedad alta, traza de 4 pasos entre 2 ficheros; CWE-798 Contraseña incrustada en ProductoDao.java, línea 8. Nota: seguir la traza de un fichero a otro es análisis interprocedural."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. El DAST ataca la aplicación en marcha.** Tras el crawling conoce la página /buscar y su parámetro q. Primero guarda una respuesta normal para comparar; después prueba payloads. Una simple comilla rompe la consulta: la respuesta pasa de 200 a 500 con un mensaje de error SQL, justo el patrón que busca su análisis sintáctico. Con ' OR '1'='1 la página enseñaría 4 productos en vez de 3, otra pista. Mientras tanto, el escaneo pasivo lee las cabeceras de todas las respuestas y ve la cookie sin HttpOnly."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t07sd-ej-dast.svg",
+          "title": "Lo que encuentra el DAST: compara peticiones y respuestas",
+          "caption": "Sin ver el código, deduce el fallo por cómo cambia la respuesta.",
+          "alt": "Tres filas, cada una con una petición, una flecha y la respuesta. Petición de referencia: GET /buscar?q=lampara, respuesta 200 OK con 3 productos en la página; nota: respuesta normal, sirve para comparar. Escaneo activo, añade una comilla: GET /buscar?q=lampara%27, respuesta en rojo 500 Internal Server Error, error SQL: comilla sin cerrar; aviso: posible inyección SQL en el parámetro q. Escaneo pasivo, solo mira: en cualquier respuesta, la cabecera Set-Cookie: JSESSIONID=8F2A41C0; Path=/ sin HttpOnly, en naranja; aviso: cookie de sesión sin HttpOnly. Nota final: el DAST no ve el código, solo compara lo que pide con lo que recibe; no sabe en qué línea está el fallo, pero sí demuestra que se alcanza desde fuera."
+        },
+        {
+          "type": "table",
+          "title": "Paso 3. Los cuatro fallos y quién los encuentra",
+          "head": [
+            "Fallo",
+            "SAST",
+            "DAST",
+            "Conclusión"
+          ],
+          "rows": [
+            [
+              "(1) Inyección SQL en /buscar",
+              "Sí: fichero, línea y traza completa",
+              "Sí: URL, parámetro y payload que lo provoca",
+              "Los dos: se correlacionan en un solo defecto"
+            ],
+            [
+              "(2) Contraseña en el código",
+              "Sí: ProductoDao.java, línea 8",
+              "No: desde fuera no se ve el código",
+              "Solo SAST"
+            ],
+            [
+              "(3) Cookie de sesión sin HttpOnly",
+              "No: suele estar en la configuración del servidor desplegado, no en el código que analiza",
+              "Sí: escaneo pasivo de las respuestas",
+              "Solo DAST"
+            ],
+            [
+              "(4) Ver el pedido de otro cliente",
+              "No: no sabe de quién es cada pedido",
+              "No: la respuesta 200 parece normal",
+              "Ninguno: prueba funcional negativa"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "La inyección SQL aparece en los dos informes: la herramienta de correlación los une por CWE-89 y la ruta /buscar en **un solo defecto** con dos evidencias. Se complementan: el SAST dice **dónde** arreglarlo (ProductoDao.java, líneas 25 a 27) y el DAST demuestra que **se puede explotar desde fuera**, lo que sube su prioridad. El fallo 4 recuerda por qué las herramientas automáticas no bastan: lo destapa la prueba funcional negativa, entrar como un cliente y pedir el pedido de otro."
+        },
+        {
+          "type": "key",
+          "text": "Sobre la misma aplicación, el SAST encuentra lo que está escrito en el código (la traza de la inyección SQL, la contraseña incrustada) y el DAST lo que se ve desde fuera (el error al inyectar, la cookie sin HttpOnly). Lo que encuentran los dos se correlaciona en un único defecto, y los fallos de lógica como ver datos ajenos necesitan pruebas funcionales."
+        }
+      ]
+    },
+    {
       "id": "iast-rasp",
       "title": "IAST y RASP: un sensor dentro de la aplicación",
       "pages": [

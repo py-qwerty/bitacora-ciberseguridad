@@ -1048,6 +1048,78 @@
       ]
     },
     {
+      "id": "eipd-ejemplo",
+      "title": "Una EIPD aplicada paso a paso: la app de resultados de un hospital",
+      "pages": [
+        12,
+        15
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La EIPD se entiende de verdad cuando se rellena. Vamos a hacer una completa, en el orden que pide la profesora (obligatoriedad, necesidad y proporcionalidad, riesgos, medidas y riesgo residual), con un caso ficticio parecido al de la actividad grupal. Para medir los riesgos usamos una escala sencilla de tres niveles; las guías de la AEPD y la herramienta Sandas usan sus propias escalas, pero la lógica es la misma."
+        },
+        {
+          "type": "example",
+          "title": "El caso",
+          "text": "Un hospital público comarcal atiende a unas **120.000 personas**. Quiere lanzar una **app** para que los pacientes vean los resultados de sus **análisis de sangre** en el móvil, sin volver al hospital a recogerlos. Una empresa externa desarrollará la app y la alojará en sus servidores. El delegado de protección de datos del hospital pide hacer una EIPD antes de lanzarla."
+        },
+        {
+          "type": "term",
+          "term": "Probabilidad e impacto (en una EIPD)",
+          "text": "Cada riesgo se mide con dos preguntas. **Probabilidad**: ¿es fácil que ocurra? **Impacto**: si ocurre, ¿cuánto daño sufren **las personas** cuyos datos se tratan? Ojo: en una EIPD el impacto se mide sobre los **derechos y libertades de los interesados** (discriminación, que se sepa una enfermedad, suplantación…), no sobre el dinero o la imagen del hospital. Combinando las dos sale el nivel de riesgo."
+        },
+        {
+          "type": "term",
+          "term": "Riesgo inherente",
+          "text": "El riesgo **antes** de aplicar ninguna medida: el que tiene el tratamiento «tal cual». Se compara con el **riesgo residual**, el que queda después de las medidas. La diferencia entre los dos demuestra que las medidas sirven."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. ¿Es obligatoria?** Sí. Los resultados de análisis son **datos de salud**, una **categoría especial**, y el hospital los tratará **a gran escala** (120.000 pacientes). Es uno de los supuestos en los que el RGPD exige la EIPD. En el examen, nombra el supuesto concreto: no basta con decir «porque es arriesgado»."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. ¿Es necesaria y proporcional?** Se responde antes de mirar ningún riesgo, con tres preguntas. ¿**Sirve** para el fin? Sí: el paciente recibe sus resultados sin desplazarse. ¿Hay una forma **menos invasiva** igual de eficaz? La app es **voluntaria**, se sigue pudiendo recoger el resultado en el hospital y solo muestra **los análisis**, no toda la historia clínica (minimización). ¿**Compensa**? Las ventajas para el paciente son claras si los riesgos se controlan. Conclusión: supera el paso 2 y se sigue. En cambio, si el hospital quisiera que los pacientes entraran en la app con **reconocimiento facial**, esa parte sería desproporcionada (una contraseña con doble factor consigue lo mismo de forma menos invasiva) y ni se analizarían sus riesgos."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Identificar los riesgos para las personas.** **R1**: un tercero entra en la cuenta de un paciente con su contraseña robada o adivinada (muchas personas repiten contraseñas): probabilidad **alta**, impacto **alto** (se conocería, por ejemplo, un embarazo o una infección), riesgo **alto**. **R2**: una fuga masiva por un fallo de seguridad de la empresa que aloja la app: probabilidad **media**, impacto **alto** (datos de salud de miles de personas), riesgo **alto**. **R3**: que los resultados se usen para algo distinto de informar al paciente, como estudios comerciales: probabilidad **media**, impacto **medio**, riesgo **medio**."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. Medidas técnicas y organizativas.** Contra **R1**: doble factor de autenticación (un código en el móvil además de la contraseña), bloqueo tras varios intentos fallidos y aviso al paciente de cada acceso; baja la probabilidad a **baja**. Contra **R2**: **contrato de encargado del tratamiento** que fije las medidas exigidas a la empresa, **cifrado** de la base de datos, servidores en la UE y auditorías; baja la probabilidad y, gracias al cifrado, también el impacto. Contra **R3**: finalidad limitada por escrito en el contrato y en el registro de actividades, perfiles de acceso y revisión de los registros de quién consulta qué."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. Riesgo residual y decisión.** Tras las medidas, R1 queda en **medio** (si ocurre, el daño sigue siendo alto, pero ya es poco probable), y R2 y R3 en **bajo**. Ningún riesgo residual es alto: el hospital **puede lanzar la app**, documentando la EIPD y revisándola si cambia algo. Si un riesgo hubiera seguido **alto**, antes de lanzarla habría que hacer la **consulta previa** a la AEPD."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/ciberdelitos/t01-ej-eipd-matriz.svg",
+          "title": "Los tres riesgos del caso, antes y después de las medidas",
+          "caption": "Probabilidad × impacto con tres niveles: 1-2 bajo, 3-4 medio, 6-9 alto. Las flechas son el efecto de las medidas.",
+          "alt": "Matriz de 3 por 3: filas de probabilidad (alta arriba, media, baja abajo) y columnas de impacto en las personas (bajo, medio, alto). Cada celda lleva su valor: probabilidad alta da 3 medio, 6 alto y 9 alto; media da 2 bajo, 4 medio y 6 alto; baja da 1 bajo, 2 bajo y 3 medio. Círculos oscuros para el riesgo inicial y blancos para el residual, unidos por flechas rojas: R1 baja de alta-alto (9 alto) a baja-alto (3 medio); R2 de media-alto (6 alto) a baja-medio (2 bajo); R3 de media-medio (4 medio) a baja-medio (2 bajo). A la derecha, la leyenda: R1, tercero entra con la clave robada, medidas doble factor y bloqueo; R2, fuga en el proveedor de la app, medidas contrato de encargado y cifrado; R3, uso de los datos para otros fines, medidas finalidad limitada y accesos. Abajo, en verde: ningún residual alto, se trata y se documenta."
+        },
+        {
+          "type": "list",
+          "title": "Cómo escribirlo en el examen",
+          "items": [
+            "**Obligatoriedad**: el supuesto concreto del enunciado (categoría especial a gran escala, observación sistemática, perfiles con efectos jurídicos…).",
+            "**Necesidad y proporcionalidad**: si sirve, si hay alternativa menos invasiva y si compensa. Si no la supera, la EIPD termina aquí.",
+            "**Riesgos**: pocos y acertados, cada uno con su probabilidad y su impacto **para las personas**.",
+            "**Medidas**: técnicas y organizativas, cada una ligada al riesgo que reduce.",
+            "**Residual y decisión**: si queda algún riesgo alto, consulta previa a la AEPD; si no, se trata y se documenta."
+          ]
+        },
+        {"type":"code","lang":"python","title":"La EIPD del caso hecha cuenta: inicial, medidas y residual","text":"# Riesgo = probabilidad x impacto, antes y después de las medidas.\n# Simplificación: escala de 3 niveles; la AEPD y Sandas usan otras.\nNIVEL = {\"baja\": 1, \"bajo\": 1, \"media\": 2, \"medio\": 2,\n         \"alta\": 3, \"alto\": 3}\n\ndef riesgo(prob, impacto):\n    p = NIVEL[prob] * NIVEL[impacto]          # de 1 a 9\n    return p, \"BAJO\" if p <= 2 else \"MEDIO\" if p <= 4 else \"ALTO\"\n\ndef conclusion(residuales):\n    if \"ALTO\" in residuales:\n        return \"queda riesgo ALTO: consulta previa a la AEPD\"\n    return \"ningún residual ALTO: se puede tratar y se documenta\"\n\n# (riesgo, (prob, impacto) inicial, medidas, (prob, impacto) residual)\nCASO = [(\"R1 tercero entra con clave robada\", (\"alta\", \"alto\"),\n         \"doble factor y bloqueo\", (\"baja\", \"alto\")),\n        (\"R2 fuga en el proveedor\", (\"media\", \"alto\"),\n         \"contrato y cifrado\", (\"baja\", \"medio\")),\n        (\"R3 uso para otros fines\", (\"media\", \"medio\"),\n         \"finalidad y accesos\", (\"baja\", \"medio\"))]\nresiduales = []\nfor nombre, ini, medidas, res in CASO:\n    (p0, n0), (p1, n1) = riesgo(*ini), riesgo(*res)\n    residuales.append(n1)\n    print(f\"{nombre:<34} {p0} {n0:<5} -> {p1} {n1}\")\n    print(f\"   medidas: {medidas}\")\nprint(\"Conclusión:\", conclusion(residuales))\nsin_2fa = riesgo(\"media\", \"alto\")   # variante: R1 sin doble factor\nprint(\"Sin doble factor, R1 queda en\", *sin_2fa)\nprint(\"Conclusión:\", conclusion([sin_2fa[1], \"BAJO\", \"BAJO\"]))","output":"R1 tercero entra con clave robada  9 ALTO  -> 3 MEDIO\n   medidas: doble factor y bloqueo\nR2 fuga en el proveedor            6 ALTO  -> 2 BAJO\n   medidas: contrato y cifrado\nR3 uso para otros fines            4 MEDIO -> 2 BAJO\n   medidas: finalidad y accesos\nConclusión: ningún residual ALTO: se puede tratar y se documenta\nSin doble factor, R1 queda en 6 ALTO\nConclusión: queda riesgo ALTO: consulta previa a la AEPD","note":"Cada riesgo se puntúa con **probabilidad × impacto** (de 1 a 9) antes y después de sus medidas: R1 pasa de **9 ALTO a 3 MEDIO**, R2 de **6 ALTO a 2 BAJO** y R3 de **4 MEDIO a 2 BAJO**, los mismos valores de la matriz. Como ningún residual es alto, la conclusión es que se puede tratar documentándolo. La variante muestra por qué la medida importa: sin doble factor, R1 solo baja a probabilidad media, queda en **6 ALTO** y la conclusión cambia a **consulta previa a la AEPD**."},
+        {
+          "type": "key",
+          "text": "Una EIPD aplicada sigue cinco pasos: ¿es obligatoria? (el supuesto concreto), ¿es necesaria y proporcional?, ¿qué riesgos hay para las personas (probabilidad × impacto)?, ¿qué medidas los reducen? y ¿cuánto riesgo **residual** queda? Si alguno sigue alto, consulta previa a la AEPD; si no, se trata documentándolo."
+        }
+      ]
+    },
+    {
       "id": "registro-e-informacion",
       "title": "Registro de actividades y deber de información",
       "pages": [

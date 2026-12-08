@@ -292,6 +292,7 @@
             ["RAID 5 (bandas + paridad)", "Como RAID 0, pero añade paridad repartida", "Velocidad y redundancia", "Si cae un disco, se reconstruye con la paridad"]
           ]
         },
+        {"type":"example","title":"La paridad de RAID 5 con números","text":"Un RAID 5 de **tres discos** guarda el texto «HO». En la primera banda, el disco 1 recibe la **H** (byte 0x48 = 0100 1000), el disco 2 la **O** (0x4F = 0100 1111) y el disco 3 la **paridad**. La paridad no es una suma corriente sino un **XOR** (o exclusivo): se comparan los bits uno a uno y sale **0 si son iguales y 1 si son distintos**: 0100 1000 XOR 0100 1111 = 0000 0111, es decir, **0x07**. Si el disco 2 muere, se hace XOR con lo que queda: 0x48 XOR 0x07 = 0100 1111 = **0x4F, la O** recuperada. En la banda siguiente la paridad se guarda en otro disco (por eso se dice «repartida»). Para el perito: con dos de los tres discos se puede reconstruir el volumen, pero uno solo no basta, y hay que saber el orden de los discos y el tamaño de banda."},
         {
           "rombo": "Temario p. 11",
           "type": "p",
@@ -570,6 +571,92 @@
       ]
     },
     {
+      "id": "ntfs-ejemplo",
+      "title": "Una entrada de la $MFT con números: clientes.csv byte a byte",
+      "pages": [
+        17,
+        19
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior dice que la $MFT guarda «todo» sobre cada archivo y que, si es pequeño, incluso su contenido. Vamos a verlo **byte a byte** con el caso de la fuga de datos: el registro de **«clientes.csv»**, un archivo de **56 bytes** con tres líneas («id;cliente;importe», «1;Talleres Sol;1200», «2;Frutas Mar;860») creado el **2 de marzo de 2026 a las 09:14:05**. Lo leeremos como lo hace una herramienta forense y después veremos qué cambia cuando el empleado lo borra. El registro está simplificado (omitimos algunos campos de control), pero los desplazamientos, los códigos y la forma de leerlos son los de NTFS."
+        },
+        {
+          "type": "term",
+          "term": "Registro (entrada) de la $MFT",
+          "text": "La **ficha de un archivo** dentro de la $MFT. Todas miden lo mismo, normalmente **1024 bytes**, y empiezan por las letras **FILE** (bytes 46 49 4C 45), que funcionan como su firma: buscando «FILE» en una imagen de disco se encuentran registros sueltos aunque la $MFT esté dañada."
+        },
+        {
+          "type": "term",
+          "term": "Desplazamiento (offset)",
+          "text": "La **posición de un byte** contando desde el principio del registro, empezando en 0. Se escribe en **hexadecimal** (base 16, con las cifras 0–9 y A–F): 0x38 significa 3 × 16 + 8 = **56**, es decir, el byte número 56. «En 0x16 están las banderas» quiere decir «salta 22 bytes desde el principio y lee ahí»."
+        },
+        {
+          "type": "term",
+          "term": "Atributo",
+          "text": "Cada **bloque de información** de un registro de la $MFT. Empieza con una pequeña cabecera que dice su **tipo** (un código) y su **longitud**, de modo que, sabiendo dónde empieza uno, se salta al siguiente. Los tres que importan aquí: **0x10 $STANDARD_INFORMATION** (las fechas), **0x30 $FILE_NAME** (el nombre y la carpeta) y **0x80 $DATA** (el contenido). La lista acaba con la marca **FF FF FF FF**."
+        },
+        {
+          "type": "term",
+          "term": "Residente y no residente",
+          "text": "Un atributo es **residente** cuando su contenido cabe **dentro del propio registro** de 1024 bytes; es lo que pasa con el $DATA de los archivos pequeños (el tema habla de menos de 512 bytes). Si no cabe, es **no residente**: el registro solo guarda la lista de clústeres del disco donde están los datos, como en el video.mp4 de la figura anterior."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. La cabecera.** Los primeros bytes del registro son su cabecera. En 0x000 está la firma «FILE». En **0x14** hay un número de 2 bytes que vale **0x38**: es el desplazamiento del primer atributo. En **0x16** están las **banderas**: el bit de valor 1 significa **«registro en uso»** y el de valor 2, «es una carpeta». Aquí vale **01**: archivo normal y vivo."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t04-ej-mft-registro.svg",
+          "title": "El registro de clientes.csv, zona a zona",
+          "caption": "Arriba, la proporción real: los atributos ocupan solo los primeros 0x148 bytes (328) de los 1024.",
+          "alt": "Una barra que representa los 1024 bytes del registro: la cabecera, tres atributos de colores y, a partir de 0x148, 692 bytes libres a cero. Debajo, cinco filas. 0x000, cabecera del registro: firma FILE = 46 49 4C 45, en 0x14 el primer atributo está en 0x038, en 0x16 banderas 01 = en uso. 0x038, atributo 0x10 $STANDARD_INFORMATION de 72 bytes: cuatro fechas FILETIME (creación, modificación, cambio de la entrada y acceso), todas 02/03/2026 09:14:05 UTC. 0x080, atributo 0x30 $FILE_NAME de 120 bytes: carpeta padre registro 5 (la raíz del volumen) y el nombre clientes.csv en UTF-16, 24 bytes. 0x0F8, atributo 0x80 $DATA de 80 bytes: residente, los 56 bytes del archivo van dentro («id;cliente;importe / 1;Talleres Sol;1200 / …»). 0x148: FF FF FF FF, marca de fin de atributos."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Recorrer los atributos.** Saltamos a 0x038. La cabecera del atributo dice **tipo 0x10, longitud 72 bytes**: son las fechas. Sumamos 0x038 + 72 = 0x080 y ahí está el siguiente, **tipo 0x30, 120 bytes**: el nombre. Otra vez: 0x080 + 120 = 0x0F8, **tipo 0x80, 80 bytes**: el contenido. Y en 0x0F8 + 80 = 0x148 aparece **FF FF FF FF**: se acabó. Así, de salto en salto, lee la $MFT cualquier herramienta forense. El nombre aparece en **UTF-16**, la forma en que Windows guarda el texto: **2 bytes por letra** (la «c» es 63 00), por eso «clientes.csv», de 12 letras, ocupa 24 bytes."
+        },
+        {
+          "type": "term",
+          "term": "Little-endian",
+          "text": "Orden en que se guardan los números de varios bytes: **el byte de menos peso va primero**. Es como si escribieras el número 1.234 empezando por las unidades: 4, 3, 2, 1. Para leerlo hay que **darle la vuelta** a los bytes. NTFS, FAT, ext4 y los procesadores Intel lo usan; por eso en el editor hexadecimal el 0x38 del paso 1 aparece como «38 00»."
+        },
+        {
+          "type": "term",
+          "term": "FILETIME",
+          "text": "Forma en que Windows guarda una fecha y hora: un número de 8 bytes que cuenta **intervalos de 100 nanosegundos** (diez millones por segundo) desde el **1 de enero de 1601**, en hora **UTC** (la hora universal, sin el horario de verano ni la zona de España). Las herramientas forenses lo convierten solas, pero conviene saber de dónde salen las fechas que ponen en el informe."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Leer la fecha de creación.** El dato de $STANDARD_INFORMATION empieza en 0x050 (0x038 + 24 de cabecera) y sus primeros 8 bytes son la fecha de creación: **80 6C DA EA 24 AA DC 01**. Dados la vuelta (little-endian) forman el número 0x01DCAA24EADA6C80, que en decimal es **134.169.164.450.000.000**. Dividido entre diez millones da **13.416.916.445 segundos** desde 1601: el **2 de marzo de 2026 a las 09:14:05 UTC** (las 10:14:05 en Madrid, que en marzo va una hora por delante)."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t04-ej-mft-filetime.svg",
+          "title": "De ocho bytes a una fecha",
+          "caption": "Así convierte una herramienta forense un FILETIME en la fecha que verás en el informe.",
+          "alt": "Arriba, los 8 bytes tal como están en el disco a partir del desplazamiento 0x050: 80 6C DA EA 24 AA DC 01, con la nota de que el byte de menos peso va primero. Una flecha indica que en little-endian se leen al revés: 01 DC AA 24 EA DA 6C 80, es decir, 0x01DCAA24EADA6C80. Debajo, tres pasos: en decimal, 134.169.164.450.000.000 intervalos de 100 ns; dividido entre 10.000.000, 13.416.916.445 segundos; contados desde el 1-1-1601, el 02/03/2026 a las 09:14:05 (UTC)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. El empleado borra clientes.csv.** Vaciamos la papelera y comparamos el registro antes y después: de los 1024 bytes **solo cambia uno**, el de las banderas en 0x16, que pasa de **01 (en uso)** a **00 (libre)**. Es exactamente lo que dice el tema: la entrada «se marca como disponible para reutilizarla». El nombre, las cuatro fechas y, al ser residente, **el contenido entero** siguen ahí hasta que NTFS reutilice ese registro para otro archivo nuevo."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t04-ej-mft-borrado.svg",
+          "title": "Qué cambia en el registro al borrar",
+          "caption": "Los bytes 0x010 a 0x01F del registro, antes y después de borrar.",
+          "alt": "Dos filas de 16 bytes desde el desplazamiento 0x010. Antes de borrar: 00 00 00 00 38 00 01 00 y ocho 00; el byte 0x16, resaltado en verde, vale 01. Después de borrar: la misma fila, pero el byte 0x16, en rojo, vale 00. Una flecha señala ese byte: banderas, 01 = en uso pasa a 00 = libre. Abajo, un recuadro: comparando los 1024 bytes del registro solo cambia 1, el 0x16; siguen ahí el nombre clientes.csv, las cuatro fechas, el tamaño y, como era residente, los 56 bytes del contenido; la entrada queda libre para reutilizarse y, hasta que otro archivo la ocupe, todo se lee."
+        },
+        {"type":"code","lang":"python","title":"Fabricar un registro de la $MFT, borrarlo y leerlo igual","text":"import struct, datetime as dt\nEPOCA = dt.datetime(1601, 1, 1)   # FILETIME cuenta desde el 1-1-1601\n\ndef atributo(tipo, dato):   # atributo residente (cabecera de 24 bytes)\n    largo = (24 + len(dato) + 7) // 8 * 8       # múltiplo de 8\n    cab = struct.pack('<IIBBHHHIH2x', tipo, largo, 0, 0, 0, 0, 0,\n                      len(dato), 24)            # dato en el byte 24\n    return (cab + dato).ljust(largo, b'\\0')\n\n# FILETIME = intervalos de 100 ns (0,1 µs) desde EPOCA\nt = (dt.datetime(2026, 3, 2, 9, 14, 5) - EPOCA) // dt.timedelta(\n    microseconds=1) * 10\ncsv = b'id;cliente;importe\\n1;Talleres Sol;1200\\n2;Frutas Mar;860\\n'\nfn = struct.pack('<Q4Q2QIIBB', 5, t, t, t, t, 0, len(csv), 0x20, 0,\n                 12, 1) + 'clientes.csv'.encode('utf-16-le')\nattrs = (atributo(0x10, struct.pack('<4Q', t, t, t, t) + bytes(16))\n         + atributo(0x30, fn) + atributo(0x80, csv) + b'\\xff' * 4)\nreg = bytearray(b'FILE'.ljust(0x38, b'\\0') + attrs).ljust(1024, b'\\0')\nstruct.pack_into('<HH', reg, 0x14, 0x38, 1)  # 1.er atributo; 1 = en uso\n\nreg[0x16] = 0                             # el usuario lo BORRA\nprint('Firma', reg[:4].decode(), '| banderas', reg[0x16], '(0 = libre)')\npos, leido = 0x38, {}\nwhile struct.unpack_from('<I', reg, pos)[0] != 0xFFFFFFFF:\n    tipo, largo = struct.unpack_from('<II', reg, pos)\n    n, ini = struct.unpack_from('<IH', reg, pos + 16)\n    leido[tipo] = bytes(reg[pos + ini: pos + ini + n])\n    print(f'0x{pos:03X}: atributo 0x{tipo:02X}, {largo} bytes')\n    pos += largo\nfilet, = struct.unpack('<Q', leido[0x10][:8])\nprint('Creado :', EPOCA + dt.timedelta(microseconds=filet // 10))\nprint('Nombre :', leido[0x30][66:].decode('utf-16-le'))\nprint('Datos  :', leido[0x80].decode().strip().replace('\\n', ' | '))","output":"Firma FILE | banderas 0 (0 = libre)\n0x038: atributo 0x10, 72 bytes\n0x080: atributo 0x30, 120 bytes\n0x0F8: atributo 0x80, 80 bytes\nCreado : 2026-03-02 09:14:05\nNombre : clientes.csv\nDatos  : id;cliente;importe | 1;Talleres Sol;1200 | 2;Frutas Mar;860","note":"El script fabrica el registro de `clientes.csv` y pone a **0** las banderas, como hace NTFS al borrar. Aun así, recorriendo los atributos de salto en salto (**0x038 → 0x080 → 0x0F8**, sumando sus longitudes de **72** y **120** bytes) recupera la fecha de creación (**2026-03-02 09:14:05**, convertida desde el FILETIME), el nombre en UTF-16 y las tres líneas del CSV, porque el contenido era **residente**. Es lo que hace una herramienta forense con las entradas marcadas como disponibles."},
+        {
+          "type": "key",
+          "text": "Un registro de la $MFT es una ficha de 1024 bytes que empieza por **FILE**: una cabecera (con las **banderas** en 0x16: 01 en uso, 00 libre) y una lista de **atributos** que se recorre de salto en salto (0x10 fechas en **FILETIME**, 0x30 nombre en UTF-16, 0x80 contenido). Si el archivo es pequeño, su contenido es **residente**. Borrar solo cambia las banderas a 00: nombre, fechas y contenido residente se siguen leyendo."
+        }
+      ]
+    },
+    {
       "id": "ext4",
       "title": "Ext4: grupos de bloques e inodos",
       "pages": [20, 21],
@@ -638,6 +725,80 @@
           "rombo": "Temario p. 20-21",
           "type": "key",
           "text": "Ext4: grupos de bloques autónomos; entrada de directorio → inodo → bloques. Borrar rompe los enlaces del inodo a los bloques."
+        }
+      ]
+    },
+    {
+      "id": "ext4-ejemplo",
+      "title": "Ext4 con números: del inodo 1834 a sus bloques, y qué deja el borrado",
+      "pages": [
+        20,
+        21
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La figura del apartado anterior decía que la entrada de directorio de **/home/ana/informe.odt** apunta al **inodo 1834** y que ese inodo apunta a los bloques **7001, 7002 y 9050**. Vamos a hacer las cuentas que hace una herramienta forense: **dónde está** ese inodo en el disco, **qué dice** byte a byte y **qué cambia** cuando Ana borra el archivo. Usamos los valores más habituales de Ext4: bloques de **4096 bytes**, inodos de **256 bytes** y **8192 inodos por grupo**. El archivo mide **9.800 bytes**, así que ocupa 3 bloques (9.800 ÷ 4096 = 2,4, redondeado hacia arriba)."
+        },
+        {
+          "type": "term",
+          "term": "Descriptor de grupo",
+          "text": "Pequeña ficha que cada grupo de bloques tiene al principio del volumen y que dice **dónde empiezan sus piezas**: en qué bloque está su Block Bitmap, su Inode Bitmap y su tabla de inodos. Es lo primero que se consulta para encontrar un inodo. En nuestro volumen de ejemplo, el descriptor del grupo 0 dice que su tabla de inodos empieza en el bloque **1058**."
+        },
+        {
+          "type": "term",
+          "term": "Número de inodo",
+          "text": "Cada inodo del volumen tiene un número, empezando por el **1** (no por el 0). Los inodos se reparten por orden entre los grupos: los 8192 primeros en el grupo 0, los siguientes en el grupo 1, etc. Por eso, conociendo el número, se calcula en qué grupo y en qué posición de su tabla está, sin buscar."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Localizar el inodo.** Restamos 1 (porque se empieza a contar en el 1) y dividimos entre los inodos por grupo: (1834 − 1) ÷ 8192 = **0, resto 1833**. Está en el **grupo 0**, en la **posición 1833** de su tabla. Cada inodo mide 256 bytes, así que empieza 1833 × 256 = **469.248 bytes** después del principio de la tabla, es decir, en el **bloque 114** de la tabla y **2304 bytes** dentro de él (469.248 ÷ 4096 = 114, resto 2304). Como la tabla empieza en el bloque 1058, el inodo está en el **bloque 1172, byte 2304**."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t04-ej-ext4-localizar.svg",
+          "title": "Del número de inodo a su sitio en el disco",
+          "caption": "Tres divisiones bastan para saltar directamente al inodo.",
+          "alt": "Datos del volumen: 8192 inodos por grupo, inodos de 256 bytes y bloques de 4096 bytes. Cuatro pasos encadenados. Inodo 1834: (1834 − 1) ÷ 8192 = 0, resto 1.833; grupo 0, posición 1.833 de su tabla de inodos. Bytes: 1.833 × 256 = 469.248 bytes desde el principio de la tabla. Bloques: 469.248 ÷ 4096 = 114, resto 2.304; bloque 114 de la tabla, byte 2.304 dentro de él. En el disco: la tabla del grupo 0 empieza en el bloque 1.058, y 1.058 + 114 = bloque 1.172, byte 2.304: ahí está. Abajo, otro ejemplo: el inodo 20.000 da (20.000 − 1) ÷ 8192 = 2, resto 3.615, así que está en el grupo 2, posición 3.615 de la tabla de ese grupo."
+        },
+        {
+          "type": "term",
+          "term": "Marca de tiempo Unix (epoch)",
+          "text": "Forma en que Linux guarda las fechas del inodo: el **número de segundos transcurridos desde el 1 de enero de 1970** a las 00:00 en hora UTC. El 2 de marzo de 2026 a las 09:14:05 UTC se guarda como **1.772.442.845**. Es la misma idea que el FILETIME de Windows, con otro punto de partida y otra unidad."
+        },
+        {
+          "type": "term",
+          "term": "Extent",
+          "text": "Una pareja **(primer bloque, cuántos bloques seguidos)** que describe un tramo contiguo del archivo. En vez de apuntar a 7001, a 7002 y a 9050 uno por uno, el inodo guarda dos extents: **«2 bloques desde el 7001»** y **«1 bloque desde el 9050»**. Los extents viven en la zona del inodo que empieza en 0x28, detrás de una pequeña cabecera cuya firma es **F3 0A** y que dice cuántos extents hay."
+        },
+        {
+          "type": "term",
+          "term": "Contador de enlaces",
+          "text": "Cuántas **entradas de directorio** apuntan a este inodo (en Linux, un mismo archivo puede tener varios nombres). Mientras sea mayor que 0, el archivo existe. Cuando llega a **0**, el sistema lo da por borrado y libera su inodo y sus bloques."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Leer el inodo.** En el byte 2304 del bloque 1172 encontramos: el **modo** (archivo normal, permisos 644: el dueño lee y escribe; el resto, solo lee), el **tamaño** de 9.800 bytes, tres fechas en formato Unix (último acceso, cambio del inodo y modificación: 1.772.442.845, es decir, 02/03/2026 09:14:05 UTC), el campo **dtime** (fecha de borrado) a 0 porque el archivo está vivo, el **contador de enlaces** a 1 y los dos extents. Con ellos se leen los bloques 7001, 7002 y 9050, por ese orden, y se obtiene el archivo entero."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Ana borra el archivo** el 9 de marzo de 2026 a las 18:30. Comparamos el inodo antes y después: el contador de enlaces baja a **0**, el **tamaño se pone a 0**, el **dtime** recibe la fecha del borrado (y también el cambio y la modificación), y la zona de los extents **se llena de ceros**. Es exactamente lo que dice el tema: se borran los **enlaces desde el inodo hasta las partes del archivo**. Los bloques 7001, 7002 y 9050 **no se tocan**: el contenido sigue ahí, pero ya nadie sabe que son de informe.odt ni en qué orden van."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t04-ej-ext4-inodo.svg",
+          "title": "El inodo 1834 antes y después de borrar",
+          "caption": "Al borrar, el inodo pierde el mapa de bloques; los bloques de datos siguen intactos.",
+          "alt": "Tabla de tres columnas: campo con su desplazamiento, antes de borrar y después de borrar. Modo (0x00): archivo normal, 644 en ambas. Tamaño (0x04): 9.800 bytes pasa a 0 bytes. Modificación (0x10): 02/03/2026 09:14 pasa a 09/03/2026 18:30. Borrado, dtime (0x14): 0 (sin borrar) pasa a 09/03/2026 18:30. Enlaces (0x1A): 1 pasa a 0. Extent 1 (0x34): 2 bloques desde el 7001 pasa a vacío (ceros). Extent 2 (0x40): 1 bloque desde el 9050 pasa a vacío (ceros). Las filas que cambian están en verde antes y en rojo después. Debajo, los bloques de datos 7001 (empieza por PK 03 04), 7002 y 9050 (el final), que no se tocan al borrar: el contenido sigue ahí, pero sin mapa, así que hay que recurrir al carving."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. ¿Cómo se recupera?** Compáralo con NTFS, donde borrar solo cambiaba un byte y el registro seguía apuntando a todo. Aquí el inodo ya no dice dónde estaban los datos, así que la recuperación básica no sirve. Queda el **carving**: un .odt es un ZIP, empieza por la firma **PK 03 04**, y esa firma aparece al principio del bloque 7001. Desde ahí se puede tallar el archivo, con un problema: el tercer trozo no está a continuación (está en el 9050), así que una búsqueda que lea bloques seguidos se llevaría el 7003, que puede ser de otro archivo o basura. Por eso la **fragmentación** complica tanto el carving."
+        },
+        {"type":"code","lang":"python","title":"Localizar un inodo, leer sus extents y borrarlo","text":"import struct, datetime as dt\nBLOQUE, POR_GRUPO, TAM_INODO = 4096, 8192, 256\nTABLA = 1058          # el descriptor del grupo 0: tabla de inodos aquí\nn = 1834; grupo, pos = divmod(n - 1, POR_GRUPO)  # empiezan en el 1\nprint(f'Inodo {n}: grupo {grupo}, posición {pos} de su tabla ->',\n      f'bloque {TABLA + pos * TAM_INODO // BLOQUE},',\n      f'byte {pos * TAM_INODO % BLOQUE}')\n\ndef epoch(*f):         # segundos desde el 1-1-1970 (hora UTC)\n    return int(dt.datetime(*f, tzinfo=dt.timezone.utc).timestamp())\nt = epoch(2026, 3, 2, 9, 14, 5)\nino = bytearray(TAM_INODO)     # inodo simplificado: solo lo que usamos\nstruct.pack_into('<HHIIIIIHH', ino, 0, 0o100644, 1000, 9800,\n                 t, t, t, 0, 1000, 1)   # modo, tamaño, fechas…\nstruct.pack_into('<4HI IHHI IHHI', ino, 0x28, 0xF30A, 2, 4, 0, 0,\n                 0, 2, 0, 7001,         # extent 1: 2 bloques desde 7001\n                 2, 1, 0, 9050)         # extent 2: 1 bloque, el 9050\n\ndef leer(ino):\n    tam, = struct.unpack_from('<I', ino, 4)\n    dtime, _, enlaces = struct.unpack_from('<IHH', ino, 0x14)\n    bloques = []\n    for e in range(struct.unpack_from('<H', ino, 0x2A)[0]):  # extents\n        largo, _, ini = struct.unpack_from('<HHI', ino, 0x38 + 12 * e)\n        bloques += range(ini, ini + largo)\n    print(f'  tamaño {tam}, enlaces {enlaces}, dtime {dtime},',\n          f'bloques {bloques}')\nleer(ino)\ntb = epoch(2026, 3, 9, 18, 30)   # BORRAR: tamaño, fechas y enlaces\nstruct.pack_into('<5I2H', ino, 4, 0, t, tb, tb, tb, 1000, 0)\nino[0x28 + 2:0x28 + 60] = bytes(58)     # se vacía el mapa de bloques\nleer(ino)","output":"Inodo 1834: grupo 0, posición 1833 de su tabla -> bloque 1172, byte 2304\n  tamaño 9800, enlaces 1, dtime 0, bloques [7001, 7002, 9050]\n  tamaño 0, enlaces 0, dtime 1773081000, bloques []","note":"La primera línea repite las cuentas del paso 1: el inodo **1834** está en el **grupo 0**, posición **1833**, es decir, en el **bloque 1172, byte 2304**. Antes de borrar, los dos extents dan los bloques **[7001, 7002, 9050]**. Tras el borrado, el tamaño y los enlaces valen **0**, el dtime es **1773081000** (segundos desde 1970: el 9 de marzo de 2026 a las 18:30 UTC) y la lista de bloques sale **vacía**: el inodo ya no lleva a los datos, aunque estos sigan en el disco."},
+        {
+          "type": "key",
+          "text": "Para encontrar un inodo: **(número − 1) ÷ inodos por grupo** da el grupo y la posición; × 256 bytes y ÷ tamaño de bloque da el bloque y el byte dentro de la tabla, cuyo inicio dice el **descriptor de grupo**. El inodo guarda modo, tamaño, fechas en formato Unix, dtime, el **contador de enlaces** y los **extents** (primer bloque, cuántos). Al borrar, Ext4 pone enlaces y tamaño a 0, apunta el dtime y **vacía los extents**: los datos siguen en sus bloques, pero solo se recuperan por carving."
         }
       ]
     },

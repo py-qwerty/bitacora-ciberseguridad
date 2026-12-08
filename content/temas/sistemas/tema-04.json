@@ -322,6 +322,77 @@
       ]
     },
     {
+      "id": "ntlmv2-ejemplo",
+      "title": "NTLMv2 con números: el desafío-respuesta paso a paso",
+      "pages": [
+        14,
+        19
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«El cliente calcula una respuesta con HMAC-MD5 a partir del hash de la contraseña y los desafíos» suena abstracto. Vamos a hacerlo **de verdad** con un caso inventado: **ana**, del dominio **EMPRESA**, con la contraseña **«Luna.Roja-42»**, abre una carpeta compartida del servidor ARCHIVOS. Todos los números son reales: salen de la misma receta que publica Microsoft en la especificación de NTLM (comprobada con sus valores de prueba) y los repite el laboratorio del final. Como pasaba con digest, **no hace falta memorizar las fórmulas**: lo importante es ver qué entra en cada paso y por qué basta el hash para responder."
+        },
+        {
+          "type": "term",
+          "term": "Hash NT (NT hash)",
+          "text": "Los **16 bytes** que Windows guarda en lugar de la contraseña: el resultado de pasar la contraseña por la función hash **MD4**. Lo guarda el controlador de dominio en Active Directory (y cada equipo en su base local SAM para las cuentas locales). No lleva **sal** (un valor aleatorio distinto por usuario), así que dos personas con la misma contraseña tienen el mismo hash NT. Es la pieza que se roba en el pass-the-hash."
+        },
+        {
+          "type": "term",
+          "term": "UTF-16LE",
+          "text": "Una forma de escribir texto en bytes en la que **cada letra ocupa 2 bytes**, con el byte pequeño primero (LE, little endian). La L de «Luna» es el byte 4C en el texto normal y **4C 00** en UTF-16LE. Windows guarda así los nombres y las contraseñas antes de calcular sus hashes."
+        },
+        {
+          "type": "term",
+          "term": "Desafío (challenge)",
+          "text": "Un número aleatorio de **8 bytes** que uno de los dos lados se inventa en ese momento para que el otro lo use en su cálculo. En NTLMv2 hay dos: el **desafío del servidor**, que llega en el mensaje tipo 2, y el **desafío del cliente**, que pone el propio cliente. Hacen el papel del nonce de digest: si cambian, la respuesta cambia."
+        },
+        {
+          "type": "term",
+          "term": "Blob",
+          "text": "Palabra informática para «un bloque de bytes que se trata como un todo». En NTLMv2 es el paquete que arma el cliente: una cabecera de versión (01 01 y ceros), la **hora**, el **desafío del cliente** y los nombres de dominio y equipo que mandó el servidor. Viaja en claro dentro del mensaje tipo 3."
+        },
+        {
+          "type": "term",
+          "term": "Marca de tiempo de Windows (FILETIME)",
+          "text": "Windows cuenta el tiempo como el número de **intervalos de 100 nanosegundos desde el 1 de enero de 1601**. Las 9:15 (UTC) del 10 de marzo de 2026 son 134.176.077.000.000.000, que guardado en 8 bytes con el byte pequeño primero se escribe **00c2f05e6eb0dc01**. Meter la hora en el cálculo hace que una respuesta vieja se pueda reconocer."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Del texto al hash NT.** La contraseña «Luna.Roja-42» se escribe en UTF-16LE (4C 00 75 00 6E 00 61 00 …, 24 bytes para 12 letras) y se pasa por MD4. Sale **cdf74d26 106afd2b 5c72ed36 ecc8f6a7**. Este es el valor que el DC tiene guardado para ana. Fíjate: a partir de aquí la contraseña **ya no se vuelve a usar**; todo se calcula con el hash."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. La clave de respuesta (NTOWFv2).** Se hace un HMAC-MD5 con el **hash NT como clave** y, como datos, el nombre de usuario en mayúsculas pegado al dominio: «ANAEMPRESA» (en UTF-16LE). Sale **3f5e620e 2e236331 e97c57b9 aa4c0444**. Meter usuario y dominio hace que la clave sea distinta para cada cuenta aunque dos personas compartan contraseña."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Los desafíos.** El cliente envía el mensaje tipo 1 (NEGOTIATE) y el servidor responde con el tipo 2 (CHALLENGE), que trae su desafío: **3f9a21c4 770de15b**. El cliente se inventa el suyo, **a1b2c3d4 e5f60718**, y arma el blob con la versión, la hora (00c2f05e6eb0dc01) y ese desafío."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. La respuesta.** Ahora otro HMAC-MD5, esta vez con la **NTOWFv2 como clave** y como datos el desafío del servidor seguido del blob. El resultado, **24fd88ca c98d1b69 154e5157 b0d15e2c**, se llama NTProofStr. La respuesta **NTv2** que viaja en el mensaje tipo 3 es ese NTProofStr seguido del blob (48 bytes en este ejemplo). La **LMv2** se calcula igual pero solo con los dos desafíos, y se le pegan los 8 bytes del desafío del cliente: bea0257d 4fdd7e29 f78bf203 9f634c47 + a1b2c3d4 e5f60718, los **24 bytes** que dice el temario."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t04-ej-ntlm.svg",
+          "title": "NTLMv2 con los números de ana",
+          "caption": "Los mismos valores que el laboratorio de este apartado. En azul, lo que sale del secreto; en naranja, lo que viaja a la vista; en verde, la respuesta.",
+          "alt": "Cinco recuadros de arriba abajo. 1, hash NT: MD4 de la contraseña «Luna.Roja-42» escrita en UTF-16LE, igual a cdf74d26 106afd2b 5c72ed36 ecc8f6a7; es lo que guarda el DC. 2, clave de respuesta NTOWFv2: HMAC-MD5 con clave el hash NT y datos «ANAEMPRESA», igual a 3f5e620e 2e236331 e97c57b9 aa4c0444. Un recuadro naranja, 3, con los desafíos, que viajan a la vista: el desafío del servidor del mensaje tipo 2, 3f9a21c4 770de15b, y el blob del cliente, con la cabecera 0101…00, la hora 00c2f05e6eb0dc01 (10-03-2026 9:15), el desafío del cliente a1b2c3d4e5f60718 y ceros. Flechas desde el paso 2 y desde el recuadro naranja llegan al paso 4, NTProofStr: HMAC-MD5 con clave NTOWFv2 y datos el desafío del servidor más el blob, igual a 24fd88ca c98d1b69 154e5157 b0d15e2c; NTv2 es esto más el blob. Abajo, en verde: el DC repite los pasos 2 y 4 con su hash NT y obtiene el mismo valor. En rojo: otro día, con el desafío c07e5512…, la respuesta buena es 70f40dba febff5de… y la capturada ya no sirve."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. La comprobación.** El servidor de archivos no conoce el hash de ana, así que reenvía al DC el desafío, el blob y el NTProofStr. El DC repite los pasos 2 y 4 con el hash NT que tiene guardado: si le sale el mismo 24fd88ca…, ana conoce la contraseña (o, al menos, su hash) y entra. Si otro día el servidor manda otro desafío (c07e5512 a9b3046d), la respuesta correcta pasa a ser 70f40dba… y la capturada hoy **no sirve**: por eso el ataque de repetición necesita que el servidor **repita un desafío**. Y fíjate en lo que **no** ha hecho falta en ningún paso desde el 1: la contraseña. Quien robe el hash NT de la memoria o de la SAM puede calcular respuestas válidas para cualquier desafío: eso es exactamente el **pass-the-hash**."
+        },
+        {"type":"code","lang":"python","title":"NTLMv2 a mano: la respuesta sale del hash, no de la contraseña","text":"import hmac, struct\n\ndef hmac_md5(clave, datos):\n    return hmac.digest(clave, datos, \"md5\")\n\n# Hash NT de ana: MD4 de «Luna.Roja-42» en UTF-16LE. Es lo que guarda\n# el DC (MD4 ya no viene en hashlib, así que lo damos calculado)\nhash_nt = bytes.fromhex(\"cdf74d26106afd2b5c72ed36ecc8f6a7\")\n\n# Paso 2: clave de respuesta = HMAC-MD5(hash NT, USUARIO + dominio)\nntowf = hmac_md5(hash_nt, \"ANAEMPRESA\".encode(\"utf-16-le\"))\nprint(\"NTOWFv2   :\", ntowf.hex())\n\n# Valores fijos solo para que el ejemplo sea reproducible\nsrv = bytes.fromhex(\"3f9a21c4770de15b\")   # desafío del servidor\ncli = bytes.fromhex(\"a1b2c3d4e5f60718\")   # desafío del cliente\nhora = struct.pack(\"<Q\", 134176077000000000)  # 10-03-2026 9:15\n# Blob simplificado: el real añade los nombres de dominio y equipo\nblob = b\"\\x01\\x01\" + bytes(6) + hora + cli + bytes(8)\n\ndef respuesta(clave, desafio):            # paso 4: NTProofStr\n    return hmac_md5(clave, desafio + blob)\n\nenviada = respuesta(ntowf, srv)\nprint(\"NTProofStr:\", enviada.hex())\nprint(\"LMv2      :\", (hmac_md5(ntowf, srv + cli) + cli).hex())\n\n# El DC repite el cálculo con el hash NT que tiene guardado\nntowf_dc = hmac_md5(hash_nt, \"ANAEMPRESA\".encode(\"utf-16-le\"))\nprint(\"¿El DC da lo mismo?\", respuesta(ntowf_dc, srv) == enviada)\notro = respuesta(ntowf, bytes.fromhex(\"c07e5512a9b3046d\"))\nprint(\"¿Vale la vieja con otro desafío?\", otro == enviada)","output":"NTOWFv2   : 3f5e620e2e236331e97c57b9aa4c0444\nNTProofStr: 24fd88cac98d1b69154e5157b0d15e2c\nLMv2      : bea0257d4fdd7e29f78bf2039f634c47a1b2c3d4e5f60718\n¿El DC da lo mismo? True\n¿Vale la vieja con otro desafío? False","note":"Con el **hash NT** de ana y los dos desafíos salen los mismos valores de la figura: NTOWFv2 `3f5e620e…`, NTProofStr `24fd88ca…` y la LMv2 de **24 bytes** (`bea0257d…` más el desafío del cliente). El DC, que guarda ese hash, obtiene lo mismo (`True`); con otro desafío la respuesta vieja no vale (`False`). Fíjate en que la contraseña **no aparece en el código**: basta el hash para responder, y por eso el **pass-the-hash** funciona."},
+        {
+          "type": "key",
+          "text": "En NTLMv2 la contraseña solo sirve para fabricar el hash NT (MD4); a partir de ahí, dos HMAC-MD5 con los desafíos dan la respuesta. Como el desafío cambia en cada intento, una respuesta capturada no se reutiliza, pero quien tenga el hash responde a cualquier desafío: pass-the-hash."
+        }
+      ]
+    },
+    {
       "id": "kerberos",
       "title": "Kerberos: tiques, TGT y TGS",
       "pages": [19, 23],
@@ -413,6 +484,88 @@
           "rombo": "Temario p. 19-23",
           "type": "key",
           "text": "Kerberos: el KDC es el tercero de confianza; el AS da el TGT, el TGS cambia el TGT por tiques de servicio y la contraseña nunca viaja. Si cae la cuenta krbtgt, cae todo el dominio (golden ticket)."
+        }
+      ]
+    },
+    {
+      "id": "kerberos-ejemplo",
+      "title": "Kerberos en un caso real: los tiques de ana por dentro",
+      "pages": [
+        19,
+        23
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El flujo de seis pasos se entiende mucho mejor si abres los tiques y miras qué llevan y con qué clave va cerrado cada trozo. Seguimos con **ana**, ahora en el dominio **EMPRESA.LOCAL**: a las 9:00 inicia sesión en su equipo y a las 9:15 abre una carpeta del servidor **ARCHIVOS**, cuyo servicio se ejecuta con la cuenta **svc_archivos**. Las horas y vigencias son las que Active Directory usa por defecto; las claves de sesión son valores de ejemplo y el laboratorio del final reproduce el reparto de cajas con cifrado de verdad."
+        },
+        {
+          "type": "term",
+          "term": "Reino (realm)",
+          "text": "El nombre del «territorio» de un KDC, escrito en mayúsculas. En Windows coincide con el nombre del dominio: **EMPRESA.LOCAL**. Las cuentas se escriben usuario@REINO, como ana@EMPRESA.LOCAL."
+        },
+        {
+          "type": "term",
+          "term": "Clave secreta de una cuenta",
+          "text": "Cada cuenta (ana, svc_archivos y la especial **krbtgt** del KDC) tiene una clave que **se deriva de su contraseña**: con cifrado AES se pasa la contraseña por **PBKDF2** (un hash repetido 4096 veces) usando como **sal** el reino más el nombre de usuario, por ejemplo «EMPRESA.LOCALana». El KDC guarda las claves de todos; cada usuario puede recalcular la suya tecleando la contraseña. La de krbtgt es larga y aleatoria y solo la conoce el KDC."
+        },
+        {
+          "type": "term",
+          "term": "Clave de sesión",
+          "text": "Una clave aleatoria y **temporal** que el KDC se inventa para que dos partes hablen durante la vigencia de un tique. Hay dos: **SK1**, para que ana hable con el TGS (va dentro del TGT), y **SK2**, para que ana hable con ARCHIVOS (va dentro del tique de servicio). Así la clave de la contraseña solo se usa una vez, al iniciar sesión."
+        },
+        {
+          "type": "term",
+          "term": "Autenticador",
+          "text": "Un mensajito con el **nombre del usuario y la hora actual**, cerrado con la clave de sesión. Acompaña siempre al tique y demuestra que quien lo presenta conoce la clave de sesión (no solo ha copiado el tique) y que la petición es **de ahora**. Por eso Kerberos exige que los relojes estén sincronizados: por defecto se toleran **5 minutos** de diferencia."
+        },
+        {
+          "type": "term",
+          "term": "PAC (Privilege Attribute Certificate)",
+          "text": "La parte del tique, propia de Windows, donde el KDC escribe **a qué grupos pertenece el usuario**. Los servidores la leen para decidir permisos sin preguntar al DC. Como va dentro del TGT cerrado con la clave de krbtgt, nadie puede cambiarla… salvo quien robe esa clave."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Preautenticación (AS-REQ).** Al iniciar sesión, el equipo de ana calcula su clave a partir de «Luna.Roja-42» y la sal «EMPRESA.LOCALana», y envía al AS su nombre y la **hora actual (09:00:00) cerrada con esa clave**. El AS, que tiene una copia de la clave de ana, abre la caja: si dentro hay una hora reciente, ana conoce la contraseña. La contraseña no ha viajado."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. El TGT (AS-REP).** El AS se inventa la clave de sesión **SK1** (7c1e7c1e…) y devuelve **dos cajas**. La primera es el TGT: cliente ana, SK1, válido de 9:00 a 19:00 (10 horas), renovable una semana y la lista de grupos; va **cerrado con la clave de krbtgt**, así que ana no puede leerlo ni cambiarlo. La segunda va **cerrada con la clave de ana** y contiene la misma SK1 y la hora de caducidad: es la que ana abre para quedarse con SK1."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t04-ej-kerberos-tgt.svg",
+          "title": "El TGT de ana por dentro",
+          "caption": "Horas y vigencias por defecto de Active Directory; la clave de sesión es un valor de ejemplo, la misma del laboratorio.",
+          "alt": "A la izquierda, el TGT de ana. Arriba, la parte en claro que cualquiera lee: servicio krbtgt/EMPRESA.LOCAL y cifrado AES-256. Debajo, un recuadro naranja con un candado, cerrado con la clave de krbtgt, que solo conoce el KDC: cliente ana@EMPRESA.LOCAL, clave de sesión 7c1e7c1e7c1e…, válido desde el 10/03/2026 a las 09:00, válido hasta el 10/03/2026 a las 19:00 (10 h), renovable hasta el 17/03/2026 a las 09:00 y grupos (PAC): Usuarios del dominio y Contabilidad. A la derecha, un recuadro azul con candado que va junto al TGT, cerrado con la clave de ana: la misma clave de sesión 7c1e7c1e… y válido hasta el 10/03/2026 a las 19:00. Debajo: ana abre esta caja y saca la clave de sesión; el TGT no puede abrirlo: lo guarda y lo presenta."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Pedir un tique de servicio (TGS-REQ).** A las 9:15 ana abre la carpeta. Su equipo envía al TGS tres cosas: el **TGT tal cual** (sin abrir), un **autenticador** «ana, 09:15:02» cerrado con SK1 y el nombre del servicio que quiere, su **SPN**: cifs/archivos.empresa.local (cifs es el nombre que usa Kerberos para las carpetas compartidas)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. El tique de servicio (TGS-REP).** El TGS abre el TGT con la clave de krbtgt y encuentra SK1; con ella abre el autenticador y comprueba que el nombre coincide y que la hora está dentro de los 5 minutos. Entonces se inventa **SK2** (b94ab94a…) y devuelve otras dos cajas: el **tique de servicio** (ana, SK2, grupos, caduca a las 19:00) **cerrado con la clave de svc_archivos**, y SK2 cerrada con SK1 para ana."
+        },
+        {
+          "type": "p",
+          "text": "**Pasos 5 y 6. Entrar en ARCHIVOS (AP-REQ).** ana presenta a ARCHIVOS el tique de servicio sin abrir y un autenticador nuevo, «ana, 09:15:03», cerrado con SK2. ARCHIVOS abre el tique con **su propia clave**, saca SK2, abre el autenticador, lee los grupos de ana y le da acceso. Fíjate en que ARCHIVOS **no ha tenido que hablar con el DC**: le basta su clave. En un equipo Windows del dominio, la orden klist muestra los tiques que tienes en ese momento, con su servidor, su cifrado y sus horas."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t04-ej-kerberos-flujo.svg",
+          "title": "Los tres intercambios, caja a caja",
+          "caption": "El color de cada caja indica con qué clave va cerrada. ana nunca abre el TGT ni el tique de servicio: solo los transporta.",
+          "alt": "Arriba, una leyenda de colores: azul, clave de ana; naranja, clave de krbtgt; verde, clave de sesión SK1; morado, clave de svc_archivos; verde agua, clave de sesión SK2. Tres franjas con lo que ana envía a la izquierda y lo que recibe a la derecha. 1-2 AS: envía usuario ana en claro y la preautenticación, hora 09:00:00, en azul; recibe el TGT, con ana, SK1 y 19:00, en naranja, y una caja azul para ana con SK1 y 19:00. 3-4 TGS: envía el TGT sin abrir, en naranja, y el autenticador ana, 09:15:02, en verde, y pide cifs/archivos.empresa.local; recibe el tique de servicio con ana, SK2 y 19:00, en morado, y una caja verde para ana con SK2. 5-6 ARCHIVOS: envía el tique de servicio sin abrir, en morado, y el autenticador ana, 09:15:03, en verde agua; recibe acceso a la carpeta. Al pie: cada caja solo la abre quien tiene su clave; la hora del autenticador demuestra que la petición es de ahora y si se aleja más de 5 minutos del reloj del KDC, se rechaza."
+        },
+        {
+          "type": "p",
+          "text": "**Con las cajas a la vista, los ataques de la tabla se entienden solos.** **Golden ticket:** quien robe la clave de krbtgt puede fabricar un TGT con cualquier nombre y escribir en el PAC el grupo de administradores del dominio; el TGS lo abrirá y lo creerá. **Silver ticket:** con la clave de svc_archivos se fabrica directamente un tique de servicio para ARCHIVOS, sin pasar por el KDC. **Kerberoasting:** cualquier usuario del dominio puede pedir el tique de servicio de svc_archivos; como va cerrado con una clave que sale de su contraseña, se lo lleva a casa y prueba contraseñas hasta que una lo abre: si la contraseña es «Servicio2019», cae enseguida. **AS-REP Roasting:** si una cuenta no exige el paso 1, el AS entrega la caja cerrada con la clave del usuario a cualquiera que la pida, y se ataca igual. **Pass-the-ticket:** quien copie de la memoria el TGT **y** SK1 puede hacer los pasos 3 a 6 como si fuera ana hasta las 19:00."
+        },
+        {"type":"code","lang":"python","title":"Kerberos de juguete: quién puede abrir cada caja","text":"import hashlib, json, os\nfrom cryptography.exceptions import InvalidTag\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Simplificado: AES-GCM en vez del cifrado real de Kerberos (AES-CTS\n# con HMAC-SHA1). Claves de sesión fijas solo para reproducirlo.\ndef clave(contraseña, sal):  # como Kerberos: PBKDF2 con 4096 vueltas\n    return hashlib.pbkdf2_hmac(\"sha1\", contraseña.encode(),\n                               sal.encode(), 4096, 32)\ndef cerrar(k, datos):        # cifrar: meterlo en una caja con candado\n    n = os.urandom(12)\n    return n + AESGCM(k).encrypt(n, json.dumps(datos).encode(), None)\ndef abrir(k, caja):          # None si la clave no es la buena\n    try:\n        return json.loads(AESGCM(k).decrypt(caja[:12], caja[12:], None))\n    except InvalidTag:\n        return None\n\nK_ANA = clave(\"Luna.Roja-42\", \"EMPRESA.LOCALana\")\nK_KRBTGT = clave(\"larguísima-y-aleatoria\", \"EMPRESA.LOCALkrbtgt\")\nK_SVC = clave(\"Servicio2019\", \"EMPRESA.LOCALsvc_archivos\")\nSK1, SK2 = \"7c1e\" * 16, \"b94a\" * 16   # claves de sesión (hex)\n\n# 2) AS-REP: el TGT, cerrado con krbtgt; la SK1, cerrada para Ana\ntgt = cerrar(K_KRBTGT, {\"cliente\": \"ana\", \"sk1\": SK1, \"fin\": \"19:00\"})\npara_ana = cerrar(K_ANA, {\"sk1\": SK1, \"fin\": \"19:00\"})\nsk1 = bytes.fromhex(abrir(K_ANA, para_ana)[\"sk1\"])\nprint(\"¿Ana puede abrir su TGT?\", abrir(K_ANA, tgt))\n# 3-4) TGS: abre el TGT y comprueba el autenticador (hora con SK1)\naut = cerrar(sk1, {\"cliente\": \"ana\", \"hora\": \"09:15:02\"})\ndentro = abrir(K_KRBTGT, tgt)\nhora = abrir(bytes.fromhex(dentro[\"sk1\"]), aut)[\"hora\"]\nprint(\"TGS: TGT de\", dentro[\"cliente\"], \"| autenticador de las\", hora)\ntique = cerrar(K_SVC, {\"cliente\": \"ana\", \"sk2\": SK2, \"fin\": \"19:00\"})\nprint(\"ARCHIVOS abre el tique de:\", abrir(K_SVC, tique)[\"cliente\"])\n# Kerberoasting: con el tique, probar contraseñas sin conexión\nfor prueba in [\"123456\", \"Verano2024\", \"Servicio2019\"]:\n    ok = abrir(clave(prueba, \"EMPRESA.LOCALsvc_archivos\"), tique)\n    print(f\"¿{prueba}?\", \"¡SÍ, abre el tique!\" if ok else \"no\")","output":"¿Ana puede abrir su TGT? None\nTGS: TGT de ana | autenticador de las 09:15:02\nARCHIVOS abre el tique de: ana\n¿123456? no\n¿Verano2024? no\n¿Servicio2019? ¡SÍ, abre el tique!","note":"El reparto de cajas de las figuras, con cifrado de verdad: ana **no puede abrir su propio TGT** (`None`), porque va cerrado con la clave de krbtgt; el TGS sí, y dentro encuentra **SK1**, con la que abre el autenticador de las `09:15:02`. ARCHIVOS abre el tique de servicio con su propia clave. El final es el **Kerberoasting**: con el tique en la mano, el atacante prueba contraseñas sin conexión y `Servicio2019` lo abre. Contra eso, contraseñas largas o cuentas de servicio administradas (gMSA)."},
+        {
+          "type": "key",
+          "text": "En Kerberos cada caja la abre solo quien tiene su clave: el TGT, el KDC (krbtgt); el tique de servicio, el servidor; las claves de sesión, el usuario. La contraseña solo se usa al principio, y los autenticadores con la hora impiden repetir peticiones viejas. Robar una clave (krbtgt, la del servicio) o adivinar una contraseña débil de servicio rompe ese reparto."
         }
       ]
     },
@@ -878,6 +1031,92 @@
           "rombo": "Temario p. 44-45",
           "type": "key",
           "text": "OAuth 2.0 delega permisos con código de autorización y token de acceso; OIDC añade la identidad con un ID token en formato JWT."
+        }
+      ]
+    },
+    {
+      "id": "oauth-oidc-ejemplo",
+      "title": "OAuth 2.0 y OpenID Connect en un caso real: las URL y los tokens",
+      "pages": [
+        44,
+        45
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los seis pasos del flujo con código de autorización se entienden de verdad cuando ves las direcciones y los mensajes que circulan. El caso: **fotoapp**, una web para imprimir fotos, quiere saber quién eres y leer tus fotos guardadas en un proveedor (**login.idp.example**), sin conocer nunca tu contraseña de allí. El código, el state, el nonce y los tokens son los valores de ejemplo de las especificaciones de OAuth 2.0 y OpenID Connect; las URL y el Base64 están calculados de verdad."
+        },
+        {
+          "type": "term",
+          "term": "Identificador y secreto del cliente (client_id y client_secret)",
+          "text": "Cuando fotoapp se da de alta en el proveedor, recibe un **nombre de cliente** (fotoapp) y un **secreto**, una especie de contraseña de la propia aplicación. El identificador viaja a la vista en las URL; el secreto solo lo usa el servidor de fotoapp al hablar directamente con el proveedor. Es la «segunda autenticación» de la demostración de clase."
+        },
+        {
+          "type": "term",
+          "term": "URI de redirección (redirect_uri)",
+          "text": "La dirección de fotoapp a la que el proveedor debe **devolver el navegador** con el código: https://fotoapp.example/cb. Tiene que estar **registrada de antemano** en el proveedor; si no, un atacante podría pedir que el código se enviara a su propia web."
+        },
+        {
+          "type": "term",
+          "term": "Alcance (scope)",
+          "text": "La lista de permisos que pide la aplicación, separados por espacios: aquí **openid** (quiero saber quién es: esto activa OpenID Connect), **profile** (su nombre y datos de perfil) y **fotos** (leer sus fotos). Es lo que el proveedor te enseña en la pantalla de «Permitir» y lo que limita el token de acceso."
+        },
+        {
+          "type": "term",
+          "term": "Redirección (302)",
+          "text": "Una respuesta HTTP que le dice al navegador «ve a esta otra dirección» (código 302 y la cabecera Location con la URL nueva). OAuth la usa para llevar tu navegador de la app al proveedor y de vuelta, con los datos en la URL."
+        },
+        {
+          "type": "term",
+          "term": "Token al portador (Bearer)",
+          "text": "Un token que se usa **solo con tenerlo**, como un billete de autobús: en cada petición a la API se envía la cabecera Authorization: Bearer seguido del token, y nadie comprueba quién lo trae. Por eso un token de acceso robado sirve hasta que caduca."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. La app te manda al proveedor.** Al pulsar «Entrar con idp», fotoapp responde con una redirección a la dirección /authorize del proveedor. En la URL van: response_type=code (quiero un código de autorización), client_id=fotoapp, la redirect_uri (con los caracteres especiales codificados: «:» es %3A y «/» es %2F), el scope, un **state** (af0ifjsldkj) y un **nonce** (n-0S6_WzA2Mj), ambos aleatorios y guardados por fotoapp para comprobarlos después."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Te autenticas en el proveedor y autorizas.** La pantalla de login es la **del proveedor**, no la de fotoapp: tu contraseña solo la ve él. Después te enseña qué pide fotoapp (ver tu perfil y leer tus fotos) y pulsas «Permitir»."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Vuelves a la app con un código.** El proveedor redirige tu navegador a la redirect_uri con dos datos: el **código de autorización** (SplxlOBeZQQYbYS6WxSbIA) y el **mismo state** que mandó fotoapp. fotoapp comprueba que ese state es el que guardó: así sabe que la vuelta corresponde a una petición suya y no a una fabricada por otra web."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t04-ej-oauth-navegador.svg",
+          "title": "Pasos 1 a 3: lo que pasa por tu navegador",
+          "caption": "Las URL reales del ejemplo. En naranja, state y nonce; en rojo, el código de autorización.",
+          "alt": "Tres pasos numerados. 1, la app manda tu navegador al proveedor, con una redirección 302: GET https://login.idp.example/authorize ?response_type=code&client_id=fotoapp &redirect_uri=https%3A%2F%2Ffotoapp.example%2Fcb &scope=openid+profile+fotos (en verde) &state=af0ifjsldkj&nonce=n-0S6_WzA2Mj (state y nonce en naranja). 2, inicias sesión en el proveedor y autorizas, cosa que la app no ve: «fotoapp quiere: ver tu perfil y leer tus fotos» [Permitir]. 3, el proveedor te devuelve a la redirect_uri con un código, otra redirección 302: GET https://fotoapp.example/cb ?code=SplxlOBeZQQYbYS6WxSbIA (en rojo) &state=af0ifjsldkj (en naranja). Debajo: la app comprueba que el state es el que ella puso en el paso 1; el código viaja por el navegador, pero solo vale una vez y por poco tiempo."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. La app cambia el código por los tokens.** Ahora habla el **servidor** de fotoapp directamente con el proveedor, sin pasar por tu navegador: un POST a /token con el código, la misma redirect_uri y sus credenciales de cliente en una cabecera Basic (fotoapp:secreto en Base64, como viste en HTTP basic). Aunque alguien hubiera visto el código en el paso 3, sin el secreto no puede canjearlo."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. El proveedor responde con los tokens.** Un JSON con el **token de acceso** (SlAV32hkKG), su tipo (Bearer), su vida en segundos (**300**, cinco minutos, como en la demostración de clase), el **refresh token** y, porque el scope incluía openid, el **ID token**."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 6. La app usa el token de acceso.** Para leer tus fotos llama a la API con la cabecera Authorization: Bearer SlAV32hkKG. La API comprueba que el token es válido, no ha caducado y su alcance incluye «fotos». Si el alcance no basta, responde 403."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t04-ej-oauth-tokens.svg",
+          "title": "Pasos 4 a 6: el canje del código y el uso del token",
+          "caption": "Esto ya no pasa por el navegador: va del servidor de la app al proveedor y a la API.",
+          "alt": "Tres pasos numerados. 4, la app cambia el código por los tokens, de servidor a servidor: POST https://login.idp.example/token, con la cabecera Authorization: Basic Zm90b2FwcDpzM2NyM3QtZm90b2FwcA== (en naranja) y el cuerpo grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA (en rojo) &redirect_uri=https%3A%2F%2Ffotoapp.example%2Fcb. 5, el proveedor responde con JSON: access_token SlAV32hkKG (en verde), token_type Bearer, expires_in 300, refresh_token 8xLOxBtZp8 e id_token eyJhbGciOiAiUlMyNTYifQ.eyJpc3MiOiAiaHR0cHM6Ly9…, recortado. 6, la app pide tus fotos a la API con el token de acceso: GET https://api.idp.example/fotos con Authorization: Bearer SlAV32hkKG. Debajo: Basic es «fotoapp:» más el secreto del cliente en Base64; el id_token es un JWT de OIDC que dice quién eres y lo firma el proveedor con RS256."
+        },
+        {
+          "type": "p",
+          "text": "**El ID token, decodificado.** Sus dos primeras partes son Base64URL y se leen sin clave: la cabecera dice {\"alg\": \"RS256\"} y la carga contiene **iss** = https://login.idp.example (quién lo emite), **sub** = 248289761001 (el identificador fijo de tu cuenta en el proveedor: eso es «quién eres» para fotoapp), **aud** = fotoapp (para quién es), **nonce** = n-0S6_WzA2Mj y **exp** = 1773133500, que son las 9:05 (hora UTC) del 10 de marzo de 2026. Los reales suelen llevar además iat, el nombre o el correo. Antes de creérselo, fotoapp comprueba cuatro cosas, además de la firma con la **clave pública** del proveedor: que iss es el proveedor esperado, que aud es ella, que el nonce es el que puso en el paso 1 (así un ID token viejo o robado de otra sesión no sirve) y que no ha caducado."
+        },
+        {"type":"code","lang":"python","title":"El ID token de OpenID Connect: firmado con RS256 y comprobado","text":"import base64, json\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# Lo que la app espera: su nonce (el de la URL /authorize) y el emisor\nNONCE, EMISOR = \"n-0S6_WzA2Mj\", \"https://login.idp.example\"\n# El proveedor firma el ID token con su clave privada (RS256)\n# (clave nueva en cada ejecución: por eso no se imprime la firma)\nprivada = rsa.generate_private_key(public_exponent=65537, key_size=2048)\nfirmar = lambda b: privada.sign(b.encode(), padding.PKCS1v15(),\n                                hashes.SHA256())\nparte = lambda o: base64.urlsafe_b64encode(\n    json.dumps(o).encode()).rstrip(b\"=\").decode()\ndatos = {\"iss\": EMISOR, \"sub\": \"248289761001\",\n         \"aud\": \"fotoapp\", \"nonce\": NONCE, \"exp\": 1773133500}\nbase = parte({\"alg\": \"RS256\"}) + \".\" + parte(datos)\nfirma = firmar(base)\npublica = privada.public_key()   # la que el proveedor publica\n# La app comprueba con la clave PÚBLICA y luego iss, aud, nonce, exp\ndef comprobar(base, firma, ahora=1773133260):   # 09:01:00 UTC\n    try:\n        publica.verify(firma, base.encode(), padding.PKCS1v15(),\n                       hashes.SHA256())\n    except InvalidSignature:\n        return \"RECHAZADO firma falsa\"\n    d = json.loads(base64.urlsafe_b64decode(base.split(\".\")[1] + \"==\"))\n    ok = d[\"iss\"] == EMISOR and d[\"aud\"] == \"fotoapp\"\n    ok = ok and d[\"nonce\"] == NONCE and ahora < d[\"exp\"]\n    return f\"acepta {d['sub']}\" if ok else \"RECHAZADO iss/aud/nonce/exp\"\nprint(\"ID token legítimo :\", comprobar(base, firma))\nprint(\"sub cambiado      :\", comprobar(base.replace(\n    parte(datos), parte(datos | {\"sub\": \"1\"})), firma))\nprint(\"usado a las 09:06 :\", comprobar(base, firma, ahora=1773133560))\notra = parte({\"alg\": \"RS256\"}) + \".\" + parte(datos | {\"aud\": \"otra\"})\nprint(\"para otra app     :\", comprobar(otra, firmar(otra)))","output":"ID token legítimo : acepta 248289761001\nsub cambiado      : RECHAZADO firma falsa\nusado a las 09:06 : RECHAZADO iss/aud/nonce/exp\npara otra app     : RECHAZADO iss/aud/nonce/exp","note":"El proveedor firma con su clave **privada** y fotoapp comprueba con la **pública**: el token legítimo se acepta (`acepta 248289761001`). Si alguien cambia el `sub` para hacerse pasar por otro usuario, la firma deja de cuadrar. Un token auténtico tampoco basta: usado a las 09:06 ya ha caducado (`exp` = 09:05) y uno emitido para otra aplicación falla por `aud`. Son las validaciones de firma, exp, iss y aud del apartado de ataques a JWT, más el **nonce** propio de OIDC."},
+        {
+          "type": "key",
+          "text": "OAuth 2.0 con código: tu navegador lleva a la app al proveedor (client_id, redirect_uri, scope, state, nonce) y vuelve con un código de un solo uso; la app lo canjea con su secreto por un token de acceso (Bearer, vida corta) y, con OIDC, un ID token firmado que dice quién eres. La app comprueba state, firma, iss, aud, nonce y exp."
         }
       ]
     },

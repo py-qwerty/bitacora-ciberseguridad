@@ -1692,6 +1692,64 @@
       ]
     },
     {
+      "id": "cors-ejemplo",
+      "title": "CORS en un caso real: las cabeceras de la petición y de la respuesta",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«CORS es un mecanismo basado en cabeceras HTTP» se entiende de golpe cuando ves esas cabeceras. El caso: ana tiene la sesión abierta en **app.example.com**, cuya página pide sus datos a la API **api.example.com**. Como viste en el laboratorio de arriba, cambiar de subdominio ya es **otro origen**, así que el navegador aplica la política del mismo origen salvo que la API diga otra cosa. A la vez, ana tiene abierta en otra pestaña **malo.example**, cuyo JavaScript intenta lo mismo."
+        },
+        {
+          "type": "term",
+          "term": "Cabecera Origin",
+          "text": "La pone **el navegador**, no la página, en las peticiones que el JavaScript hace a otro origen: Origin: https://app.example.com. Dice desde qué origen (protocolo, servidor y puerto) se ha lanzado la petición. La página no puede falsificarla."
+        },
+        {
+          "type": "term",
+          "term": "Access-Control-Allow-Origin",
+          "text": "La cabecera de **respuesta** con la que el servidor dice qué origen puede leerla. Puede llevar un origen concreto (https://app.example.com) o un asterisco (*, cualquiera). Si falta o no coincide con el Origin de la petición, el navegador **no entrega la respuesta** al JavaScript."
+        },
+        {
+          "type": "term",
+          "term": "Access-Control-Allow-Credentials",
+          "text": "Con el valor true, el servidor acepta que la respuesta se lea aunque la petición llevara **cookies** (las credenciales de la sesión). En ese caso el navegador exige un origen concreto en Access-Control-Allow-Origin: el asterisco no vale."
+        },
+        {
+          "type": "term",
+          "term": "Petición de comprobación previa (preflight)",
+          "text": "Para peticiones «delicadas» (métodos como PUT o DELETE, o cabeceras especiales como un JSON con Content-Type: application/json), el navegador pregunta antes con una petición **OPTIONS** que dice qué método y cabeceras quiere usar; solo si el servidor responde con las cabeceras Access-Control-Allow-… adecuadas envía la de verdad. Las peticiones sencillas, como este GET, se envían directamente."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. La petición.** El JavaScript de app.example.com pide /datos a api.example.com. El navegador construye la petición y le añade dos cosas por su cuenta: la cabecera **Origin: https://app.example.com** y la **cookie de sesión** de ana para api.example.com (SID=8f3kq2Zt; suponemos que la cookie tiene SameSite=None, la única forma de que viaje también desde otros sitios)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. La respuesta.** La API tiene una **lista blanca** con los orígenes de confianza. Como https://app.example.com está en ella, responde con sus datos y con Access-Control-Allow-Origin: https://app.example.com y Access-Control-Allow-Credentials: true."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. La decisión del navegador.** Compara: el origen permitido coincide con el Origin y se aceptan credenciales, así que **entrega la respuesta** al JavaScript de la página. Desde malo.example ocurre lo mismo hasta aquí (la petición sale, con la cookie), pero la API no está obligada a contestar con cabeceras CORS para ese origen: sin ellas, el navegador **se queda la respuesta** y el JavaScript del atacante no ve nada."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t02-ej-cors.svg",
+          "title": "La misma petición desde dos páginas",
+          "caption": "Los mismos casos que el laboratorio de este apartado (la API con lista blanca).",
+          "alt": "Dos columnas. A la izquierda, la página de app.example.com: su JavaScript pide los datos de ana y el navegador envía GET /datos HTTP/1.1, Host: api.example.com, Origin: https://app.example.com (en naranja) y Cookie: SID=8f3kq2Zt. La respuesta de api.example.com es HTTP/1.1 200 OK con Access-Control-Allow-Origin: https://app.example.com y Access-Control-Allow-Credentials: true (en verde) y el cuerpo con el saldo. Debajo, en verde: el navegador deja leer la respuesta al JavaScript. A la derecha, la página de malo.example: la misma petición con Origin: https://malo.example y la misma cookie. La respuesta es 200 OK sin ninguna cabecera CORS, con el saldo en el cuerpo. Debajo, en rojo: el navegador no deja leerla, aunque la petición sí llegó. Al pie: CORS decide quién puede leer la respuesta, no quién puede enviar la petición; la cookie de sesión, aquí con SameSite=None, viajó en los dos casos, y contra las peticiones falsas (CSRF) siguen haciendo falta el token anti-CSRF o SameSite."
+        },
+        {
+          "type": "p",
+          "text": "**El error de configuración típico.** Para «que funcione con todo», algunas API copian en Access-Control-Allow-Origin el Origin que les llegue, sea cual sea, y añaden Allow-Credentials: true. Entonces la respuesta a malo.example también lleva su propio origen y el navegador se la entrega: el atacante lee los datos de ana con la sesión de ana. Una CORS bien configurada solo devuelve su cabecera a los orígenes de su lista."
+        },
+        {"type":"code","lang":"python","title":"CORS: quién puede leer la respuesta según la API","text":"# Simulación (no se conecta a nada): qué decide el navegador cuando el\n# JavaScript de una página lee la respuesta de OTRO origen con cookies\nAPP, MALO = \"https://app.example.com\", \"https://malo.example\"\nDE_CONFIANZA = {APP}\n\ndef api_bien(origin):          # lista blanca de orígenes\n    if origin in DE_CONFIANZA:\n        return {\"Access-Control-Allow-Origin\": origin,\n                \"Access-Control-Allow-Credentials\": \"true\"}\n    return {}                  # a los demás, ninguna cabecera CORS\n\ndef api_refleja(origin):       # MAL: copia el Origin que le llegue\n    return {\"Access-Control-Allow-Origin\": origin,\n            \"Access-Control-Allow-Credentials\": \"true\"}\n\ndef api_sin_cors(origin):      # no dice nada: mismo origen estricto\n    return {}\n\ndef navegador_deja_leer(origin, cab):   # la petición lleva cookies\n    if cab.get(\"Access-Control-Allow-Origin\") != origin:\n        return False           # (con cookies, «*» tampoco vale)\n    return cab.get(\"Access-Control-Allow-Credentials\") == \"true\"\n\nfor api in (api_bien, api_refleja, api_sin_cors):\n    fila = [f\"{o.split('//')[1]}: \"\n            + (\"LEE\" if navegador_deja_leer(o, api(o)) else \"bloqueado\")\n            for o in (APP, MALO)]\n    print(f\"{api.__name__:13}\", \" | \".join(fila))","output":"api_bien      app.example.com: LEE | malo.example: bloqueado\napi_refleja   app.example.com: LEE | malo.example: LEE\napi_sin_cors  app.example.com: bloqueado | malo.example: bloqueado","note":"Con **lista blanca** (`api_bien`), la página de app.example.com lee y la de malo.example queda bloqueada, como en la figura. La API que **refleja** cualquier Origin con credenciales deja leer también a malo.example (`LEE`): es el fallo de configuración del apartado. Y sin ninguna cabecera CORS vuelve la política del mismo origen pura: ni siquiera la app legítima, que está en otro subdominio, puede leer."},
+        {
+          "type": "key",
+          "text": "El navegador añade Origin; el servidor contesta con Access-Control-Allow-Origin (y Allow-Credentials si hay cookies) solo para los orígenes de confianza; si no coinciden, el navegador no entrega la respuesta al JavaScript. CORS controla la lectura, no el envío: no sustituye a la defensa contra CSRF."
+        }
+      ]
+    },
+    {
       "id": "practica-http-herramientas",
       "title": "Del tema a la práctica: inspeccionar HTTP con curl, netcat y el navegador",
       "blocks": [

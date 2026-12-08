@@ -173,6 +173,74 @@
       ]
     },
     {
+      "id": "rc4-ejemplo",
+      "title": "RC4 con números: cifrar «Hola» paso a paso",
+      "pages": [
+        6,
+        7
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior dice que RC4 tiene dos rutinas, KSA y PRGA, pero no cómo trabajan. Vamos a verlo con datos reales: cifraremos la palabra **«Hola»** con la clave **«Clave»** (5 bytes, es decir, 40 bits: justo el tamaño de la parte secreta de una clave WEP del tema 7). Todos los números son de verdad; el laboratorio del final los compara con la implementación de RC4 de la biblioteca cryptography."
+        },
+        {
+          "type": "term",
+          "term": "Estado (la tabla S)",
+          "text": "La «memoria» interna de RC4: una tabla de **256 casillas** numeradas de 0 a 255 que contiene los números del 0 al 255, cada uno una sola vez, pero en un orden que depende de la clave. Todo el secreto de RC4 está en ese orden. Se escribe S[5] para decir «lo que hay en la casilla 5»."
+        },
+        {
+          "type": "term",
+          "term": "Índices i y j",
+          "text": "Dos contadores que señalan casillas de la tabla. **i** avanza de una en una, siempre igual; **j** salta de forma imprevisible, porque se calcula con lo que hay en la tabla (y, en la KSA, con la clave). En cada paso se **intercambian** (se cambian de sitio) los números de las casillas i y j."
+        },
+        {
+          "type": "term",
+          "term": "Módulo 256 (mod 256)",
+          "text": "Quedarse con el resto de dividir entre 256. Como la tabla solo tiene casillas de la 0 a la 255, cuando una suma se pasa de 255 se le resta 256 y se vuelve a empezar por el principio, igual que un reloj pasa de las 23:59 a las 0:00. Ejemplo: 176 + 2 + 97 = 275, y 275 mod 256 = 19."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. La clave en números.** Un ordenador no ve letras sino bytes: cada letra tiene su código ASCII. «Clave» son los bytes 67, 108, 97, 118 y 101. Los llamamos K[0] … K[4]; como la tabla tiene 256 casillas y la clave solo 5 bytes, la clave se repite una y otra vez (K[5] vuelve a ser 67)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. KSA: barajar la tabla con la clave.** La tabla empieza ordenada: S[0] = 0, S[1] = 1… Después, para cada i de 0 a 255, se calcula **j = j + S[i] + K[i]** (mod 256) y se intercambian S[i] y S[j]. Son 256 intercambios; la figura muestra los tres primeros y cómo queda el principio de la tabla al terminar. Con otra clave, el barajado sería completamente distinto."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/rc4-ej-ksa.svg",
+          "title": "KSA: la clave baraja la tabla de 256 casillas",
+          "caption": "Tres de los 256 intercambios, con los números reales de la clave «Clave».",
+          "alt": "Arriba, la clave Clave en códigos ASCII: C 67, l 108, a 97, v 118, e 101. Debajo, las ocho primeras casillas de la tabla S inicial: 0, 1, 2, 3, 4, 5, 6, 7 y puntos suspensivos hasta 255. Con i = 0: j = 0 + 0 + 67 = 67, se intercambian S[0] y S[67] y S[0] pasa a valer 67. Con i = 1: j = 67 + 1 + 108 = 176, S[1] pasa a valer 176. Con i = 2: j = 176 + 2 + 97 = 275, que módulo 256 es 19, y S[2] pasa a valer 19. Tras las 256 vueltas, la tabla empieza por 85, 194, 19, 9, 224, 35, 247, 76."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. PRGA: sacar un byte de secuencia cada vez.** Con la tabla ya barajada, i y j vuelven a 0 y se repite, una vez por cada byte del mensaje: i sube 1; **j = j + S[i]**; se intercambian S[i] y S[j]; se suma **t = S[i] + S[j]** y el byte de secuencia es **S[t]**. La tabla se sigue barajando un poco en cada byte, así que la secuencia no se repite. Para «Hola» (4 bytes) salen 153, 195, 72 y 232, que en hexadecimal son **99 C3 48 E8**."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/rc4-ej-prga.svg",
+          "title": "PRGA y XOR: de la tabla al texto cifrado",
+          "caption": "La secuencia 99 C3 48 E8 se combina con «Hola» y sale D1 AC 24 89.",
+          "alt": "Una tabla con los cuatro bytes de secuencia. Byte 1: i = 1, j = 0 + 194 = 194, se intercambian S[1] y S[194], t = 12 + 194 = 206, sale 153, en hexadecimal 99. Byte 2: i = 2, j = 194 + 19 = 213, t = 182 + 19 = 201, sale 195, C3. Byte 3: i = 3, j = 213 + 9 = 222, t = 142 + 9 = 151, sale 72, 48. Byte 4: i = 4, j = 222 + 224, que pasa de 255 y queda en 190, t = 145 + 224, que queda en 113, sale 232, E8. Debajo, el XOR byte a byte: el mensaje Hola en hexadecimal, 48 6F 6C 61, combinado con la secuencia 99 C3 48 E8, da el cifrado D1 AC 24 89. A la derecha, el primer byte en bits: 01001000 (la H) XOR 10011001 da 11010001, que es D1. Nota: para descifrar, el receptor genera la misma secuencia con la misma clave y repite el XOR."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. XOR con el mensaje.** Cada byte del mensaje se combina con XOR con su byte de secuencia: «H» (48) ⊕ 99 = D1, y así hasta obtener el cifrado **D1 AC 24 89**. El receptor, que tiene la misma clave, rehace la KSA y la PRGA, obtiene la misma secuencia 99 C3 48 E8 y, con otro XOR, recupera «Hola». Por eso basta un solo algoritmo para cifrar y descifrar."
+        },
+        {
+          "type": "p",
+          "text": "**Dónde se ve la debilidad.** Fíjate en que los primeros bytes de secuencia salen de una tabla que se acaba de barajar con la clave y que la PRGA apenas ha removido. Por eso no son del todo aleatorios: por ejemplo, el **segundo byte vale 0 con el doble de frecuencia** de lo que tocaría (1 de cada 128 claves en lugar de 1 de cada 256). En WEP es aún peor: la clave de RC4 es el IV, que viaja en claro, pegado a la clave secreta, así que el atacante conoce los primeros bytes de la clave de cada paquete y, juntando muchos paquetes, puede deducir el resto. Es la razón de fondo de que RC4 se considere roto."
+        },
+        {"type":"code","lang":"python","title":"RC4 a mano frente a la biblioteca, y el sesgo del segundo byte","text":"import random\nfrom cryptography.hazmat.primitives.ciphers import Cipher\nfrom cryptography.hazmat.decrepit.ciphers.algorithms import ARC4\n\ndef rc4(clave, n):\n    S = list(range(256)); j = 0\n    for i in range(256):                      # KSA: baraja la tabla\n        j = (j + S[i] + clave[i % len(clave)]) % 256\n        S[i], S[j] = S[j], S[i]\n    i = j = 0; sal = []\n    for _ in range(n):                        # PRGA: 1 byte cada vez\n        i = (i + 1) % 256; j = (j + S[i]) % 256\n        S[i], S[j] = S[j], S[i]\n        sal.append(S[(S[i] + S[j]) % 256])\n    return bytes(sal)\n\nsec = rc4(b\"Clave\", 4)\ncif = bytes(m ^ s for m, s in zip(b\"Hola\", sec))\nref = Cipher(ARC4(b\"Clave\"), mode=None).encryptor().update(b\"Hola\")\nprint(\"secuencia :\", sec.hex(\" \"))\nprint(\"cifrado   :\", cif.hex(\" \"), \"| cryptography:\", ref.hex(\" \"))\n\n# ¿Son aleatorios los primeros bytes? Probamos 20 000 claves\nrandom.seed(7)       # azar fijo solo para que el ejemplo se repita\nN = 20000\nceros = sum(rc4(random.randbytes(16), 2)[1] == 0 for _ in range(N))\nprint(f\"2.º byte = 0 en {ceros} de {N} claves\")\nprint(f\"si fuera azar puro: unas {N // 256} (1 de cada 256)\")","output":"secuencia : 99 c3 48 e8\ncifrado   : d1 ac 24 89 | cryptography: d1 ac 24 89\n2.º byte = 0 en 140 de 20000 claves\nsi fuera azar puro: unas 78 (1 de cada 256)","note":"La función `rc4` son las dos rutinas del apartado: la KSA (el primer bucle) y la PRGA (el segundo). Con la clave «Clave», la secuencia sale **99 c3 48 e8** y el cifrado **d1 ac 24 89**, idéntico al de la biblioteca cryptography: son los números de las figuras. Después se generan 20 000 claves al azar y se mira el segundo byte de secuencia: vale 0 en **140** casos, cuando el azar puro daría unos **78**. Casi el doble: los primeros bytes de RC4 no son aleatorios, y esa clase de sesgos es la que permite romper WEP."},
+        {
+          "type": "key",
+          "text": "RC4 baraja una tabla de 256 números con la clave (**KSA**) y luego, byte a byte, sigue barajando y lee una casilla para producir la secuencia cifrante (**PRGA**); el cifrado es un XOR con esa secuencia. Con la clave «Clave», «Hola» se convierte en D1 AC 24 89. Sus primeros bytes de secuencia están sesgados, y eso es lo que explotan los ataques a WEP."
+        }
+      ]
+    },
+    {
       "id": "cifra-bloque",
       "title": "Cifra en bloque: rondas, subclaves y efecto avalancha",
       "pages": [7, 9],

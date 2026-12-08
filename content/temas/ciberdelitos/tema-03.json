@@ -738,6 +738,69 @@
       ]
     },
     {
+      "id": "nis2-ejemplo",
+      "title": "NIS 2 en un caso resuelto: ransomware en una empresa de mensajería",
+      "pages": [
+        29,
+        40
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los apartados anteriores explican NIS 2 por piezas: quién entra, qué medidas, cómo notificar y quién responde. En el caso práctico del examen esas piezas salen juntas y hay que encadenarlas. Vamos a resolver un caso ficticio de principio a fin, en seis pasos, que es justo el orden en que conviene argumentarlo."
+        },
+        {
+          "type": "example",
+          "title": "El caso",
+          "text": "Una empresa española de **paquetería y mensajería** tiene **600 empleados**, factura **90 millones de euros** al año y reparte también en Portugal. El **viernes 6 de noviembre a las 20:00** el equipo de guardia descubre que un **ransomware** ha cifrado el sistema que planifica las rutas y la base de datos de clientes (nombres, direcciones y teléfonos de los destinatarios). El lunes no puede repartir. En la pantalla aparece una nota que pide un rescate."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. ¿Le aplica NIS 2 y como qué?** Los servicios **postales y de mensajería** están en el **anexo II** (otros sectores críticos). La empresa es **grande** (supera con mucho el tamaño de mediana empresa). No es proveedor de DNS, ni prestador de confianza, ni Administración. Conclusión: **entidad importante**. Trampa típica: pensar que por ser grande es esencial. En el anexo II, ser grande no la convierte en esencial; eso solo pasa con los sectores del anexo I."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. ¿Qué tenía que tener hecho antes del ataque?** Las **medidas de gestión de riesgos** de NIS 2, con el enfoque de **todos los peligros**: análisis de riesgos, gestión de incidentes, **continuidad** (copias de seguridad que el ransomware no alcance y un plan para recuperar), seguridad de la **cadena de suministro**, control de accesos con **autenticación multifactor** y formación. Y su **dirección** debía **aprobarlas**, **supervisarlas** y **formarse**. Si el lunes descubre que no tenía copias aisladas, el incumplimiento es de la entidad y responde su dirección."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. ¿Es un incidente significativo?** Sí. Causa **graves perturbaciones operativas** (no puede repartir), **pérdidas económicas** a la empresa y **perjuicios a terceros** (los clientes sin sus paquetes y con sus datos comprometidos). No hace falta esperar a saber el daño final: basta con que pueda causarlo."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. Los relojes de NIS 2.** Todo cuenta desde la **constancia**, el viernes a las 20:00, y en horas **naturales**: el fin de semana cuenta. **Alerta temprana** antes del **sábado 7 a las 20:00**: indica que se sospecha una acción **malintencionada** (hay nota de rescate) y que puede haber **efecto transfronterizo** (reparte en Portugal). **Notificación** antes del **lunes 9 a las 20:00**, con la gravedad, el impacto y los **indicadores de compromiso**. **Informe final** un mes después de la notificación, hacia el **miércoles 9 de diciembre**; si el incidente siguiera activo, se presenta un informe de situación y el final cuando se haya gestionado. Destinatario: su **CSIRT** o su autoridad competente."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. El RGPD corre a la vez.** Se han visto afectados datos personales de clientes, así que además es una **brecha de datos**. Notificar a NIS 2 no exime: hay que notificar a la **AEPD** en **72 horas desde la constancia** (también el lunes 9 a las 20:00), salvo que sea improbable que suponga un riesgo. Si el riesgo para los clientes es **alto** (por ejemplo, porque sus datos permiten enviarles mensajes falsos de «su paquete está retenido»), también hay que **avisarles** sin dilación."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/ciberdelitos/t03-ej-nis2-relojes.svg",
+          "title": "Los plazos del caso, con fechas",
+          "caption": "Constancia el viernes a las 20:00: 24 y 72 horas naturales para NIS 2, 72 horas para la AEPD y un mes desde la notificación para el informe final.",
+          "alt": "Línea de tiempo con cuatro puntos: constancia, viernes 6/11 a las 20:00; más 24 horas, sábado 7/11 a las 20:00; más 72 horas, lunes 9/11 a las 20:00; tras un tramo discontinuo, más un mes, miércoles 9/12. Debajo, franja de NIS 2, al CSIRT o a la autoridad competente: una caja roja, ransomware, rutas y clientes cifrados, bajo la constancia; alerta temprana bajo las 24 horas (¿malintencionado? sí; ¿transfronterizo? quizá); notificación bajo las 72 horas (gravedad, impacto e indicadores, IoC); informe final bajo el mes (un mes desde la notificación). Franja inferior, RGPD porque hay datos de clientes, a la AEPD: notificación a la AEPD bajo las 72 horas, salvo riesgo improbable; a la izquierda, si hay alto riesgo para los clientes también se les avisa sin dilación; a la derecha, las horas son naturales, el fin de semana cuenta."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 6. Supervisión y sanción.** Como entidad **importante**, la supervisión es **a posteriori**: la autoridad actuará ahora, tras el incidente, con inspecciones y requerimientos, y puede empezar por un apercibimiento. Si encuentra que faltaban medidas o que se notificó tarde, la multa máxima es de **al menos 7 millones de euros o el 1,4 % de la facturación mundial**, la mayor: el 1,4 % de 90 millones son 1,26 millones, así que manda la cifra de **7 millones**. Y la **dirección** responde del incumplimiento."
+        },
+        {
+          "type": "list",
+          "title": "Cambia un dato del enunciado, cambia la respuesta",
+          "items": [
+            "Si fuera una empresa de **transporte** de mercancías grande (anexo I), sería **esencial**: supervisión también **a priori** y multa máxima de al menos **10 millones o el 2 %**.",
+            "Si tuviera **30 empleados** y facturara 5 millones, sería una empresa pequeña: solo entraría si el Estado decidiera que supone un alto riesgo.",
+            "Si no hubiera datos personales afectados (solo el sistema de rutas), no habría notificación a la AEPD; los plazos de NIS 2 serían los mismos."
+          ]
+        },
+        {
+          "type": "key",
+          "text": "Un caso NIS 2 se resuelve en cadena: **sector y tamaño** → esencial o importante; **medidas** que debía tener y que aprueba la dirección; ¿incidente **significativo**?; **24 h** alerta y **72 h** notificación desde la constancia (horas naturales) e informe final **un mes** después de la notificación; **RGPD** en paralelo si hay datos personales; y **supervisión y multa** según el tipo de entidad."
+        }
+      ]
+    },
+    {
       "id": "entidades-criticas",
       "title": "Directiva 2022/2557: resiliencia de las entidades críticas",
       "pages": [41, 44],

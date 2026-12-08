@@ -692,6 +692,67 @@
       ]
     },
     {
+      "id": "roles-ejemplo",
+      "title": "Un rol en un caso real: las credenciales temporales de una instancia",
+      "pages": [
+        10,
+        11
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior dice que AWS «genera automáticamente una clave y un secreto» para la instancia y que los «rota» solo. Veamos qué recibe de verdad la máquina y cómo se renueva. El caso: un servidor EC2 de informes tiene asignado el rol **LeerInformesS3**, cuya directiva solo permite leer los archivos del bucket informes-empresa. Los valores son ficticios (y acortados), pero el formato es el real."
+        },
+        {
+          "type": "term",
+          "term": "Credenciales temporales",
+          "text": "Lo que AWS entrega a quien asume un rol: una **clave de acceso** (en AWS empieza por **ASIA**, mientras que las claves fijas de un usuario empiezan por **AKIA**, como la del ejemplo de awscli), un **secreto**, un **token de sesión** (un tercer valor largo que demuestra que las credenciales salen de un rol) y una **fecha de caducidad**. Pasada esa fecha, AWS rechaza cualquier petición firmada con ellas."
+        },
+        {
+          "type": "term",
+          "term": "Servicio de metadatos de la instancia",
+          "text": "La «API de metadatos» del temario: un pequeño servicio web que solo se puede consultar **desde dentro de la propia máquina**, en la dirección especial **169.254.169.254** (una dirección que no sale de la máquina hacia Internet). Responde a preguntas como «¿qué IP tengo?» o «¿qué credenciales me corresponden?». En la versión actual (IMDSv2) hay que pedir antes un pase de corta duración, lo que dificulta que un atacante lo consulte de forma remota."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. El administrador asigna el rol.** Crea LeerInformesS3 con una directiva Allow para s3:GetObject sobre arn:aws:s3:::informes-empresa/* y lo asigna a la instancia al arrancarla. No copia ninguna clave en el servidor."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. La instancia pregunta y recibe sus credenciales.** Cuando el programa de informes usa el SDK, este pregunta al servicio de metadatos por las credenciales del rol y recibe un JSON como este:"
+        },
+        {
+          "type": "code",
+          "title": "Respuesta del servicio de metadatos (valores ficticios y acortados)",
+          "text": "GET http://169.254.169.254/latest/meta-data/iam/security-credentials/LeerInformesS3\n\n{\n  \"Code\": \"Success\",\n  \"LastUpdated\": \"2026-12-08T09:00:00Z\",\n  \"Type\": \"AWS-HMAC\",\n  \"AccessKeyId\": \"ASIAEJEMPLO001\",\n  \"SecretAccessKey\": \"****************************************\",\n  \"Token\": \"IQoJb3JpZ2luX2Vj... (cientos de caracteres)\",\n  \"Expiration\": \"2026-12-08T15:00:00Z\"\n}"
+        },
+        {
+          "type": "p",
+          "text": "Lectura: AccessKeyId empieza por ASIA, así que es **temporal**; SecretAccessKey es el secreto con el que el SDK firma cada petición; Token acompaña a cada petición; y **Expiration** dice que este juego deja de valer a las 15:00 (hora UTC). Lo que pueda hacer con él lo marca la directiva **del rol**: leer informes-empresa y nada más."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. La renovación.** Antes de que un juego caduque, AWS deja en el servicio de metadatos el siguiente, y el SDK, al ver que a las suyas les queda poco, vuelve a preguntar y cambia sin que el programa se entere. En la figura se usan duraciones de ejemplo: cada juego dura 6 horas y el siguiente aparece una hora antes de que caduque el anterior."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/rol-ej-rotacion.svg",
+          "title": "Tres juegos de credenciales a lo largo de un día",
+          "caption": "El programa nunca ve una clave fija; una copia robada deja de valer en pocas horas.",
+          "alt": "Una línea de tiempo de 9:00 a 22:00. Tres barras: ASIAEJEMPLO001 de 9:00 a 15:00; ASIAEJEMPLO002 de 14:00 a 20:00; ASIAEJEMPLO003 de 19:00 a 01:00, cortada a la derecha. Debajo, en la fila del SDK, tres puntos: a las 10:30 pide las primeras, a las 14:30 cambia a la 002 y a las 19:30 cambia a la 003. Más abajo, a las 10:30 un intruso copia ASIAEJEMPLO001 y a las 16:00 la usa, marcado con una cruz roja: rechazada, caducó a las 15:00. Nota: duraciones de ejemplo, 6 horas y 1 hora de solape; los valores reales los decide AWS."
+        },
+        {
+          "type": "p",
+          "text": "**Qué gana la empresa.** Compáralo con el caso de la clave subida a GitHub: una clave AKIA vale **hasta que alguien la borre**, quizá meses. Si un intruso copia una credencial ASIA del servidor, solo le sirve hasta su caducidad, y solo para lo que permite el rol. No hay nada escrito en el código ni en el repositorio, y nadie tiene que acordarse de rotar nada."
+        },
+        {"type":"code","lang":"python","title":"Credenciales que caducan: el SDK cambia solo y la copia robada no sirve","text":"from datetime import datetime, timedelta\n\n# Simulación de la lógica (no es AWS): cada juego de credenciales\n# dura 6 h y AWS publica el siguiente 1 h antes de que caduque\nINICIO = datetime(2026, 12, 8, 9, 0)\nDURA, SOLAPE = timedelta(hours=6), timedelta(hours=1)\n\ndef metadatos(ahora):\n    \"\"\"Lo que respondería la API de metadatos a esa hora.\"\"\"\n    n = (ahora - INICIO) // (DURA - SOLAPE)     # juegos ya emitidos\n    emitida = INICIO + n * (DURA - SOLAPE)\n    return {\"AccessKeyId\": f\"ASIAEJEMPLO{n + 1:03d}\",\n            \"Expiration\": emitida + DURA}\n\ncache, robada = None, None\nfor h in range(10, 21):                  # el programa lee S3 cada hora\n    ahora = INICIO.replace(hour=h, minute=30)\n    nuevas = cache is None or cache[\"Expiration\"] - ahora < SOLAPE\n    if nuevas:                           # el SDK vuelve a preguntar\n        cache = metadatos(ahora)\n    robada = robada or dict(cache)       # un intruso copia la 1.ª\n    cad = cache[\"Expiration\"].strftime(\"%H:%M\")\n    print(f\"{ahora:%H:%M} usa {cache['AccessKeyId']} (caduca {cad})\"\n          + (\"  <- nuevas\" if nuevas else \"\"))\n\nuso = INICIO.replace(hour=16)\nestado = \"válida\" if uso < robada[\"Expiration\"] else \"CADUCADA\"\nprint(f\"Intruso a las 16:00 con {robada['AccessKeyId']}: {estado}\")","output":"10:30 usa ASIAEJEMPLO001 (caduca 15:00)  <- nuevas\n11:30 usa ASIAEJEMPLO001 (caduca 15:00)\n12:30 usa ASIAEJEMPLO001 (caduca 15:00)\n13:30 usa ASIAEJEMPLO001 (caduca 15:00)\n14:30 usa ASIAEJEMPLO002 (caduca 20:00)  <- nuevas\n15:30 usa ASIAEJEMPLO002 (caduca 20:00)\n16:30 usa ASIAEJEMPLO002 (caduca 20:00)\n17:30 usa ASIAEJEMPLO002 (caduca 20:00)\n18:30 usa ASIAEJEMPLO002 (caduca 20:00)\n19:30 usa ASIAEJEMPLO003 (caduca 01:00)  <- nuevas\n20:30 usa ASIAEJEMPLO003 (caduca 01:00)\nIntruso a las 16:00 con ASIAEJEMPLO001: CADUCADA","note":"Es una simulación de la lógica, no AWS de verdad, con las mismas duraciones que la figura. La función `metadatos` hace de servicio de metadatos: entrega el juego vigente. El bucle es el SDK: cada hora lee S3 y solo vuelve a preguntar cuando a sus claves les queda menos de 1 hora; por eso cambia a **ASIAEJEMPLO002** a las **14:30** y a **ASIAEJEMPLO003** a las **19:30** (marcadas con «nuevas»). El intruso copió ASIAEJEMPLO001 a las 10:30, pero a las 16:00 ya está **CADUCADA**: caducó a las 15:00."},
+        {
+          "type": "key",
+          "text": "Una instancia con rol obtiene del servicio de metadatos (169.254.169.254) credenciales **temporales**: clave ASIA…, secreto, token de sesión y fecha de caducidad. El SDK las pide solo y las cambia antes de que caduquen; los permisos son los de la directiva del rol. Una credencial robada caduca en horas, a diferencia de una clave fija AKIA."
+        }
+      ]
+    },
+    {
       "id": "secaas",
       "title": "SECaaS: la seguridad también se alquila",
       "pages": [

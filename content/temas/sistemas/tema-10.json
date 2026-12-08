@@ -787,6 +787,148 @@
           "text": "En Hadoop: Kerberos autentica, permisos POSIX/ACL y Ranger autorizan y auditan, Knox es la puerta única, las zonas de cifrado con KMS protegen el reposo y TLS el tránsito; y todo el ecosistema conectado debe protegerse por igual."
         }
       ]
+    },
+    {
+      "id": "kerberos-hadoop-ejemplo",
+      "title": "Kerberos en Hadoop paso a paso: Ana lee un fichero de HDFS",
+      "pages": [
+        24,
+        29
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El tema dice que el modo seguro de Hadoop exige Kerberos y que los servicios usan keytabs. El flujo general (AS, TGT, TGS y tique de servicio) lo viste en el tema 4; aquí lo seguimos **con nombres, comandos y horas concretos** en un clúster: la analista Ana lee el fichero /ventas/2026.csv. El laboratorio del final simula la parte en la que se frenan los ataques de replay."
+        },
+        {
+          "type": "term",
+          "term": "Principal y reino (realm)",
+          "text": "Un **principal** es el nombre único de una identidad en Kerberos. Para personas es usuario@REINO (ana@EMPRESA.LOCAL); para servicios, servicio/máquina@REINO: nn/nodo1.empresa.local@EMPRESA.LOCAL es el NameNode que corre en la máquina nodo1. El **reino** es el dominio de Kerberos que gestiona un KDC; se escribe en mayúsculas."
+        },
+        {
+          "type": "term",
+          "term": "Autenticador",
+          "text": "Mensaje que el cliente fabrica **en el momento** con su nombre y la hora, cifrado con la clave de sesión que venía con el tique. Demuestra que quien presenta el tique es su dueño (solo él conoce esa clave) y que el mensaje es de ahora, no una copia antigua. Es la pieza que frena los ataques de replay."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Los servicios se identifican solos.** Al arrancar, el NameNode lee su keytab (un fichero que solo puede leer su cuenta de servicio) y se autentica ante el KDC como nn/nodo1.empresa.local@EMPRESA.LOCAL sin que nadie escriba una contraseña. Los DataNodes y el ResourceManager hacen lo mismo con los suyos: así cada nodo puede demostrar quién es ante los demás."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Ana consigue sus tiques.** Escribe kinit ana@EMPRESA.LOCAL y su contraseña, que se usa en su equipo para calcular su clave pero no viaja por la red; recibe el TGT, válido 10 horas. Al lanzar hdfs dfs -cat /ventas/2026.csv, su cliente cambia el TGT por un tique para el NameNode, cifrado con la clave de nn: la misma que guarda el keytab."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t10kb-ej-flujo.svg",
+          "title": "Kerberos en un clúster Hadoop, con nombres y horas",
+          "caption": "El NameNode se identifica con su keytab y Ana con su contraseña; ninguno envía la suya al otro.",
+          "alt": "Nueve pasos numerados en vertical, cada uno con quién actúa, qué hace y un dato concreto. 1, NameNode a KDC: al arrancar se autentica solo con su keytab, como kinit -kt nn.keytab nn/nodo1.empresa.local@EMPRESA.LOCAL. 2, Ana a KDC (AS): pide su TGT, su contraseña no viaja; kinit ana@EMPRESA.LOCAL. 3, KDC a Ana: le da el TGT y una clave de sesión K1; el TGT va cifrado con la clave de krbtgt. 4, Ana a KDC (TGS): con hdfs dfs -cat /ventas/2026.csv pide un tique para el servicio nn/nodo1.empresa.local@EMPRESA.LOCAL. 5, KDC a Ana: le da el tique de servicio y otra clave K2; el tique va cifrado con la clave de nn, la del keytab. 6, Ana a NameNode: presenta el tique y un autenticador nuevo, {ana, 10:00:05} cifrado con K2. 7, NameNode: abre el tique con su keytab, saca K2 y lee la hora; llega a las 10:00:06, dentro de 5 minutos y no repetido. 8, NameNode a Ana: le devuelve la hora cifrada con K2, así Ana sabe que es el NameNode de verdad (autenticación mutua). 9, NameNode: Kerberos ya dijo quién es; ahora autoriza con los permisos de HDFS y Ranger. Los pasos de Ana van en azul y los del NameNode en morado."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. El NameNode comprueba el autenticador.** Con su keytab abre el tique y obtiene K2; con K2 abre el autenticador y comprueba dos cosas: que su hora está a menos de **5 minutos** de la suya y que **no ha visto antes** ese mismo autenticador (guarda los recientes en una caché). Así se comporta ante tres casos:"
+        },
+        {
+          "type": "table",
+          "title": "Lo que decide el NameNode con cada autenticador",
+          "head": [
+            "Caso",
+            "Hora del autenticador",
+            "Hora del NameNode",
+            "Resultado"
+          ],
+          "rows": [
+            [
+              "Ana, normal",
+              "10:00:05",
+              "10:00:06",
+              "Aceptado: 1 segundo de diferencia y es la primera vez que lo ve"
+            ],
+            [
+              "Un atacante reenvía la copia que capturó (replay)",
+              "10:00:05",
+              "10:00:40",
+              "Rechazado: ese autenticador ya se usó"
+            ],
+            [
+              "Un nodo con el reloj adelantado 7 minutos",
+              "10:07:30",
+              "10:00:30",
+              "Rechazado: más de 5 minutos de diferencia (el error de Kerberos «Clock skew too great»)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Por eso el tema habla de la **dependencia de los relojes sincronizados**: si el reloj de un nodo se desvía, Kerberos lo rechaza aunque todo lo demás sea correcto, y los clústeres sincronizan la hora con NTP. La ventana de 5 minutos es también lo que permite que la caché de repetidos no crezca sin fin. Y recuerda que Kerberos solo responde a **quién** es Ana: si puede leer /ventas/2026.csv lo deciden después los permisos de HDFS y Ranger."
+        },
+        {
+          "type": "code",
+          "title": "Lo que ve Ana en su terminal",
+          "text": "$ kinit ana@EMPRESA.LOCAL\nPassword for ana@EMPRESA.LOCAL:\n$ hdfs dfs -cat /ventas/2026.csv\n$ klist\nTicket cache: FILE:/tmp/krb5cc_1001\nDefault principal: ana@EMPRESA.LOCAL\n\nValid starting     Expires            Service principal\n09/12/26 10:00:00  09/12/26 20:00:00  krbtgt/EMPRESA.LOCAL@EMPRESA.LOCAL\n09/12/26 10:00:05  09/12/26 20:00:00  nn/nodo1.empresa.local@EMPRESA.LOCAL"
+        },
+        {"type":"code","lang":"python","title":"El NameNode frente al replay y al reloj desfasado","text":"import json, secrets\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\ndef cifra(clave, datos):                # AES-GCM, nonce nuevo\n    n = secrets.token_bytes(12)\n    c = AESGCM(clave).encrypt(n, json.dumps(datos).encode(), None)\n    return n + c\ndef descifra(clave, caja):              # InvalidTag si no es la clave\n    return json.loads(AESGCM(clave).decrypt(caja[:12], caja[12:], None))\n\nNN = secrets.token_bytes(32)    # clave de nn/nodo1 (KDC y keytab)\nk2 = secrets.token_bytes(32)    # clave de sesión que el TGS da a Ana\ntique = cifra(NN, {\"cliente\": \"ana\", \"k2\": k2.hex()})  # emitido por TGS\n\nvistos = set()                          # caché de autenticadores\ndef namenode(keytab, tique, aut, ahora):    # ahora: segundos del día\n    t = descifra(keytab, tique)             # solo con la clave buena\n    a = descifra(bytes.fromhex(t[\"k2\"]), aut)\n    if abs(ahora - a[\"hora\"]) > 300:\n        return \"rechazado: más de 5 min de desfase\"\n    if aut in vistos:\n        return \"rechazado: autenticador repetido\"\n    vistos.add(aut)\n    return f\"aceptado: es {t['cliente']}\"\n\naut = cifra(k2, {\"cliente\": \"ana\", \"hora\": 36005})   # 10:00:05\nprint(\"Ana a las 10:00:06:  \", namenode(NN, tique, aut, 36006))\nprint(\"Copia a las 10:00:40:\", namenode(NN, tique, aut, 36040))\nadelantado = cifra(k2, {\"cliente\": \"ana\", \"hora\": 36450})  # 10:07:30\nprint(\"Reloj +7 min:        \", namenode(NN, tique, adelantado, 36030))\ntry:\n    namenode(secrets.token_bytes(32), tique, aut, 36006)\nexcept Exception:                       # InvalidTag de AES-GCM\n    print(\"Nodo falso sin keytab: no puede abrir el tique\")","output":"Ana a las 10:00:06:   aceptado: es ana\nCopia a las 10:00:40: rechazado: autenticador repetido\nReloj +7 min:         rechazado: más de 5 min de desfase\nNodo falso sin keytab: no puede abrir el tique","note":"Es la última parte del flujo (pasos 6 y 7 de la figura), simplificada: el tique va cifrado con la clave de `nn`, que el NameNode lee de su keytab, y dentro lleva la clave de sesión `k2` con la que Ana cifra su autenticador. La primera vez, a las 10:00:06, sale **aceptado: es ana**. La misma copia reenviada a las 10:00:40 sale **rechazado: autenticador repetido**, y un autenticador de un reloj adelantado (10:07:30 frente a 10:00:30) sale **rechazado: más de 5 min de desfase**. Un nodo falso sin el keytab **no puede abrir el tique**: por eso los servicios se autentican mutuamente. Las claves son aleatorias, pero la salida no cambia."},
+        {
+          "type": "key",
+          "text": "En Hadoop seguro, cada servicio tiene un principal (nn/nodo1.empresa.local@EMPRESA.LOCAL) y se autentica solo con su keytab; los usuarios, con kinit y su contraseña. El tique abre la puerta y el autenticador, con la hora cifrada, demuestra que es de ahora: una copia repetida o un reloj desfasado más de 5 minutos se rechazan."
+        }
+      ]
+    },
+    {
+      "id": "zonas-cifrado-ejemplo",
+      "title": "Una zona de cifrado de HDFS por dentro: tres claves y quién ve cada una",
+      "pages": [
+        24,
+        29
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El tema define las zonas de cifrado como directorios que se cifran y descifran solos con claves del KMS, sin cambiar la aplicación. Por dentro hay **tres claves distintas** y un reparto muy pensado de quién puede ver cada una. Lo seguimos con la carpeta /salud y un fichero de pacientes de una sola fila; los valores en hexadecimal son reales y el laboratorio del final los recalcula."
+        },
+        {
+          "type": "term",
+          "term": "Clave de zona, DEK y EDEK",
+          "text": "Cada zona tiene una **clave de zona** (EZ key, encryption zone key) que vive en el KMS y nunca sale de él. Cada fichero tiene su propia **DEK** (data encryption key, clave de cifrado de datos), la que cifra de verdad su contenido. La DEK solo se guarda **cifrada con la clave de zona**: eso es la **EDEK** (encrypted DEK). Es el mismo cifrado de sobre que viste con Key Vault en el tema 9."
+        },
+        {
+          "type": "term",
+          "term": "ACL del KMS",
+          "text": "Lista que dice qué usuarios pueden pedir al KMS que descifre las EDEK de una clave (en Hadoop, el permiso DECRYPT_EEK). La configuración recomendada deja **fuera** al superusuario de HDFS, la cuenta hdfs: administra el almacenamiento, pero no debe poder leer los datos."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Escribir.** El administrador crea la clave y la zona una sola vez. Después, cada vez que alguien crea un fichero dentro, el NameNode consigue del KMS una DEK nueva ya cifrada (la EDEK) y la guarda junto a los metadatos del fichero. El cliente de Ana pide al KMS que la descifre, cifra el contenido con la DEK y envía a los DataNodes solo bytes cifrados."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t10zc-ej-escritura.svg",
+          "title": "Escribir /salud/pacientes.csv en una zona de cifrado",
+          "caption": "Ni el NameNode ni los DataNodes ven nunca la DEK en claro ni el contenido.",
+          "alt": "Siete pasos numerados. 1, Admin a KMS: crea la clave de zona con hadoop key create clave-salud, versión clave-salud@0. 2, Admin a NameNode: convierte /salud en zona de cifrado con hdfs crypto -createZone -keyName clave-salud -path /salud. 3, NameNode a KMS: Ana crea /salud/pacientes.csv y el NameNode pide una DEK nueva; el KMS la devuelve ya cifrada, EDEK = f8bdcc08045126da y más. 4, NameNode: guarda la EDEK en los metadatos del fichero y nunca ve la DEK en claro. 5, Cliente de Ana a KMS: envía la EDEK, el KMS mira si ana puede usar la clave; ACL sí, le devuelve la DEK = 0caba74ea0798ebe y más. 6, Cliente de Ana: cifra con la DEK en modo AES-CTR el texto ana;28013;diabetes, que queda como 7caa910359432b15 y más. 7, DataNodes: guardan los bloques, solo bytes cifrados 7caa910359432b15. Nota: la clave de zona no sale del KMS y la DEK en claro solo existe en la memoria del cliente."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Leer.** Cualquiera con acceso a los discos o a los bloques obtiene los mismos bytes cifrados y la misma EDEK. La diferencia la marca el KMS: a Ana le descifra la EDEK porque está en la ACL de clave-salud; a la cuenta hdfs se lo niega. Sin DEK, los bloques son ilegibles."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/sistemas/t10zc-ej-lectura.svg",
+          "title": "Leer el fichero: Ana frente al administrador de HDFS",
+          "caption": "Los dos tienen los mismos bloques; solo el KMS decide quién obtiene la DEK.",
+          "alt": "Dos columnas con tres pasos cada una. Ana, analista: 1, lee los bloques y la EDEK, bloque = 7caa910359432b15 y más; 2, pide al KMS que descifre la EDEK, ACL de clave-salud: permitido, en verde; 3, con la DEK descifra el bloque: ana;28013;diabetes. hdfs, administrador de HDFS: 1, lee los mismos bloques y la EDEK; 2, ACL de clave-salud: denegado, en rojo; 3, sin DEK solo tiene bytes cifrados, 7caa910359432b15, ilegible. Nota: el administrador de HDFS puede copiar todos los bloques pero no leerlos; quien gestiona el almacenamiento no es quien decide sobre las claves (separación de funciones)."
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en que cada pieza del tema aparece aquí: la clave **separada de los datos** (en el KMS, no en HDFS), el **acceso controlado** a la clave con su ACL, la **separación de funciones** entre quien administra el almacenamiento y quien puede leer, y la **rotación**: hadoop key roll clave-salud crea la versión clave-salud@1 para los ficheros nuevos, mientras los antiguos se siguen abriendo porque su EDEK recuerda con qué versión se cifró."
+        },
+        {"type":"code","lang":"python","title":"Cifrado de sobre en una zona de cifrado","text":"import hashlib\nfrom cryptography.hazmat.primitives.ciphers import (\n    Cipher, algorithms, modes)\n\ndef ctr(clave, iv, datos):          # AES-CTR: cifrar = descifrar\n    c = Cipher(algorithms.AES(clave), modes.CTR(iv)).encryptor()\n    return c.update(datos) + c.finalize()\nfija = lambda txt: hashlib.sha256(txt.encode()).digest()[:16]\n# Claves e IV fijos solo para que el ejemplo sea reproducible;\n# en la realidad el KMS los genera al azar.\nKMS = {\"clave-salud@0\": fija(\"clave de zona\")}       # nunca sale\nACL = {\"clave-salud\": {\"ana\"}}           # DECRYPT_EEK: quién descifra\n\n# Escritura: el KMS crea una DEK y la entrega ya cifrada (EDEK)\ndek, iv_e, iv_d = fija(\"DEK\"), fija(\"iv edek\"), fija(\"iv datos\")\nedek = ctr(KMS[\"clave-salud@0\"], iv_e, dek)   # va al NameNode\nprint(\"DEK (en claro, nunca en disco):\", dek.hex()[:16], \"...\")\nprint(\"EDEK en el NameNode:\", edek.hex()[:16], \"...\")\nbloque = ctr(dek, iv_d, b\"ana;28013;diabetes\")\nprint(\"Bloque en el DataNode:\", bloque.hex()[:16], \"...\")\n\ndef leer(usuario):\n    if usuario not in ACL[\"clave-salud\"]:     # el KMS comprueba\n        return f\"KMS deniega a {usuario}; solo ve {bloque.hex()[:8]}...\"\n    clave = ctr(KMS[\"clave-salud@0\"], iv_e, edek)   # EDEK -> DEK\n    return ctr(clave, iv_d, bloque).decode()\n\nfor u in (\"ana\", \"hdfs\"):\n    print(f\"{u:>5} lee:\", leer(u))","output":"DEK (en claro, nunca en disco): 0caba74ea0798ebe ...\nEDEK en el NameNode: f8bdcc08045126da ...\nBloque en el DataNode: 7caa910359432b15 ...\n  ana lee: ana;28013;diabetes\n hdfs lee: KMS deniega a hdfs; solo ve 7caa9103...","note":"Los valores coinciden con las figuras: la **EDEK** que guarda el NameNode empieza por `f8bdcc08`, la **DEK** en claro por `0caba74e` y el **bloque** del DataNode por `7caa9103`. Para leer, la función `leer` hace lo que el KMS: si el usuario está en la ACL de `clave-salud`, descifra la EDEK y con la DEK el bloque, y **ana** obtiene `ana;28013;diabetes`; a **hdfs** se lo niega y solo ve bytes cifrados. AES-CTR cifra y descifra con la misma operación, por eso `ctr` sirve para las dos cosas."},
+        {
+          "type": "key",
+          "text": "En una zona de cifrado, cada fichero se cifra con su propia DEK, que solo se guarda cifrada con la clave de zona (EDEK). La clave de zona no sale del KMS, y el KMS solo descifra la EDEK a quien está en su ACL: por eso el administrador de HDFS puede copiar los bloques pero no leerlos."
+        }
+      ]
     }
   ],
   "summary": [

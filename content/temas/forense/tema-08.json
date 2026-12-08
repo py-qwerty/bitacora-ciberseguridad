@@ -217,6 +217,58 @@
       ]
     },
     {
+      "id": "sim-ejemplo",
+      "title": "ICCID e IMSI con números: leer byte a byte los archivos de una SIM",
+      "pages": [
+        7,
+        10
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior dice que de la SIM se obtienen el **ICCID** (la tarjeta) y el **IMSI** (la línea), guardados en los archivos EF (ICCID) y EF (IMSI). Pero el software de adquisición no lee números «bonitos», sino bytes. Vamos a descifrar a mano lo que devolvería el lector con una SIM inventada de Movistar: 10 bytes de EF (ICCID) y 9 de EF (IMSI). El laboratorio del final repite las cuentas."
+        },
+        {
+          "type": "term",
+          "term": "BCD con las cifras giradas",
+          "text": "BCD (decimal codificado en binario) guarda **cada cifra decimal en medio byte** (4 bits, una cifra hexadecimal de 0 a 9), así que un byte lleva **dos cifras**. En la SIM, además, van **al revés dentro de cada byte**: el byte 98 significa «8» y luego «9». Si sobra medio byte se rellena con **F**, que no es una cifra."
+        },
+        {
+          "type": "term",
+          "term": "Dígito de control (algoritmo de Luhn)",
+          "text": "Última cifra de un número largo que se calcula a partir de las demás para **detectar errores** al copiarlo (una cifra cambiada o dos intercambiadas). La usan el ICCID, las tarjetas bancarias y el IMEI. No es secreta ni protege nada: solo dice «este número está bien escrito»."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Girar las cifras del EF (ICCID).** El lector devuelve 98 43 70 11 00 21 43 65 87 F6. Se lee cada byte empezando por su cifra de la derecha: 98 → 8 9, 43 → 3 4, 70 → 0 7… y F6 → 6 F, donde la F es relleno. Resultado: **8934071100123456786**, 19 cifras. Se interpreta por trozos: **89** = sector de telecomunicaciones, **34** = España (su prefijo telefónico), lo siguiente identifica al emisor y a la tarjeta, y la última cifra, **6**, es el dígito de control."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Comprobar el dígito de control con Luhn.** Empezando por la derecha, se deja la 1.ª cifra como está, se **dobla la 2.ª**, se deja la 3.ª, se dobla la 4.ª… y si un doble pasa de 9 se le resta 9 (el 9 doblado da 18, que se queda en 9; el 8 da 16, que se queda en 7). Se suman las 19 cifras así tratadas: 8 + 9 + 3 + 8 + 0 + 5 + 1 + 2 + 0 + 0 + 1 + 4 + 3 + 8 + 5 + 3 + 7 + 7 + 6 = **80**, múltiplo de 10: el ICCID es válido. Si una cifra se hubiera leído mal, la suma no acabaría en 0. Así sabe el perito que la lectura y su transcripción al informe son correctas."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t08-ej-sim.svg",
+          "title": "EF (ICCID) y EF (IMSI) decodificados byte a byte",
+          "caption": "En cada byte se lee primero la cifra de la derecha. El MNC 07 en España corresponde a Movistar.",
+          "alt": "Arriba, los 10 bytes de EF ICCID: 98 43 70 11 00 21 43 65 87 F6. Debajo de cada byte, sus dos cifras cruzadas: 8 9, 3 4, 0 7, 1 1, 0 0, 1 2, 3 4, 5 6, 7 8 y 6 F, con la F en gris como relleno. Llaves: 89 telecomunicaciones; 34 España; 07110012345678 emisor y número de tarjeta; 6 dígito de control. Abajo, los 9 bytes de EF IMSI: 08 29 41 70 21 43 65 87 09. El 08 es la longitud, 8 bytes; el 29 da un 9 indicador, en gris, y la cifra 2; los demás dan 1 4, 0 7, 1 2, 3 4, 5 6, 7 8, 9 0. Llaves: MCC 214 España; MNC 07 Movistar; MSIN 1234567890, el abonado dentro del operador."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Decodificar el EF (IMSI).** El lector devuelve 08 29 41 70 21 43 65 87 09. El primer byte, **08**, no es una cifra: dice cuántos bytes vienen detrás. En el siguiente, 29, la cifra de la derecha (**9**) es un indicador técnico («esto es un IMSI con un número impar de cifras») y se descarta; la otra es la primera cifra real, 2. Girando el resto sale **214071234567890**, 15 cifras, que se parten en tres: **MCC 214** (código de país: España), **MNC 07** (código de operador dentro del país: Movistar) y **MSIN 1234567890** (el abonado concreto dentro de ese operador)."
+        },
+        {
+          "type": "p",
+          "text": "**Qué se saca en claro.** El ICCID identifica **el plástico**: si el sospechoso pidió un duplicado de su SIM, el ICCID cambia. El IMSI identifica **la línea** y señala al operador al que hay que pedir, por vía judicial, los datos del titular y los registros de llamadas y antenas, que la propia SIM no guarda."
+        },
+        {"type":"code","lang":"python","title":"Decodificar el ICCID y el IMSI de una SIM","text":"# Contenido de dos EF leídos con el lector de SIM (datos inventados)\nef_iccid = bytes.fromhex(\"98 43 70 11 00 21 43 65 87 F6\")\nef_imsi = bytes.fromhex(\"08 29 41 70 21 43 65 87 09\")\n\ndef bcd_girado(datos):\n    # Cada byte guarda 2 cifras (una por medio byte) EN ORDEN INVERSO:\n    # 0x98 -> «8» y luego «9». La F es relleno, no una cifra.\n    cifras = \"\"\n    for b in datos:\n        cifras += f\"{b & 0x0F:X}{b >> 4:X}\"     # bajo y luego alto\n    return cifras.rstrip(\"F\")\n\ndef luhn_ok(numero):\n    # Desde la derecha, se dobla una cifra sí y otra no (la 2.ª,\n    # la 4.ª...); si el doble pasa de 9, se le resta 9.\n    # El número es válido si la suma es múltiplo de 10.\n    suma = 0\n    for i, c in enumerate(reversed(numero)):\n        d = int(c) * (2 if i % 2 else 1)\n        suma += d - 9 if d > 9 else d\n    return suma, suma % 10 == 0\n\niccid = bcd_girado(ef_iccid)\nprint(\"ICCID:\", iccid, \"| cifras:\", len(iccid))\nprint(\"Luhn (suma, ¿válido?):\", luhn_ok(iccid))\n# EF(IMSI): 1.er byte = longitud; el medio byte bajo del 2.º (9)\n# es un indicador, no una cifra: se descarta\nimsi = bcd_girado(ef_imsi[1:])[1:]\nprint(\"IMSI: \", imsi, \"| cifras:\", len(imsi))\nmcc, mnc, msin = imsi[:3], imsi[3:5], imsi[5:]\nprint(\"MCC\", mcc, \"(España) | MNC\", mnc, \"(Movistar) | MSIN\", msin)","output":"ICCID: 8934071100123456786 | cifras: 19\nLuhn (suma, ¿válido?): (80, True)\nIMSI:  214071234567890 | cifras: 15\nMCC 214 (España) | MNC 07 (Movistar) | MSIN 1234567890","note":"`bcd_girado` lee en cada byte primero el medio byte bajo (`b & 0x0F`) y luego el alto (`b >> 4`), y quita la F de relleno: de los 10 bytes de EF (ICCID) salen **8934071100123456786** (19 cifras), y Luhn da una suma de **80**, múltiplo de 10: lectura correcta. En el EF (IMSI) se salta el byte de longitud y el indicador 9, y quedan **214071234567890**: MCC **214** (España), MNC **07** (Movistar) y MSIN **1234567890**, los mismos números de la figura."},
+        {
+          "type": "key",
+          "text": "La SIM guarda el ICCID y el IMSI en BCD con las dos cifras de cada byte giradas (98 → 8 9, F = relleno). El ICCID (aquí 8934071100123456786: 89 telecom, 34 España) termina en un dígito de control de Luhn que verifica la lectura. El IMSI (214 07 1234567890) se parte en país (MCC), operador (MNC) y abonado (MSIN), y dice a qué operador pedir los datos."
+        }
+      ]
+    },
+    {
       "id": "tarjeta-memoria",
       "title": "La tarjeta de memoria: como un pendrive",
       "pages": [10, 11],

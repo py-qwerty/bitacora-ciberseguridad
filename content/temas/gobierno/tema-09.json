@@ -602,6 +602,108 @@
       ]
     },
     {
+      "id": "metodos-ejemplo",
+      "title": "La matriz del tema en un caso: riesgo inherente y real paso a paso",
+      "pages": [
+        13,
+        16
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vamos a aplicar el **método cualitativo** con las dos herramientas que da este tema: las **tablas de valoración del impacto de 0 a 5** (una por dimensión, páginas 14-16) y la **matriz de la tabla 1** (página 14), que cruza impacto y probabilidad en cinco niveles: muy bajo (MB), bajo (B), medio (M), alto (A) y muy alto (MA). El caso es la **Gestoría Ribera**, la asesoría ficticia que en el tema 8 analizamos con Magerit en euros: los mismos activos y las mismas cuatro amenazas, ahora **sin euros**. Calcularemos los **dos valores** que pide el tema: el riesgo inherente (sin controles) y el real (con ellos)."
+        },
+        {
+          "type": "term",
+          "term": "Matriz de riesgo (tabla de doble entrada)",
+          "text": "Una cuadrícula con el **impacto** en las filas y la **probabilidad** en las columnas. Para saber el nivel de un riesgo se busca su fila y su columna y se lee la casilla donde se cruzan, igual que en la tabla de distancias entre ciudades de un mapa de carreteras. Nadie multiplica nada: la tabla ya trae decidido el resultado."
+        },
+        {
+          "type": "term",
+          "term": "Activo alternativo y tiempo de reposición",
+          "text": "Dos expresiones de las tablas de impacto. Un **activo alternativo** es otro que puede hacer su papel si este falla (un segundo servidor, enviar facturas por correo si el portal cae). El **tiempo de reposición** es lo que se tarda en volver a tener el activo funcionando. Cuanto menos alternativa y más tiempo de reposición, más alta la nota."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Valorar el impacto con las tablas del tema.** Para cada amenaza se mira la dimensión que daña y se busca la fila de la tabla cuya descripción encaja mejor. La nota sale de **leer la descripción**, no de la intuición: así dos analistas llegan al mismo número."
+        },
+        {
+          "type": "table",
+          "title": "Notas de impacto de la gestoría (tablas de 0 a 5 del tema)",
+          "head": [
+            "Amenaza",
+            "Dimensión",
+            "Descripción de la tabla que encaja",
+            "Nota"
+          ],
+          "rows": [
+            [
+              "T1 Ransomware sobre los expedientes",
+              "Disponibilidad",
+              "Imprescindible para el servicio; hay alternativa (papel, correos) pero no cubre todas las necesidades; tiempo de reposición alto.",
+              "4"
+            ],
+            [
+              "T2 Fuga de expedientes",
+              "Confidencialidad",
+              "Consecuencias muy graves con impacto económico y legal (datos fiscales y de nóminas).",
+              "5"
+            ],
+            [
+              "T3 Caídas del portal",
+              "Disponibilidad",
+              "El servicio puede prestarse con deficiencias; hay alternativas (enviar por correo) y la sustitución es sencilla.",
+              "2"
+            ],
+            [
+              "T4 Avería del servidor",
+              "Disponibilidad",
+              "Imprescindible para el servicio; no hay activo alternativo y tiene difícil sustitución.",
+              "5"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Fijar los criterios antes de cruzar.** La matriz habla con palabras y las tablas con números, y el tema exige definir y registrar los criterios **al principio**. La gestoría decide y deja por escrito estas equivalencias (son suyas, no del temario):"
+        },
+        {
+          "type": "list",
+          "title": "Criterios de la gestoría",
+          "items": [
+            "Impacto: nota 5 = MA, 4 = A, 3 = M, 2 = B, 1 = MB.",
+            "Probabilidad: MA = varias veces al año; A = una vez al año; M = una vez cada 2-3 años; B = una vez cada 5 años; MB = menos aún.",
+            "Con su histórico, estima: ransomware M, fuga B, caídas del portal MA (unas 6 al año) y avería del servidor M.",
+            "Valoración: alto o muy alto, **tratar**; medio, valorar si compensa y vigilar; bajo o muy bajo, aceptar y vigilar."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Riesgo inherente: cruzar en la matriz sin controles.** T1: impacto A (nota 4) y probabilidad M → la casilla dice **A**. T2: impacto MA y probabilidad B → **M**. T3: impacto B y probabilidad MA → **M**. T4: impacto MA y probabilidad M → **A**. Fíjate en T2 y T3: llegan al mismo nivel por caminos opuestos, uno por el daño y otro por la frecuencia."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/gobierno/t09-ej-matriz.svg",
+          "title": "Las cuatro amenazas en la matriz de la tabla 1",
+          "caption": "Redibujado de la tabla 1 del tema; los puntos son las amenazas de la gestoría ficticia.",
+          "alt": "Matriz de 5 por 5 con el impacto en las filas (de muy alto arriba a muy bajo abajo) y la probabilidad en las columnas (de muy baja a muy alta). Cada casilla lleva su nivel con el color de la tabla del tema: verdes los bajos, ámbar los medios y altos, rojos los muy altos. Círculos rojos marcan el riesgo inherente y verdes el real, unidos por una flecha. 2, la fuga de expedientes, se mueve a la izquierda en la fila de impacto muy alto, de probabilidad baja (nivel medio) a muy baja (nivel bajo). 4, la avería del servidor, baja de impacto muy alto a alto en la columna de probabilidad media y sigue en nivel alto. 1, el ransomware, baja de impacto alto a medio en esa misma columna: de alto a medio. 3, las caídas del portal, impacto bajo y probabilidad muy alta, no se mueve: medio. Leyenda: T1 alto a medio, T2 medio a bajo, T3 medio a medio, T4 alto a alto."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. Riesgo real: lo mismo con los controles, según su eficacia y madurez.** Las **copias fuera de línea** dejan los expedientes recuperables en horas: la descripción que encaja ahora es «hay alternativa completa», nota **3** (M), y T1 pasa a **M**. El **doble factor**, aunque solo está en la mitad de las cuentas, hace la fuga menos probable: de B a **MB**, y T2 pasa a **B** (el impacto no cambia: si ocurre, sigue siendo MA). El **mantenimiento con reposición en 24 horas** da una alternativa que no cubre todo: nota **4** (A), pero cruzado con M sigue dando **A**: el control existe, pero no basta para cambiar de casilla. T3 no tiene control y se queda en **M**."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. Valorar con los criterios.** T4 (alto) se **trata**: es la prioridad. T1 y T3 (medio) se valoran: T3 es un buen candidato porque no tiene ningún control. T2 sale **bajo**, y una lectura mecánica diría «aceptar». Pero el tema avisa de que, cuando la probabilidad es muy baja y el **impacto muy alto**, en la decisión debe **pesar más el impacto**: no se desecha. Comparar inherente y real dice además cuánto aportan los controles: las copias y el MFA bajan un nivel; el mantenimiento, ninguno."
+        },
+        {"type":"code","lang":"python","title":"La tabla 1 como función: inherente, real y decisión","text":"NIV = [\"MB\", \"B\", \"M\", \"A\", \"MA\"]       # muy bajo ... muy alto\nMATRIZ = {                  # tabla 1 del tema: fila impacto,\n    \"MA\": \"B M A MA MA\",    # columnas probabilidad MB B M A MA\n    \"A\":  \"B M A A MA\",\n    \"M\":  \"MB B M A A\",\n    \"B\":  \"MB MB B M M\",\n    \"MB\": \"MB MB MB B B\",\n}\ndef nivel(impacto, prob):\n    return MATRIZ[impacto].split()[NIV.index(prob)]\nNOTA = {5: \"MA\", 4: \"A\", 3: \"M\", 2: \"B\", 1: \"MB\"}   # criterio propio\n# amenaza: (nota de impacto 0-5, probabilidad) sin y con controles\ncasos = {\n    \"T1 Ransomware\": ((4, \"M\"), (3, \"M\")),   # copias: menos impacto\n    \"T2 Fuga\":       ((5, \"B\"), (5, \"MB\")),  # MFA: menos probable\n    \"T3 Portal\":     ((2, \"MA\"), (2, \"MA\")), # ningún control\n    \"T4 Avería\":     ((5, \"M\"), (4, \"M\")),   # mantenimiento 24 h\n}\nfor nombre, ((n, p), (nr, pr)) in casos.items():\n    inh, real = nivel(NOTA[n], p), nivel(NOTA[nr], pr)\n    if real in (\"A\", \"MA\"):\n        decision = \"TRATAR\"\n    elif NOTA[nr] == \"MA\":       # tema: pesa más el impacto\n        decision = \"no desechar: impacto muy alto\"\n    else:\n        decision = \"valorar / vigilar\" if real == \"M\" else \"aceptar\"\n    print(f\"{nombre:13} inherente {inh:2} -> real {real:2}  {decision}\")","output":"T1 Ransomware inherente A  -> real M   valorar / vigilar\nT2 Fuga       inherente M  -> real B   no desechar: impacto muy alto\nT3 Portal     inherente M  -> real M   valorar / vigilar\nT4 Avería     inherente A  -> real A   TRATAR","note":"La matriz del tema está escrita tal cual (cinco filas de impacto, cinco columnas de probabilidad) y `nivel()` solo busca la casilla. Salen los niveles de los pasos 3 y 4: **T1** de A a **M**, **T2** de M a **B**, **T3** se queda en **M** y **T4** sigue en **A** pese al mantenimiento, así que es lo único que hay que **TRATAR** sí o sí. **T2** muestra la regla del tema: aunque el nivel real es bajo, su impacto sigue siendo **muy alto** y no se desecha. Las equivalencias de `NOTA` son el criterio de la gestoría, no del temario: cámbialas y verás cómo cambian los niveles."},
+        {
+          "type": "key",
+          "text": "Método cualitativo en cuatro movimientos: **nota de impacto** leyendo la descripción de las tablas 0-5, **criterios** escritos antes de empezar (equivalencias y umbrales), **cruce en la matriz** sin controles (inherente) y con ellos según su eficacia real (real), y **valoración** con los criterios, sin desechar lo poco probable pero de impacto muy alto."
+        }
+      ]
+    },
+    {
       "id": "tecnicas-analisis",
       "title": "Técnicas de análisis y cómo comunicar el riesgo",
       "pages": [17, 19],

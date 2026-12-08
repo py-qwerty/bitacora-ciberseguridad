@@ -184,6 +184,77 @@
       ]
     },
     {
+      "id": "firma-ejemplo",
+      "title": "Una firma por dentro con números: el presupuesto de Lucía paso a paso",
+      "pages": [
+        5,
+        6
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los cinco pasos de firmar y verificar se entienden mucho mejor con números. Vamos a seguir el **presupuesto de Lucía** (el mismo texto del laboratorio anterior: «Presupuesto de Lucía para su cliente: 1.200 €») desde que lo firma hasta que el cliente lo verifica. Usamos **RSA**, el algoritmo de firma más extendido, con una clave **de juguete** para que las cuentas quepan en una línea. Todos los números son reales; el laboratorio del final repite lo mismo con una clave RSA de verdad, de 2048 bits."
+        },
+        {
+          "type": "term",
+          "term": "Clave RSA: los números n, e y d",
+          "text": "Una clave RSA son tres números. **n** sale de multiplicar dos números primos secretos (en el juguete, 61 × 53 = 3233). La **clave pública** es la pareja **n** y **e** (aquí, e = 17). La **clave privada** es **d** (aquí, 2753), que se calcula a partir de los dos primos. Con un n de 617 cifras nadie sabe encontrar esos primos, y por eso nadie puede deducir d a partir de la clave pública."
+        },
+        {
+          "type": "term",
+          "term": "Módulo (mod)",
+          "text": "El **resto** de una división. «14 módulo 12» es 2, como en un reloj: 14 horas son las 2. En RSA, firmar es **elevar** el resumen a d y quedarse con el resto de dividir entre n; verificar es elevar la firma a e y quedarse otra vez con el resto. La magia matemática de RSA es que la segunda operación deshace la primera."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. El resumen.** El programa de firma calcula el SHA-256 del documento: **243af9232b843530b3194602b0ae238525e6c53fe6c135a294982f2abeb719c5**. Son 64 cifras hexadecimales, que como número tienen 77 cifras decimales. Con nuestra clave de juguete (n = 3233) un número tan grande no cabe, así que **solo en el juguete** nos quedamos con su resto al dividir entre 3233: **697**. Con una clave real el resumen cabe entero y no hace falta este truco."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Firmar con la clave privada.** Lucía calcula 697 elevado a 2753, módulo 3233, y obtiene **262**. Esa es la firma. Solo puede calcularla quien conoce **d = 2753**, es decir, Lucía. La firma (262) viaja **junto** al documento, que sigue en claro: cualquiera puede leer el presupuesto."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Verificar con la clave pública.** El cliente hace dos cuentas por su lado. Con la firma: 262 elevado a 17, módulo 3233, da **697**. Con el documento recibido: calcula su SHA-256 y lo reduce igual, y también da **697**. Los dos resultados coinciden, así que el documento está **íntegro** y la firma se hizo con la clave privada que forma pareja con esa clave pública."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/ciberdelitos/t05-ej-firma-numeros.svg",
+          "title": "Firmar y verificar el presupuesto de Lucía, con números",
+          "caption": "Clave de juguete: n = 3233, e = 17, d = 2753. Cambiar una cifra del documento cambia el resumen y la firma deja de cuadrar.",
+          "alt": "Tres franjas. Primera, Lucía firma con su clave privada d = 2753: el documento «…su cliente: 1.200 €» pasa a resumen SHA-256 243af923…b719c5, que reducido (resto de dividir entre 3233) da 697; la firma es 697 elevado a 2753 módulo 3233 = 262. Nota: números de juguete, n = 61 × 53 = 3233; una clave RSA real tiene 617 cifras decimales. Segunda franja, el cliente verifica con la clave pública n = 3233, e = 17: la firma recibida 262 elevada a 17 módulo 3233 da 697; el documento recibido, con SHA-256 y reducido entre 3233, da 697; las dos flechas llegan a una caja verde: ¿coinciden? 697 = 697, firma válida, íntegro y de esa clave. Tercera franja, en rojo: si alguien cambia 1.200 por 7.200, el SHA-256 es 5aacea33…77a5bb, que reducido da 854; la firma sigue dando 697 y 854 es distinto de 697: firma no válida."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. Si alguien toca el documento.** Supón que alguien cambia 1.200 por 7.200. El nuevo SHA-256 empieza por 5aacea33 y, reducido, da **854**. La firma 262 sigue dando 697 al verificarla, y 854 no es 697: **firma no válida**. ¿Podría el falsificador calcular una firma nueva que dé 854? Necesitaría **d**, la clave privada de Lucía, que nunca ha salido de sus manos."
+        },
+        {
+          "type": "list",
+          "title": "Paso 5. Todo lo que comprueba el receptor antes de fiarse",
+          "items": [
+            "**La cuenta**: que los dos resúmenes coincidan. Prueba la **integridad** y que se usó la clave privada pareja de esa clave pública. Es lo que acabamos de hacer.",
+            "**De quién es la clave pública**: lo dice el **certificado**, y hay que recorrer su **cadena de confianza** hasta una raíz en la que ya se confía.",
+            "**Que el certificado valiera al firmar**: ni **caducado** (fechas del certificado) ni **revocado** (consulta CRL u OCSP al prestador).",
+            "**El nivel de la firma**: si el certificado es **cualificado** y se usó un **dispositivo cualificado** (por ejemplo, el DNIe con su PIN), es una firma cualificada, equivalente a la manuscrita."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en el reparto: la matemática (punto 1) solo dice «este documento no ha cambiado y lo firmó la dueña de esta clave»; los puntos 2 a 4 los aporta el **certificado** y el prestador que lo emitió, y son los que convierten «la dueña de esta clave» en «Lucía Pérez, con DNI tal». El apartado siguiente explica el certificado y, más abajo, verás uno abierto campo a campo."
+        },
+        {
+          "type": "term",
+          "term": "Relleno (padding) de una firma RSA real",
+          "text": "Con una clave real de 2048 bits, el resumen de 32 bytes no se reduce: se coloca al final de un **bloque de 256 bytes** que empieza por **00 01**, sigue con muchos bytes **ff** de relleno, un 00, una etiqueta que dice «esto es un SHA-256» y, por último, el resumen. Ese bloque es lo que se eleva a d. El relleno evita trucos matemáticos con números pequeños."
+        },
+        {"type":"code","lang":"python","title":"La firma RSA es una potencia: comprobarlo con una clave real","text":"import hashlib\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import rsa, padding\n\n# 1) La cuenta de juguete del apartado (primos 61 y 53)\nn, e, d = 3233, 17, 2753          # pública (n, e) y privada d\nh = 697                            # resumen reducido del presupuesto\ns = pow(h, d, n)                   # FIRMAR: h elevado a d, módulo n\nprint(\"Juguete: firma =\", s, \"| verificar da\", pow(s, e, n))\n\n# 2) Lo mismo con una clave RSA real de 2048 bits (al azar en\n#    cada ejecución: por eso no imprimimos la firma, que cambia)\npriv = rsa.generate_private_key(public_exponent=65537,\n                                key_size=2048)\ndoc = \"Presupuesto de Lucía para su cliente: 1.200 €\".encode()\nfirma = priv.sign(doc, padding.PKCS1v15(), hashes.SHA256())\npub = priv.public_key().public_numbers()      # n y e públicos\n# VERIFICAR a mano: firma elevada a e, módulo n (solo lo público)\nm = pow(int.from_bytes(firma, \"big\"), pub.e, pub.n)\nbloque = m.to_bytes(256, \"big\")               # 2048 bits = 256 B\nresumen = hashlib.sha256(doc).digest()\nprint(\"Firma:\", len(firma), \"bytes; e =\", pub.e)\nprint(\"Bloque recuperado empieza por:\", bloque[:4].hex(\" \"), \"...\")\nprint(\"Bytes de relleno ff:\", bloque.count(b\"\\xff\"))\nprint(\"Últimos 32 bytes:\", bloque[-32:].hex()[:24], \"...\")\nprint(\"SHA-256 del doc: \", resumen.hex()[:24], \"...\")\nprint(\"¿Coinciden?\", bloque[-32:] == resumen)","output":"Juguete: firma = 262 | verificar da 697\nFirma: 256 bytes; e = 65537\nBloque recuperado empieza por: 00 01 ff ff ...\nBytes de relleno ff: 202\nÚltimos 32 bytes: 243af9232b843530b3194602 ...\nSHA-256 del doc:  243af9232b843530b3194602 ...\n¿Coinciden? True","note":"La primera línea repite la cuenta de juguete del apartado: la firma es **262** y, al verificarla con la clave pública, vuelve **697**. Después se firma el presupuesto con una clave RSA real de **2048 bits** y se verifica **a mano**: la firma (**256 bytes**) elevada a **e = 65537** módulo n. El resultado es el bloque relleno del vocabulario: empieza por `00 01 ff ff`, lleva **202** bytes `ff` y sus **últimos 32 bytes** son exactamente el SHA-256 del documento (`243af9232b843530b3194602...`, el mismo del paso 1). Eso es verificar: deshacer la firma con lo público y comparar con el resumen recalculado."},
+        {
+          "type": "key",
+          "text": "Firmar = calcular el **resumen** del documento y transformarlo con la **clave privada** (en RSA, elevarlo a d módulo n). Verificar = deshacer esa transformación con la **clave pública** y comparar con el resumen recalculado. Si coinciden, el documento está íntegro; quién es el firmante y si su certificado sigue valiendo lo dice el **certificado**."
+        }
+      ]
+    },
+    {
       "id": "certificados",
       "title": "El certificado electrónico y quién lo emite",
       "pages": [6, 7],
@@ -408,6 +479,64 @@
           "rombo": "Temario p. 10 y 21",
           "type": "key",
           "text": "Firmante firma, verificador valida, prestador emite y gestiona. Un certificado vale si no ha caducado ni está revocado; la revocación se comprueba con CRL u OCSP."
+        }
+      ]
+    },
+    {
+      "id": "certificado-ejemplo",
+      "title": "Un certificado por dentro: el de Lucía leído campo a campo",
+      "pages": [
+        6,
+        7
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hasta ahora el certificado ha sido una «tarjeta» que une a Lucía con su clave pública. Vamos a abrirlo. Un certificado es un archivo pequeño con **campos fijos**, siempre en el mismo orden, y eso es lo que permite que cualquier programa (el navegador, el lector de PDF, la sede de Hacienda) lo lea y lo compruebe solo. Hemos fabricado el certificado de Lucía con la biblioteca cryptography, emitido por un prestador ficticio; el laboratorio del final lo construye y lo lee."
+        },
+        {
+          "type": "term",
+          "term": "X.509",
+          "text": "El estándar internacional que fija el **formato de los certificados de clave pública**: qué campos llevan y cómo se codifican. Lo usan prácticamente todos: los certificados de la FNMT, los del DNIe y los de las webs con candado. La **versión 3** permite añadir **extensiones**."
+        },
+        {
+          "type": "term",
+          "term": "Extensión de un certificado",
+          "text": "Un campo adicional que precisa cómo se puede usar el certificado: para qué sirve la clave (firmar, cifrar…), dónde está la lista de revocados, a qué servidor OCSP preguntar o si el certificado es **cualificado**. Un programa que verifica la firma lee estas extensiones antes de fiarse."
+        },
+        {
+          "type": "term",
+          "term": "Uso de la clave (key usage)",
+          "text": "Extensión que dice para qué se puede usar la clave pública. Un certificado de firma lleva **firma digital** y **no repudio**: sirve para firmar documentos y no para cifrar. Por eso el DNIe trae **dos** certificados distintos, uno de autenticación y otro de firma: cada uno con su uso."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/ciberdelitos/t05-ej-x509.svg",
+          "title": "El certificado de Lucía, campo a campo",
+          "caption": "Certificado ficticio, construido con cryptography. La firma del emisor cubre todos los campos de arriba.",
+          "alt": "Tabla de nueve filas con tres columnas: campo, valor en el certificado de Lucía y para qué sirve. Versión: v3, formato X.509 versión 3. Número de serie: 1001, es lo que aparece en la CRL si se revoca. Emisor: AC Ejemplo Cualificada, Prestador Ejemplo (ES), quién lo garantiza; de aquí se sube por la cadena. Titular: PEREZ GARCIA LUCIA, serialNumber IDCES-00000000T, una persona física con su DNI; en un sello, empresa y NIF. Validez: 01/01/2024 a 01/01/2028, fuera de esas fechas está caducado. Clave pública: Ed25519 8139770e…c9b394, con ella se verifican las firmas de Lucía. Uso de la clave: firma digital, no repudio; sirve para firmar, no para cifrar. Revocación: CRL en crl.prestador.example y OCSP en ocsp.prestador.example, dónde preguntar si sigue vigente. Tras una línea discontinua, en verde, firma del emisor: Ed25519 2292e1e0… (64 bytes), la clave privada de la AC sella todo lo de arriba."
+        },
+        {
+          "type": "p",
+          "text": "**Cómo se lee, en tres preguntas.** ¿**De quién** es y quién lo garantiza? Titular y emisor. ¿**Qué** autoriza y **hasta cuándo**? Clave pública, uso de la clave y fechas de validez. ¿**Cómo** compruebo que sigue valiendo y que no es falso? Las direcciones de CRL y OCSP, y la **firma del emisor**. Esa última es la pieza clave: el prestador firma con su clave privada **todos** los campos anteriores. Si alguien edita el certificado para cambiar el nombre del titular o alargar la fecha de caducidad, la firma del emisor deja de cuadrar, igual que la firma del presupuesto cuando se cambió 1.200 por 7.200."
+        },
+        {
+          "type": "p",
+          "text": "**El titular, un dato de identidad.** En los certificados españoles de persona física el campo **serialNumber** del titular guarda el DNI o NIE (aquí, uno ficticio: IDCES-00000000T). No confundas este dato con el **número de serie del certificado** (1001), que es el que identifica al certificado dentro del prestador y el que aparece en la CRL si se revoca."
+        },
+        {
+          "type": "p",
+          "text": "**Firma frente a sello, mirando el certificado.** La estructura es idéntica: clave pública, uso, fechas, emisor y firma del emisor. Lo que cambia es el **titular**. En un certificado de **firma**, el titular es una **persona física** (nombre y DNI); si firma como representante de una empresa, el certificado añade los datos de la empresa, pero quien firma sigue siendo ella. En un certificado de **sello**, el titular es la **persona jurídica**: razón social y NIF, sin ninguna persona detrás. Por eso la criptografía es la misma y la diferencia es jurídica: quién queda vinculado por lo firmado o sellado."
+        },
+        {
+          "type": "example",
+          "title": "Leer un certificado de verdad",
+          "text": "Entra en cualquier web con candado y, en el navegador, pulsa el candado y busca «el certificado es válido» o «ver certificado». Verás los mismos campos: emisor, titular, validez, número de serie, clave pública, uso de la clave y las direcciones de CRL y OCSP. Si tienes un certificado de la FNMT instalado, puedes hacer lo mismo con el tuyo: en un certificado **cualificado**, además, una extensión indica que lo es y si sirve para firma o para sello."
+        },
+        {"type":"code","lang":"python","title":"Construir y leer el certificado de Lucía","text":"from datetime import datetime as dt, timezone\nfrom cryptography import x509\nfrom cryptography.hazmat.primitives.serialization import (\n    Encoding, PublicFormat)\nfrom cryptography.hazmat.primitives.asymmetric.ed25519 import (\n    Ed25519PrivateKey as Clave)\n\nUTC, N = timezone.utc, x509.Name.from_rfc4514_string\n# Claves fijas solo para que el ejemplo sea reproducible\nac, lucia = [Clave.from_private_bytes(bytes([k]) * 32) for k in (1, 2)]\nuso = x509.KeyUsage(True, True, *[False] * 7)  # firma + no repudio\ncert = x509.CertificateBuilder(\n    N(\"CN=AC Ejemplo Cualificada,O=Prestador Ejemplo,C=ES\"),\n    N(\"CN=PEREZ GARCIA LUCIA,2.5.4.5=IDCES-00000000T,C=ES\"),\n    lucia.public_key(), 1001,\n    dt(2024, 1, 1, tzinfo=UTC), dt(2028, 1, 1, tzinfo=UTC),\n).add_extension(uso, critical=True).sign(ac, None)  # firma del AC\n\npub = cert.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)\nprint(\"Versión:     \", cert.version.name)\nprint(\"N.º de serie:\", cert.serial_number)\nprint(\"Emisor:      \", cert.issuer.rfc4514_string())\nprint(\"Titular:     \", cert.subject.rfc4514_string())\nprint(\"Válido:      \", cert.not_valid_before_utc.date(), \"a\",\n      cert.not_valid_after_utc.date())\nprint(\"Clave públ.: \", pub.hex()[:16], \"...\", len(pub), \"bytes\")\nprint(\"Uso: firma =\", uso.digital_signature,\n      \"| no repudio =\", uso.content_commitment)\nprint(\"Algoritmo:   \", cert.signature_algorithm_oid._name)\nprint(\"Firma del AC:\", len(cert.signature), \"bytes al final del todo\")\nac.public_key().verify(cert.signature, cert.tbs_certificate_bytes)\nprint(\"Esa firma cuadra con la clave pública del AC: sí\")","output":"Versión:      v3\nN.º de serie: 1001\nEmisor:       CN=AC Ejemplo Cualificada,O=Prestador Ejemplo,C=ES\nTitular:      CN=PEREZ GARCIA LUCIA,2.5.4.5=IDCES-00000000T,C=ES\nVálido:       2024-01-01 a 2028-01-01\nClave públ.:  8139770ea87d175f ... 32 bytes\nUso: firma = True | no repudio = True\nAlgoritmo:    ed25519\nFirma del AC: 64 bytes al final del todo\nEsa firma cuadra con la clave pública del AC: sí","note":"Son los campos de la figura, leídos del certificado con `cryptography`: versión **v3**, número de serie **1001**, emisor y titular, validez de **2024-01-01 a 2028-01-01**, la clave pública de Lucía (**32 bytes**, empieza por `8139770e`, como en la figura) y el uso **firma digital y no repudio**. `2.5.4.5` es el código interno del campo **serialNumber**, donde va el DNI. La firma del emisor (**64 bytes**, algoritmo **ed25519**) se comprueba con la clave **pública** de la AC sobre todos los demás campos: si se tocara uno, fallaría. Este laboratorio no añade las extensiones de CRL y OCSP, por eso su firma no coincide byte a byte con la de la figura."},
+        {
+          "type": "key",
+          "text": "Un certificado X.509 es un archivo con campos fijos: **titular**, **emisor**, **número de serie**, **validez**, **clave pública**, **uso de la clave**, dónde consultar la **revocación** y la **firma del emisor**, que cubre todo lo demás. Firma y sello comparten estructura; cambia el titular: persona física o persona jurídica."
         }
       ]
     },

@@ -292,13 +292,13 @@
         {
           "type": "code",
           "title": "Ejemplo ficticio de cabeceras que conviene aportar",
-          "text": "Return-Path: <avisos@banco-seguro-verificacion.example>\nReceived: from mail.servidor-dudoso.example (unknown [203.0.113.45])\n        by mx.miempresa.es with ESMTP id 4F2A1B3C\n        for <contabilidad@miempresa.es>; Mon, 3 Nov 2026 09:14:22 +0100\nFrom: \"Banco Seguro\" <avisos@banco-seguro.example>\nReply-To: pagos.urgentes@correo-temporal.example\nSubject: Cambio de cuenta para el pago de facturas\nMessage-ID: <20261103081422.12345@servidor-dudoso.example>"
+          "text": "Return-Path: <avisos@banco-seguro-verificacion.example>\nReceived: from mail.servidor-dudoso.example (unknown [203.0.113.45])\n        by mx.miempresa.es with ESMTP id 4F2A1B3C\n        for <contabilidad@miempresa.es>; Tue, 3 Nov 2026 09:14:22 +0100\nFrom: \"Banco Seguro\" <avisos@banco-seguro.example>\nReply-To: pagos.urgentes@correo-temporal.example\nSubject: Cambio de cuenta para el pago de facturas\nMessage-ID: <20261103081422.12345@servidor-dudoso.example>"
         },
         {
           "type": "p",
           "text": "Fíjate en que la línea **Received** revela la IP real del servidor que envió el mensaje y el **Reply-To** apunta a un buzón distinto del remitente aparente. Nada de eso se ve en una captura de pantalla del cuerpo del correo."
         },
-        {"type":"code","lang":"python","title":"Leer las cabeceras del correo con email.parser","text":"import re\nfrom email.parser import HeaderParser\nfrom email.utils import parseaddr, parsedate_to_datetime\n\n# Las cabeceras ficticias del ejemplo de arriba (resumidas)\nCRUDO = \"\"\"\\\nReturn-Path: <avisos@banco-seguro-verificacion.example>\nReceived: from mail.servidor-dudoso.example (unknown [203.0.113.45])\n by mx.miempresa.es; Mon, 3 Nov 2026 09:14:22 +0100\nFrom: \"Banco Seguro\" <avisos@banco-seguro.example>\nReply-To: pagos.urgentes@correo-temporal.example\nSubject: Cambio de cuenta para el pago de facturas\n\"\"\"\ncab = HeaderParser().parsestr(CRUDO)    # solo cabeceras, sin cuerpo\n\ndef dominio(campo):\n    return parseaddr(cab[campo])[1].split(\"@\")[-1]\n\nrecibido = cab[\"Received\"]\nip = re.search(r\"\\[([\\d.]+)\\]\", recibido).group(1)\nfecha = parsedate_to_datetime(recibido.split(\";\")[-1].strip())\nprint(\"IP del servidor emisor:\", ip)\nprint(\"Recibido:\", fecha.isoformat())\nfor campo in (\"From\", \"Reply-To\", \"Return-Path\"):\n    print(f\"{campo:12} -> {dominio(campo)}\")\nif dominio(\"Reply-To\") != dominio(\"From\"):\n    print(\"ALERTA: las respuestas irían a otro buzón\")","output":"IP del servidor emisor: 203.0.113.45\nRecibido: 2026-11-03T09:14:22+01:00\nFrom         -> banco-seguro.example\nReply-To     -> correo-temporal.example\nReturn-Path  -> banco-seguro-verificacion.example\nALERTA: las respuestas irían a otro buzón","note":"Son las cabeceras ficticias de arriba. El parser saca de la línea **Received** la IP del servidor que envió el mensaje (`203.0.113.45`) y la fecha exacta de recepción. Después compara dominios: el **From** dice `banco-seguro.example`, pero el **Reply-To** lleva a `correo-temporal.example` y el **Return-Path** a otro dominio más. Si la víctima pulsa «Responder», escribe al estafador. Nada de esto aparece en una **captura del cuerpo**: por eso la denuncia debe aportar el mensaje **original con las cabeceras completas**."},
+        {"type":"code","lang":"python","title":"Leer las cabeceras del correo con email.parser","text":"import re\nfrom email.parser import HeaderParser\nfrom email.utils import parseaddr, parsedate_to_datetime\n\n# Las cabeceras ficticias del ejemplo de arriba (resumidas)\nCRUDO = \"\"\"\\\nReturn-Path: <avisos@banco-seguro-verificacion.example>\nReceived: from mail.servidor-dudoso.example (unknown [203.0.113.45])\n by mx.miempresa.es; Tue, 3 Nov 2026 09:14:22 +0100\nFrom: \"Banco Seguro\" <avisos@banco-seguro.example>\nReply-To: pagos.urgentes@correo-temporal.example\nSubject: Cambio de cuenta para el pago de facturas\n\"\"\"\ncab = HeaderParser().parsestr(CRUDO)    # solo cabeceras, sin cuerpo\n\ndef dominio(campo):\n    return parseaddr(cab[campo])[1].split(\"@\")[-1]\n\nrecibido = cab[\"Received\"]\nip = re.search(r\"\\[([\\d.]+)\\]\", recibido).group(1)\nfecha = parsedate_to_datetime(recibido.split(\";\")[-1].strip())\nprint(\"IP del servidor emisor:\", ip)\nprint(\"Recibido:\", fecha.isoformat())\nfor campo in (\"From\", \"Reply-To\", \"Return-Path\"):\n    print(f\"{campo:12} -> {dominio(campo)}\")\nif dominio(\"Reply-To\") != dominio(\"From\"):\n    print(\"ALERTA: las respuestas irían a otro buzón\")","output":"IP del servidor emisor: 203.0.113.45\nRecibido: 2026-11-03T09:14:22+01:00\nFrom         -> banco-seguro.example\nReply-To     -> correo-temporal.example\nReturn-Path  -> banco-seguro-verificacion.example\nALERTA: las respuestas irían a otro buzón","note":"Son las cabeceras ficticias de arriba. El parser saca de la línea **Received** la IP del servidor que envió el mensaje (`203.0.113.45`) y la fecha exacta de recepción. Después compara dominios: el **From** dice `banco-seguro.example`, pero el **Reply-To** lleva a `correo-temporal.example` y el **Return-Path** a otro dominio más. Si la víctima pulsa «Responder», escribe al estafador. Nada de esto aparece en una **captura del cuerpo**: por eso la denuncia debe aportar el mensaje **original con las cabeceras completas**."},
         {
           "type": "example",
           "title": "Captura sí, pero no solo captura",
@@ -313,6 +313,66 @@
           "rombo": "Temario p. 8-9",
           "type": "key",
           "text": "Una buena denuncia identifica al denunciante, narra los hechos en orden cronológico con sus consecuencias, aporta anexos explicados y pruebas originales (correos con cabeceras, clonados) y todo lo que se sepa del autor."
+        }
+      ]
+    },
+    {
+      "id": "denuncia-ejemplo",
+      "title": "De los hechos a la denuncia, en un caso resuelto: el falso cambio de cuenta",
+      "pages": [
+        4,
+        10
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los apartados anteriores explican por separado qué vía elegir, cuándo denunciar y qué poner en la denuncia. En un caso práctico hay que decidir las tres cosas y justificarlas. Vamos a hacerlo con un caso ficticio que usa el correo de las cabeceras de arriba, y a terminar con el **esqueleto** de la denuncia escrita, que es lo que de verdad se entrega."
+        },
+        {
+          "type": "example",
+          "title": "El caso",
+          "text": "Una pyme de muebles con 25 empleados recibe el **3 de noviembre de 2026** en el buzón de contabilidad el correo «Cambio de cuenta para el pago de facturas», que parece de su banco. El **4 de noviembre** paga en la cuenta nueva una factura de su proveedor de **18.400 €**. El **20 de noviembre** el proveedor reclama que no ha cobrado, y el banco confirma que no envió ese correo. La gerente quiere saber qué hacer, cuándo y cómo."
+        },
+        {
+          "type": "term",
+          "term": "Acusación particular",
+          "text": "La posición de la **víctima** que se hace **parte** en el proceso penal: puede pedir diligencias (pruebas), recurrir y acusar, con abogado y procurador. Se llega a ella presentando una **querella** o **personándose** más tarde en la causa que abrió una denuncia. La simple denuncia no te hace parte."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. ¿Qué vía?** La pyme es **víctima**, así que no le basta una comunicación (esa es la vía de quien solo ha visto algo). Lo razonable es presentar ya una **denuncia**: es rápida, no necesita abogado ni procurador y pone en marcha la investigación. Como además quiere intervenir en el proceso e intentar recuperar el dinero, su abogada puede **personarse** después como **acusación particular**, o bien presentar desde el principio una **querella**. En el examen, justifica la vía con las dos preguntas del árbol: ¿eres víctima? y ¿quieres ser parte?"
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. ¿Cuándo?** **Ya**, sin esperar a «tenerlo todo». La operadora deja de estar obligada a conservar los datos de esa comunicación a los **12 meses**, el **3 de noviembre de 2027**. Si denuncian el 23 de noviembre, el juez tiene **345 días** para pedirle quién usaba la IP del correo. Cada semana de espera es una semana menos."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/ciberdelitos/t10-ej-denuncia.svg",
+          "title": "El caso en el tiempo: denunciar pronto",
+          "caption": "El plazo que importa no es para denunciar, sino para que los datos de la operadora sigan existiendo.",
+          "alt": "Línea de tiempo con cinco puntos alternando cajas arriba y abajo. 3/11/2026, correo falso, «cambio de cuenta», en rojo. 4/11/2026, transferencia de 18.400 euros a la cuenta nueva, en rojo. 20/11/2026, lo descubren, el proveedor reclama el pago, en naranja. 23/11/2026, denuncia escrita, técnico más abogada, en verde. Tras un tramo discontinuo, 3/11/2027, límite de 12 meses, la operadora ya puede no tener los datos, en azul. Abajo: al denunciar quedan 345 días para que el juez pida a la operadora quién usaba la IP del correo; cada semana de espera los acorta."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. ¿Quién la redacta?** **A cuatro manos.** El técnico de sistemas exporta el **correo original** con sus cabeceras completas (un archivo .eml), calcula su **huella** (hash) y explica qué significan la IP y el campo Reply-To. La abogada ordena los hechos en un relato **cronológico**, en lenguaje que entienda un juez sin formación técnica, y apunta qué delito podría ser: una **estafa**, porque se engañó a la empleada para que hiciera un pago."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. ¿Qué se aporta y qué no se hace?** Se aporta el correo **original**, no solo una captura: la captura no enseña ni la IP ni el buzón real de respuesta. El mensaje se **conserva sin tocar** en el buzón; no se reenvía, no se edita y no se borra. Se aporta todo lo que se sabe del autor aunque no se sepa quién es: la cuenta de destino, el buzón, los dominios y la IP."
+        },
+        {
+          "type": "code",
+          "title": "Esqueleto de la denuncia escrita del caso (los [...] se rellenan)",
+          "text": "A LA POLICÍA / GUARDIA CIVIL / JUZGADO DE GUARDIA DE [localidad]\n\nDENUNCIANTE\n[Nombre y apellidos], DNI [...], en representación de [empresa], S. L.,\nCIF [...], domicilio social [...], según el poder del Anexo 1.\nNotificaciones: [teléfono] y [correo].\n\nHECHOS\n1. El 3/11/2026 a las 09:14 el buzón de contabilidad recibió un correo\n   que parecía de nuestro banco («Banco Seguro») y pedía pagar las\n   facturas pendientes en una cuenta nueva (Anexo 2).\n2. Al responder, el mensaje no iba al banco sino a otro buzón\n   (pagos.urgentes@correo-temporal.example), y el correo había salido\n   de un servidor con la dirección IP 203.0.113.45 (Anexo 2).\n3. El 4/11/2026 pagamos en esa cuenta una factura de nuestro\n   proveedor de 18.400 € (justificante, Anexo 3).\n4. El 20/11/2026 el proveedor nos reclamó el pago impagado. El banco\n   confirma que no envió ese correo.\n\nCONSECUENCIAS\nPérdida de 18.400 € y la deuda con el proveedor sigue pendiente.\n\nLO QUE SABEMOS DEL AUTOR\nCuenta de destino: IBAN [...].\nBuzón de respuesta: pagos.urgentes@correo-temporal.example\nDominios: banco-seguro.example y banco-seguro-verificacion.example\nIP del servidor emisor: 203.0.113.45 (3/11/2026, 09:14:22 +01:00)\n\nANEXOS\n1. Poder de representación.\n2. Correo original (.eml) con cabeceras completas y su huella SHA-256\n   [...]. El mensaje se conserva sin tocar en el buzón.\n3. Justificante de la transferencia.\n\nSOLICITUD\nQue se investiguen los hechos, que podrían ser un delito de estafa, y\nque se pida a la operadora quién usaba la IP 203.0.113.45 antes de que\npasen 12 meses desde el 3/11/2026.\n\n[Lugar, fecha y firma]"
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en cómo cada parte responde a un elemento obligatorio: **identificación** del denunciante y su representación (poder, CIF), **hechos** numerados en orden y sin siglas (el «Reply-To» se explica como «al responder iba a otro buzón»), **consecuencias** cuantificadas, **todo lo que se sabe del autor**, **anexos** numerados y citados en el texto y, al final, una **línea de investigación** útil: pedir los datos de la IP antes de que caduquen."
+        },
+        {
+          "type": "key",
+          "text": "Un caso de denuncia se resuelve con tres decisiones razonadas: **vía** (víctima → denuncia; si quiere ser parte, querella o personarse como acusación particular), **momento** (ya: los datos de las operadoras solo se conservan 12 meses) y **contenido** (identificación, hechos cronológicos en lenguaje llano, consecuencias, datos del autor y anexos originales, como el correo con cabeceras)."
         }
       ]
     },

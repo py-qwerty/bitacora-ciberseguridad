@@ -375,6 +375,135 @@
       ]
     },
     {
+      "id": "magerit-ejemplo",
+      "title": "Magerit con números: una gestoría pequeña paso a paso",
+      "pages": [
+        13,
+        16
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las tareas MAR.1 a MAR.4 se entienden mejor viéndolas trabajar. Vamos a analizar los riesgos de una **empresa ficticia**: la Gestoría Ribera, una asesoría fiscal y laboral de 8 personas. Tiene **3 activos**, sufre **4 amenazas** y ya tiene **3 salvaguardas**. Iremos tarea a tarea hasta llegar a una cifra de riesgo para cada amenaza, antes y después de las salvaguardas. Todo va en **euros** y con las dos fórmulas que ya conoces del apartado de conceptos: **impacto = valor × degradación** y **riesgo = impacto × frecuencia**. Los números son inventados pero coherentes, y están calculados de verdad (puedes repetirlos en el laboratorio del final)."
+        },
+        {
+          "type": "term",
+          "term": "Dimensión (de un activo)",
+          "text": "Cada aspecto de la seguridad en el que un activo puede salir dañado: **confidencialidad** (que nadie no autorizado lo vea), **integridad** (que no se altere), **disponibilidad** (que esté cuando hace falta), y en Magerit también autenticidad y trazabilidad. Un mismo activo puede valer mucho en una dimensión y poco en otra, por eso se valora **por dimensiones**."
+        },
+        {
+          "type": "term",
+          "term": "Degradación",
+          "text": "Qué parte del valor del activo se pierde cuando la amenaza ocurre, en porcentaje. 100 % es perderlo todo en esa dimensión (el ransomware cifra todos los expedientes); 10 % es un daño pequeño (el portal se cae unas horas). Es la pieza que convierte el valor en **impacto**."
+        },
+        {
+          "type": "term",
+          "term": "Frecuencia (tasa de ocurrencia)",
+          "text": "Cuántas veces al año se espera que ocurra la amenaza. 6 significa seis veces al año; 0,5, una vez cada dos años; 0,2, una vez cada cinco. Es la pieza que convierte el impacto en **riesgo**. Se estima con el histórico propio, datos del sector o la opinión de expertos."
+        },
+        {
+          "type": "term",
+          "term": "Valor propio y valor acumulado",
+          "text": "El **valor propio** de un activo es lo que vale por sí mismo (reponer un servidor cuesta 5.000 €). El **valor acumulado** suma además el valor de los activos que **dependen** de él (los datos y servicios que se apoyan en ese servidor). Para un equipo, lo importante casi siempre es el acumulado: es lo que se pierde si él falla."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. MAR.1: caracterizar los activos (modelo de valor).** Primero se identifican los activos (MAR.11): los **expedientes de clientes** (información), el **portal de clientes** donde suben sus facturas (servicio) y el **servidor de la oficina** (equipo). Después, las dependencias (MAR.12): los expedientes y el portal están alojados en el servidor. Por último se valoran (MAR.13) preguntando «¿qué perjuicio nos causaría perderlo del todo en esta dimensión?». Que se filtren los expedientes costaría unos **60.000 €** (reclamaciones, clientes que se van, sanciones); no poder usarlos, **30.000 €** (impuestos fuera de plazo). El portal solo importa en disponibilidad: **20.000 €**. Y el servidor vale **5.000 €** propios más lo que se apoya en él: **5.000 + 30.000 + 20.000 = 55.000 €** en disponibilidad."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/gobierno/t08-ej-modelo-valor.svg",
+          "title": "Modelo de valor de la gestoría (MAR.1)",
+          "caption": "Sumar euros de los activos dependientes es una simplificación que basta para entender la idea.",
+          "alt": "Arriba, dos cajas. A la izquierda, A1 Expedientes de clientes, de tipo información, con valor de confidencialidad 60.000 euros y de disponibilidad 30.000 euros. A la derecha, A2 Portal de clientes, de tipo servicio, con disponibilidad 20.000 euros. De cada una baja una flecha rotulada «se aloja en» hasta la caja de abajo: A3 Servidor de la oficina, de tipo equipo, con valor propio de 5.000 euros, más 30.000 y 20.000 de lo que se apoya en él, que da un valor acumulado en disponibilidad de 55.000 euros. Debajo, una nota: sin estudiar las dependencias, el servidor solo valdría 5.000 euros."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. MAR.2: caracterizar las amenazas (mapa de riesgos).** Para cada activo se buscan las amenazas que le afectan (MAR.21) y se valoran (MAR.22) con dos números: **cuánto lo degradan** y **cada cuánto ocurren**."
+        },
+        {
+          "type": "table",
+          "title": "Las cuatro amenazas de la gestoría",
+          "head": [
+            "Amenaza",
+            "Activo y dimensión",
+            "Degradación",
+            "Frecuencia"
+          ],
+          "rows": [
+            [
+              "T1 Ransomware (cifra los datos y pide rescate)",
+              "Expedientes, disponibilidad (30.000 €)",
+              "100 %",
+              "0,5 (una vez cada 2 años)"
+            ],
+            [
+              "T2 Fuga de expedientes por robo de contraseñas",
+              "Expedientes, confidencialidad (60.000 €)",
+              "50 % (se filtra la mitad)",
+              "0,2 (una vez cada 5 años)"
+            ],
+            [
+              "T3 Caídas del portal (sobrecarga, fallos)",
+              "Portal, disponibilidad (20.000 €)",
+              "10 % (unas horas)",
+              "6 al año"
+            ],
+            [
+              "T4 Avería grave del servidor",
+              "Servidor, disponibilidad (55.000 €)",
+              "40 % (días sin servicio)",
+              "0,5 (una vez cada 2 años)"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Impacto y riesgo potenciales.** Con el valor y la amenaza ya se puede calcular, **sin mirar todavía las salvaguardas**, lo que Magerit llama impacto y riesgo **potenciales** (es el riesgo inherente). Para T1: impacto = 30.000 × 100 % = **30.000 €**; riesgo = 30.000 × 0,5 = **15.000 € al año**. Lo mismo para las otras tres."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/gobierno/t08-ej-potencial.svg",
+          "title": "Impacto y riesgo potenciales de cada amenaza",
+          "caption": "Impacto = valor × degradación; riesgo = impacto × frecuencia.",
+          "alt": "Tabla de cuatro filas con las columnas valor, por degradación, igual a impacto, por frecuencia, igual a riesgo. T1 Ransomware sobre la disponibilidad de los expedientes: 30.000 euros por 100 % da 30.000; por 0,5 da 15.000 euros. T2 Fuga por robo de claves sobre la confidencialidad de los expedientes: 60.000 por 50 % da 30.000; por 0,2 da 6.000. T3 Caídas del portal, resaltada: 20.000 por 10 % da 2.000; por 6 da 12.000. T4 Avería del servidor: 55.000 por 40 % da 22.000; por 0,5 da 11.000. Total de riesgo potencial: 44.000 euros al año. Nota: T3 tiene el impacto más pequeño pero, como pasa 6 veces al año, su riesgo supera al de la avería del servidor, que duele 11 veces más."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 4. MAR.3: caracterizar las salvaguardas.** Se miran las que ya existen (MAR.31) y su **eficacia real** frente a cada amenaza (MAR.32), que depende de lo bien implantadas que estén (el tema 10 lo explica con niveles de madurez). La gestoría tiene **copias de seguridad diarias fuera de línea** contra T1 (eficacia 80 %), **doble factor de autenticación (MFA)** contra T2 (solo en la mitad de las cuentas: eficacia 50 %) y un **contrato de mantenimiento con reposición en 24 horas** contra T4 (eficacia 50 %). Contra T3 **no hay nada**: es una **insuficiencia** que irá al informe."
+        },
+        {
+          "type": "p",
+          "text": "Usamos una regla sencilla, coherente con las formas de actuar de las salvaguardas que viste en el tema 6: una salvaguarda **preventiva** (actúa antes) reduce la **frecuencia** en la proporción de su eficacia, y una **reactiva** (actúa después) reduce la **degradación**. Las copias no evitan el ransomware, pero hacen que pierdas el 20 % y no el 100 %: degradación 100 % × (1 − 0,8) = **20 %**. El MFA no reduce el daño de una fuga, pero hace que ocurra la mitad de veces: frecuencia 0,2 × (1 − 0,5) = **0,1**. Herramientas como PILAR usan fórmulas más elaboradas, pero la lógica es esta."
+        },
+        {
+          "type": "term",
+          "term": "Impacto residual y riesgo residual",
+          "text": "Los mismos cálculos repetidos **con las salvaguardas** puestas: lo que queda. Magerit los compara con los potenciales para ver cuánto aportan las salvaguardas y qué falta. El riesgo residual es lo que la dirección tendrá que aceptar o seguir tratando."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 5. MAR.4: estimar el estado de riesgo.** Se recalcula con las salvaguardas (MAR.41 impacto, MAR.42 riesgo). T1: impacto 30.000 × 20 % = **6.000 €**; riesgo 6.000 × 0,5 = **3.000 €/año**. T2: impacto **30.000 €** (¡no cambia!, el MFA es preventivo); riesgo 30.000 × 0,1 = **3.000 €/año**. T3: sin salvaguarda, sigue en **12.000 €/año**. T4: degradación 40 % × 0,5 = 20 %; impacto 55.000 × 20 % = **11.000 €**; riesgo 11.000 × 0,5 = **5.500 €/año**. En total, de **44.000 €** de riesgo potencial al año se baja a **23.500 €** de riesgo residual."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/gobierno/t08-ej-residual.svg",
+          "title": "Riesgo potencial frente a residual (MAR.4)",
+          "caption": "La diferencia entre cada par de barras es lo que aporta la salvaguarda.",
+          "alt": "Cuatro pares de barras horizontales; la de arriba de cada par, rosa, es el riesgo potencial; la de abajo, verde, el residual. T1 Ransomware, con copias fuera de línea, reactiva, eficacia 80 %: de 15.000 a 3.000 euros. T2 Fuga por robo de claves, con doble factor, preventiva, eficacia 50 %: de 6.000 a 3.000. T3 Caídas del portal, ninguna salvaguarda, marcada en rojo como insuficiencia: 12.000 y 12.000, las dos barras iguales. T4 Avería del servidor, con mantenimiento 24 horas, reactiva, eficacia 50 %: de 11.000 a 5.500. Total: 44.000 euros al año de riesgo potencial y 23.500 de riesgo residual."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 6. Qué lee la dirección.** El informe de estado de riesgo ordena los residuales: **T3 (12.000 €)** es el mayor y además es una insuficiencia, así que es la prioridad (por ejemplo, llevar el portal a un proveedor con un acuerdo de nivel de servicio, que es **compartir** el riesgo). T4 (5.500 €) puede bajar con un segundo servidor si cuesta menos de lo que ahorra. Y ojo con **T2**: su riesgo residual es pequeño (3.000 €), pero su **impacto residual sigue siendo 30.000 €** y son datos personales protegidos por ley. Como verás en el apartado siguiente, la decisión no depende solo de la cifra: cuentan la **gravedad del impacto** y las **obligaciones legales**, así que extender el MFA a todas las cuentas sería lo sensato."
+        },
+        {"type":"code","lang":"python","title":"La gestoría de principio a fin: potencial y residual","text":"# Gestoría ficticia: Magerit de principio a fin, en euros\nvalor = {\"Expedientes C\": 60_000, \"Expedientes D\": 30_000,\n         \"Portal D\": 20_000}\n# MAR.12: expedientes y portal viven en el servidor (propio 5.000)\nvalor[\"Servidor D\"] = 5_000 + valor[\"Expedientes D\"] + valor[\"Portal D\"]\n# (amenaza, activo y dimensión, degradación, veces/año,\n#  tipo de salvaguarda, eficacia)\namenazas = [\n    (\"T1 Ransomware\", \"Expedientes D\", 1.0, 0.5, \"reactiva\", 0.8),\n    (\"T2 Fuga\",       \"Expedientes C\", 0.5, 0.2, \"preventiva\", 0.5),\n    (\"T3 Portal\",     \"Portal D\",      0.1, 6,   None, 0),\n    (\"T4 Avería\",     \"Servidor D\",    0.4, 0.5, \"reactiva\", 0.5),\n]\ndef e(x):                            # 15000 -> «15.000»\n    return f\"{x:>7,.0f}\".replace(\",\", \".\")\nprint(f\"{'Amenaza':13} {'Impacto':>7} {'Riesgo':>7} |\"\n      f\" {'Imp.res':>7} {'Rie.res':>7}\")\ntot = tot_r = 0\nfor nombre, activo, deg, frec, tipo, ef in amenazas:\n    v = valor[activo]\n    imp, riesgo = v * deg, v * deg * frec        # potenciales\n    # Simplificación: la preventiva baja la frecuencia, la reactiva\n    # baja la degradación, en la proporción de su eficacia\n    deg_r = deg * (1 - ef) if tipo == \"reactiva\" else deg\n    frec_r = frec * (1 - ef) if tipo == \"preventiva\" else frec\n    imp_r, riesgo_r = v * deg_r, v * deg_r * frec_r\n    tot, tot_r = tot + riesgo, tot_r + riesgo_r\n    print(f\"{nombre:13} {e(imp)} {e(riesgo)} |\"\n          f\" {e(imp_r)} {e(riesgo_r)}\")\nprint(f\"Riesgo anual: {e(tot).strip()} € -> {e(tot_r).strip()} €\")","output":"Amenaza       Impacto  Riesgo | Imp.res Rie.res\nT1 Ransomware  30.000  15.000 |   6.000   3.000\nT2 Fuga        30.000   6.000 |  30.000   3.000\nT3 Portal       2.000  12.000 |   2.000  12.000\nT4 Avería      22.000  11.000 |  11.000   5.500\nRiesgo anual: 44.000 € -> 23.500 €","note":"Son los números de los pasos 3 y 5. El valor del servidor sale de las dependencias (5.000 + 30.000 + 20.000 = **55.000 €**). En la columna de riesgo potencial, **T3** (12.000 €) supera a **T4** (11.000 €) aunque su impacto es once veces menor, porque pasa 6 veces al año. Con las salvaguardas, la copia (reactiva) baja el **impacto** de T1 de 30.000 a **6.000 €**; el MFA (preventivo) deja el impacto de T2 en **30.000 €** y solo reduce su riesgo a **3.000 €**; T3 no cambia (**insuficiencia**). Total: **44.000 € → 23.500 €** al año. Prueba a subir la eficacia del MFA a 0.9 o a añadir una salvaguarda a T3."},
+        {
+          "type": "key",
+          "text": "Un análisis Magerit en miniatura: **MAR.1** da el valor de cada activo por dimensiones (con el **valor acumulado** de lo que depende de él); **MAR.2** da degradación y frecuencia de cada amenaza; con ellos, impacto = valor × degradación y riesgo = impacto × frecuencia (**potenciales**). **MAR.3** valora la eficacia de las salvaguardas (las preventivas bajan la frecuencia; las reactivas, la degradación) y señala las **insuficiencias**; **MAR.4** recalcula impacto y riesgo **residuales** para que la dirección decida."
+        }
+      ]
+    },
+    {
       "id": "magerit-decisiones",
       "title": "La toma de decisiones sobre el riesgo",
       "pages": [17, 19],

@@ -424,6 +424,69 @@
       ]
     },
     {
+      "id": "fases-ejemplo",
+      "title": "Las seis fases en un caso real: el robo de la base de clientes, hora a hora",
+      "pages": [
+        15,
+        17
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las seis fases se entienden mejor viéndolas en un solo caso, con horas y equipos concretos. Usamos el incidente que reaparece en los ejemplos de más adelante (el log con IOC, la búsqueda en varios equipos y la superlínea de tiempo): una empresa ficticia descubre que alguien ha leído de madrugada su base de datos de clientes. Todas las horas son peninsulares (CET) y los datos, inventados."
+        },
+        {
+          "type": "term",
+          "term": "Persistencia",
+          "text": "Lo que deja el atacante para **volver a entrar o seguir ejecutándose** aunque se reinicie el equipo o se cambie una contraseña: un programa que arranca solo (por ejemplo, desde una clave Run del Registro), una tarea programada, una cuenta nueva… Si la erradicación no la encuentra toda, el atacante vuelve."
+        },
+        {
+          "type": "term",
+          "term": "Reinstalar desde una imagen limpia",
+          "text": "Borrar el disco de un equipo comprometido y volver a cargar una copia del sistema **preparada y verificada de antemano** (la «imagen» corporativa). Es más seguro que limpiar a mano, porque no depende de haber encontrado cada rastro del atacante; por eso se adquiere antes la evidencia."
+        },
+        {
+          "type": "p",
+          "text": "**Lo que pasó.** El lunes 2/3/2026, entre las **03:14 y las 03:20**, alguien entra con la cuenta privilegiada **admin.backup** en el PC de recepción, lee **1.250.000 filas** de la base de clientes y deja instalado **cargador.exe**. El sistema de alertas avisa de la lectura masiva a las 03:16, pero nadie lo ve hasta las **08:30**, cuando llega el primer técnico: **5 h 14 min** a ciegas."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 1. Preparación (08:30–09:30).** Se forma el equipo de trabajo: responsable del incidente, técnico forense, administrador de sistemas, asesoría legal y comunicación. Con negocio se acuerda el tiempo disponible: la base de clientes **no se puede parar** en horario comercial, y recepción puede trabajar un día con un portátil de repuesto. Como los datos ya han salido y no se sabe hasta dónde llegó el atacante, se elige la **postura combinada**: cortar enseguida la vía de entrada conocida y vigilar el resto para descubrir su alcance."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 2. Toma de posición (09:30–14:30).** Con el incidente todavía en curso: se vigilan la cuenta admin.backup y cualquier tráfico hacia la IP **203.0.113.50** y el dominio **update-cdn.example**; se hace el **triage** (un repaso rápido para priorizar) de los equipos buscando esos IOC (PC-RECEPCION da 3, SRV-FICHEROS y el portátil del becario, 1 cada uno); se adquiere el PC de recepción, con su **volcado de memoria** (una copia de la RAM), antes de tocarlo; se refuerza lo más crítico (doble factor en el acceso remoto); y se deja **preparada**, sin ejecutarla, la lista de las 37 cuentas cuyas contraseñas habrá que cambiar de golpe."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t09-ej-fases.svg",
+          "title": "El primer día del caso: atacante y respuesta en la misma escala",
+          "caption": "La contención llega cuando el incidente está caracterizado (equipo, cuenta, IP y dominio) y antes de la noche siguiente, cuando el atacante suele actuar.",
+          "alt": "Línea de tiempo del lunes 2/3/2026, de 02:00 a 18:00, con dos carriles. Carril del atacante: una marca a las 03:14 y el texto: de 03:14 a 03:20 entra con admin.backup en PC-RECEPCION, lee 1.250.000 filas de la base de clientes y deja instalado cargador.exe. Entre los carriles, un recuadro discontinuo de 03:16 a 08:30: 5 h 14 min sin que nadie mire. Carril del equipo de respuesta: a las 08:30 alguien ve la alerta; preparación en morado hasta las 09:30 (equipo, plazos y postura combinada); toma de posición en azul de 09:30 a 14:30 (vigilar, triage, adquirir, preparar el cambio masivo); y una barra naranja a las 14:30: contención, PC aislado e IOC bloqueados."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 3. Contención (lunes, 14:30).** El incidente ya está caracterizado (qué equipo, qué cuenta, qué IP y qué dominio) y el atacante actuó de madrugada: es el **momento justo**, antes de que vuelva esa noche. Medidas breves y agresivas, acordadas con negocio: se **desconecta de la red** el PC de recepción (ya adquirido), se **bloquean** la IP y el dominio en el cortafuegos y se **deshabilita** admin.backup. El portátil del becario no se toca: se deja **vigilado** (esa es la parte retardada de la postura combinada). El martes a las 02:40 intenta conectar con update-cdn.example: el bloqueo lo para y confirma que también está comprometido."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 4. Erradicación (miércoles 4/3, 20:00–22:00).** El análisis de segundo nivel (artefactos) está **a punto de terminar**: la persistencia es una clave Run que lanza cargador.exe en el PC de recepción y una tarea programada en el portátil. En **una sola ventana de dos horas**, coordinada y documentada, se cambian a la vez las 37 contraseñas, se reinstalan los dos equipos desde la imagen limpia y se cierran todas las sesiones de acceso remoto. Hacerlo todo de golpe evita que el atacante vea venir las medidas y salte a otro sitio. Después, **15 días de vigilancia**: ninguna conexión más a los IOC."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 5. Mejora tras la recuperación (marzo y abril).** Volver al estado del 1 de marzo sería volver a algo vulnerable. Se implanta el doble factor para todas las cuentas privilegiadas, admin.backup solo puede iniciar sesión desde el servidor de copias (segmentación), salta una alerta si una cuenta lee más de 100.000 filas y se organiza una **guardia** que atienda las alertas de madrugada."
+        },
+        {
+          "type": "p",
+          "text": "**Fase 6. Documentación (viernes 20/3).** El informe final recoge la superlínea de tiempo, los IOC, cada decisión con su hora y su responsable, y las **lecciones aprendidas**. La principal: el ataque se detectó en el minuto 2, pero se tardaron 5 h 14 min en mirarlo. Ese documento es el punto de partida de la siguiente preparación."
+        },
+        {
+          "type": "key",
+          "text": "En un caso real las fases se ven así: preparación (equipo, plazos y postura, en la primera hora), toma de posición (vigilar, triage, adquirir y preparar medidas masivas), contención en el momento justo (incidente caracterizado, antes de que el atacante vuelva), erradicación de golpe cuando la investigación casi termina, mejora para no volver a lo vulnerable y documentación con las lecciones aprendidas."
+        }
+      ]
+    },
+    {
       "id": "forense-en-ir",
       "title": "Forense dentro de la respuesta: recuperar sin destruir pruebas",
       "pages": [18, 21],

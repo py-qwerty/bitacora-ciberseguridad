@@ -634,6 +634,7 @@
           "title": "Ejemplo: copia bit a bit y huella hash del original y de la copia",
           "text": "# Copia exacta del disco sospechoso a un archivo imagen\ndd if=/dev/sdb of=evidencia01.dd bs=4M status=progress\n\n# Huella (hash) del original y de la copia: deben coincidir\nsha256sum /dev/sdb\nsha256sum evidencia01.dd"
         },
+        {"type":"term","term":"Las piezas de la orden dd","text":"**dd** es un programa de Linux que copia bytes tal cual, sin mirar archivos ni carpetas. **/dev/sdb** es el disco sospechoso entero (Linux llama sda, sdb, sdc… a los discos conectados). **if=** dice de dónde lee (input file) y **of=** dónde escribe (output file): aquí, al archivo imagen evidencia01.dd. **bs=4M** copia de 4 en 4 megas, solo para ir más rápido (el resultado es el mismo), y **status=progress** enseña el avance. **sha256sum** calcula la huella SHA-256: si la del disco y la de la imagen coinciden, la copia es exacta."},
         {
           "rombo": "Clase 29/09: «tendemos a trabajar con copias»",
           "type": "example",

@@ -270,6 +270,54 @@
       ]
     },
     {
+      "id": "cifrados-ejemplo",
+      "title": "La entropía con números: reconocer un archivo cifrado sin abrirlo",
+      "pages": [
+        9,
+        10
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El apartado anterior dice que un detector de cifrados mira sobre todo la **entropía**. Vamos a calcularla de verdad con tres versiones del mismo documento: un **acta de 8 KB** en texto normal (8192 bytes), ese acta metida en un **ZIP** y el acta **cifrada con AES**. Todos los números son reales y el laboratorio del final los comprueba."
+        },
+        {
+          "type": "term",
+          "term": "Entropía",
+          "text": "Medida de **lo imprevisible** que es un conjunto de bytes. Se expresa en **bits por byte**, de **0** (todos los bytes iguales: totalmente previsible) a **8** (los 256 valores posibles de un byte aparecen igual de a menudo: parece ruido). Un texto ronda 4–5; lo comprimido y lo cifrado se acercan a 8."
+        },
+        {
+          "type": "term",
+          "term": "Fuerza bruta y ataque por diccionario",
+          "text": "Dos formas de averiguar una contraseña probando. La **fuerza bruta** prueba **todas** las combinaciones posibles (aaaa, aaab, aaac…): segura pero lentísima. El **ataque por diccionario** prueba solo una **lista de candidatas** (contraseñas filtradas, palabras, nombres, fechas): mucho más rápido, pero solo acierta si la contraseña está en la lista. Por eso tarda días y se deja corriendo en paralelo."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Contar cuántas veces aparece cada valor de byte.** Un byte puede valer de 0 a 255. Se recorre el archivo y se apunta cuántas veces sale cada valor (un **histograma**). En el acta salen solo **21 valores distintos** (letras minúsculas, el espacio y el punto) y unos pocos dominan: el espacio (valor 32) aparece **1308** veces y la «e» (valor 101), **1011**. En la versión cifrada salen **los 256 valores**, cada uno entre 15 y 50 veces, alrededor de la media 8192 / 256 = **32**."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Convertir ese recuento en un número.** La fórmula de Shannon suma, para cada valor que aparece, su proporción **p** multiplicada por el número de bits que «cuesta» (−log₂ p). Con un ejemplo de 4 bytes se ve enseguida: en «aaab» la «a» es 3/4 y la «b» 1/4, así que H = 0,75 × 0,415 + 0,25 × 2 = **0,811 bits por byte** (muy previsible: casi todo es «a»). En «abcd» cada letra es 1/4: H = 4 × 0,25 × 2 = **2 bits por byte**. Cuantos más valores distintos y más repartidos, más alta sale."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t06-ej-entropia.svg",
+          "title": "El mismo acta en claro y cifrada, byte a byte",
+          "caption": "Cada panel tiene su propia escala (arriba llega a 1308; abajo, a 50). Lo que cuenta es la **forma**: picos en el texto, meseta en lo cifrado.",
+          "alt": "Dos histogramas con el valor del byte de 0 a 255 en el eje horizontal. Arriba, el texto del acta: solo 21 barras azules, con picos en el espacio (valor 32, 1308 veces) y en la e (valor 101), y el resto del eje vacío; entropía 3,96 bits por byte. Abajo, el mismo texto cifrado con AES: 256 barras rojas de altura parecida, entre 15 y 50, alrededor de una línea discontinua en la media 32; entropía 7,975 bits por byte."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Interpretar el resultado, junto con la firma.** El texto da **3,96**; el cifrado, **7,975**, casi el máximo de 8. Pero el ZIP también sale alto (**7,23**), porque comprimir quita las repeticiones igual que cifrar las esconde. Por eso la entropía sola no basta: el ZIP empieza por su **firma** 50 4B 03 04 («PK») y la herramienta sabe que es un comprimido. Lo sospechoso es un archivo con entropía cercana a 8 **y sin ninguna firma conocida**, que es justo el aspecto de un contenedor VeraCrypt: está diseñado para no tener cabecera reconocible y parecer ruido de principio a fin."
+        },
+        {"type":"code","lang":"python","title":"Entropía de un texto, un ZIP y un cifrado","text":"import io, math, random, zipfile\nfrom collections import Counter\nfrom cryptography.hazmat.primitives.ciphers import (\n    Cipher, algorithms, modes)\n\ndef entropia(datos):\n    # H = -suma(p * log2 p) sobre los valores de byte que aparecen\n    n = len(datos)\n    return -sum(c / n * math.log2(c / n)\n                for c in Counter(datos).values())\n\nprint(\"aaab ->\", round(entropia(b\"aaab\"), 3), \"bits por byte\")\nprint(\"abcd ->\", round(entropia(b\"abcd\"), 3), \"bits por byte\")\n# Un acta de 8 KB inventada (frases al azar con semilla fija)\nrandom.seed(7)\nfrases = [\"se revisa el contrato\", \"el cliente paga la factura\",\n          \"la reunion queda aplazada\", \"envio previsto el lunes\",\n          \"el proveedor confirma precios\", \"falta la firma del gerente\"]\ntexto = \". \".join(random.choice(frases) for _ in range(330))\ntexto = texto.encode()[:8192]\nzona = io.BytesIO()                  # un .zip fabricado en memoria\nwith zipfile.ZipFile(zona, \"w\", zipfile.ZIP_DEFLATED) as z:\n    # fecha fija dentro del ZIP para que la salida no cambie\n    z.writestr(zipfile.ZipInfo(\"acta.txt\", (2026, 3, 12, 9, 0, 0)),\n               texto, zipfile.ZIP_DEFLATED)\n# Clave y nonce fijos solo para que el ejemplo sea reproducible\ncif = Cipher(algorithms.AES(bytes(range(32))),\n             modes.CTR(bytes(16))).encryptor()\ncifrado = cif.update(texto) + cif.finalize()\nfor nombre, d in [(\"texto\", texto), (\"zip\", zona.getvalue()),\n                  (\"cifrado\", cifrado)]:\n    print(f\"{nombre:7} {len(d):5} bytes  {len(set(d)):3} valores\"\n          f\"  H = {entropia(d):.3f}  cabecera {d[:4].hex(' ')}\")","output":"aaab -> 0.811 bits por byte\nabcd -> 2.0 bits por byte\ntexto    8192 bytes   21 valores  H = 3.964  cabecera 6c 61 20 72\nzip       546 bytes  218 valores  H = 7.226  cabecera 50 4b 03 04\ncifrado  8192 bytes  256 valores  H = 7.975  cabecera 9e f1 20 c4","note":"Primero los dos ejemplos de mano: «aaab» da **0,811** y «abcd» **2,0** bits por byte. Después el acta: el texto usa solo **21** valores y se queda en **3,964**; el ZIP sube a **7,226** pero empieza por `50 4b 03 04`, la firma «PK» que lo delata como comprimido; el cifrado usa los **256** valores, llega a **7,975** y su cabecera (`9e f1 20 c4`) no corresponde a ningún formato. Entropía casi 8 sin firma conocida: candidato a cifrado."},
+        {
+          "type": "key",
+          "text": "La entropía mide lo imprevisibles que son los bytes, de 0 a 8 bits por byte. Un texto da unos 4 (pocos valores, muy repetidos); lo comprimido y lo cifrado, cerca de 8. Un archivo con entropía casi 8 y sin firma conocida es candidato a volumen cifrado: se señala en el pre-análisis para empezar a atacarlo cuanto antes."
+        }
+      ]
+    },
+    {
       "id": "descomprimir",
       "title": "Paso 3: descomprimir y extraer lo que va dentro de otros archivos",
       "pages": [
@@ -996,6 +1044,59 @@
           "rombo": "Temario p. 24-25",
           "type": "key",
           "text": "Comunicaciones = P2P/FTP, correo y mensajería, navegadores y apps de nube. Aportan muchísimo, pero el secreto de las comunicaciones marca un límite legal."
+        }
+      ]
+    },
+    {
+      "id": "comunicaciones-ejemplo",
+      "title": "El historial de Chrome con datos: una base SQLite y su reloj de 1601",
+      "pages": [
+        23,
+        25
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La tabla anterior pide revisar en los navegadores las **páginas visitadas**. Herramientas como ChromeHistoryView lo hacen solas, pero conviene ver de dónde sale el dato. Seguimos el caso del empleado que envió planos a un competidor: abrimos un archivo **History** de Chrome de juguete, con 3 direcciones y 4 visitas, unimos sus dos tablas y convertimos sus marcas de tiempo a la hora española. Los números son reales y el laboratorio del final los comprueba."
+        },
+        {
+          "type": "term",
+          "term": "SQLite",
+          "text": "Un motor de base de datos que cabe **en un único archivo**, sin servidor. Lo usan Chrome, Firefox, WhatsApp y casi todas las apps de móvil. El historial de Chrome es un archivo llamado **History** (sin extensión), en la carpeta del perfil del usuario; se abre con cualquier visor de SQLite."
+        },
+        {
+          "type": "term",
+          "term": "Tabla, fila, columna y consulta",
+          "text": "Una base de datos guarda la información en **tablas**, como hojas de cálculo: cada **fila** es un registro (una visita) y cada **columna**, un dato de ese registro (la hora, la dirección). Una **consulta** es una pregunta escrita en el lenguaje SQL, por ejemplo «dame las visitas ordenadas por hora»."
+        },
+        {
+          "type": "term",
+          "term": "Marca de tiempo (timestamp)",
+          "text": "Una fecha guardada como **un solo número**: cuántas unidades de tiempo han pasado desde un momento de referencia (la **época**). Cada sistema elige la suya: Unix cuenta **segundos desde el 1/1/1970**; Chrome, **microsegundos (millonésimas de segundo) desde el 1/1/1601**, como el FILETIME de Windows. Si se lee con la época equivocada, la fecha sale absurda."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 1. Dos tablas que hay que unir.** Chrome no repite la dirección en cada visita. La tabla **urls** guarda cada dirección una sola vez, con un número (**id**) y el contador **typed_count** (cuántas veces se escribió a mano en la barra). La tabla **visits** guarda cada visita con su hora (**visit_time**) y, en la columna **url**, solo el número de la dirección. Para saber qué se visitó, se buscan en urls las filas cuyo id coincide: eso es **unir** las tablas (en SQL, un JOIN)."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 2. Convertir la marca de tiempo a mano.** La última visita tiene visit_time = **13417808535000000**. Se divide entre 1 000 000 para pasar a segundos: **13417808535** segundos desde 1601. Se restan los **11 644 473 600** segundos que hay entre 1601 y 1970: quedan **1773334935** segundos desde 1970, la época de Unix que entiende cualquier conversor. Eso es el **12/03/2026 a las 17:02:15 UTC**, es decir, las **18:02:15** en hora peninsular (en marzo, UTC+1)."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/forense/t06-ej-chrome.svg",
+          "title": "Las dos tablas de History y la conversión de visit_time",
+          "caption": "Chrome guarda la hora en UTC; pasarla a hora local es trabajo del perito, y hay que decir en el informe en qué zona se dan las horas.",
+          "alt": "Arriba, dos tablas. A la izquierda visits, con columnas id, url y visit_time y cuatro filas: 10, url 1, 13417807262000000; 11, url 2, 13417807470000000; 12, url 3, 13417808327000000; 13, url 3, 13417808535000000. A la derecha urls, con columnas id, url y tec. (typed_count, veces tecleada): 1, correo.empresa.example, 1; 2, una búsqueda en google.com de enviar archivos grandes, 0; 3, envio-archivos.example/subir, 1. Los números de url de visits y los id de urls comparten color: visits.url apunta a urls.id. Abajo, la conversión de la visita 13: 13417808535000000 microsegundos desde 1601, entre un millón, 13417808535 segundos desde 1601, menos 11 644 473 600, 1773334935 segundos desde 1970, que es el 12/03/2026 17:02:15 UTC, las 18:02:15 en hora peninsular."
+        },
+        {
+          "type": "p",
+          "text": "**Paso 3. Leer la secuencia.** Ordenadas por hora, las cuatro visitas cuentan una historia: a las **17:41** abre el correo corporativo; a las **17:44** busca en Google «enviar archivos grandes»; a las **17:58** entra en un servicio de envío de archivos y a las **18:02** vuelve a él. Esa dirección tiene typed_count = 1: **una de las visitas se tecleó a mano**, no se llegó por casualidad. Igual que en el resto del análisis, esto prueba qué hizo **el navegador de esa cuenta**, no qué archivo se subió: para eso hacen falta otras fuentes (la carpeta de descargas, el correo, los registros del servicio)."
+        },
+        {"type":"code","lang":"python","title":"Leer el historial de Chrome con SQL","text":"import sqlite3\nfrom datetime import datetime, timedelta, timezone\n\n# Un «History» de Chrome de juguete, en memoria (columnas reales,\n# recortadas; visitas inventadas, dominios de ejemplo)\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE urls (id INTEGER, url TEXT, title TEXT,\n                   visit_count INTEGER, typed_count INTEGER);\nCREATE TABLE visits (id INTEGER, url INTEGER, visit_time INTEGER);\nINSERT INTO urls VALUES\n (1, 'https://correo.empresa.example/', 'Correo', 1, 1),\n (2, 'https://www.google.com/search?q=enviar+archivos+grandes',\n     'enviar archivos grandes - Buscar con Google', 1, 0),\n (3, 'https://envio-archivos.example/subir', 'Envia hasta 2 GB', 2, 1);\nINSERT INTO visits VALUES (10, 1, 13417807262000000),\n (11, 2, 13417807470000000), (12, 3, 13417808327000000),\n (13, 3, 13417808535000000);\n\"\"\")\nv = 13417808535000000                 # un visit_time, a mano:\nseg = v // 1_000_000                  # microsegundos -> segundos\nprint(seg, \"s desde 1601 ->\", seg - 11_644_473_600, \"s desde 1970\")\n\nEPOCA_1601 = datetime(1601, 1, 1, tzinfo=timezone.utc)\nCET = timezone(timedelta(hours=1))    # hora peninsular en marzo\nprint(f\"{'hora CET':15}{'URL (sin https://)':38}typed_count\")\n# Unir cada visita con su URL (visits.url apunta a urls.id)\nfor t, url, tecleada in db.execute(\"\"\"SELECT v.visit_time, u.url,\n        u.typed_count FROM visits v JOIN urls u ON v.url = u.id\n        ORDER BY v.visit_time\"\"\"):\n    hora = (EPOCA_1601 + timedelta(microseconds=t)).astimezone(CET)\n    print(hora.strftime(\"%d/%m %H:%M:%S\"), f\"{url[8:45]:37}\", tecleada)","output":"13417808535 s desde 1601 -> 1773334935 s desde 1970\nhora CET       URL (sin https://)                    typed_count\n12/03 17:41:02 correo.empresa.example/               1\n12/03 17:44:30 www.google.com/search?q=enviar+archiv 0\n12/03 17:58:47 envio-archivos.example/subir          1\n12/03 18:02:15 envio-archivos.example/subir          1","note":"La primera línea repite el paso 2: **13417808535** segundos desde 1601 son **1773334935** desde 1970. La consulta une `visits` con `urls` (`v.url = u.id`), ordena por `visit_time` y convierte cada número sumándolo, en microsegundos, al 1/1/1601: salen las cuatro visitas entre las **17:41:02** y las **18:02:15** (hora peninsular). La última columna es el `typed_count` de la dirección, no de cada visita: el servicio de envío vale **1** en sus dos visitas porque se tecleó una vez."},
+        {
+          "type": "key",
+          "text": "El historial de Chrome es una base SQLite (History) con dos tablas que se unen por un número: urls (cada dirección, con typed_count) y visits (cada visita, con su visit_time). visit_time cuenta microsegundos desde 1601: ÷ 1 000 000, − 11 644 473 600 y se obtiene la hora Unix en UTC, que luego se pasa a hora local."
         }
       ]
     },
