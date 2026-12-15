@@ -274,7 +274,7 @@ export function initAsistente() {
   dock.dataset.open = 'false';
   dock.innerHTML = `<button type="button" class="ai-launch" aria-expanded="false" aria-controls="ai-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg><span>Claude</span></button>
 <div class="ai-panel" id="ai-panel">
-  <header class="ai-head"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Pregunta a Claude</h2>
+  <header class="ai-head"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Claude · Ask</h2>
     <div class="ai-tools"><button type="button" data-ai="new" title="Nueva conversación" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-ai="settings" title="API key y modelo" aria-label="API key y modelo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-ai="close" title="Replegar el chat" aria-label="Replegar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-desk" d="M9 6l6 6-6 6"/><path class="ai-ico-mob" d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
   <div class="ai-log" aria-live="polite"></div>
   <div class="ai-setup" hidden></div>
@@ -305,6 +305,36 @@ export function initAsistente() {
   new MutationObserver(updateReading).observe(document.querySelector('main') || document.body, { childList: true });
   addEventListener('hashchange', () => { selBtn.hidden = true; });
 
+  const testLink=document.createElement('a');
+  testLink.className='tu-switch';
+  testLink.textContent='Test ∞';
+  testLink.title='Practicar este tema con Claude';
+  panel.querySelector('.ai-tools').prepend(testLink);
+  const updateTestLink=()=>{
+    const match=location.hash.match(/^#\/(?:tema|practica)\/(\d+)(?:[/?]|$)/);
+    testLink.hidden=!match;
+    if(match)testLink.href='#/tema/'+match[1]+'/infinito';
+  };
+  testLink.addEventListener('click',()=>setOpen(false));
+  addEventListener('hashchange',updateTestLink);
+  updateTestLink();
+  const modes=()=>{
+    const active=dock.dataset.open==='true';
+    document.querySelector('.tu-modes [data-ask]')?.setAttribute('aria-pressed',String(active));
+    document.querySelector('.tu-modes [data-test]')?.setAttribute('aria-pressed',String(!active));
+  };
+  new MutationObserver(modes).observe(dock,{attributes:true,attributeFilter:['data-open']});
+  document.addEventListener('claude-ask',()=>{
+    setOpen(true);
+    renderSetup(false);
+    (hasKey()?input:setupBox.querySelector('input'))?.focus();
+  });
+  document.addEventListener('claude-test',()=>setOpen(false));
+  document.addEventListener('claude-settings',()=>{
+    setOpen(true);
+    renderSetup(true);
+    setupBox.querySelector('input')?.focus();
+  });
   const toggle = () => { setOpen(dock.dataset.open !== 'true'); if (dock.dataset.open === 'true') (hasKey() ? input : setupBox.querySelector('input'))?.focus(); };
   dock.querySelector('.ai-launch').addEventListener('click', toggle);
   edge.addEventListener('click', toggle);
@@ -344,3 +374,5 @@ export function initAsistente() {
   if (isDesktop() && safeGet(OPEN) === '1') setOpen(true);
   renderLog(); renderSetup(false); renderQuote();
 }
+
+export { chatModel, friendly, md };
