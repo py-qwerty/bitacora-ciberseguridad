@@ -1,4 +1,4 @@
-import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=16'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=10'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
+import { resumenHTML, conectarResumen } from './resumenes.js?v=1'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=16'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=10'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => n.toLocaleString('es-ES');
@@ -335,6 +335,15 @@ ${pager}<p class="local-note">Las salidas que ves son las reales del laboratorio
 }
 // Bloque de fórmulas (code con lang:"tex"): LaTeX en modo display que KaTeX pinta si el tema lleva "math": true.
 function texBlock(b){return `<figure class="tb-math">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}<div class="tex-display">$$${esc(b.text)}$$</div>${b.note?`<p class="tex-note">${rich(b.note,'inline')}</p>`:''}</figure>`;}
+function resumenPage(n){
+  const topic=topicInfo(n);
+  if(topic?.course!=='redes'||!temaIndex.has(n))return notFound();
+  const entry=loadTema(n);
+  if(entry.status!=='ready')return temaPage(n);
+  sgStart(entry.data.siglas);
+  try{return resumenHTML(entry.data,n,{rich,esc,ICONS});}
+  finally{sgEnd();}
+}
 function temaPage(n){
   const topic=topicInfo(n);if(!topic||!temaIndex.has(n))return notFound();
   const entry=loadTema(n);const back=`<a class="back-link" href="#/tema/${n}">← ${esc(topicTitle(n))}</a>`;
@@ -426,7 +435,7 @@ function home() {
 function coursePage(id){
   const course=bank.courses.find(c=>c.id===id);if(!course)return notFound();
   const topics=bank.topics.filter(t=>t.course===id).sort((a,b)=>a.number-b.number);
-  return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading(esc(course.shortTitle||course.title),'30 preguntas base y 50 de ampliación por tema · Explicaciones y fuente al comprobar')}${resueltasLink(a=>a.course===id)}${especialesLink(id)}<section class="topic-list" aria-label="Temas de la asignatura">${topics.map(t=>{const done=practiceMap.get(t.id).filter((_,i)=>getPractice(t.id,i+1).finishedAt).length;const extraN=(practiceMap.get(t.id)[3]||[]).length;const ampN=extraBlocks(bank.questions,t.id).flat().length;const secs=temaIndex.get(t.id)?.sections||0,stud=secs?studiedTotal(t.id,secs):0,full=secs>0&&stud>=secs;return `<a class="topic-card${full?' is-complete':''}" href="#/tema/${t.id}"><span class="unit-number">${full?'<span aria-hidden="true">✓</span>':String(t.number).padStart(2,'0')}</span><div><h2>${esc(topicTitle(t.id))}${full?'<span class="sr-only"> (completado)</span>':''}</h2><p>${secs?`<span class="tema-pill">Tema digital${full?' · Completado ✓':stud?` · ${stud}/${secs}`:''}</span> `:''}3 tests de 10 · Test completo de 30${extraN?' · +'+extraN+' de clase':''}${ampN?' · +'+ampN+' de ampliación':''}${done?' · '+done+' terminados':''}</p></div><span class="row-arrow" aria-hidden="true">›</span></a>`;}).join('')}</section><a class="btn secondary full course-sim" href="#/simulacro?asignatura=${esc(id)}">Simulacro de esta asignatura →</a>${courseExamLink(id)}`;
+  return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading(esc(course.shortTitle||course.title),'30 preguntas base y 50 de ampliación por tema · Explicaciones y fuente al comprobar')}${resueltasLink(a=>a.course===id)}${especialesLink(id)}<section class="topic-list" aria-label="Temas de la asignatura">${topics.map(t=>{const done=practiceMap.get(t.id).filter((_,i)=>getPractice(t.id,i+1).finishedAt).length;const extraN=(practiceMap.get(t.id)[3]||[]).length;const ampN=extraBlocks(bank.questions,t.id).flat().length;const secs=temaIndex.get(t.id)?.sections||0,stud=secs?studiedTotal(t.id,secs):0,full=secs>0&&stud>=secs;const repaso=id==='redes'&&secs;return `${repaso?'<div class="rp-unit">':''}<a class="topic-card${full?' is-complete':''}" href="#/tema/${t.id}"><span class="unit-number">${full?'<span aria-hidden="true">✓</span>':String(t.number).padStart(2,'0')}</span><div><h2>${esc(topicTitle(t.id))}${full?'<span class="sr-only"> (completado)</span>':''}</h2><p>${secs?`<span class="tema-pill">Tema digital${full?' · Completado ✓':stud?` · ${stud}/${secs}`:''}</span> `:''}3 tests de 10 · Test completo de 30${extraN?' · +'+extraN+' de clase':''}${ampN?' · +'+ampN+' de ampliación':''}${done?' · '+done+' terminados':''}</p></div><span class="row-arrow" aria-hidden="true">›</span></a>${repaso?`<a class="rp-link" href="#/tema/${t.id}/resumen" aria-label="Resumen gráfico del tema ${t.number}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS.sitemap}</svg>Resumen gráfico<span aria-hidden="true">→</span></a></div>`:''}`;}).join('')}</section><a class="btn secondary full course-sim" href="#/simulacro?asignatura=${esc(id)}">Simulacro de esta asignatura →</a>${courseExamLink(id)}`;
 }
 function topicPage(n,params){
   const topic=topicInfo(n);if(!topic)return notFound();
@@ -536,6 +545,11 @@ function render(focus=true) {
   if(path==='/examen')renderExam();
   else if(path==='/temas'||path==='/')main.innerHTML=home();
   else if(/^\/asignatura\/[a-z0-9-]+$/.test(path))main.innerHTML=coursePage(path.split('/')[2]);
+  else if(/^\/tema\/\d+\/resumen$/.test(path)){
+    main.innerHTML=resumenPage(Number(path.split('/')[2]));
+    const root=main.querySelector('.repaso');
+    if(root)conectarResumen(root);
+  }
   else if(/^\/tema\/\d+\/estudio$/.test(path))main.innerHTML=temaPage(Number(path.split('/')[2]));
   else if(/^\/tema\/\d+$/.test(path))main.innerHTML=topicPage(Number(path.split('/')[2]),params);
   else if(/^\/practica\/\d+\/\d+$/.test(path))main.innerHTML=practicePage(Number(path.split('/')[2]),Number(path.split('/')[3]));
