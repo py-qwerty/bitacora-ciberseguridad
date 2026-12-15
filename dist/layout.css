@@ -40,4 +40,14 @@
   body[data-idx="top"] .tema-section,body[data-idx="top"] [id^="apartado-"]{scroll-margin-top:calc(var(--topbar-h,61px) + 64px)}
   body[data-idx="top"] .tema-section-questions{top:calc(var(--topbar-h,61px) + 64px);max-height:calc(100dvh - var(--topbar-h,61px) - 84px)}
 }
+/* Ancho del texto ajustable (asas a los lados de la columna de lectura) */
+.lay-grip{display:none}
+@media(min-width:1024px){
+  body.read-narrow .tema-body .tema-section-content{max-width:var(--read-w);width:100%;margin-left:auto;margin-right:auto}
+  .lay-grip{display:block;position:fixed;z-index:30;width:12px;height:64px;margin-top:-32px;border-radius:6px;cursor:ew-resize;touch-action:none;opacity:.35;transition:opacity .15s ease,background .15s ease;background:radial-gradient(circle,var(--color-muted) 1.4px,transparent 1.6px) center/6px 8px repeat-y}
+  .lay-grip[hidden]{display:none}
+  .lay-grip:hover,.lay-grip:focus-visible,body.lay-dragging .lay-grip{opacity:1;background-color:var(--color-tint)}
+  .lay-grip:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+  body.lay-dragging{cursor:ew-resize;user-select:none}
+}
 @media(prefers-reduced-motion:reduce){.bottom-nav,main,footer,.global-notice{transition:none}}

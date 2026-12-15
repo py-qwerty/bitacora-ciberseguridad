@@ -90,3 +90,99 @@ function followCurrent() {
 addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; followCurrent(); }); }, { passive: true });
 
 apply();
+
+// ── Ancho del texto ajustable arrastrando ─────────────────────────────────────
+// Dos asas en los bordes de la columna de texto de los temas (.tema-section-content). Arrastrar
+// una estrecha o ensancha el texto por los dos lados a la vez (queda centrado en su columna; la de
+// preguntas, si está visible, no se toca). Doble clic: ancho completo. Flechas: 40 px por lado.
+// Se guarda en ui:layout.readW.
+const MIN_W = 520;
+const desktop = matchMedia('(min-width: 1024px)');
+const grips = ['left', 'right'].map(side => {
+  const g = document.createElement('div');
+  g.className = `lay-grip lay-grip-${side}`;
+  g.setAttribute('role', 'separator');
+  g.setAttribute('aria-orientation', 'vertical');
+  g.setAttribute('aria-label', 'Ancho del texto');
+  g.tabIndex = 0;
+  g.title = 'Arrastra para ajustar el ancho del texto · doble clic: ancho completo';
+  g.hidden = true;
+  document.body.append(g);
+  return g;
+});
+const article = () => document.querySelector('.tema-layout > .tema-body');
+// La columna de texto visible ahora mismo en pantalla (o la primera).
+function textCol() {
+  const cols = [...document.querySelectorAll('.tema-body .tema-section-content')];
+  return cols.find(c => { const r = c.getBoundingClientRect(); return r.bottom > innerHeight * 0.3 && r.top < innerHeight * 0.7; }) || cols[0] || null;
+}
+// Ancho disponible para el texto: el de su celda de la rejilla (sin la columna de preguntas).
+function maxW(col) {
+  const cell = col.parentElement;
+  const q = cell.querySelector(':scope > .tema-section-questions');
+  const side = q && getComputedStyle(q).display !== 'none' && getComputedStyle(cell).gridTemplateColumns.split(' ').length > 1;
+  const cs = getComputedStyle(cell);
+  return cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (side ? q.getBoundingClientRect().width + parseFloat(cs.columnGap || 0) : 0);
+}
+
+function applyWidth() {
+  const w = state.readW;
+  if (w) document.documentElement.style.setProperty('--read-w', `${w}px`);
+  else document.documentElement.style.removeProperty('--read-w');
+  document.body.classList.toggle('read-narrow', !!w);
+  placeGrips();
+}
+function setWidth(w, save = false) {
+  const col = textCol();
+  const limit = col ? maxW(col) : Infinity;
+  state.readW = !w || w >= limit - 8 ? null : Math.max(MIN_W, Math.round(w));
+  if (save) saveState();
+  applyWidth();
+}
+function saveState() { save(); }
+
+let gripFrame = 0;
+function placeGrips() {
+  const a = desktop.matches && article() ? textCol() : null;
+  if (!a) { grips.forEach(g => g.hidden = true); return; }
+  const r = a.getBoundingClientRect(), art = article().getBoundingClientRect();
+  const top = Math.max(art.top, 0), bottom = Math.min(art.bottom, innerHeight);
+  if (bottom - top < 80) { grips.forEach(g => g.hidden = true); return; }
+  const y = top + (bottom - top) * 0.3; // por encima de la pestaña de Claude, que va centrada a la derecha
+  grips[0].style.left = `${r.left - 14}px`;
+  grips[1].style.left = `${r.right + 2}px`;
+  grips.forEach(g => { g.hidden = false; g.style.top = `${y}px`; g.setAttribute('aria-valuenow', String(Math.round(r.width))); });
+}
+const queueGrips = () => { if (!gripFrame) gripFrame = requestAnimationFrame(() => { gripFrame = 0; placeGrips(); }); };
+addEventListener('scroll', queueGrips, { passive: true });
+addEventListener('resize', queueGrips);
+desktop.addEventListener('change', queueGrips);
+new ResizeObserver(queueGrips).observe(document.body);
+if (main) new MutationObserver(queueGrips).observe(main, { childList: true });
+
+grips.forEach(g => {
+  g.addEventListener('pointerdown', e => {
+    const a = textCol(); if (!a) return;
+    e.preventDefault();
+    g.setPointerCapture(e.pointerId);
+    body.classList.add('lay-dragging');
+    const r = a.getBoundingClientRect();
+    const center = r.left + r.width / 2;
+    const move = ev => setWidth(2 * Math.abs(ev.clientX - center));
+    const up = () => {
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      body.classList.remove('lay-dragging'); saveState();
+    };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  g.addEventListener('dblclick', () => setWidth(null, true));
+  g.addEventListener('keydown', e => {
+    const a = textCol(); if (!a) return;
+    const cur = a.getBoundingClientRect().width;
+    const out = g.classList.contains('lay-grip-left') ? e.key === 'ArrowLeft' : e.key === 'ArrowRight';
+    const inn = g.classList.contains('lay-grip-left') ? e.key === 'ArrowRight' : e.key === 'ArrowLeft';
+    if (out || inn) { e.preventDefault(); setWidth(cur + (out ? 80 : -80), true); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setWidth(e.key === 'End' ? null : MIN_W, true); }
+  });
+});
+applyWidth();
