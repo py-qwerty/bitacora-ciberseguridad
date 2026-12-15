@@ -1,4 +1,4 @@
-import { mountTutor } from './tutor.js?v=1'; import { resumenHTML, conectarResumen } from './resumenes.js?v=1'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=16'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=10'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
+import { setupTutor } from './asistente.js?v=10'; import { resumenHTML, conectarResumen } from './resumenes.js?v=1'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=16'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=10'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => n.toLocaleString('es-ES');
@@ -441,7 +441,7 @@ function topicPage(n,params){
   const topic=topicInfo(n);if(!topic)return notFound();
   const blocks=practiceMap.get(n);const completed=blocks.slice(0,3).filter((_,i)=>getPractice(n,i+1).finishedAt).length;
   const row=(qs,b)=>{const p=getPractice(n,b);const count=Object.keys(p.answers).length;const correct=p.ids.filter(id=>p.answers[id]===questionMap.get(id).correct).length;return `<a class="test-row" href="#/practica/${n}/${b}"><span class="test-number">${b===0?'30':b===4?'+':b===5?'U':b>=6?'A'+(b-5):b}</span><div><h2>${blockLabel(b)}</h2><p>${p.finishedAt?`${correct}/${qs.length} aciertos · Terminado`:count?`${count}/${qs.length} respondidas · Continuar`:qs.length+' preguntas'}</p></div><span class="test-state">${p.finishedAt?'✓':count?'Continuar':'›'}</span></a>`;};
-  return `<a class="back-link" href="#/asignatura/${esc(topic.course)}">← Temas de ${esc(courseTitle(topic.course))}</a>${heading(esc(topicTitle(n)),`${number(bank.questions.filter(q=>q.topic===n).length)} preguntas con explicación`)}<div class="topic-columns"><div class="topic-study">${temaCard(topic)}<a class="tu-entry" href="#/tema/${n}/infinito"><span aria-hidden="true">∞</span><div><b>Claude · Test infinito</b><small>Repasa conversando, con una explicación en cada turno</small></div><span aria-hidden="true">›</span></a>${practicasCard(topic)}</div><div class="topic-tests"><div class="progress-summary"><span>${completed} de 3 bloques terminados</span><span>Avance guardado</span></div><section class="test-list" aria-label="Tests del tema">${blocks.slice(0,3).map((qs,i)=>row(qs,i+1)).join('')}${row(baseQuestions(bank.questions,n),0)}${blocks[3]?row(blocks[3],4):''}${campusQuestions(bank,n).length?row(campusQuestions(bank,n),5):''}${extraBlocks(bank.questions,n).map((qs,i)=>row(qs,i+6)).join('')}</section><p class="local-note">El test completo contiene las mismas 30 preguntas de los tres bloques, con progreso independiente.${blocks[3]?' «Preguntas de clase» reúne lo que los profesores remarcaron en clase como importante o trampa de examen.':''}${campusQuestions(bank,n).length?' «Test del campus» reproduce las preguntas del test del tema en el campus, en su orden; las que no estaban en el banco llevan una clave razonada con el temario.':''}${extraBlocks(bank.questions,n).length?' «Ampliación» son tests de 10 preguntas nuevas del temario para seguir practicando, con la misma explicación opción por opción.':''} Pulsa «Comprobar respuesta» para entender cada solución.</p></div></div>`;
+  return `<a class="back-link" href="#/asignatura/${esc(topic.course)}">← Temas de ${esc(courseTitle(topic.course))}</a>${heading(esc(topicTitle(n)),`${number(bank.questions.filter(q=>q.topic===n).length)} preguntas con explicación`)}<div class="topic-columns"><div class="topic-study">${temaCard(topic)}<button type="button" class="tu-entry" data-open-test>Practicar con Claude</button>${practicasCard(topic)}</div><div class="topic-tests"><div class="progress-summary"><span>${completed} de 3 bloques terminados</span><span>Avance guardado</span></div><section class="test-list" aria-label="Tests del tema">${blocks.slice(0,3).map((qs,i)=>row(qs,i+1)).join('')}${row(baseQuestions(bank.questions,n),0)}${blocks[3]?row(blocks[3],4):''}${campusQuestions(bank,n).length?row(campusQuestions(bank,n),5):''}${extraBlocks(bank.questions,n).map((qs,i)=>row(qs,i+6)).join('')}</section><p class="local-note">El test completo contiene las mismas 30 preguntas de los tres bloques, con progreso independiente.${blocks[3]?' «Preguntas de clase» reúne lo que los profesores remarcaron en clase como importante o trampa de examen.':''}${campusQuestions(bank,n).length?' «Test del campus» reproduce las preguntas del test del tema en el campus, en su orden; las que no estaban en el banco llevan una clave razonada con el temario.':''}${extraBlocks(bank.questions,n).length?' «Ampliación» son tests de 10 preguntas nuevas del temario para seguir practicando, con la misma explicación opción por opción.':''} Pulsa «Comprobar respuesta» para entender cada solución.</p></div></div>`;
 }
 function distributionTable(result){
   if(!result)return '';
@@ -532,7 +532,6 @@ function render(focus=true) {
   cancelQuestionTransition();
   clearInterval(timer);timer=null;
   const {path,params}=currentRoute();
-  if(!focus&&main.querySelector('.tu-page')&&path==='/tema/'+main.querySelector('.tu-page').dataset.topic+'/infinito')return;
   const nav=path.startsWith('/tema')||path.startsWith('/resuelta')||path.startsWith('/experiment')||path.startsWith('/especial')||path.startsWith('/asignatura')||path.startsWith('/practica')||path.startsWith('/redaccion')?'temas':path.startsWith('/simulacro')||path==='/examen'||path.startsWith('/examen-real')?'simulacro':path.startsWith('/historial')||path.startsWith('/resultado')?'historial':path==='/tfm'||path.startsWith('/lectura')?'tfm':path==='/camino'?'camino':path==='/examenes'?'examenes':'';
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   const wide=/^\/tema\/\d+\/estudio$/.test(path)||/^\/(resuelta|experimento|especial|lectura)\/[a-z0-9-]+$/.test(path)||path==='/tfm'||path==='/camino'||path==='/examenes';
@@ -547,12 +546,9 @@ function render(focus=true) {
   else if(path==='/temas'||path==='/')main.innerHTML=home();
   else if(/^\/asignatura\/[a-z0-9-]+$/.test(path))main.innerHTML=coursePage(path.split('/')[2]);
   else if(/^\/tema\/\d+\/infinito$/.test(path)){
-    const n=Number(path.split('/')[2]),topic=topicInfo(n);
-    if(!topic)main.innerHTML=notFound();
-    else {
-      main.innerHTML=`<article class="tu-page" data-topic="${n}"></article>`;
-      mountTutor(main.querySelector('.tu-page'),{topic,course:courseTitle(topic.course),pool:bank.questions.filter(q=>q.topic===n),read,write,esc});
-    }
+    location.replace('#/tema/'+path.split('/')[2]+'/estudio');
+    document.dispatchEvent(new Event('open-tutor'));
+    return;
   }
   else if(/^\/tema\/\d+\/resumen$/.test(path)){
     main.innerHTML=resumenPage(Number(path.split('/')[2]));
@@ -831,6 +827,10 @@ async function init() {
     validateBank(data);
     try{const idx=await fetch(`temas/index.json?v=${encodeURIComponent(data.version)}`,{signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null);if(Array.isArray(idx?.temas))temaIndex=new Map(idx.temas.filter(t=>Number.isInteger(t.topic)).map(t=>[t.topic,t]));}catch{temaIndex=new Map();}
     bank=data;questionMap=new Map(bank.questions.map(q=>[q.id,q]));practiceMap=new Map(bank.topics.map(t=>[t.id,practiceBlocks(bank.questions,t.id)]));
+    setupTutor(n=>{
+      const topic=topicInfo(n);
+      return topic?{topic,course:courseTitle(topic.course),pool:bank.questions.filter(q=>q.topic===n),read,write,esc}:null;
+    });
     await Promise.all([loadPracticasIndex(),loadCamino(data.version)]);
     const saved=activeSession();if(saved&&remaining(saved.deadline)===0){finish(true);return;}
     render(false);

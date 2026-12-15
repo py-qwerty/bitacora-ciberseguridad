@@ -1,10 +1,10 @@
 // Test conversacional por tema. La nota solo se pide tras diez respuestas.
 import { client, hasKey } from './corrector.js?v=3';
-import { chatModel, friendly, md } from './asistente.js?v=9';
+
 
 const formats = ['Explica la idea','Compara conceptos','Caso práctico','Detecta el error','Haz de profesor'];
 const interval = 10;
-const grade = n => n.toFixed(1).replace('.',',');
+const grade = n => String(n).replace('.',',');
 export const emptySession = () => ({
   count:0, batch:[], cursor:0, review:[], history:[], question:'', source:''
 });
@@ -70,7 +70,7 @@ function reference(q) {
     correcta:q.options.find(o=>o.key===q.correct)?.text,
     fundamento:q.explanation.split('Siglas y términos:')[0].slice(0,1300)};
 }
-async function request(data,signal) {
+async function request(data,signal,chatModel,friendly) {
   const {Anthropic,api}=await client();
   let response;
   try {
@@ -89,54 +89,46 @@ async function request(data,signal) {
   } catch {throw Error('Claude no ha completado el turno. Vuelve a intentarlo sin perder tu respuesta.');}
 }
 
-export function mountTutor(root,{topic,course,pool,read,write,esc}) {
+export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,friendly,settings}) {
   const key='tutor:v2:'+topic.id;
   const saved=read(key);
   let state=saved && Array.isArray(saved.history) && Array.isArray(saved.review) &&
     pool.some(q=>q.id===saved.source) ? saved : emptySession();
   let pending=null;
-  root.innerHTML=`<a class="back-link" href="#/tema/${topic.id}">← Volver al tema ${topic.number}</a>
-    <div class="tu-bar"><h1>${esc(topic.title)}</h1>
-      <div class="tu-modes"><button type="button" data-ask>Ask</button><button type="button" data-test aria-pressed="true">Test ∞</button></div>
-    </div>
-    <section class="tu-chat" tabindex="0" role="log" aria-label="Conversación de práctica con Claude"></section>
-    <form class="tu-form">
-      <label class="sr-only" for="tu-text">Tu respuesta o duda</label>
-      <textarea id="tu-text" rows="2" maxlength="2500" placeholder="Responde o pregunta lo que necesites…"></textarea>
+  root.innerHTML=`<div class="tu-topic">Tema ${topic.number} · ${esc(topic.title)}</div>
+    <div class="ai-log tu-chat" role="log" aria-label="Test con Claude"></div>
+    <p class="tu-status" role="status"></p>
+    <form class="ai-form tu-form">
       <div class="tu-actions">
         <button type="button" data-mode="hint">Dame una pista</button>
         <button type="button" data-mode="pass">No lo sé</button>
-        <button class="btn" type="submit">Enviar ↑</button>
+        <button type="button" data-stop hidden>Detener</button>
       </div>
-    </form>
-    <p class="tu-status" role="status"></p>
-    <div class="tu-foot"><button type="button" data-settings>Ajustes de Claude</button>
-    <button type="button" data-stop hidden>Detener</button>
-    <button type="button" data-reset>Reiniciar</button></div>
-    <details class="tu-info"><summary>Cómo funciona</summary>
-      <p>En Ask tú preguntas. En Test, Claude te hace preguntas y te explica cada respuesta. Cada diez respuestas recibirás una nota orientativa sobre esa tanda con ejemplos y consejos. Las dudas y las pistas no cuentan. «No lo sé» cuenta como pregunta sin resolver.</p>
-      <p>Este navegador conserva la tanda en curso, los últimos 12 turnos y la pregunta pendiente por tema. El chat Ask y los tests normales van aparte. Cada envío consume saldo de Anthropic e incluye referencias del tema y contexto reciente.</p>
-    </details>`;
+      <div class="ai-input-row">
+        <label class="sr-only" for="tu-text">Tu respuesta o duda</label>
+        <textarea id="tu-text" rows="1" maxlength="2500" placeholder="Responde o pregunta…"></textarea>
+        <button class="ai-send" type="submit">Enviar</button>
+      </div>
+    </form>`;
   const get=sel=>root.querySelector(sel);
   const chat=get('.tu-chat'), form=get('form'), input=get('textarea'), status=get('.tu-status');
-  const controls=()=>root.querySelectorAll('form button, [data-mode], [data-reset], [data-settings]');
+  const controls=()=>root.querySelectorAll('button:not([data-stop])');
   function paint() {
     const {history,question}=state;
     form.hidden=!question;
-    get('[data-reset]').hidden=!question;
     if(!question) {
-      chat.innerHTML=`<div class="tu-start"><p>Te haré una pregunta y la comentaremos juntos. Cada diez respuestas te explicaré tu nota y seguiremos practicando.</p>
-        <button type="button" class="btn" data-mode="start">Empezar con Claude →</button>
+      chat.innerHTML=`<div class="tu-start">Te preguntaré sobre este tema y comentaremos tus respuestas. Cada diez te daré una nota razonada y seguiremos.
+        <button type="button" class="ai-send" data-mode="start">Primera pregunta</button>
         <small>Cada envío consume saldo de Anthropic.</small></div>`;
       return;
     }
-    const turn=(e,i)=>`<div class="tu-turn">
-      ${i && history[i-1].help?'':md(e.question)}
-      <div class="tu-user">${esc(e.text)}</div>
-      <div class="tu-feedback">${md(e.feedback)}</div>
-      ${e.report?`<div class="tu-report"><b>En estas diez preguntas has sacado un ${grade(e.report.score)}/10.</b> ${md(e.report.summary)}</div>`:''}</div>`;
-    chat.innerHTML=history.map(turn).join('')+
-      (history.at(-1)?.help?'':`<div class="tu-question">${md(question)}</div>`);
+    const bot=text=>`<div class="ai-msg is-bot">${md(text)}</div>`;
+    const turn=(e,i)=>`
+      ${i && history[i-1].help?'':bot(e.question)}
+      <div class="ai-msg is-user"><p>${esc(e.text)}</p></div>
+      ${bot(e.feedback)}
+      ${e.report?`<div class="ai-msg tu-report"><b>${grade(e.report.score)}/10</b> ${md(e.report.summary)}</div>`:''}`;
+    chat.innerHTML=history.map(turn).join('')+(history.at(-1)?.help?'':bot(question));
     chat.scrollTop=chat.scrollHeight;
   }
   function wait(on) {
@@ -144,9 +136,6 @@ export function mountTutor(root,{topic,course,pool,read,write,esc}) {
     input.readOnly=on;
     get('[data-stop]').hidden=!on;
     chat.setAttribute('aria-busy',String(on));
-  }
-  function settings() {
-    document.dispatchEvent(new Event('claude-settings'));
   }
   async function send(mode) {
     if(pending) return;
@@ -163,7 +152,7 @@ export function mountTutor(root,{topic,course,pool,read,write,esc}) {
     pending=controller;
     wait(true);
     const draft=document.createElement('div');
-    draft.className='tu-user';
+    draft.className='ai-msg is-user';
     if(text){
       draft.textContent=text;
       chat.append(draft);
@@ -180,36 +169,44 @@ export function mountTutor(root,{topic,course,pool,read,write,esc}) {
         siguiente:help?null:reference(next.q),repaso:next.review,
         formatoSiguiente:next.review?'Repaso con otro ejemplo':formats[(state.count+Number(mode!=='start'))%formats.length],
         tanda:!help&&mode!=='start'&&state.batch.length===interval-1?state.batch:undefined
-      },controller.signal);
+      },controller.signal,chatModel,friendly);
       if(!root.isConnected||controller.signal.aborted) return;
       state=advance(state,mode,text,result,next);
       write(key,state);
-      if(mode!=='hint') input.value='';
+      if(mode!=='hint'){input.value='';input.style.height='';}
       paint();
       status.textContent='';
       chat.scrollTop=chat.scrollHeight;
-      input.focus({preventScroll:true});
+      if(root.offsetParent)input.focus({preventScroll:true});
     } catch(e) {
       status.textContent=controller.signal.aborted?'Turno detenido. Tu nota no cambia.':e.message;
     } finally {draft.remove();pending=null;wait(false);}
   }
-  form.addEventListener('submit',e=>{e.preventDefault();send('answer');});
+  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();send('answer');});
+  input.addEventListener('input',()=>{
+    input.style.height='auto';
+    input.style.height=Math.min(120,input.scrollHeight)+'px';
+  });
   input.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}
   });
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b)return;
-    if(b.hasAttribute('data-ask'))document.dispatchEvent(new Event('claude-ask'));
-    if(b.hasAttribute('data-test'))document.dispatchEvent(new Event('claude-test'));
     if(b.dataset.mode)send(b.dataset.mode);
-    if(b.hasAttribute('data-settings'))settings();
     if(b.hasAttribute('data-stop'))pending?.abort();
-    if(b.hasAttribute('data-reset')&&window.confirm('¿Borrar la conversación y las notas de este tema y empezar de cero?')){
-      state=emptySession();write(key,state);input.value='';status.textContent='';paint();
-    }
   });
-  window.addEventListener('hashchange',()=>pending?.abort(),{once:true});
-  document.dispatchEvent(new Event('claude-test'));
   paint();
+  // Conserva el turno más reciente al rotar el móvil o abrir el teclado.
+  const resize=new ResizeObserver(()=>{chat.scrollTop=chat.scrollHeight;});
+  resize.observe(chat);
+  return {
+    destroy(){resize.disconnect();pending?.abort();root.remove();},
+    reset(){
+      if(pending||!state.question||!window.confirm('¿Reiniciar la conversación de Test de este tema?'))return;
+      state=emptySession();write(key,state);input.value='';status.textContent='';paint();
+    },
+    show(){chat.scrollTop=chat.scrollHeight;},
+    focus(){(form.hidden?get('[data-mode=start]'):input)?.focus({preventScroll:true});}
+  };
 }
