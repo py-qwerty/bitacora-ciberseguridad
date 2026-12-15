@@ -1011,6 +1011,146 @@
       ]
     },
     {
+      "id": "tu-contrasena",
+      "title": "La contraseña que escribes y las claves que cifran: protocolo a protocolo",
+      "pages": [
+        6,
+        24
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cuando el móvil te pide la contraseña de la wifi y la escribes en la casilla, es fácil pensar que **esa contraseña es la clave que cifra tus datos**. Solo es así en **WEP**. Desde WPA, la contraseña es solo el **punto de partida**: de ella se fabrica una clave maestra, y de esa clave maestra salen, en cada conexión, las claves que de verdad cifran. Este apartado junta en un solo sitio lo que los apartados anteriores explican por separado."
+        },
+        {
+          "type": "analogy",
+          "text": "Piensa en la **combinación de la caja fuerte de recepción** de un hotel. En un hotel moderno (WPA2/WPA3), esa combinación no abre ninguna habitación: con ella el recepcionista graba una **tarjeta nueva** para tu estancia, que caduca al irte. Si mañana vuelves, te graban otra distinta. En el hotel antiguo (WEP), en cambio, la combinación de la caja fuerte **es la llave de todas las habitaciones**, para siempre: quien la sepa entra en cualquier cuarto."
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "term",
+          "term": "¿Clave privada? En la wifi doméstica, no",
+          "text": "Una **clave privada** es la mitad secreta de un par de claves pública/privada (criptografía **asimétrica**, la de los certificados y la firma). La contraseña de la wifi no es eso: es un **secreto compartido** (criptografía **simétrica**) que conocen igual el punto de acceso y todos los que se conectan. En WEP, WPA-Personal, WPA2-Personal y WPA3-Personal **no hay ninguna clave privada**. Las claves asimétricas solo aparecen en el modo **Enterprise** (el certificado del servidor RADIUS y, en EAP-TLS, el certificado de cada usuario) y como números aleatorios de un solo uso dentro del Diffie-Hellman de SAE y OWE, que **nunca son tu contraseña**."
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "list",
+          "title": "Cuatro nombres que no hay que mezclar",
+          "items": [
+            "**Contraseña** (frase de paso o PSK): lo que tú escribes. Está pensada para personas y es igual para todos los que la conocen.",
+            "**PMK** (clave maestra, 256 bits): se fabrica a partir de la contraseña (o, en Enterprise, del servidor RADIUS). **No cifra nada**: solo sirve para sacar las siguientes.",
+            "**PTK** (clave transitoria): sale de la PMK en cada conexión, en el 4-way handshake, y se trocea. Su trozo **TK** es el que **cifra tus datos**; KCK y KEK protegen el propio saludo.",
+            "**GTK** (clave de grupo): la reparte el AP para el tráfico de difusión; la comparten todos los conectados."
+          ]
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "table",
+          "title": "Qué pasa con lo que escribes, protocolo a protocolo",
+          "head": [
+            "Protocolo",
+            "Lo que escribes",
+            "Qué se hace con ello",
+            "Qué cifra tus datos"
+          ],
+          "rows": [
+            [
+              "**WEP**",
+              "La clave WEP: 5 o 13 caracteres (40 o 104 bits)",
+              "Se usa **tal cual**: se pega detrás de un IV de 24 bits que viaja en claro y esa semilla alimenta RC4. En la autenticación SKA, además, cifra el reto del AP",
+              "RC4 con IV + **la propia contraseña**: la misma para todos y para siempre"
+            ],
+            [
+              "**WPA-Personal** (TKIP)",
+              "Una frase de 8 a 63 caracteres (la PSK)",
+              "PBKDF2(frase, SSID, 4096 vueltas) → **PMK**; con los nonces y las MAC del 4-way handshake → **PTK**",
+              "La TK de esa PTK, mezclada en una clave distinta por paquete (TKIP) → RC4; Michael para la integridad"
+            ],
+            [
+              "**WPA2-Personal** (CCMP)",
+              "La misma frase de 8 a 63 caracteres",
+              "Igual que WPA: PBKDF2 → **PMK** → 4-way handshake → **PTK** = KCK + KEK + TK",
+              "La **TK** con **AES-CCMP**; la GTK para la difusión"
+            ],
+            [
+              "**WPA3-Personal** (SAE)",
+              "La frase de la red",
+              "Se convierte en un punto común (PE); con él, **SAE** (un Diffie-Hellman con números aleatorios nuevos en cada conexión) da una **PMK distinta cada vez**; después, el 4-way handshake de siempre",
+              "La **TK** con AES (CCMP o GCMP)"
+            ],
+            [
+              "**WPA2/WPA3-Enterprise**",
+              "**No hay contraseña de la wifi**: escribes **tu** usuario y **tu** contraseña (o tu equipo usa un certificado)",
+              "Viajan por **EAP**, dentro de un túnel TLS, hasta el **servidor RADIUS**: el AP no las ve. RADIUS y tu equipo obtienen una clave de la que sale la **PMK**, que RADIUS entrega al AP; después, el 4-way handshake",
+              "La **TK** con AES, distinta para cada usuario y cada conexión"
+            ],
+            [
+              "**OWE** (red abierta mejorada de WPA3)",
+              "Nada: es una red abierta",
+              "Un Diffie-Hellman **sin contraseña** da la PMK",
+              "Hay cifrado, pero **no se autentica a nadie**"
+            ]
+          ]
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "diagram",
+          "kind": "compare",
+          "title": "De la casilla de la contraseña a la clave que cifra",
+          "columns": [
+            {
+              "icon": "lock-open",
+              "title": "WEP",
+              "tone": "bad",
+              "items": [
+                "Contraseña = clave de cifrado",
+                "Se pega a un IV de 24 bits",
+                "RC4 cifra con ella cada paquete",
+                "Igual para todos, siempre"
+              ]
+            },
+            {
+              "icon": "lock",
+              "title": "WPA2-Personal",
+              "tone": "warn",
+              "items": [
+                "Contraseña + SSID → PMK (PBKDF2)",
+                "PMK + nonces + MAC → PTK",
+                "La TK de la PTK cifra con AES",
+                "Misma PMK en cada conexión"
+              ]
+            },
+            {
+              "icon": "shield-lock",
+              "title": "WPA3-Personal (SAE)",
+              "tone": "good",
+              "items": [
+                "Contraseña → punto PE",
+                "Diffie-Hellman con azar nuevo → PMK",
+                "PMK distinta en cada conexión",
+                "4-way → TK que cifra con AES"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "example",
+          "title": "¿Qué puede hacer otro cliente que también sabe la contraseña?",
+          "text": "En una cafetería, la contraseña está escrita en la pizarra, así que la sabe todo el mundo, también un curioso con un portátil que captura el tráfico por el aire. **WEP:** con la contraseña descifra directamente cualquier paquete de cualquiera. **WPA2-Personal:** si captura **tu** 4-way handshake, lo tiene todo para calcular **tu** PTK: la PMK sale de la contraseña y el SSID, y los nonces y las MAC viajan en claro. Así que puede descifrar tu tráfico. **WPA3-Personal (SAE):** aunque sepa la contraseña, la PMK de tu conexión sale de números aleatorios que no viajan; capturar no le basta (tendría que hacer un ataque activo, como un punto de acceso falso). **Enterprise:** cada uno entra con sus credenciales y su propia PMK; el resto no puede calcularla."
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "exam",
+          "text": "Trampas típicas: «la contraseña de la wifi cifra directamente los datos» → solo en **WEP**. «WPA2 usa una clave pública y otra privada» → **falso**: WPA2-Personal es todo simétrico (contraseña → PMK → PTK → TK). «La PMK cifra el tráfico» → **no**: la PMK solo sirve para derivar la PTK; cifra la **TK**. «En WPA2-Enterprise todos usan la misma contraseña» → **no**: cada usuario tiene sus credenciales y RADIUS da una PMK por usuario."
+        },
+        {
+          "rombo": "Temario: síntesis de WEP, WPA, WPA2 y WPA3 (p. 6-24)",
+          "type": "key",
+          "text": "Lo que escribes en la casilla es un secreto **compartido** y simétrico, nunca una clave privada. En **WEP** es la propia clave de RC4. En **WPA/WPA2-Personal** se convierte en la **PMK** (PBKDF2 con el SSID), y de ella sale en cada conexión la **PTK**, cuya **TK** cifra los datos. En **WPA3-Personal**, SAE usa la contraseña para un Diffie-Hellman autenticado que da una **PMK nueva en cada conexión**. En **Enterprise** no hay contraseña común: tus credenciales van a RADIUS por EAP y de ahí sale tu PMK."
+        }
+      ]
+    },
+    {
       "id": "elegir-protocolo",
       "title": "Comparativa final, qué elegir y por qué la vigilancia no termina",
       "pages": [24, 25],
