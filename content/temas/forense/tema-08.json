@@ -48,9 +48,20 @@
           ]
         },
         {
+          "rombo": "Clase 11/12: siempre en caliente y alterando lo mínimo",
+          "type": "p",
+          "text": "En clase se insistió en otra diferencia práctica: el móvil se adquiere **siempre encendido (en caliente)**. Existe la opción de extraer la memoria para copiarla, pero es tan delicada que puede destruir el teléfono, así que es lo último que se hace. Tampoco se puede arrancar el móvil desde un dispositivo externo con un sistema forense propio, como se haría con un ordenador y un Linux: hay que usar los **recursos del propio terminal**. Por eso el objetivo ya no es «no alterar» la evidencia, sino **alterarla lo mínimo posible**."
+        },
+        {
           "type": "term",
           "term": "Root (rootear)",
           "text": "Root es el superusuario de los sistemas tipo Linux, la cuenta que puede hacerlo todo. Rootear un Android es conseguir esos privilegios, que de fábrica están vetados al usuario. Con root se puede leer toda la memoria; sin él, solo la parte del usuario."
+        },
+        {
+          "rombo": "Clase 11/12: jailbreak, el equivalente de rootear en iOS",
+          "type": "term",
+          "term": "Jailbreak",
+          "text": "El equivalente de rootear en un iPhone (iOS): saltarse las restricciones de Apple para tener acceso de administrador. De fábrica, ni en Android ni en iOS el usuario trabaja como administrador (a diferencia de un ordenador, donde es habitual), y por eso no puede ver todo el sistema de ficheros."
         },
         {
           "rombo": "Temario p. 6-7 (el temario llama «patrón» a cualquier código)",
@@ -332,6 +343,11 @@
           "text": "La memoria interna es la fuente más rica y cada vez más grande. Pero por la seguridad del teléfono, a menudo solo se puede copiar la parte disponible para el usuario, y solo si se tiene acceso (patrón, contraseña…). Hay seis vías, ordenadas de más sencilla a más agresiva."
         },
         {
+          "rombo": "Clase 11/12: la pirámide de adquisiciones",
+          "type": "p",
+          "text": "El profesor lo presentó como una **pirámide**: abajo, las adquisiciones **lógicas**, más ligeras y que capturan menos información; arriba, las **físicas con medios avanzados**, más duras, traumáticas y complejas, pero que capturan más. Y no todas valen para todos los sistemas: ADB y Custom Recovery solo existen en Android."
+        },
+        {
           "rombo": "Temario p. 12",
           "type": "table",
           "title": "Comparativa de métodos",
@@ -340,7 +356,7 @@
             ["1. Backup del fabricante", "Android e iOS", "Teléfono desbloqueado", "Lo básico, rápido."],
             ["2. Magnet ACQUIRE", "Android e iOS", "Desbloqueado y depuración USB", "Más información que el backup; root permite la completa."],
             ["3. Adquisición lógica de iOS", "Solo iOS", "Desbloqueado y confianza con el PC", "Como el backup, pero con herramientas forenses (Dr. Fone)."],
-            ["4. ADB", "Solo Android", "Depuración USB y root", "Toda la memoria si hay acceso privilegiado."],
+            ["4. ADB", "Solo Android", "Desbloqueado (clase 11/12), depuración USB y root", "Toda la memoria si hay acceso privilegiado."],
             ["5. Custom Recovery", "Solo Android", "Bootloader desbloqueado y autorización", "Toda la memoria si hay acceso privilegiado."],
             ["6. Métodos avanzados (JTAG, Direct eMMC, Chip Off)", "Cualquiera", "Microsoldadura, autorización judicial", "Volcado directo del chip, con riesgo de destruirlo."]
           ]
@@ -355,7 +371,12 @@
           "type": "p",
           "text": "Las dos más sencillas (backup del fabricante y Magnet ACQUIRE u otra herramienta para iOS) exigen **conocer el código de desbloqueo**. ADB y Custom Recovery, solo para Android, dan más información si se consigue acceso privilegiado, pero las mejoras continuas de seguridad las hacen cada vez más difíciles. Los métodos avanzados acceden al chip directamente, pero requieren conocimientos de electrónica y microsoldadura y suelen encargarse a empresas especializadas."
         },
-        {"rombo":"Temario p. 7 y 12","type":"diagram","kind":"tree","title":"¿Qué vía uso para la memoria del terminal?","question":{"icon":"lock","title":"¿Conoces el código de desbloqueo?"},"branches":[{"label":"Sí","result":{"icon":"lock-open","title":"Backup del fabricante o Magnet ACQUIRE","text":"Lo más sencillo; en iOS, también Dr. Fone","tone":"good"}},{"label":"No","tree":{"question":{"icon":"device-mobile","title":"¿Es Android y logras acceso privilegiado?"},"branches":[{"label":"Sí","result":{"icon":"terminal-2","title":"ADB o Custom Recovery","text":"Root o bootloader desbloqueado, con autorización","tone":"warn"}},{"label":"No","result":{"icon":"cpu","title":"JTAG, Direct eMMC o Chip Off","text":"Último recurso, con auto judicial","tone":"bad"}}]}}]},
+        {
+          "rombo": "Clase 11/12: «muy importante», sin patrón no sirve backup, Magnet ni ADB",
+          "type": "p",
+          "text": "**Ojo, remarcado en clase como muy importante:** el backup del fabricante, Magnet ACQUIRE y también **ADB** necesitan el **patrón de desbloqueo**; sin él no se puede hacer nada de eso (ADB exige activar la depuración USB desde el propio teléfono, y para eso hay que poder usarlo). Sin patrón, en Android la vía para saltárselo es el **Custom Recovery**; si tampoco es posible, o el teléfono está dañado, quedan los métodos avanzados."
+        },
+        {"rombo":"Temario p. 7, 12 y 19 · Clase 11/12: sin patrón, solo Custom Recovery","type":"diagram","kind":"tree","title":"¿Qué vía uso para la memoria del terminal?","question":{"icon":"lock","title":"¿Conoces el código de desbloqueo?"},"branches":[{"label":"Sí","result":{"icon":"lock-open","title":"Backup, Magnet ACQUIRE o ADB","text":"Lo más sencillo primero; ADB solo en Android y con root para toda la memoria","tone":"good"}},{"label":"No","tree":{"question":{"icon":"device-mobile","title":"¿Es Android con bootloader desbloqueable?"},"branches":[{"label":"Sí","result":{"icon":"terminal-2","title":"Custom Recovery","text":"Salta el patrón, pero si está cifrado los datos salen cifrados; con autorización","tone":"warn"}},{"label":"No","result":{"icon":"cpu","title":"JTAG, Direct eMMC o Chip Off","text":"Último recurso, con auto judicial","tone":"bad"}}]}}]},
         {
           "rombo": "Test del tema (pregunta 5)",
           "type": "exam",
@@ -364,7 +385,7 @@
         {
           "rombo": "Temario p. 12",
           "type": "key",
-          "text": "Con código: backup o Magnet ACQUIRE. Sin código y en Android: ADB o Custom Recovery con privilegios. Último recurso: JTAG, Direct eMMC o Chip Off."
+          "text": "Con código: backup, Magnet ACQUIRE o, en Android con root, ADB. Sin código y en Android: Custom Recovery (si está cifrado, los datos salen cifrados). Último recurso: JTAG, Direct eMMC o Chip Off."
         }
       ]
     },
@@ -377,6 +398,21 @@
           "rombo": "Temario p. 13",
           "type": "p",
           "text": "Es la forma **más sencilla**: usar el programa oficial de copia de seguridad del fabricante (iTunes para iPhone, Smart Switch para Samsung…). Da información básica pero muy útil: fotos y vídeos, registro de llamadas, contactos, algunas conversaciones de mensajería como WhatsApp, correos y notas de voz."
+        },
+        {
+          "rombo": "Clase 11/12: lo malo de la suite del fabricante",
+          "type": "list",
+          "title": "Limitaciones del backup del fabricante",
+          "items": [
+            "No permite **recuperar información eliminada**.",
+            "Solo da lo **accesible para el usuario**: nada de archivos reservados al sistema.",
+            "Normalmente **no da acceso al sistema de ficheros**, así que tampoco a metadatos como las **fechas** de los archivos."
+          ]
+        },
+        {
+          "rombo": "Clase 11/12: en iOS, mejor el backup cifrado de iTunes",
+          "type": "p",
+          "text": "Ojo, es una copia **local** en el ordenador del laboratorio, no en la nube. En iPhone la suite del fabricante es **iTunes**, que va un paso más allá con el **backup cifrado**: incluye algo más de información que la copia normal (según la clase, algunas contraseñas y mensajes). Por eso, en iOS lo mejor es hacer el backup **cifrado**."
         },
         {
           "rombo": "Temario p. 13",
@@ -440,6 +476,11 @@
           "text": "Herramienta forense gratuita de Magnet Forensics para adquirir móviles y discos. Es de las más sencillas y usadas cuando se conoce el código de desbloqueo."
         },
         {
+          "rombo": "Clase 11/12: Magnet ACQUIRE funciona por agentes",
+          "type": "p",
+          "text": "Según la clase, Magnet ACQUIRE funciona con **agentes**: pequeños programas que se cargan y ejecutan, y cada uno aporta información extra respecto al backup: datos del dispositivo y de los procesos, calendario, contactos, mensajes o las **redes a las que se ha conectado** el terminal. No es exclusiva de móviles: también adquiere discos, y por eso en su lista de orígenes aparece además el disco duro del propio ordenador."
+        },
+        {
           "rombo": "Temario p. 15",
           "type": "p",
           "text": "Los pasos se parecen al backup, pero además del teléfono **desbloqueado** hace falta la **depuración por USB activada** (una opción de las «opciones de desarrollador» de Android que permite a un PC dar órdenes al teléfono). Así la aplicación reconoce el terminal y lo adquiere."
@@ -453,6 +494,11 @@
             ["Rápida", "Siempre (sin root)", "La información accesible al usuario."],
             ["Completa", "Solo si somos **root** (el teléfono ya estaba rooteado o se ha explotado una vulnerabilidad)", "Toda la información."]
           ]
+        },
+        {
+          "rombo": "Clase 11/12: no se rootea sin permiso judicial ni alternativa",
+          "type": "p",
+          "text": "**Ojo:** si el terminal **ya viene rooteado** (o con jailbreak), se aprovecha para la adquisición completa. Pero si no lo está, **no se rootea** solo para conseguirla: rootear puede dejar el teléfono inservible. Se hace únicamente con **permiso judicial** y cuando no hay otra forma."
         },
         {
           "rombo": "Temario p. 15",
@@ -512,6 +558,17 @@
           ]
         },
         {
+          "rombo": "Clase 11/12: cómo se activa la depuración USB",
+          "type": "steps",
+          "title": "Preparar el teléfono y el PC para ADB",
+          "items": [
+            "En el teléfono, entrar en las **opciones de desarrollador**. Si no aparecen, se activan normalmente pulsando muchas veces sobre el **número de versión** en los ajustes (cada fabricante lo hace a su manera).",
+            "En las opciones de desarrollador, activar la **depuración por USB**.",
+            "En el PC, instalar los **drivers del fabricante** (de su web, a veces escondidos) y las **Android SDK Platform Tools**.",
+            "Conectar el teléfono con su cable y comprobar con **adb devices** que aparece en la lista."
+          ]
+        },
+        {
           "rombo": "Temario p. 17",
           "type": "p",
           "text": "Ser root es un arma de doble filo: da acceso total, pero es una acción potencialmente dañina para la evidencia. Lo recomendable es **pedir permiso expreso al juez**, explicando que solo se escalarán privilegios para adquirir la memoria."
@@ -530,6 +587,21 @@
           "type": "code",
           "title": "Secuencia de adquisición por ADB",
           "text": "adb devices                 # 1. lista los dispositivos conectados\nadb shell                   # 2. abre una shell en el teléfono\nsu                          #    y se eleva a superusuario (el PDF lo resume como «adb shell /su»)\ncat /proc/partitions        # 3. lista bloques y particiones\ndd if=/dev/block/mmcblk0 of=/storage/307D-X/imagen.dd   # 4. copia el bloque 0 a la microSD"
+        },
+        {
+          "rombo": "Clase 11/12: copia lógica con adb backup y sus opciones",
+          "type": "p",
+          "text": "Sin root, ADB permite también una **copia de seguridad lógica** con **adb backup**. En clase se citaron estas opciones: **-f** (archivo donde se guarda), **-apk** (incluye las aplicaciones), **-shared** (incluye la memoria compartida, como la microSD) y **-all** y **-system** (todas las aplicaciones, también las del sistema). Con **root** y BusyBox, en cambio, se abre una shell de Linux en el propio teléfono (Android es un Linux) y se copia **toda la memoria con dd**."
+        },
+        {
+          "rombo": "Clase 11/12: formato de adb backup",
+          "type": "code",
+          "title": "Copia lógica con adb backup",
+          "text": "adb devices                                         # ¿se ve el teléfono?\nadb backup -f copia.ab -apk -shared -all -system    # copia lógica a copia.ab"
+        },
+        {
+          "type": "p",
+          "text": "Para situarlo: en las versiones recientes de Android, Google ha ido limitando adb backup, así que muchas aplicaciones ya no dejan copiar sus datos por esta vía y la copia puede salir pobre."
         },
         {
           "rombo": "Temario p. 19",
@@ -565,6 +637,11 @@
           "type": "term",
           "term": "Partición de recuperación (recovery)",
           "text": "Un «mini sistema operativo» independiente del principal que arranca el teléfono en modo recuperación (para restablecer de fábrica o instalar actualizaciones)."
+        },
+        {
+          "rombo": "Clase 11/12: salta el patrón, pero lo cifrado sale cifrado",
+          "type": "p",
+          "text": "Según la clase, la gracia del Custom Recovery es que **permite saltarse el patrón de desbloqueo**, cosa que no hacen las vías anteriores. Se aprovecha la partición de recuperación (la que se usa al restaurar de fábrica) y se cambia por una que, en vez de reinstalar el sistema, permite **volcar** la información. Dos problemas: puede dejar la evidencia **inservible** (hace falta **autorización judicial**) y, si el terminal está **cifrado**, la información sale **cifrada** igualmente y habría que atacarla después (por ejemplo, por fuerza bruta). Con el terminal rooteado se puede volcar todo; si no, solo el espacio de memoria correspondiente."
         },
         {
           "rombo": "Temario p. 19 · test del tema (pregunta 7)",
@@ -612,6 +689,11 @@
           ]
         },
         {
+          "rombo": "Clase 11/12: modo descarga por combinación de teclas y volcado",
+          "type": "p",
+          "text": "Detalles de la clase: al **modo descarga** (o **modo Odin**, en Samsung) se entra con una **combinación de teclas** propia de cada modelo (volumen y encendido, por ejemplo); hay que buscarla para cada teléfono. El Custom Recovery que se suele instalar es **TWRP**; su menú se maneja con las teclas y permite sacar el volcado a una **microSD** o por un cable **OTG**. Los fabricantes lo ponen cada vez más difícil."
+        },
+        {
           "rombo": "Test del tema (pregunta 7)",
           "type": "exam",
           "text": "¿Qué es un Custom Recovery? Una **distribución que sustituye la partición de recuperación**. Trampas: «driver para Samsung» (eso son los drivers), «herramienta de flasheo» (eso es Odin). ¿Qué cambia? **La partición de recuperación del terminal**, no la SIM ni solo la copia del laboratorio."
@@ -632,6 +714,11 @@
           "rombo": "Temario p. 22",
           "type": "p",
           "text": "Son técnicas que acceden **a bajo nivel**, directamente a los chips de memoria. Son **invasivas** y pueden dejar el indicio inservible, por lo que necesitan **auto judicial** (resolución del juez) que las autorice."
+        },
+        {
+          "rombo": "Clase 11/12: cuándo se usan y quién los hace",
+          "type": "p",
+          "text": "Según la clase, se recurre a ellos cuando **no hay patrón** y nada más funciona, o cuando el terminal está **dañado** y no se puede acceder de otra forma. Trabajan a nivel **físico**, directamente sobre el chip, y no a nivel lógico como las vías anteriores. Exigen microsoldadura, conectores, lectores y programas específicos, así que el teléfono se suele **enviar a un laboratorio**. Además, el terminal tiene que tener esos puntos de acceso: no todos los modelos traen conector JTAG o eMMC accesible. Son la **última opción** y siempre con orden judicial."
         },
         {
           "rombo": "Temario p. 22",
@@ -689,6 +776,11 @@
           "text": "Android está **basado en Linux**, así que su análisis se parece al de un Linux, salvo por las aplicaciones y bases de datos propias del móvil."
         },
         {
+          "rombo": "Clase 11/12: apps .apk, bases SQLite y DB Browser for SQLite",
+          "type": "p",
+          "text": "Lo propio de Android frente a un Linux cualquiera: las aplicaciones son archivos **.apk**, y casi toda su información (configuración incluida) se guarda en bases de datos **SQLite**, una versión en miniatura de SQL. Se pueden ver dentro de Autopsy o por separado con **DB Browser for SQLite**, gratuito, que muestra directamente las tablas."
+        },
+        {
           "rombo": "Temario p. 25",
           "type": "table",
           "title": "Particiones relevantes (adquisición física)",
@@ -712,6 +804,16 @@
           "type": "term",
           "term": "Autopsy",
           "text": "Suite forense gratuita y de código abierto para analizar imágenes. No es solo para ordenadores: tiene un **plugin específico, Android Analyzer**, para interpretar artefactos de Android."
+        },
+        {
+          "rombo": "Clase 11/12: cómo se añade la adquisición y qué saca Android Analyzer",
+          "type": "list",
+          "title": "Autopsy con Android, según la clase",
+          "items": [
+            "Si se tiene una **imagen completa**, se añade al caso como imagen; si lo que hay es un **conjunto de archivos** (por ejemplo, el backup del fabricante), se añade como **archivos lógicos**.",
+            "El plugin **Android Analyzer** extrae SMS y MMS, registro de llamadas, contactos, algunas plataformas de mensajería e información de **ubicación y conexiones**: GPS, celdas de telefonía y puntos Wi-Fi.",
+            "Como Android es un Linux, sirven además los otros plugins y técnicas de Linux (extraer metadatos, ver las bases SQLite…)."
+          ]
         },
         {
           "rombo": "Temario p. 26",
@@ -793,6 +895,11 @@
           "rombo": "Temario p. 31",
           "type": "p",
           "text": "Por el cifrado y la sandbox, la vía más viable en iOS es **una copia de seguridad o adquisición lógica** de la información del usuario. Se analiza con herramientas como **Dr. Fone** o **iBackup Viewer**: se selecciona el backup de iTunes o de Magnet ACQUIRE y la herramienta lo procesa sola. Muestra contactos, mensajes, llamadas, aplicaciones… y también el sistema de ficheros, con archivos Plist y bases SQLite. También se puede analizar «a mano»."
+        },
+        {
+          "rombo": "Clase 11/12: Autopsy no va bien con backups de iPhone",
+          "type": "p",
+          "text": "En clase se precisó: en iOS no hay ADB ni Custom Recovery, así que casi siempre se parte de un **backup de iTunes** o de **Magnet ACQUIRE**. **Autopsy no se comporta bien** con estos backups de iPhone, y por eso se usan las herramientas específicas gratuitas (iBackup Viewer, Dr. Fone), que además leen los Plist en binario. Las grandes suites de pago (por ejemplo, Cellebrite) son mejores, pero muy caras. Ejemplo de clase: un Plist de la app de mapas con los **lugares que el usuario tiene fijados**."
         },
         {
           "rombo": "Temario p. 32",
@@ -1368,11 +1475,11 @@
     },
     "forense-t08-e19": {
       "section": "vias-terminal",
-      "reasoning": "La idea clave del apartado resume qué vía corresponde con y sin código.",
+      "reasoning": "La idea clave del apartado, corregida con la clase del 11/12: sin código solo sirve Custom Recovery.",
       "options": {
-        "a": "Incorrecta. Ambas exigen el teléfono desbloqueado.",
+        "a": "Incorrecta. ADB también exige el teléfono desbloqueado para activar la depuración USB (clase 11/12).",
         "b": "Incorrecta. Es una vía solo para iPhone.",
-        "c": "Correcta. Es lo que propone el tema sin código en Android.",
+        "c": "Correcta. Sin patrón, en Android solo queda Custom Recovery, y con autorización judicial.",
         "d": "Incorrecta. Chip Off es la más destructiva, no la más segura."
       }
     },
@@ -1684,6 +1791,56 @@
         "b": "Incorrecta. Guarda los contactos.",
         "c": "Correcta. Es el Plist de búsquedas de Safari.",
         "d": "Incorrecta. Es una base del agente de Magnet para Android."
+      }
+    },
+    "forense-t08-31": {
+      "section": "vias-terminal",
+      "reasoning": "En la clase del 11/12 el profesor insistió en que ninguna de las vías anteriores (backup, Magnet ACQUIRE, ADB) funciona sin el patrón, y presentó el Custom Recovery como la forma de saltárselo en Android.",
+      "options": {
+        "a": "Incorrecta. ADB exige activar la depuración USB desde el propio teléfono: sin el patrón no se puede.",
+        "b": "Correcta. El Custom Recovery sustituye la partición de recuperación y permite volcar la memoria sin conocer el patrón.",
+        "c": "Incorrecta. Magnet ACQUIRE necesita el teléfono desbloqueado, tenga o no root.",
+        "d": "Incorrecta. El backup del fabricante (cifrado o no) exige el teléfono desbloqueado."
+      }
+    },
+    "forense-t08-32": {
+      "section": "custom-recovery",
+      "reasoning": "El temario dice que con Custom Recovery no hace falta el código, aunque el contenido leído puede estar cifrado; en clase se remarcó que, sin el patrón, lo volcado sale cifrado igualmente.",
+      "options": {
+        "a": "Incorrecta. El volcado se puede hacer; lo que no se consigue es descifrarlo.",
+        "b": "Incorrecta. La recuperación no conoce la clave del usuario: no descifra nada.",
+        "c": "Correcta. Se salta el patrón y se vuelca, pero la información sigue cifrada.",
+        "d": "Incorrecta. El Custom Recovery vuelca la memoria del terminal; la SIM y la microSD se adquieren aparte."
+      }
+    },
+    "forense-t08-33": {
+      "section": "peculiaridades",
+      "reasoning": "La clase del 11/12 explicó que la adquisición de un móvil siempre es en caliente y con los recursos del terminal, por lo que se piensa en alterar lo mínimo posible, en línea con el temario (no se puede adquirir sin alterar).",
+      "options": {
+        "a": "Correcta. Siempre se altera algo, así que la meta es minimizar y documentar la alteración.",
+        "b": "Incorrecta. El procedimiento necesita comunicarse con el teléfono; el bloqueo de escritura no sirve aquí.",
+        "c": "Incorrecta. En un móvil no se puede arrancar un sistema externo: hay que usar el propio terminal.",
+        "d": "Incorrecta. Extraer la memoria es lo último que se hace, porque puede destruir el teléfono."
+      }
+    },
+    "forense-t08-34": {
+      "section": "magnet-ios",
+      "reasoning": "El profesor advirtió («ojo») de que rootear puede inutilizar el terminal, por lo que solo se hace con permiso judicial y como último recurso; el temario pide permiso expreso del juez para escalar privilegios.",
+      "options": {
+        "a": "Incorrecta. Rootear modifica el teléfono y puede dañarlo; no es un paso rutinario.",
+        "b": "Correcta. Es una acción potencialmente dañina: permiso judicial y solo si no hay alternativa.",
+        "c": "Incorrecta. Sin root, Magnet ACQUIRE solo hace la adquisición rápida.",
+        "d": "Incorrecta. La suite del fabricante solo da la información básica del usuario."
+      }
+    },
+    "forense-t08-35": {
+      "section": "analisis-ios",
+      "reasoning": "La clase del 11/12 explicó que Autopsy no se comporta bien con los backups de iPhone y que para iOS se usan herramientas específicas como iBackup Viewer o Dr. Fone, que el temario también recomienda.",
+      "options": {
+        "a": "Incorrecta. Autopsy sí analiza móviles: tiene el plugin Android Analyzer.",
+        "b": "Incorrecta. El jailbreak no tiene que ver; el problema es el formato de los backups de iPhone.",
+        "c": "Incorrecta. Precisamente se recomienda el backup cifrado de iTunes.",
+        "d": "Correcta. Autopsy no se lleva bien con esos backups de iPhone, así que se usan herramientas específicas."
       }
     }
   }

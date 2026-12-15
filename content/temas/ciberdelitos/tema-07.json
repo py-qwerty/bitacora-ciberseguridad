@@ -194,6 +194,11 @@
         {"type":"term","term":"Typosquatting","text":"Registrar dominios que se diferencian del auténtico por una errata o por caracteres que se parecen (una letra cambiada, «rn» por «m», símbolos de otros alfabetos) para que la víctima no note el cambio. Es la técnica de los dominios parecidos que has visto más arriba en este apartado."},
         {"rombo":"Clase 01/12: «gato y ratón»","type":"p","text":"**Por qué cuesta tanto acabar con esto.** En la demostración, montar la web falsa llevó un par de minutos. Los foros donde se venden datos robados también son baratos de montar: cuando la policía internacional tumba uno, sus responsables lo clonan en otro dominio o lo pasan a la dark web, en un juego del gato y el ratón. Y cada mes aparecen nuevas filtraciones de empresas cuyos datos sirven para preparar campañas más creíbles. El phishing es **barato, fácil y eficaz**: ese es el problema."},
         {
+          "rombo": "Clase 09/12: de dónde sacan los datos para el phishing",
+          "type": "p",
+          "text": "**¿Cómo saben que tengo Netflix?** Según la clase, buena parte de los datos para lanzar campañas sale de **fugas de información** (*data leaks*): una base de datos robada a una empresa se vende en foros del mercado negro, y con ella el delincuente sabe tu correo y qué servicio usas, así que te manda un phishing de ese servicio concreto. Otra fuente es el **OSINT** (información pública). Cuando la policía cierra uno de esos foros, suele reaparecer pronto en otro dominio: es un negocio muy lucrativo y la persecución va un paso por detrás."
+        },
+        {
           "rombo": "Temario p. 7-8",
           "type": "exam",
           "text": "Dos ideas típicas: 1) una web legítima comprometida puede alojar un fraude sin que su dueño participe; 2) una campaña es un **conjunto de recursos** (dominios, alojamiento, listas de correo, servidores de envío, mensajes), así que neutralizar uno solo no la extingue. También preguntan por qué una campaña «bancaria» pide DNI o claves de redes sociales: porque cualquier dato personal sirve para otras suplantaciones y fraudes."
@@ -267,6 +272,38 @@
           "text": "Texto visible:  Acceso seguro a tu banco  /  https://www.mibanco.es/clientes\nDestino real:   http://70.103.198.51/mibanco/login.php"
         },
         {"type":"code","lang":"python","title":"Lo que ves frente a dónde va: leer el href","text":"from html.parser import HTMLParser\nfrom urllib.parse import urlparse\n\n# Cuerpo HTML de un correo inventado (IP de documentación)\nCORREO = \"\"\"<p>Por su seguridad, confirme sus datos hoy:</p>\n<a href=\"http://198.51.100.51/mibanco/login.php\">\nhttps://www.mibanco.es/clientes</a>\n<a href=\"https://www.mibanco.es/ayuda\">Centro de ayuda</a>\"\"\"\n\nclass Enlaces(HTMLParser):\n    # Recoge pares (texto visible, destino real) de cada <a href>\n    def __init__(self):\n        super().__init__()\n        self.pares, self.destino = [], None\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            self.destino = dict(attrs).get(\"href\")\n    def handle_data(self, texto):\n        if self.destino and texto.strip():\n            self.pares.append((texto.strip(), self.destino))\n            self.destino = None\n\np = Enlaces()\np.feed(CORREO)\nfor visible, real in p.pares:\n    host_real = urlparse(real).hostname       # a dónde va de verdad\n    host_visto = urlparse(visible).hostname   # None si no es una URL\n    trampa = host_real != \"www.mibanco.es\" or (\n        host_visto and host_visto != host_real)\n    print(f\"Ves:    {visible}\\nVa a:   {host_real}\")\n    print(\"  ->\", \"ENGAÑOSO\" if trampa else \"coincide con el banco\")","output":"Ves:    https://www.mibanco.es/clientes\nVa a:   198.51.100.51\n  -> ENGAÑOSO\nVes:    Centro de ayuda\nVa a:   www.mibanco.es\n  -> coincide con el banco","note":"Es el truco del ejemplo de arriba, hecho código (con una IP de documentación en lugar de la real). El parser separa el **texto visible** de cada enlace de su **destino real** (`href`). En el primero, el texto es la URL auténtica del banco, pero el destino es `198.51.100.51`: **engañoso**. Es exactamente lo que haces al **pasar el puntero** sobre el enlace sin pulsar. El segundo enlace va de verdad a `www.mibanco.es`. El logotipo y el tono del correo no cuentan: lo que manda es el destino."},
+        {
+          "rombo": "Clase 09/12: phishing «vago» frente a phishing «bien elaborado»",
+          "type": "p",
+          "text": "**Dos etiquetas para el phishing** (clase del 9 de diciembre). El profesor lo simplifica así: hay phishing **vago**, que se nota a la legua (el formato no coincide con el de la empresa, va a la carpeta de spam y el campo «De» muestra un dominio que no tiene nada que ver), y phishing **bien elaborado**, que copia la plantilla original de la entidad. Este segundo es el peligroso: quien no está entrenado pica porque «le suena» lo que ve. El propio profesor reconoció haber dudado alguna vez. Lo que falta a las víctimas es **concienciación**, y las campañas se disparan en fechas de compras (Navidad, Reyes), suplantando a bancos, Correos o tiendas online."
+        },
+        {
+          "rombo": "Clase 09/12: medidas de prevención ante el phishing",
+          "type": "list",
+          "title": "Medidas de prevención que repasó la clase",
+          "items": ["**Origen desconocido**: desconfía de remitentes que no conoces, sobre todo si traen enlaces o adjuntos.", "**Verifica el remitente**: comprueba la dirección real de correo, no solo el nombre que aparece.", "**Errores y vulgaridades**: faltas de ortografía, mala maquetación o redacción extraña son señales de alerta.", "**Urgencia**: desconfía de quien te mete prisa para que actúes sin pensar (el mismo truco de la ingeniería social de Mitnick).", "**Saludos genéricos y sin firma oficial**: las empresas legítimas suelen personalizar el correo y firmarlo.", "**No pulses ni descargues** lo sospechoso; si hay que analizarlo, hazlo en una **sandbox** (entorno aislado).", "Recuerda que el banco o tu operadora **nunca te pedirán por correo que cambies la contraseña**: si detectan algo raro, te llaman."]
+        },
+        {
+          "rombo": "Clase 09/12: herramienta para analizar adjuntos sin riesgo",
+          "type": "term",
+          "term": "Sandbox (caja de arena)",
+          "text": "Entorno **aislado** donde se abre un archivo o un enlace sospechoso para ver qué hace sin poner en peligro el equipo propio. Hay sandbox que se instalan en el ordenador y servicios web que analizan el archivo por ti."
+        },
+        {
+          "rombo": "Clase 09/12: las cabeceras delatan el correo falso",
+          "type": "p",
+          "text": "**Cabeceras del correo.** Un correo deja rastro de cada servidor por el que pasa desde el emisor hasta el receptor. Si descargas el correo «en bruto» (archivo .eml), las líneas de arriba, las **cabeceras**, son su **metainformación**: el recorrido, la IP de origen y las **políticas de seguridad** que se comprobaron al recibirlo, como **SPF** (si el servidor que envía está autorizado por ese dominio) y **DKIM** (firma del dominio). Hay herramientas que las muestran de forma visual. Según el profesor, casi siempre la pista está en el **campo From**; y si las políticas fallan, el dominio no es legítimo y el correo tampoco. (Lo vio solo por encima: es materia de análisis forense.)"
+        },
+        {
+          "rombo": "Clase 09/12: «súper importante» no regalar documentos confidenciales",
+          "type": "p",
+          "text": "**VirusTotal y el hash.** Servicios como VirusTotal analizan un **archivo**, una **URL** o un **hash** (la huella numérica del archivo) y dicen si algún antivirus lo ha detectado antes. El profesor insistió en un error típico de quien trabaja con prisas: subir un documento que puede contener **información confidencial** es regalárselo a un tercero. Si no sabes qué contiene, busca **solo su hash**, o analízalo en una sandbox montada en tu propia infraestructura: lo que se pueda analizar en casa, mejor."
+        },
+        {
+          "rombo": "Clase 09/12: simulaciones de phishing para concienciar",
+          "type": "p",
+          "text": "**Simulaciones.** Las empresas también envían phishing **de prueba** a su plantilla, con herramientas pensadas para ello, para medir su nivel de concienciación y detectar puntos débiles. Es parte de la defensa: formar a las personas, que son el blanco del engaño."
+        },
         {
           "rombo": "Temario p. 9 · pregunta 5 del test del tema",
           "type": "exam",
@@ -376,10 +413,43 @@
           "text": "A veces la grabación remite a la víctima a una **web** para «completar la comprobación». Combinar dos canales hace el engaño más verosímil (parece un procedimiento serio) y permite seguir la captura en un formulario. Que haya dos canales no significa que haya dos entidades independientes: ambos los controla la misma organización."
         },
         {
+          "rombo": "Clase 09/12: el vishing explicado paso a paso",
+          "type": "steps",
+          "title": "El vishing paso a paso, según la clase",
+          "items": ["La víctima recibe un **mensaje** (por ejemplo, un SMS) de una supuesta entidad de confianza, con **tono alarmista**: «movimientos extraños en su cuenta».", "**Inmediatamente**, sin dejarla respirar, alguien **llama** haciéndose pasar por un técnico de esa entidad y da instrucciones sobre el aviso recibido.", "Aprovechando la urgencia y el desconocimiento, le pide la **contraseña** o datos personales, o le envía un enlace a una web falsa para «cancelar el movimiento»."]
+        },
+        {
+          "rombo": "Clase 09/12: la pregunta que desmonta el vishing",
+          "type": "p",
+          "text": "La pregunta clave, según el vídeo de concienciación que se vio en clase, es la que hace quien está al lado de la víctima: **«¿y estás seguro de que son del banco?»**. Un alumno preguntó si, sin mensaje previo, sigue siendo vishing; el profesor opinó que el vishing es la cadena completa, pero no lo dio por seguro. Para el test, quédate con la definición: phishing por **llamada de voz**."
+        },
+        {
           "rombo": "Temario p. 20",
           "type": "term",
           "term": "Whaling (pesca de ballenas)",
           "text": "Phishing **dirigido** a perfiles concretos: directivos, administradores de redes, personal clave de una organización, personas mayores con grandes patrimonios o empresarios. Se eligen porque se supone que tienen **más capacidad económica** o porque dan acceso a **información sensible** que puede valer más que el dinero."
+        },
+        {
+          "rombo": "Clase 09/12: «whaling, grabadla en la cabeza… puede caer en el examen»",
+          "type": "p",
+          "text": "**Whaling = timo del CEO** (clase del 9 de diciembre). El profesor pidió recordar esta palabra porque **puede caer en el examen**. En clase lo presentó así: el delincuente **suplanta a un alto ejecutivo** (el CEO, el presidente) o a alguien con autoridad y ordena a un empleado, normalmente de **administración, contabilidad o finanzas**, que haga una transferencia, firme una factura falsa o revele información confidencial. Explota la **autoridad**. Funciona sobre todo en **grandes empresas**: en una pequeña, el empleado se levanta y pregunta al jefe, que está al lado; en una gran corporación casi nadie conoce al CEO ni tiene acceso directo a él."
+        },
+        {
+          "rombo": "Clase 09/12: mensaje real de timo del CEO",
+          "type": "example",
+          "title": "El mensaje típico del «jefe»",
+          "text": "«Necesito tu ayuda para una operación financiera confidencial. ¿Puedo contar con tu discreción? Hablaremos solo por correo y no se lo digas a nadie. Soy el jefe, así que no pongas en duda lo que te pido.» Confidencialidad, prisa y autoridad: los mismos resortes de siempre."
+        },
+        {
+          "rombo": "Clase 09/12: caso real del profesor (empresa portuaria)",
+          "type": "example",
+          "title": "Caso de clase: la factura del proveedor",
+          "text": "Una empresa portuaria llamó al profesor de madrugada: le habían robado una gran suma. Los atacantes llevaban **meses** con un programa espía en un ordenador de la empresa, leyendo los correos: aprendieron cuándo llegaban las facturas grandes de un proveedor, cómo escribía y cómo firmaba. El día de la factura **borraron el correo auténtico** y enviaron uno idéntico con **otra cuenta bancaria**. La administrativa pagó porque todo cuadraba. Lo que hay que hacer en estos casos: **informe forense y denuncia cuanto antes**; recuperar el dinero es muy difícil."
+        },
+        {
+          "rombo": "Clase 09/12 y temario p. 20",
+          "type": "exam",
+          "text": "Ojo con los dos ángulos del whaling. El temario lo define por la **víctima** (perfiles concretos con mucho dinero o acceso a información, como directivos) y la clase lo usó como otro nombre del **timo del CEO** (se suplanta al directivo para engañar a un empleado). En los dos casos la «ballena» es un **pez gordo**. Si el enunciado dice «perfiles de mayor capacidad económica» o «timo del CEO», la respuesta es **whaling**."
         },
         {
           "rombo": "Temario p. 17-20",
@@ -390,7 +460,7 @@
             ["Phishing", "Genérico (sobre todo correo) y nombre de todo el ciclo", "«obtener información para acceder a cuentas online ajenas»"],
             ["Smishing", "SMS o MMS", "«mensajes de texto»"],
             ["Vishing", "Llamada telefónica", "«llamada», «grabación», «operador»"],
-            ["Whaling", "Víctimas seleccionadas por su perfil", "«directivos», «mayor capacidad económica»"],
+            ["Whaling", "Víctimas seleccionadas por su perfil", "«directivos», «mayor capacidad económica», «timo del CEO» (clase)"],
             ["Pharming", "Manipulación de la resolución DNS", "«modificar el DNS», «archivo local»"],
             ["Skimming (fuera del temario)", "Copia física de la banda magnética de la tarjeta con un lector oculto en un cajero o datáfono", "«copia de banda magnética»"]
           ]
@@ -462,6 +532,35 @@
           "text": "Hoy los autores de malware estudian a fondo cada entidad (diseño web, tecnología, código HTML o Java) y fabrican ataques a medida, con un porcentaje de éxito muy alto."
         },
         {"rombo":"Temario p. 21-22","type":"figure","src":"figuras/ciberdelitos/t07-carrera-banco-malware.svg","title":"La carrera entre el banco y el malware","caption":"Cada nueva protección del banco recibe una respuesta del delincuente.","alt":"Tres filas. A la izquierda, lo que hace el banco; a la derecha, la respuesta del delincuente. Usuario y contraseña tecleados frente al keylogger, que graba cada tecla pulsada. Teclado virtual pulsado con el ratón frente al screenlogger, que fotografía la zona de la pantalla del clic. Teclado que muestra asteriscos frente a un malware que graba vídeo del puntero y deduce en qué tecla se detiene."},
+        {
+          "rombo": "Clase 09/12: malware que roba (exfiltra) datos",
+          "type": "p",
+          "text": "**El malware como vía de captación** (clase del 9 de diciembre). Malware es el software que busca **dañar** un equipo o **infiltrarse** sin consentimiento: para secuestrar la información, inutilizar el equipo o **exfiltrar datos** (sacarlos a escondidas). Según el profesor, basta con quedarse con que los que más se usan para robar información son los **troyanos o RAT** y el **ransomware**. Un ransomware como WannaCry llegaba como adjunto de correo (una supuesta factura en Word) y, aunque la víctima pague el rescate, los datos pueden acabar vendidos en el mercado negro y alimentar nuevas campañas de phishing, smishing o vishing."
+        },
+        {
+          "rombo": "Clase 09/12: tipo de malware que exfiltra datos",
+          "type": "term",
+          "term": "RAT (Remote Access Trojan, troyano de acceso remoto)",
+          "text": "Troyano que da al atacante el **control a distancia** del equipo infectado: ver lo que hay, robar archivos, espiar al usuario."
+        },
+        {
+          "rombo": "Clase 09/12: «importante conocerlo»",
+          "type": "term",
+          "term": "Botnet (red zombi)",
+          "text": "Conjunto de ordenadores **infectados** por un malware que quedan a las órdenes de un **centro de mando y control** (*command and control*) manejado por un grupo de personas. Sirve para lanzar **denegaciones de servicio distribuidas** (DDoS), **campañas masivas de phishing** o de **desinformación**, y se alquila como servicio («botnet as a service», igual que el phishing o el ransomware as a service). En clase se enseñó también una herramienta del grupo Anonymous que recibía las órdenes por un canal de chat IRC y atacaba a la vez desde todos los equipos."
+        },
+        {
+          "rombo": "Clase 09/12: encuadrar por el bien jurídico protegido",
+          "type": "table",
+          "title": "La botnet no es un delito con nombre propio: busca el bien jurídico",
+          "head": ["Qué hace la botnet", "Bien jurídico afectado", "Delito en que encaja"],
+          "rows": [["Daña o inutiliza sistemas (por ejemplo, una DDoS)", "Integridad de los sistemas informáticos", "Daños informáticos"], ["Entra en equipos ajenos o intercepta sus datos", "Intimidad y secreto de las comunicaciones", "Acceso ilícito o interceptación ilícita de datos"], ["Sirve para sacar dinero (por ejemplo, un phishing masivo)", "Patrimonio", "Fraude (estafa) informático"]]
+        },
+        {
+          "rombo": "Clase 09/12: método del profesor para los casos prácticos",
+          "type": "exam",
+          "text": "Como casi todos los términos del tema (phishing, botnet…), la botnet **no aparece como delito** en el Código Penal. El profesor repite el método: piensa **qué bien jurídico** se lesiona y de ahí sale el delito. No hace falta saber números de artículo."
+        },
         {
           "rombo": "Temario p. 21 · pregunta 8 del test del tema",
           "type": "exam",
@@ -592,6 +691,11 @@
           "text": "«El pharming consiste en…» → modificar el servicio de DNS (no es un ataque al correo ni a una web). «Técnica que modifica el servidor DNS» → pharming («Dnsing» no existe). Si solo un equipo redirige mal y el servidor DNS responde bien, la manipulación está en la **resolución local** (archivo hosts). Y si un certificado añadido por el atacante muestra conexión cifrada, la lección es que el indicador de cifrado no basta si se ha manipulado la confianza del equipo."
         },
         {
+          "rombo": "Clase 09/12: «pregunta de examen típica… casi siempre cae»",
+          "type": "exam",
+          "text": "**¿Qué es el pharming?** El profesor lo avisó dos veces: es pregunta de examen típica y **casi siempre cae**. Su definición sencilla: el atacante **modifica los registros DNS** para que, aunque escribas bien la dirección, el nombre apunte a un **servidor falso** que suplanta al real. Tú crees que entras en la web verdadera y estás en la falsificada. Lo comparó con una especie de *spoofing* (suplantación)."
+        },
+        {
           "rombo": "Temario p. 24-25",
           "type": "key",
           "text": "El pharming falsea la traducción nombre-IP, en el servidor DNS (afecta a muchos) o en el archivo local (afecta a un equipo), y la víctima cae aunque escriba bien la dirección."
@@ -627,6 +731,17 @@
             "Organizaciones con más medios montan **webs de empresas ficticias** de aspecto internacional para dar credibilidad a la oferta.",
             "Falsas **campañas humanitarias** (crisis, desastres naturales, guerras): se pide una cuenta para recibir «donaciones» y reenviarlas, supuestamente para ahorrar comisiones bancarias."
           ]
+        },
+        {
+          "rombo": "Clase 09/12: mulas conscientes e involuntarias",
+          "type": "p",
+          "text": "**Mulas conscientes e involuntarias** (clase del 9 de diciembre). Hay mulas que saben lo que hacen y otras que **no saben que participan en un delito**. Para captar a estas últimas se usan anuncios de «trabajo fácil, compatible con el que ya tienes» (también por SMS) o falsas campañas de ayuda tras una catástrofe, como la DANA o el volcán de La Palma, según la clase: «recibe en tu cuenta las donaciones y reenvíalas a los damnificados». No hay ni organización benéfica ni damnificados. Apelan a la **desesperación económica**, y hoy suelen **fraccionar** las cantidades para llamar menos la atención."
+        },
+        {
+          "rombo": "Clase 09/12: anuncio de captación mostrado en clase",
+          "type": "example",
+          "title": "La oferta de empleo que se vio en clase",
+          "text": "«Te ofrecemos ganar dinero fácilmente: te hacemos un ingreso en tu cuenta, lo retiras, te quedas un porcentaje como sueldo y nos envías el resto.» Ese ingreso es el dinero robado a otra víctima con phishing. La «empresa» busca que el dinero pase de cuenta en cuenta para **borrar el rastro**."
         },
         {
           "type": "example",
@@ -688,6 +803,16 @@
           "text": "Una transferencia fraudulenta sale de la cuenta de un jubilado un viernes por la noche. Él no mira el banco hasta el lunes; para entonces, la mula ya ha retirado el dinero el sábado y lo ha enviado. El momento no elimina los registros del banco ni cambia el titular de la cuenta: solo **gana tiempo** antes de la reacción."
         },
         {"rombo":"Temario p. 6 y 25-30 (ciclo del phishing)","type":"diagram","kind":"flow","title":"El ciclo del phishing, del anzuelo a la organización","caption":"Las fases I y II se ejecutan a la vez: siempre hay mulas disponibles.","items":[{"icon":"password","title":"Fase I: captura de claves","text":"Ingeniería social o malware"},{"icon":"users","title":"Fase II: captación de mulas","text":"Falsos empleos o campañas solidarias"},{"icon":"transfer-out","title":"Fase III: transferencia","text":"A las mulas, en horario no laborable"},{"icon":"cash","title":"La mula retira el dinero","text":"Se queda un 5-10 % de comisión"},{"icon":"world","title":"Envío internacional","text":"Normalmente a países del este de Europa"},{"icon":"hierarchy-3","title":"Escalones superiores","text":"Cada receptor lo reenvía hacia arriba","tone":"bad"}],"links":["claves robadas","cuentas receptoras","saldo transferido","resto del dinero","de escalón en escalón"]},
+        {
+          "rombo": "Clase 09/12: el último paso, el blanqueo",
+          "type": "p",
+          "text": "**Después de las mulas, el blanqueo** (clase del 9 de diciembre). La mula dispersa el dinero enviándolo a **cuentas de terceros** o convirtiéndolo en **criptomonedas**, para que cueste seguirle la pista. Tras esas operaciones de ocultación, los fondos llegan a la **cúpula** de la organización, que aún tiene que **blanquearlos**: integrarlos en la economía con apariencia legal."
+        },
+        {
+          "rombo": "Clase 09/12: productos sin trazabilidad para blanquear",
+          "type": "p",
+          "text": "Para blanquear compran productos con **poca o nula trazabilidad** y fáciles de revender, como las **tarjetas monedero** (tarjetas regalo de dinero virtual para videojuegos): al comprarlas nadie pide el DNI ni queda registro del comprador. El profesor añadió un uso aún más grave que estudia en su investigación: se usan para **ganarse la confianza de menores** en los videojuegos, regalándoles objetos a cambio de imágenes sexuales, y la falta de registro impide identificar al agresor."
+        },
         {
           "rombo": "Temario p. 30",
           "type": "exam",
@@ -1132,6 +1257,56 @@
         "b": "Incorrecta. La razón es el acceso inmediato al dinero, no una falta de obligaciones del banco.",
         "c": "Correcta. El dinero está disponible al instante con las credenciales robadas.",
         "d": "Incorrecta. No es la razón que se dio en clase, y los bancos sí denuncian."
+      }
+    },
+    "ciberdelitos-t07-36": {
+      "section": "otros-canales",
+      "reasoning": "El profesor explicó el timo del CEO como suplantación de un alto ejecutivo para engañar a empleados de administración o finanzas, lo llamó whaling y dijo que la palabra puede caer en el examen.",
+      "options": {
+        "a": "Incorrecta. El smishing se define por el canal (SMS), y el timo del CEO suele llegar por correo; no es su otro nombre.",
+        "b": "Incorrecta. El pharming altera la resolución DNS; el timo del CEO no necesita tocar el DNS, sino suplantar la autoridad de un directivo.",
+        "c": "Incorrecta. El vishing es phishing por llamada de voz; el timo del CEO puede usar cualquier canal y se explicó sobre todo por correo.",
+        "d": "Correcta. El profesor lo llamó whaling: la «ballena» es el alto cargo cuya autoridad se explota."
+      }
+    },
+    "ciberdelitos-t07-37": {
+      "section": "pharming",
+      "reasoning": "El profesor dio una definición sencilla del pharming (modificar los registros DNS para que apunten a un servidor falsificado), lo comparó con el spoofing y avisó de que es pregunta de examen típica.",
+      "options": {
+        "a": "Correcta. Se suplanta el servidor: el DNS alterado envía a la víctima a una copia aunque haya escrito la dirección correcta.",
+        "b": "Incorrecta. Falsificar el remitente es propio del phishing por correo, que necesita que la víctima pulse un enlace; el pharming no.",
+        "c": "Incorrecta. Falsear el número que aparece en una llamada encaja con el vishing, no con el pharming.",
+        "d": "Incorrecta. Copiar la banda magnética en un cajero es skimming, un término que ni siquiera aparece en el temario."
+      }
+    },
+    "ciberdelitos-t07-38": {
+      "section": "correos-fraudulentos",
+      "reasoning": "El profesor insistió en que, con las prisas de los tickets, se suben documentos que pueden tener información confidencial; recomendó consultar solo el hash o montar una sandbox propia.",
+      "options": {
+        "a": "Incorrecta. Lo que se sube a un servicio externo queda en manos de un tercero: es justo el error que el profesor quería evitar.",
+        "b": "Correcta. Con el hash sabes si el archivo ya se conoce como malicioso sin entregar su contenido, y una sandbox propia deja el análisis en casa.",
+        "c": "Incorrecta. Abrirlo en el equipo de trabajo es lo que nunca se debe hacer con algo sospechoso: para eso está la sandbox.",
+        "d": "Incorrecta. Reenviarlo multiplica el riesgo de que alguien lo abra y de que la información confidencial circule."
+      }
+    },
+    "ciberdelitos-t07-39": {
+      "section": "malware-captura",
+      "reasoning": "El profesor explicó que la botnet no está tipificada y que hay que encuadrarla por el bien jurídico: integridad de los sistemas (daños), intimidad y secreto de las comunicaciones (acceso o interceptación) o patrimonio (fraude informático).",
+      "options": {
+        "a": "Incorrecta. El profesor subrayó que la botnet, como casi todos los términos del tema, no aparece como delito en el Código Penal.",
+        "b": "Incorrecta. Los daños informáticos encajan cuando se daña la integridad de los sistemas (por ejemplo, una DDoS), no cuando el objetivo es el dinero.",
+        "c": "Incorrecta. La intimidad encaja si se accede a equipos o se interceptan datos; aquí lo lesionado es el dinero de las víctimas.",
+        "d": "Correcta. El fin es sacar dinero: el bien jurídico es el patrimonio y el encaje es el fraude informático."
+      }
+    },
+    "ciberdelitos-t07-40": {
+      "section": "otros-canales",
+      "reasoning": "En clase se explicó el vishing en pasos (mensaje alarmista, llamada inmediata de un falso técnico, petición de claves) y se vio un vídeo de concienciación con ese esquema.",
+      "options": {
+        "a": "Incorrecta. La clave es la inmediatez: llaman en el momento, sin dejar respirar, no días después.",
+        "b": "Correcta. Aviso alarmista y llamada inmediata de un falso técnico que pide la contraseña o los datos personales.",
+        "c": "Incorrecta. En el vishing nadie del banco auténtico interviene: todo el montaje es del delincuente.",
+        "d": "Incorrecta. Un SMS con enlace y sin llamada es smishing; el vishing se define por la llamada de voz."
       }
     },
     "ciberdelitos-t07-c10": {

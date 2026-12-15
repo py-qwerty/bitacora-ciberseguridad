@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-05.2",
+  "version": "2026-12-15.1",
   "title": "Bitácora Ciber",
   "context": "Práctica personal a partir del material docente. Solo la categoría campus-confirmed incorpora corrección observada en el campus; las demás claves están razonadas para estudiar. Las preguntas del test del campus sin corrección observada (campus-reasoned) llevan una clave razonada con el temario. Los simulacros no reproducen reglas oficiales. Las referencias de versiones y normativa pertenecen al material citado.",
   "courses": [
@@ -21220,6 +21220,229 @@
         "kind": "practice",
         "title": "Temario UNIR · Tema 7. Análisis de seguridad de las aplicaciones web",
         "page": 43
+      }
+    },
+    {
+      "id": "sistemas-t07-31",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 31,
+      "fromClass": true,
+      "text": "Un auditor lanza una herramienta DAST escribiendo solo la URL de la aplicación y pulsando «Scan», sin ninguna configuración. Después repite el análisis indicando tecnologías, método de autenticación y un usuario. ¿Cómo cambia el tipo de prueba?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Pasa de caja negra a caja gris: la configuración le da un conocimiento parcial."
+        },
+        {
+          "key": "b",
+          "text": "Pasa de caja negra a caja blanca, porque con un usuario la herramienta ya puede leer el código fuente."
+        },
+        {
+          "key": "c",
+          "text": "No cambia: una DAST es siempre de caja negra, se configure como se configure."
+        },
+        {
+          "key": "d",
+          "text": "Pasa a ser un análisis estático, porque deja de enviar peticiones y trabaja con la información dada."
+        }
+      ],
+      "correct": "a",
+      "explanation": "Escanear solo con la URL es caja negra pura. Al dar configuración en cada fase (contexto, autenticación, tecnologías) el análisis se vuelve menos oscuro: caja gris. Sigue sin ver el código, así que no es caja blanca. Siglas y términos: DAST: Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones. URL: Uniform Resource Locator, localizador uniforme de recurso.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "DAST": "Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones.",
+        "URL": "Uniform Resource Locator, localizador uniforme de recurso."
+      }
+    },
+    {
+      "id": "sistemas-t07-32",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 32,
+      "fromClass": true,
+      "text": "Al configurar el contexto de una herramienta DAST hay que añadir un usuario. Según el profesor, ¿qué usuario conviene usar y por qué?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Un usuario anónimo, para que el análisis refleje lo que vería un atacante externo cualquiera."
+        },
+        {
+          "key": "b",
+          "text": "Uno administrador: sus peticiones autenticadas llegan a más partes y destapan más fallos."
+        },
+        {
+          "key": "c",
+          "text": "Uno sin privilegios, porque con un administrador la herramienta podría borrar datos del sistema."
+        },
+        {
+          "key": "d",
+          "text": "Da igual el usuario elegido: el escaneo activo prueba los mismos campos con cualquier rol."
+        }
+      ],
+      "correct": "b",
+      "explanation": "El profesor lo calificó de muy importante: con un usuario administrador las peticiones de la herramienta penetran mucho más en la aplicación y se detectan más vulnerabilidades. El temario también incluye el usuario administrador en el contexto. Siglas y términos: DAST: Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "DAST": "Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones."
+      }
+    },
+    {
+      "id": "sistemas-t07-33",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 33,
+      "fromClass": true,
+      "text": "En un banco de pruebas hay 10 vulnerabilidades reales y la herramienta acierta 8 de ellas (8 verdaderos positivos). ¿Qué son las otras 2?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Falsos positivos: alertas que la herramienta ha dado sin que exista la vulnerabilidad."
+        },
+        {
+          "key": "b",
+          "text": "Verdaderos negativos, porque la herramienta no ha avisado de ninguna de las dos."
+        },
+        {
+          "key": "c",
+          "text": "Falsos negativos: con los verdaderos positivos suman el 100 % de las reales."
+        },
+        {
+          "key": "d",
+          "text": "No se puede saber sin conocer antes cuántas alertas totales ha emitido la herramienta."
+        }
+      ],
+      "correct": "c",
+      "explanation": "Verdaderos positivos y falsos negativos son complementarios: entre los dos suman el 100 % de las vulnerabilidades reales. Si acierta 8 de 10, las 2 restantes son falsos negativos (TPR = 80 %). Siglas y términos: TPR: True Positive Rate, tasa de verdaderos positivos (recall o sensibilidad): verdaderos positivos / (verdaderos positivos + falsos negativos).",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "TPR": "True Positive Rate, tasa de verdaderos positivos (recall o sensibilidad): verdaderos positivos / (verdaderos positivos + falsos negativos)."
+      }
+    },
+    {
+      "id": "sistemas-t07-34",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 34,
+      "fromClass": true,
+      "text": "En la configuración del escaneo activo se marcan las cookies como objetivo donde inyectar payloads. ¿Qué hay que indicar además a la herramienta?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El certificado de cliente PKCS#12, porque las cookies solo viajan cifradas con TLS mutuo."
+        },
+        {
+          "key": "b",
+          "text": "La lista de cabeceras de seguridad que faltan, para que el pasivo no las repita."
+        },
+        {
+          "key": "c",
+          "text": "El dominio de cada cookie, para que la herramienta no envíe cookies a otros sitios."
+        },
+        {
+          "key": "d",
+          "text": "El nombre de la cookie de sesión, para que el payload no anule la autenticación."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Si la herramienta inyecta en la cookie que guarda el identificador de sesión, lo machaca y la petición deja de estar autenticada. Por eso hay que decirle cómo se llama esa cookie (algunas, como PHPSESSID, ya vienen incluidas). Siglas y términos: PKCS: Public-Key Cryptography Standards, estándares de criptografía de clave pública (p. ej., PKCS#11). TLS: Transport Layer Security, seguridad de la capa de transporte.",
+      "difficulty": "alta",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "PKCS": "Public-Key Cryptography Standards, estándares de criptografía de clave pública (p. ej., PKCS#11).",
+        "TLS": "Transport Layer Security, seguridad de la capa de transporte."
+      }
+    },
+    {
+      "id": "sistemas-t07-35",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "Una organización va a comprar una aplicación a un proveedor externo. Según la clase, ¿qué cláusula conviene incluir en el pliego de prescripciones técnicas?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Que el proveedor entregue un informe DAST propio y que con eso no haga falta analizarla."
+        },
+        {
+          "key": "b",
+          "text": "Que el proveedor se haga cargo de corregir cualquier CVE durante los primeros diez años."
+        },
+        {
+          "key": "c",
+          "text": "La propiedad intelectual del código fuente, para analizarlo nosotros y conservarlo."
+        },
+        {
+          "key": "d",
+          "text": "La prohibición de usar librerías de terceros, para no tener que hacer análisis SCA."
+        }
+      ],
+      "correct": "c",
+      "explanation": "Exigir la propiedad intelectual del código fuente permite testearlo en nuestro laboratorio y, si el proveedor quiebra, seguir teniéndolo. Gran parte del código que usamos no lo escribimos nosotros. Siglas y términos: CVE: Common Vulnerabilities and Exposures, identificadores de vulnerabilidades y exposiciones comunes. DAST: Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones. SCA: Software Composition Analysis, análisis de composición: revisa las librerías de terceros y sus vulnerabilidades.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "CVE": "Common Vulnerabilities and Exposures, identificadores de vulnerabilidades y exposiciones comunes.",
+        "DAST": "Dynamic Application Security Testing, pruebas dinámicas de seguridad de aplicaciones.",
+        "SCA": "Software Composition Analysis, análisis de composición: revisa las librerías de terceros y sus vulnerabilidades."
+      }
+    },
+    {
+      "id": "sistemas-t07-36",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "¿Por qué el profesor considera muy importante hacer el crawling manual en modo proxy antes del automático?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque muchas aplicaciones no se dejan descubrir con el crawling automático."
+        },
+        {
+          "key": "b",
+          "text": "Porque el crawling automático solo funciona si antes se ha lanzado el escaneo activo."
+        },
+        {
+          "key": "c",
+          "text": "Porque en el crawling manual ya se inyectan los payloads en cada formulario descubierto."
+        },
+        {
+          "key": "d",
+          "text": "Porque el modo proxy es el único que permite detectar las cabeceras de seguridad ausentes."
+        }
+      ],
+      "correct": "a",
+      "explanation": "En el crawling manual el auditor recorre toda la aplicación rellenando y enviando los formularios; todo queda registrado y ayuda al automático. Es clave porque muchas aplicaciones no se dejan descubrir solo con la araña automática.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
       }
     },
     {
@@ -56205,6 +56428,373 @@
       }
     },
     {
+      "id": "redes-t08-31",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 31,
+      "fromClass": true,
+      "text": "El profesor lo propuso como pregunta de test: en modo túnel con AH, la dirección IP original del paquete puede leerse. ¿Por qué?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque AH no cifra: solo da integridad y autenticación."
+        },
+        {
+          "key": "b",
+          "text": "Porque el modo túnel nunca encapsula la cabecera IP original del paquete."
+        },
+        {
+          "key": "c",
+          "text": "Porque AH solo funciona en modo transporte y anula el túnel."
+        },
+        {
+          "key": "d",
+          "text": "Porque cada router del camino descifra la cabecera IP interna."
+        }
+      ],
+      "correct": "a",
+      "explanation": "Quien protege es el protocolo, no el modo. AH no cifra nada: en túnel añade una IP nueva por fuera y garantiza la integridad de la original, pero no la oculta. Para ocultarla hace falta túnel con ESP. Siglas y términos: AH: Authentication Header, cabecera de autenticación de IPsec. ESP: Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec. IP: Internet Protocol, protocolo de Internet.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "AH": "Authentication Header, cabecera de autenticación de IPsec.",
+        "ESP": "Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec.",
+        "IP": "Internet Protocol, protocolo de Internet."
+      }
+    },
+    {
+      "id": "redes-t08-32",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 32,
+      "fromClass": true,
+      "text": "Según la clase, ¿cuál es el mayor problema de AH cuando el paquete atraviesa un router que hace NAT?",
+      "options": [
+        {
+          "key": "a",
+          "text": "NAT cifra la cabecera AH y el receptor ya no puede leer su SPI."
+        },
+        {
+          "key": "b",
+          "text": "AH no admite direcciones privadas en la cabecera, solo públicas."
+        },
+        {
+          "key": "c",
+          "text": "NAT cambia direcciones incluidas en el código de AH: falla la comprobación."
+        },
+        {
+          "key": "d",
+          "text": "NAT borra el número de secuencia y deja pasar ataques de repetición."
+        }
+      ],
+      "correct": "c",
+      "explanation": "AH calcula su código de integridad incluyendo campos de la cabecera IP original. NAT cambia la dirección IP, así que el receptor recalcula el código, no coincide y descarta el paquete como si lo hubieran manipulado. Siglas y términos: AH: Authentication Header, cabecera de autenticación de IPsec. IP: Internet Protocol, protocolo de Internet. NAT: Network Address Translation, traducción de direcciones de red. SPI: Security Parameter Index, número que identifica la asociación de seguridad de un paquete IPsec.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "AH": "Authentication Header, cabecera de autenticación de IPsec.",
+        "IP": "Internet Protocol, protocolo de Internet.",
+        "NAT": "Network Address Translation, traducción de direcciones de red.",
+        "SPI": "Security Parameter Index, número que identifica la asociación de seguridad de un paquete IPsec."
+      }
+    },
+    {
+      "id": "redes-t08-33",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 33,
+      "fromClass": true,
+      "text": "En modo transporte con ESP, ¿qué parte del paquete queda sin confidencialidad?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Los datos de la aplicación, que en ese modo solo quedan autenticados."
+        },
+        {
+          "key": "b",
+          "text": "La cabecera TCP o UDP, que ESP deja siempre en claro por diseño."
+        },
+        {
+          "key": "c",
+          "text": "Ninguna: en modo transporte, ESP cifra el paquete completo."
+        },
+        {
+          "key": "d",
+          "text": "La cabecera IP original, que queda fuera del encapsulado."
+        }
+      ],
+      "correct": "d",
+      "explanation": "En modo transporte la cabecera IP original se deja fuera: ESP cifra TCP/UDP y los datos, pero las direcciones IP viajan visibles. Solo el modo túnel con ESP oculta también la IP original. Siglas y términos: ESP: Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec. IP: Internet Protocol, protocolo de Internet. TCP: Transmission Control Protocol, protocolo de control de transmisión. UDP: User Datagram Protocol, protocolo de datagramas de usuario.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "ESP": "Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec.",
+        "IP": "Internet Protocol, protocolo de Internet.",
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión.",
+        "UDP": "User Datagram Protocol, protocolo de datagramas de usuario."
+      }
+    },
+    {
+      "id": "redes-t08-34",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 34,
+      "fromClass": true,
+      "text": "Un ipsec.conf de strongSwan incluye keyexchange=ikev2, esp=aes256-sha1 y authby=secret. ¿Cuál es el fallo más prioritario según la clase?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Negociar con IKEv2, que está obsoleto y debería cambiarse por IKEv1."
+        },
+        {
+          "key": "b",
+          "text": "El resumen SHA-1, obsoleto: ya no garantiza la integridad."
+        },
+        {
+          "key": "c",
+          "text": "El cifrado AES-256, demasiado débil para proteger una VPN entre sedes."
+        },
+        {
+          "key": "d",
+          "text": "Usar ESP, que no cifra nada y debería sustituirse por AH."
+        }
+      ],
+      "correct": "b",
+      "explanation": "SHA-1 es un algoritmo de resumen obsoleto: con él no se garantiza la integridad y un atacante podría modificar o repetir paquetes. AES-256 está bien e IKEv2 es la versión recomendada. La PSK (authby=secret) es otro defecto, pero menos prioritario. Siglas y términos: AES: Advanced Encryption Standard, estándar avanzado de cifrado. AH: Authentication Header, cabecera de autenticación de IPsec. ESP: Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec. IKEv1: Versión 1 de IKE (Internet Key Exchange), el intercambio de claves de IPsec en dos fases. IKEv2: Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado. PSK: Pre-Shared Key, clave previamente compartida. SHA: Secure Hash Algorithm, familia de algoritmos de resumen seguro. VPN: Virtual Private Network, red privada virtual.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "AES": "Advanced Encryption Standard, estándar avanzado de cifrado.",
+        "AH": "Authentication Header, cabecera de autenticación de IPsec.",
+        "ESP": "Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec.",
+        "IKEv1": "Versión 1 de IKE (Internet Key Exchange), el intercambio de claves de IPsec en dos fases.",
+        "IKEv2": "Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado.",
+        "PSK": "Pre-Shared Key, clave previamente compartida.",
+        "SHA": "Secure Hash Algorithm, familia de algoritmos de resumen seguro.",
+        "VPN": "Virtual Private Network, red privada virtual."
+      }
+    },
+    {
+      "id": "redes-t08-35",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "¿Por qué la clase considera la autenticación con certificados superior a la clave precompartida (PSK)?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque los certificados cifran el tráfico y la PSK solo lo autentica."
+        },
+        {
+          "key": "b",
+          "text": "Porque la PSK no funciona con IKEv2 y obliga a volver a IKEv1."
+        },
+        {
+          "key": "c",
+          "text": "Porque la PSK prueba que ambos saben la clave, no quién es cada uno."
+        },
+        {
+          "key": "d",
+          "text": "Porque con certificados ya no hace falta negociar una SA con IKE."
+        }
+      ],
+      "correct": "c",
+      "explanation": "Compartir una clave solo demuestra que los dos extremos la conocen. Un certificado asocia una identidad a una clave pública y autentica con criptografía asimétrica, así que dice quién es cada uno. Además, la PSK suele estar en texto plano en ipsec.secrets. Siglas y términos: IKE: Internet Key Exchange, intercambio de claves de Internet. IKEv1: Versión 1 de IKE (Internet Key Exchange), el intercambio de claves de IPsec en dos fases. IKEv2: Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado. PSK: Pre-Shared Key, clave previamente compartida. SA: Security Association, asociación de seguridad de IPsec: acuerdo sobre algoritmos y claves entre dos extremos.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "IKE": "Internet Key Exchange, intercambio de claves de Internet.",
+        "IKEv1": "Versión 1 de IKE (Internet Key Exchange), el intercambio de claves de IPsec en dos fases.",
+        "IKEv2": "Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado.",
+        "PSK": "Pre-Shared Key, clave previamente compartida.",
+        "SA": "Security Association, asociación de seguridad de IPsec: acuerdo sobre algoritmos y claves entre dos extremos."
+      }
+    },
+    {
+      "id": "redes-t08-36",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "En un servidor Linux con strongSwan, ¿quién aplica realmente IPsec a cada paquete que sale por la red?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El demonio charon, que cifra cada paquete en espacio de usuario."
+        },
+        {
+          "key": "b",
+          "text": "La aplicación que envía los datos, que debe adaptarse para usar IPsec."
+        },
+        {
+          "key": "c",
+          "text": "El router del proveedor, que recibe la configuración de swanctl."
+        },
+        {
+          "key": "d",
+          "text": "El kernel, con las políticas que strongSwan le instala."
+        }
+      ],
+      "correct": "d",
+      "explanation": "strongSwan negocia con IKE y gestiona la configuración y las políticas, que instala en el kernel mediante una interfaz. Es el kernel el que aplica IPsec a los paquetes. Siglas y términos: IKE: Internet Key Exchange, intercambio de claves de Internet. IPsec: Internet Protocol Security, conjunto de protocolos de seguridad para IP.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "IKE": "Internet Key Exchange, intercambio de claves de Internet.",
+        "IPsec": "Internet Protocol Security, conjunto de protocolos de seguridad para IP."
+      }
+    },
+    {
+      "id": "redes-t08-37",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En IKEv2, ¿qué hace el intercambio IKE_AUTH?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Envía nonces y valores Diffie-Hellman para derivar la clave compartida."
+        },
+        {
+          "key": "b",
+          "text": "Autentica a los extremos y crea la primera Child SA."
+        },
+        {
+          "key": "c",
+          "text": "Cifra los datos de la aplicación con AES en lugar de usar ESP."
+        },
+        {
+          "key": "d",
+          "text": "Traduce las direcciones privadas para que IPsec pueda atravesar NAT."
+        }
+      ],
+      "correct": "b",
+      "explanation": "IKE_SA_INIT negocia los parámetros y hace el Diffie-Hellman; después, IKE_AUTH intercambia identidades, autentica (certificados, PSK o EAP) y crea la primera Child SA, la de ESP o AH que protegerá los datos. Siglas y términos: AES: Advanced Encryption Standard, estándar avanzado de cifrado. AH: Authentication Header, cabecera de autenticación de IPsec. EAP: Extensible Authentication Protocol, protocolo de autenticación extensible. ESP: Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec. IKE: Internet Key Exchange, intercambio de claves de Internet. IKEv2: Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado. IPsec: Internet Protocol Security, conjunto de protocolos de seguridad para IP. NAT: Network Address Translation, traducción de direcciones de red. PSK: Pre-Shared Key, clave previamente compartida. SA: Security Association, asociación de seguridad de IPsec: acuerdo sobre algoritmos y claves entre dos extremos.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "AES": "Advanced Encryption Standard, estándar avanzado de cifrado.",
+        "AH": "Authentication Header, cabecera de autenticación de IPsec.",
+        "EAP": "Extensible Authentication Protocol, protocolo de autenticación extensible.",
+        "ESP": "Encapsulating Security Payload, carga útil de seguridad encapsulada de IPsec.",
+        "IKE": "Internet Key Exchange, intercambio de claves de Internet.",
+        "IKEv2": "Versión 2 de IKE (Internet Key Exchange), el intercambio de claves de IPsec mejorado.",
+        "IPsec": "Internet Protocol Security, conjunto de protocolos de seguridad para IP.",
+        "NAT": "Network Address Translation, traducción de direcciones de red.",
+        "PSK": "Pre-Shared Key, clave previamente compartida.",
+        "SA": "Security Association, asociación de seguridad de IPsec: acuerdo sobre algoritmos y claves entre dos extremos."
+      }
+    },
+    {
+      "id": "redes-t08-38",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "El profesor lo calificó de superimportante: ¿qué implica que IPsec trabaje en la capa 3?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Que es transparente: las aplicaciones funcionan encima sin cambios."
+        },
+        {
+          "key": "b",
+          "text": "Que solo protege a las aplicaciones programadas expresamente para usarlo."
+        },
+        {
+          "key": "c",
+          "text": "Que sustituye a TCP y UDP como protocolo de la capa de transporte."
+        },
+        {
+          "key": "d",
+          "text": "Que solo puede usarse en modo túnel entre dos pasarelas."
+        }
+      ],
+      "correct": "a",
+      "explanation": "Al trabajar en la capa de red, IPsec protege el paquete desde abajo y todo lo que va encima (TCP, UDP y cualquier protocolo de aplicación) funciona sin modificarse. Por eso es transparente para las aplicaciones. Siglas y términos: IPsec: Internet Protocol Security, conjunto de protocolos de seguridad para IP. TCP: Transmission Control Protocol, protocolo de control de transmisión. UDP: User Datagram Protocol, protocolo de datagramas de usuario.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "IPsec": "Internet Protocol Security, conjunto de protocolos de seguridad para IP.",
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión.",
+        "UDP": "User Datagram Protocol, protocolo de datagramas de usuario."
+      }
+    },
+    {
+      "id": "redes-t08-39",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "¿Por qué las sumas de comprobación (checksums) de IP, TCP y UDP no protegen la integridad frente a un atacante?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque solo se calculan en el emisor y el receptor nunca las comprueba."
+        },
+        {
+          "key": "b",
+          "text": "Porque cifran el contenido del paquete, pero no lo autentican."
+        },
+        {
+          "key": "c",
+          "text": "Porque solo cubren la cabecera IP y nunca los datos del paquete."
+        },
+        {
+          "key": "d",
+          "text": "Porque no usan clave: quien cambia el paquete las recalcula."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Las sumas de comprobación no son criptográficas: sirven para detectar errores accidentales, pero cualquiera puede recalcularlas tras modificar el paquete. AH usa un resumen calculado con una clave secreta, que el atacante no puede rehacer. Siglas y términos: AH: Authentication Header, cabecera de autenticación de IPsec. IP: Internet Protocol, protocolo de Internet. TCP: Transmission Control Protocol, protocolo de control de transmisión. UDP: User Datagram Protocol, protocolo de datagramas de usuario.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 10 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "AH": "Authentication Header, cabecera de autenticación de IPsec.",
+        "IP": "Internet Protocol, protocolo de Internet.",
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión.",
+        "UDP": "User Datagram Protocol, protocolo de datagramas de usuario."
+      }
+    },
+    {
       "id": "redes-t08-c03",
       "course": "redes",
       "topic": 18,
@@ -87838,6 +88428,185 @@
       }
     },
     {
+      "id": "forense-t08-31",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 31,
+      "fromClass": true,
+      "text": "El profesor remarcó como «muy importante» qué ocurre si no se conoce el patrón de desbloqueo de un Android. ¿Qué vía, sin llegar a trabajar sobre el chip, permite saltárselo?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Una copia con adb backup incluyendo las opciones -apk y -shared"
+        },
+        {
+          "key": "b",
+          "text": "Instalar un Custom Recovery en la partición de recuperación"
+        },
+        {
+          "key": "c",
+          "text": "La adquisición completa de Magnet ACQUIRE con sus agentes"
+        },
+        {
+          "key": "d",
+          "text": "El backup cifrado de la suite oficial del fabricante"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Según la clase, el backup del fabricante, Magnet ACQUIRE y ADB necesitan el patrón de desbloqueo. Sin él, en Android la vía para saltárselo es el Custom Recovery, con autorización judicial; si no, quedan los métodos avanzados. Siglas y términos: ADB: Android Debug Bridge, puente de depuración de Android.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      },
+      "glossary": {
+        "ADB": "Android Debug Bridge, puente de depuración de Android."
+      }
+    },
+    {
+      "id": "forense-t08-32",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 32,
+      "fromClass": true,
+      "text": "Se usa un Custom Recovery para volcar un Android cifrado del que no se conoce el patrón. ¿Qué se obtiene, según la clase?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Nada: el volcado se interrumpe en cuanto detecta que el terminal está cifrado"
+        },
+        {
+          "key": "b",
+          "text": "Los datos en claro, porque la partición de recuperación descifra la memoria al arrancar"
+        },
+        {
+          "key": "c",
+          "text": "El volcado de la información, pero cifrada: habría que atacarla después"
+        },
+        {
+          "key": "d",
+          "text": "Solo el contenido de la SIM y de la microSD, que nunca van cifrados"
+        }
+      ],
+      "correct": "c",
+      "explanation": "El Custom Recovery permite saltarse el patrón y hacer el volcado, pero no descifra: si el terminal está cifrado, la información sale cifrada y habría que atacarla después, por ejemplo por fuerza bruta. Siglas y términos: SIM: Subscriber Identity Module, módulo de identidad del abonado.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      },
+      "glossary": {
+        "SIM": "Subscriber Identity Module, módulo de identidad del abonado."
+      }
+    },
+    {
+      "id": "forense-t08-33",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 33,
+      "fromClass": true,
+      "text": "En clase se explicó que un móvil se adquiere siempre en caliente. ¿Qué consecuencia tiene para el perito?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Que su objetivo pasa a ser alterar la evidencia lo mínimo posible"
+        },
+        {
+          "key": "b",
+          "text": "Que basta con un bloqueador de escritura conectado al puerto USB"
+        },
+        {
+          "key": "c",
+          "text": "Que debe arrancarlo desde un USB con un Linux forense para no tocarlo"
+        },
+        {
+          "key": "d",
+          "text": "Que la memoria se extrae primero y luego se copia en el laboratorio"
+        }
+      ],
+      "correct": "a",
+      "explanation": "Como hay que encender el móvil y usar los recursos del propio terminal (no se puede arrancar con un sistema externo), siempre se altera algo. El objetivo ya no es no alterar, sino alterar lo mínimo posible. Extraer la memoria es el último recurso. Siglas y términos: USB: Universal Serial Bus, bus serie universal.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      },
+      "glossary": {
+        "USB": "Universal Serial Bus, bus serie universal."
+      }
+    },
+    {
+      "id": "forense-t08-34",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 34,
+      "fromClass": true,
+      "text": "Magnet ACQUIRE solo hace la adquisición completa con root, y el terminal no está rooteado. ¿Qué indicó el profesor?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Rootearlo siempre, porque Magnet deshace el root al terminar"
+        },
+        {
+          "key": "b",
+          "text": "Rootearlo solo con permiso judicial y si no hay otra forma"
+        },
+        {
+          "key": "c",
+          "text": "Usar el modo completo igualmente: el root no es imprescindible"
+        },
+        {
+          "key": "d",
+          "text": "Cambiar a la suite del fabricante, que sí copia toda la memoria"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Si el terminal ya viene rooteado se aprovecha, pero si no lo está no se rootea sin más: puede dejar el teléfono inservible. Solo con permiso judicial y cuando no queda otra opción.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-35",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "Según la clase, ¿por qué para un iPhone se usan herramientas como iBackup Viewer o Dr. Fone en lugar de Autopsy?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque Autopsy solo sirve para analizar discos de ordenador, no móviles"
+        },
+        {
+          "key": "b",
+          "text": "Porque Autopsy exige que el iPhone tenga jailbreak para leer el backup"
+        },
+        {
+          "key": "c",
+          "text": "Porque los backups de iPhone van siempre sin cifrar y no requieren suite"
+        },
+        {
+          "key": "d",
+          "text": "Porque Autopsy no se comporta bien con los backups de iTunes o Magnet"
+        }
+      ],
+      "correct": "d",
+      "explanation": "En iOS casi siempre se parte de un backup de iTunes o de Magnet ACQUIRE, y Autopsy no trabaja bien con ellos. Por eso se usan herramientas específicas (gratuitas, como iBackup Viewer o Dr. Fone) o suites de pago muy caras.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
       "id": "forense-t08-e01",
       "course": "forense",
       "topic": 28,
@@ -88537,11 +89306,11 @@
       "test": "Tema 8 · Ampliación",
       "order": 218,
       "fromExtra": true,
-      "text": "Un perito tiene un Android sin código de desbloqueo y quiere toda la memoria sin llegar a técnicas sobre el chip. ¿Qué vías encajan?",
+      "text": "Un perito tiene un Android sin código de desbloqueo y quiere toda la memoria sin llegar a técnicas sobre el chip. ¿Qué vía encaja?",
       "options": [
         {
           "key": "a",
-          "text": "Backup del fabricante o Magnet ACQUIRE en modo rápido"
+          "text": "ADB, activando antes la depuración USB"
         },
         {
           "key": "b",
@@ -88549,7 +89318,7 @@
         },
         {
           "key": "c",
-          "text": "ADB o Custom Recovery con acceso privilegiado"
+          "text": "Custom Recovery, con autorización judicial"
         },
         {
           "key": "d",
@@ -88557,7 +89326,7 @@
         }
       ],
       "correct": "c",
-      "explanation": "Sin código y en Android, las vías son ADB o Custom Recovery con privilegios. El backup y Magnet ACQUIRE exigen conocer el código, y los métodos avanzados son el último recurso. Siglas y términos: ADB: Android Debug Bridge, puente de depuración de Android.",
+      "explanation": "Sin código, en Android solo queda Custom Recovery (con autorización judicial). Como remarcó el profesor en clase, el backup, Magnet ACQUIRE y también ADB exigen el patrón de desbloqueo; los métodos avanzados son el último recurso. Siglas y términos: ADB: Android Debug Bridge, puente de depuración de Android. USB: Universal Serial Bus, bus serie universal.",
       "difficulty": "alta",
       "source": {
         "kind": "practice",
@@ -88565,7 +89334,8 @@
         "page": 11
       },
       "glossary": {
-        "ADB": "Android Debug Bridge, puente de depuración de Android."
+        "ADB": "Android Debug Bridge, puente de depuración de Android.",
+        "USB": "Universal Serial Bus, bus serie universal."
       }
     },
     {
@@ -115158,6 +115928,145 @@
       },
       "glossary": {
         "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
+      }
+    },
+    {
+      "id": "gobierno-t07-36",
+      "course": "gobierno",
+      "topic": 37,
+      "test": "Tema 7 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "Una empresa con sedes en varios países estudió el contexto de todos ellos al diseñar su marco. Ahora hace su primer análisis de riesgos solo para España. Según la profesora, ¿qué contexto usa ese proceso?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El de todos los países, porque el contexto del marco no cambia"
+        },
+        {
+          "key": "b",
+          "text": "El ya estudiado, circunscrito a lo que aplica a España"
+        },
+        {
+          "key": "c",
+          "text": "Uno nuevo desde cero, sin partir de lo hecho en el marco"
+        },
+        {
+          "key": "d",
+          "text": "Solo el externo de España, porque el interno ya está hecho"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Lo del marco es a nivel macro (toda la organización) y lo del proceso, al alcance concreto. Siempre se va de más a menos: el contexto ya analizado se reduce a lo que aplica al país que se analiza.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. UNE-ISO 31000. 2018 Gestión del Riesgo. Directrices"
+      }
+    },
+    {
+      "id": "gobierno-t07-37",
+      "course": "gobierno",
+      "topic": 37,
+      "test": "Tema 7 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En una escala del 1 al 10, la organización asume todo riesgo por debajo de 5. El análisis da riesgos de 9, 8, 3 y 2. Según la profesora, ¿a qué riesgos debe dirigirse el plan de tratamiento?",
+      "options": [
+        {
+          "key": "a",
+          "text": "A los de 2 y 3, que son los más fáciles de eliminar"
+        },
+        {
+          "key": "b",
+          "text": "A los cuatro por igual, para no dejar ninguno sin tratar"
+        },
+        {
+          "key": "c",
+          "text": "A los de 8 y 9, que superan el riesgo asumible"
+        },
+        {
+          "key": "d",
+          "text": "A ninguno hasta repetir el análisis con otra escala"
+        }
+      ],
+      "correct": "c",
+      "explanation": "El riesgo asumible es el umbral de aceptación. El plan debe ser coherente con él: se tratan los riesgos por encima (8 y 9) y se asumen los de debajo. Proponer planes para los de 2 o 3 no sería coherente.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. UNE-ISO 31000. 2018 Gestión del Riesgo. Directrices"
+      }
+    },
+    {
+      "id": "gobierno-t07-38",
+      "course": "gobierno",
+      "topic": 37,
+      "test": "Tema 7 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "¿Por qué considera la profesora que la probabilidad es el dato más subjetivo de un análisis de riesgos?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque la ISO 31000 exige estimarla solo con datos de otros sectores"
+        },
+        {
+          "key": "b",
+          "text": "Porque depende únicamente del valor económico del activo"
+        },
+        {
+          "key": "c",
+          "text": "Porque la fija la alta dirección sin consultar a nadie"
+        },
+        {
+          "key": "d",
+          "text": "Por la escasez de historial y de datos compartidos del sector"
+        }
+      ],
+      "correct": "d",
+      "explanation": "Las empresas aún tienen poco historial de incidentes y en el sector se comparte poca información, así que la probabilidad se apoya mucho en el criterio experto. Por eso a veces se diseña un método específico para estimarla. Siglas y términos: ISO: International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. UNE-ISO 31000. 2018 Gestión del Riesgo. Directrices"
+      },
+      "glossary": {
+        "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
+      }
+    },
+    {
+      "id": "gobierno-t07-39",
+      "course": "gobierno",
+      "topic": 37,
+      "test": "Tema 7 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Para la profesora, «riesgo estimado», «riesgo resultante» y «riesgo obtenido» son...",
+      "options": [
+        {
+          "key": "a",
+          "text": "Nombres distintos del resultado del análisis de riesgos"
+        },
+        {
+          "key": "b",
+          "text": "Tres fases sucesivas del tratamiento del riesgo"
+        },
+        {
+          "key": "c",
+          "text": "El riesgo antes, durante y después de aplicar controles"
+        },
+        {
+          "key": "d",
+          "text": "Tres niveles de la escala de los criterios de riesgo"
+        }
+      ],
+      "correct": "a",
+      "explanation": "Son sinónimos: los tres nombran el resultado que arroja el análisis (por ejemplo, alto, medio o bajo, o un valor en una escala). No son fases ni niveles distintos.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 11 dic · Tema 7. UNE-ISO 31000. 2018 Gestión del Riesgo. Directrices"
       }
     },
     {
@@ -146317,6 +147226,186 @@
       "source": {
         "kind": "practice",
         "title": "Clase del 1 dic · Tema 7. Tipos delictivos I"
+      }
+    },
+    {
+      "id": "ciberdelitos-t07-36",
+      "course": "ciberdelitos",
+      "topic": 47,
+      "test": "Tema 7 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "El profesor pidió «grabar en la cabeza» otro nombre del timo del CEO porque puede caer en el examen. ¿Cuál es?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Smishing, porque la orden del falso jefe suele llegar por SMS."
+        },
+        {
+          "key": "b",
+          "text": "Pharming, porque desvía al empleado a una web falsa de la empresa."
+        },
+        {
+          "key": "c",
+          "text": "Vishing, porque el falso directivo siempre llama por teléfono."
+        },
+        {
+          "key": "d",
+          "text": "Whaling, porque el engaño gira en torno a un «pez gordo»."
+        }
+      ],
+      "correct": "d",
+      "explanation": "En clase, el timo del CEO se presentó también como whaling (pesca de ballenas): se suplanta a un alto cargo para que un empleado haga una transferencia o revele información. El temario usa whaling para el phishing dirigido a perfiles concretos de alto valor. Siglas y términos: CEO: Chief Executive Officer, director general o consejero delegado. SMS: Short Message Service, servicio de mensajes cortos.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 9 dic · Tema 7. Tipos delictivos I"
+      },
+      "glossary": {
+        "CEO": "Chief Executive Officer, director general o consejero delegado.",
+        "SMS": "Short Message Service, servicio de mensajes cortos."
+      }
+    },
+    {
+      "id": "ciberdelitos-t07-37",
+      "course": "ciberdelitos",
+      "topic": 47,
+      "test": "Tema 7 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "El profesor describió el pharming, que «casi siempre cae» en el examen, como «una especie de spoofing». ¿Qué se suplanta?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El servidor real: se alteran los registros DNS para que el nombre lleve a uno falso."
+        },
+        {
+          "key": "b",
+          "text": "El remitente del correo: se falsifica el campo From para que parezca el banco auténtico."
+        },
+        {
+          "key": "c",
+          "text": "El número del banco, que aparece en la pantalla del móvil durante la llamada falsa."
+        },
+        {
+          "key": "d",
+          "text": "La tarjeta física, cuya banda magnética se copia con un lector oculto en un cajero."
+        }
+      ],
+      "correct": "a",
+      "explanation": "En el pharming el atacante modifica los registros DNS: la víctima escribe bien la dirección, pero el nombre apunta a un servidor falso que imita al real. Por eso el profesor lo comparó con una suplantación (spoofing) del servidor. Siglas y términos: DNS: Domain Name System, sistema de nombres de dominio.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 9 dic · Tema 7. Tipos delictivos I"
+      },
+      "glossary": {
+        "DNS": "Domain Name System, sistema de nombres de dominio."
+      }
+    },
+    {
+      "id": "ciberdelitos-t07-38",
+      "course": "ciberdelitos",
+      "topic": 47,
+      "test": "Tema 7 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "Te llega un documento sospechoso que puede contener información confidencial de tu empresa. ¿Qué recomendó el profesor?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Subirlo a VirusTotal, porque lo que se sube allí solo lo ven los motores antivirus."
+        },
+        {
+          "key": "b",
+          "text": "Buscar solo su hash o analizarlo en una sandbox montada en tu propia infraestructura."
+        },
+        {
+          "key": "c",
+          "text": "Abrirlo en tu equipo de trabajo, ya que el antivirus actualizado lo detendrá."
+        },
+        {
+          "key": "d",
+          "text": "Reenviarlo por correo a todo el equipo para que cada uno lo revise por su cuenta."
+        }
+      ],
+      "correct": "b",
+      "explanation": "Subir un documento confidencial a un servicio externo es regalárselo a un tercero. El profesor recomendó buscar solo el hash (la huella del archivo) o usar una sandbox propia: lo que se pueda analizar en casa, mejor.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 9 dic · Tema 7. Tipos delictivos I"
+      }
+    },
+    {
+      "id": "ciberdelitos-t07-39",
+      "course": "ciberdelitos",
+      "topic": 47,
+      "test": "Tema 7 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Una botnet lanza un phishing masivo con el que se vacían cuentas bancarias. Según el método de la clase, ¿cómo se encuadra?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Como delito de botnet, que el Código Penal recoge con ese nombre de forma autónoma."
+        },
+        {
+          "key": "b",
+          "text": "Como daños informáticos, porque toda botnet lesiona la integridad de los sistemas."
+        },
+        {
+          "key": "c",
+          "text": "Como delito contra la intimidad, porque su bien jurídico es el secreto de las comunicaciones."
+        },
+        {
+          "key": "d",
+          "text": "Como fraude informático, porque el bien jurídico que se lesiona aquí es el patrimonio."
+        }
+      ],
+      "correct": "d",
+      "explanation": "La botnet no es un delito con nombre propio: hay que mirar el bien jurídico lesionado. Si se usa para sacar dinero, es el patrimonio y encaja en el fraude informático; si daña sistemas, daños informáticos; si accede o intercepta datos, intimidad.",
+      "difficulty": "alta",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 9 dic · Tema 7. Tipos delictivos I"
+      }
+    },
+    {
+      "id": "ciberdelitos-t07-40",
+      "course": "ciberdelitos",
+      "topic": 47,
+      "test": "Tema 7 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Según el vídeo y la explicación de clase, ¿cómo se desarrolla un ataque de vishing típico?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Una llamada varios días después de un correo, para que la víctima ya no lo relacione."
+        },
+        {
+          "key": "b",
+          "text": "Un mensaje alarmista e, inmediatamente, la llamada de un falso técnico que pide claves."
+        },
+        {
+          "key": "c",
+          "text": "Una llamada del banco auténtico avisando de un cargo y, después, un SMS fraudulento."
+        },
+        {
+          "key": "d",
+          "text": "Un SMS con un enlace a una web falsa, sin que haya después ninguna llamada."
+        }
+      ],
+      "correct": "b",
+      "explanation": "El profesor lo explicó paso a paso: primero llega un mensaje alarmista de una supuesta entidad y enseguida llama un falso técnico que, sin dejar pensar a la víctima, le pide la contraseña o sus datos. Siglas y términos: SMS: Short Message Service, servicio de mensajes cortos.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 9 dic · Tema 7. Tipos delictivos I"
+      },
+      "glossary": {
+        "SMS": "Short Message Service, servicio de mensajes cortos."
       }
     },
     {

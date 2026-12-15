@@ -658,6 +658,128 @@
           "clase": "Clase del 2 dic"
         }
       ]
+    },
+    {
+      "number": 8,
+      "questions": [
+        {
+          "question": "El profesor lo propuso como pregunta de test: en modo túnel con AH, la dirección IP original del paquete puede leerse. ¿Por qué?",
+          "options": [
+            "Porque AH no cifra: solo da integridad y autenticación.",
+            "Porque el modo túnel nunca encapsula la cabecera IP original del paquete.",
+            "Porque AH solo funciona en modo transporte y anula el túnel.",
+            "Porque cada router del camino descifra la cabecera IP interna."
+          ],
+          "correct": 0,
+          "explanation": "Quien protege es el protocolo, no el modo. AH no cifra nada: en túnel añade una IP nueva por fuera y garantiza la integridad de la original, pero no la oculta. Para ocultarla hace falta túnel con ESP.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "Según la clase, ¿cuál es el mayor problema de AH cuando el paquete atraviesa un router que hace NAT?",
+          "options": [
+            "NAT cifra la cabecera AH y el receptor ya no puede leer su SPI.",
+            "AH no admite direcciones privadas en la cabecera, solo públicas.",
+            "NAT cambia direcciones incluidas en el código de AH: falla la comprobación.",
+            "NAT borra el número de secuencia y deja pasar ataques de repetición."
+          ],
+          "correct": 2,
+          "explanation": "AH calcula su código de integridad incluyendo campos de la cabecera IP original. NAT cambia la dirección IP, así que el receptor recalcula el código, no coincide y descarta el paquete como si lo hubieran manipulado.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "En modo transporte con ESP, ¿qué parte del paquete queda sin confidencialidad?",
+          "options": [
+            "Los datos de la aplicación, que en ese modo solo quedan autenticados.",
+            "La cabecera TCP o UDP, que ESP deja siempre en claro por diseño.",
+            "Ninguna: en modo transporte, ESP cifra el paquete completo.",
+            "La cabecera IP original, que queda fuera del encapsulado."
+          ],
+          "correct": 3,
+          "explanation": "En modo transporte la cabecera IP original se deja fuera: ESP cifra TCP/UDP y los datos, pero las direcciones IP viajan visibles. Solo el modo túnel con ESP oculta también la IP original.",
+          "difficulty": "baja",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "Un ipsec.conf de strongSwan incluye keyexchange=ikev2, esp=aes256-sha1 y authby=secret. ¿Cuál es el fallo más prioritario según la clase?",
+          "options": [
+            "Negociar con IKEv2, que está obsoleto y debería cambiarse por IKEv1.",
+            "El resumen SHA-1, obsoleto: ya no garantiza la integridad.",
+            "El cifrado AES-256, demasiado débil para proteger una VPN entre sedes.",
+            "Usar ESP, que no cifra nada y debería sustituirse por AH."
+          ],
+          "correct": 1,
+          "explanation": "SHA-1 es un algoritmo de resumen obsoleto: con él no se garantiza la integridad y un atacante podría modificar o repetir paquetes. AES-256 está bien e IKEv2 es la versión recomendada. La PSK (authby=secret) es otro defecto, pero menos prioritario.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "¿Por qué la clase considera la autenticación con certificados superior a la clave precompartida (PSK)?",
+          "options": [
+            "Porque los certificados cifran el tráfico y la PSK solo lo autentica.",
+            "Porque la PSK no funciona con IKEv2 y obliga a volver a IKEv1.",
+            "Porque la PSK prueba que ambos saben la clave, no quién es cada uno.",
+            "Porque con certificados ya no hace falta negociar una SA con IKE."
+          ],
+          "correct": 2,
+          "explanation": "Compartir una clave solo demuestra que los dos extremos la conocen. Un certificado asocia una identidad a una clave pública y autentica con criptografía asimétrica, así que dice quién es cada uno. Además, la PSK suele estar en texto plano en ipsec.secrets.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "En un servidor Linux con strongSwan, ¿quién aplica realmente IPsec a cada paquete que sale por la red?",
+          "options": [
+            "El demonio charon, que cifra cada paquete en espacio de usuario.",
+            "La aplicación que envía los datos, que debe adaptarse para usar IPsec.",
+            "El router del proveedor, que recibe la configuración de swanctl.",
+            "El kernel, con las políticas que strongSwan le instala."
+          ],
+          "correct": 3,
+          "explanation": "strongSwan negocia con IKE y gestiona la configuración y las políticas, que instala en el kernel mediante una interfaz. Es el kernel el que aplica IPsec a los paquetes.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "En IKEv2, ¿qué hace el intercambio IKE_AUTH?",
+          "options": [
+            "Envía nonces y valores Diffie-Hellman para derivar la clave compartida.",
+            "Autentica a los extremos y crea la primera Child SA.",
+            "Cifra los datos de la aplicación con AES en lugar de usar ESP.",
+            "Traduce las direcciones privadas para que IPsec pueda atravesar NAT."
+          ],
+          "correct": 1,
+          "explanation": "IKE_SA_INIT negocia los parámetros y hace el Diffie-Hellman; después, IKE_AUTH intercambia identidades, autentica (certificados, PSK o EAP) y crea la primera Child SA, la de ESP o AH que protegerá los datos.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "El profesor lo calificó de superimportante: ¿qué implica que IPsec trabaje en la capa 3?",
+          "options": [
+            "Que es transparente: las aplicaciones funcionan encima sin cambios.",
+            "Que solo protege a las aplicaciones programadas expresamente para usarlo.",
+            "Que sustituye a TCP y UDP como protocolo de la capa de transporte.",
+            "Que solo puede usarse en modo túnel entre dos pasarelas."
+          ],
+          "correct": 0,
+          "explanation": "Al trabajar en la capa de red, IPsec protege el paquete desde abajo y todo lo que va encima (TCP, UDP y cualquier protocolo de aplicación) funciona sin modificarse. Por eso es transparente para las aplicaciones.",
+          "difficulty": "baja",
+          "clase": "Clase del 10 dic"
+        },
+        {
+          "question": "¿Por qué las sumas de comprobación (checksums) de IP, TCP y UDP no protegen la integridad frente a un atacante?",
+          "options": [
+            "Porque solo se calculan en el emisor y el receptor nunca las comprueba.",
+            "Porque cifran el contenido del paquete, pero no lo autentican.",
+            "Porque solo cubren la cabecera IP y nunca los datos del paquete.",
+            "Porque no usan clave: quien cambia el paquete las recalcula."
+          ],
+          "correct": 3,
+          "explanation": "Las sumas de comprobación no son criptográficas: sirven para detectar errores accidentales, pero cualquiera puede recalcularlas tras modificar el paquete. AH usa un resumen calculado con una clave secreta, que el atacante no puede rehacer.",
+          "difficulty": "media",
+          "clase": "Clase del 10 dic"
+        }
+      ]
     }
   ]
 }

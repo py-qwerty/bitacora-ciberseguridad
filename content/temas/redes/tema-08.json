@@ -76,6 +76,18 @@
           "text": "Trampas típicas: «asegura la disponibilidad» (nunca), «siempre asegura la confidencialidad» (depende de la configuración), «autenticar implica cifrar» (falso) y «proporciona no repudio» (los protocolos de canal seguro usan claves compartidas, así que no dan no repudio)."
         },
         {
+          "rombo": "Clase 10/12 y diapositivas: protocolos de seguridad y ejemplos",
+          "type": "list",
+          "title": "Protocolos de seguridad: una capa extra sobre los protocolos normales",
+          "items": [
+            "Un **protocolo de seguridad** es una capa adicional que se construye sobre un protocolo estándar para darle **confidencialidad**, **integridad** y **autenticación** (las tres o alguna de ellas).",
+            "**Web**: HTTPS, que es HTTP protegido con **TLS** (la «S» final convierte un protocolo web en uno seguro).",
+            "**VPN**: **IPsec**, el protagonista de la primera parte de este tema.",
+            "**Acceso remoto**: **SSH**.",
+            "**Correo seguro**: **S/MIME** y **PGP**."
+          ]
+        },
+        {
           "rombo": "Temario p. 4-5",
           "type": "key",
           "text": "Confidencialidad = cifrado; integridad y autenticación = MAC o firma; no repudio = firma personal ante terceros; disponibilidad = ningún protocolo criptográfico la garantiza. IPsec trabaja en la capa de red y SSL/TLS entre transporte y aplicación."
@@ -104,6 +116,46 @@
           "text": "Una idea esencial: **IPsec no da siempre los mismos servicios**. Si solo se usa AH, hay integridad y autenticación pero no confidencialidad; si se usa ESP con cifrado, hay confidencialidad. Lo que ofrezca depende de cómo se configure. Y, como vimos, **nunca garantiza la disponibilidad**."
         },
         {
+          "rombo": "Clase 10/12: «superimportante»: capa 3, transparente a las aplicaciones",
+          "type": "p",
+          "text": "El profesor lo subrayó como **superimportante**: IPsec **no es un protocolo de aplicación, es de capa 3** (la capa de red, la de IP). La seguridad se pone **desde abajo**: TCP o UDP y la aplicación van encima del paquete ya protegido. La consecuencia es que IPsec es **transparente para las aplicaciones**: cualquier protocolo de aplicación (HTTP, HTTPS, correo…) funciona sobre IPsec sin cambiar nada, porque ni se entera de que debajo hay IPsec. HTTPS o SSH, en cambio, son seguridad que se construye por arriba, dentro de la propia aplicación."
+        },
+        {
+          "type": "analogy",
+          "text": "Piensa en una carretera con un túnel blindado: cualquier coche (cualquier aplicación) puede circular por él sin modificarse, porque la protección está en la carretera, no en el coche. Con HTTPS o SSH es al revés: cada coche lleva su propia carrocería blindada y solo va protegido el que la tiene."
+        },
+        {
+          "rombo": "Clase 10/12 y diapositivas: por qué hace falta IPsec",
+          "type": "table",
+          "title": "Lo que le falta a IP y qué pieza de IPsec lo pone",
+          "head": [
+            "Carencia de IP",
+            "Qué permite al atacante",
+            "Respuesta de IPsec"
+          ],
+          "rows": [
+            [
+              "Sin **autenticación**",
+              "Falsificar la dirección IP de origen y hacerse pasar por otro equipo.",
+              "**IKE**: autentica a los dos extremos al negociar."
+            ],
+            [
+              "Sin **integridad** criptográfica",
+              "Modificar paquetes o reenviarlos (ataque de repetición). Las sumas de comprobación (checksums) de IP, TCP y UDP no son criptográficas: están pensadas para errores accidentales, no para adversarios.",
+              "**AH**: un resumen calculado con clave secreta y un número de secuencia por SA contra la repetición."
+            ],
+            [
+              "Sin **confidencialidad**",
+              "Leer el contenido de los paquetes.",
+              "**ESP**: cifra la carga (y también puede dar integridad)."
+            ]
+          ]
+        },
+        {
+          "type": "analogy",
+          "text": "Una suma de comprobación es como apuntar al pie de una carta cuántas páginas tiene: si se pierde una por accidente, lo notas. Pero un falsificador puede cambiar el texto y volver a escribir el número correcto. El resumen con clave de AH es como un sello de lacre que solo tiene el remitente: el falsificador no puede rehacerlo."
+        },
+        {
           "type": "analogy",
           "text": "Antes de que dos empresas se manden paquetes valiosos firman un contrato: «usaremos esta caja fuerte, esta llave, este precinto, y el acuerdo vale un año». Ese contrato es la **asociación de seguridad**. Cada paquete que llega lleva un número de contrato para que el receptor sepa qué llave usar."
         },
@@ -125,6 +177,11 @@
           ]
         },
         {"rombo":"Temario p. 6 (una SA por sentido)","type":"figure","src":"figuras/redes/t08-sa-unidireccional.svg","title":"Una SA por cada sentido de la comunicación","caption":"El SPI 0x1001 es un valor de ejemplo.","alt":"El equipo A (192.168.10.5) a la izquierda y el equipo B (192.168.20.7) a la derecha. Una flecha de A a B etiquetada SA 1, de A hacia B, y otra de B a A etiquetada SA 2, de B hacia A. Entre ellas: cada paquete lleva el SPI de su SA. Debajo, una ficha: la SA 1 se identifica por SPI 0x1001 más IP de destino 192.168.20.7 más protocolo ESP, y guarda lo pactado: algoritmo de cifrado, claves, método de autenticación y duración, que se puede renovar. Al pie: las SA se configuran a mano o se negocian con IKE."},
+        {
+          "rombo": "Clase 10/12 y diapositivas: la SA como «contrato» y su base de datos",
+          "type": "p",
+          "text": "En clase la SA se presentó como un **contrato** entre origen y destino: antes de enviar nada, se ponen de acuerdo en el protocolo (AH o ESP), los algoritmos, las claves, el **modo** (túnel o transporte) y el **tiempo de vida** del acuerdo. El **SPI** es un valor de **32 bits** que viaja en cada paquete AH o ESP para indicar qué contrato aplicar. IPsec guarda las políticas y las SA en **bases de datos** que consulta para procesar cada paquete."
+        },
         {
           "rombo": "Temario p. 5 (figura 1: AH, ESP, IKE)",
           "type": "table",
@@ -225,6 +282,62 @@
         },
         {"type":"code","lang":"python","title":"El precinto de AH: el TTL puede cambiar, los datos no","text":"from scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import (SecurityAssociation, AH,\n                                IPSecIntegrityError)\n\n# La SA: algoritmo y clave pactados (clave fija solo para que el\n# ejemplo sea reproducible; en la realidad, la negocia IKE)\nsa = SecurityAssociation(AH, spi=0x100, auth_algo=\"HMAC-SHA1-96\",\n                         auth_key=b\"clave-de-ejemplo-20b\")\norig = (IP(src=\"10.0.1.5\", dst=\"10.0.2.9\")\n        / TCP(sport=51000, dport=23) / Raw(b\"abre la barrera\"))\npkt = sa.encrypt(orig)  # paquete con AH, tal como saldría\n\nprint(\"Capas:\", pkt.summary())\nprint(\"¿Cifrado? No, se lee:\", pkt[Raw].load)\n\ndef comprobar(nombre, p):\n    try:\n        sa.decrypt(p.copy())  # decrypt modifica el paquete\n        print(f\"{nombre:<20} -> MAC correcto: se acepta\")\n    except IPSecIntegrityError:\n        print(f\"{nombre:<20} -> MAC incorrecto: se descarta\")\n\ncomprobar(\"Paquete intacto\", pkt)\np = pkt.copy(); p.ttl -= 3          # ha pasado por 3 routers\ncomprobar(\"TTL bajado 3 saltos\", p)\np = pkt.copy(); p[Raw].load = b\"abre la barreRA\"\ncomprobar(\"Datos modificados\", p)","output":"Capas: IP / AH / TCP 51000 > telnet S / Raw\n¿Cifrado? No, se lee: b'abre la barrera'\nPaquete intacto      -> MAC correcto: se acepta\nTTL bajado 3 saltos  -> MAC correcto: se acepta\nDatos modificados    -> MAC incorrecto: se descarta","note":"El texto viaja **legible** (AH no cifra), pero el receptor recalcula el HMAC con la clave de la SA: si un router baja el **TTL**, el MAC sigue siendo correcto porque ese campo mutable no entra en el cálculo; si alguien cambia una sola letra de los datos, el MAC no cuadra y el paquete se descarta. Integridad y autenticación, sí; confidencialidad, no."},
         {
+          "rombo": "Clase 10/12 y diapositivas: AH choca con NAT (su mayor problema)",
+          "type": "p",
+          "text": "El mayor problema de AH, según la clase, es que **no se lleva bien con NAT** (Network Address Translation, traducción de direcciones: el router de casa o de la empresa cambia las IP privadas por una pública, y al revés). AH calcula su código de integridad incluyendo campos de la **cabecera IP original**, como las direcciones. Cuando el paquete atraviesa un NAT, esas direcciones cambian; el receptor recalcula el código, ve que no coincide y **descarta el paquete** como si lo hubieran manipulado."
+        },
+        {
+          "type": "analogy",
+          "text": "Es como un sobre cuyo precinto cubre también la etiqueta con la dirección. Si en la oficina de correos cambian la etiqueta para reenviarlo (eso hace NAT), el precinto aparece roto aunque nadie haya tocado la carta."
+        },
+        {
+          "rombo": "Clase 10/12: por qué AH falla al cruzar un NAT",
+          "type": "diagram",
+          "kind": "sequence",
+          "title": "AH y NAT: un cambio legítimo que parece un ataque",
+          "caption": "NAT cambia la dirección que AH había incluido en su código: la comprobación falla.",
+          "actors": [
+            {
+              "icon": "device-desktop",
+              "title": "Emisor"
+            },
+            {
+              "icon": "router",
+              "title": "Router con NAT"
+            },
+            {
+              "icon": "server",
+              "title": "Receptor"
+            }
+          ],
+          "steps": [
+            {
+              "note": "Calcula el código de AH con su IP privada dentro",
+              "at": 0
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Paquete con AH (IP de origen privada)",
+              "tone": "good"
+            },
+            {
+              "note": "Cambia la IP privada por la pública",
+              "at": 1
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Mismo paquete con otra IP de origen",
+              "tone": "warn"
+            },
+            {
+              "note": "Recalcula el código: no coincide, descarta",
+              "at": 2
+            }
+          ]
+        },
+        {
           "rombo": "Temario p. 5-6",
           "type": "exam",
           "text": "Trampas típicas de AH: «solo funciona con IPv6» (falso, también con IPv4); «proporciona confidencialidad» (falso, no cifra); «proporciona disponibilidad» (falso). Si una opción dice que AH da los «tres principales servicios» incluyendo confidencialidad o disponibilidad, es incorrecta. Y no confundas campos: **SPI = qué SA**, **número de secuencia = antirrepetición**, **Authentication Data = el MAC**."
@@ -305,6 +418,23 @@
         },
         {"rombo":"Temario p. 6-9","type":"diagram","kind":"compare","title":"AH frente a ESP","caption":"Si hace falta que nadie lea los datos, solo sirve ESP con cifrado.","columns":[{"icon":"shield-check","title":"AH","text":"Caja transparente con precinto","items":["Autenticación e integridad","**No cifra**: el contenido se lee","Protege la cabecera IP (salvo campos mutables)","Número de secuencia antirrepetición","Coste menor"]},{"icon":"lock","title":"ESP","text":"Sobre opaco y precintado","tone":"accent","items":["**Cifra**: da confidencialidad","Integridad y autenticación, si se configura","No protege la cabecera IP externa","Número de secuencia antirrepetición","Coste mayor"]}]},
         {"type":"code","lang":"python","title":"AH frente a ESP: qué ve y qué detecta el receptor","text":"from scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import (SecurityAssociation, AH, ESP,\n                                IPSecIntegrityError)\n\n# Claves e IV fijos solo para que el ejemplo sea reproducible;\n# en la realidad los negocia IKE y el IV es aleatorio\nmac = dict(auth_algo=\"HMAC-SHA1-96\", auth_key=b\"k\" * 20)\nsas = {\"AH\": SecurityAssociation(AH, spi=0x100, **mac),\n       \"ESP\": SecurityAssociation(ESP, spi=0x200, **mac,\n                                  crypt_algo=\"AES-CBC\",\n                                  crypt_key=b\"c\" * 16)}\norig = (IP(src=\"10.0.1.5\", dst=\"10.0.2.9\")\n        / TCP(sport=51000, dport=443) / Raw(b\"historia clinica\"))\n\nfor nombre, sa in sas.items():\n    pkt = sa.encrypt(orig, iv=b\"\\0\" * 16)  # AH ignora el IV\n    visto = bytes(pkt)\n    print(f\"--- {nombre}: {pkt.summary()}\")\n    print(\"  ¿Se lee el texto?   \", b\"clinica\" in visto)\n    print(\"  ¿Se ve el puerto TCP?\", TCP in pkt)\n    falso = pkt.copy(); falso.src = \"10.0.9.9\"   # IP origen falsa\n    try:\n        sa.decrypt(falso)\n        print(\"  IP origen cambiada:  no se detecta\")\n    except IPSecIntegrityError:\n        print(\"  IP origen cambiada:  detectado, se descarta\")","output":"--- AH: IP / AH / TCP 51000 > https S / Raw\n  ¿Se lee el texto?    True\n  ¿Se ve el puerto TCP? True\n  IP origen cambiada:  detectado, se descarta\n--- ESP: 10.0.1.5 > 10.0.2.9 esp / ESP\n  ¿Se lee el texto?    False\n  ¿Se ve el puerto TCP? False\n  IP origen cambiada:  no se detecta","note":"Con **AH** cualquiera ve la capa TCP, el puerto 443 y el texto; con **ESP** solo se ve `IP / ESP`: el TCP y los datos van **cifrados**. Pero fíjate en la última línea: cambiar la IP de origen lo **detecta AH** (autentica también la cabecera IP, salvo campos mutables) y **no lo detecta ESP**, porque su autenticación no cubre la cabecera IP externa."},
+        {
+          "rombo": "Clase 10/12 y diapositivas: ESP es el que se usa en las VPN modernas",
+          "type": "list",
+          "title": "Por qué hoy se usa ESP y casi nada AH",
+          "items": [
+            "ESP no solo cifra: también da **integridad y autenticación**. Hace lo que hace AH y además oculta el contenido.",
+            "Se lleva **mejor con NAT** que AH, porque su comprobación de integridad no cubre la cabecera IP externa, que es justo la que NAT modifica.",
+            "Por eso es el **más usado en las VPN modernas**; AH se ve como algo heredado (legacy), aunque todavía aparece.",
+            "Usar AH y ESP a la vez suele ser **redundante**. AH solo tendría sentido si no te interesa cifrar o si el cifrado ya lo pone una capa superior, como TLS.",
+            "Las diapositivas citan **AES** como algoritmo de cifrado de ESP."
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: «AH no cifra», en negrita",
+          "type": "exam",
+          "text": "Frase que el profesor repitió y pidió poner en negrita: **AH no cifra**. No es que ESP «cifre mejor» que AH: **de los dos, el único que cifra es ESP**. AH, uses el modo que uses, solo da integridad y autenticación."
+        },
         {
           "rombo": "Temario p. 8 · test del tema",
           "type": "exam",
@@ -409,6 +539,35 @@
           "text": "connections {\n  sede-central {\n    remote_addrs = 203.0.113.10\n    version = 2\n    proposals = aes256-sha256-modp2048     # parámetros de la SA IKE (fase 1)\n    local  { auth = pubkey  certs = sede1.pem }\n    remote { auth = pubkey }\n    children {\n      red-interna {\n        local_ts  = 10.1.0.0/16\n        remote_ts = 10.0.0.0/16\n        esp_proposals = aes256gcm16      # parámetros de la SA IPsec (fase 2)\n        mode = tunnel\n      }\n    }\n  }\n}"
         },
         {
+          "rombo": "Clase 10/12 y diapositivas: usar siempre IKEv2",
+          "type": "p",
+          "text": "IKE se basa en ISAKMP y es un protocolo de **negociación automática de parámetros**. La versión 1 (IKEv1, la que describe el tema en dos fases) se ha quedado antigua; **IKEv2 es más rápida, más segura y resumible** (puede retomar una sesión sin negociarlo todo de nuevo). La recomendación de clase: usar **siempre IKEv2**."
+        },
+        {
+          "rombo": "Clase 10/12 y diapositivas: IKEv2 en dos intercambios",
+          "type": "table",
+          "title": "IKEv2: los dos primeros intercambios",
+          "head": [
+            "Intercambio",
+            "Qué hace"
+          ],
+          "rows": [
+            [
+              "**IKE_SA_INIT**",
+              "Negocia los parámetros criptográficos de la **SA IKE** (la asociación que protege la propia negociación). Envía **nonces** (números aleatorios de un solo uso) y valores **Diffie-Hellman** para derivar la clave compartida."
+            ],
+            [
+              "**IKE_AUTH**",
+              "Ya protegido con esa clave, los extremos **intercambian sus identidades y se autentican** (con certificados, clave precompartida o EAP; mejor certificados). Además crea la primera **Child SA**: la SA de ESP o AH que protegerá los datos."
+            ]
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: las Child SA cuelgan de la SA IKE, como un árbol",
+          "type": "p",
+          "text": "Las **Child SA** («SA hijas») cuelgan de la SA IKE como las ramas de un árbol: es un esquema **jerárquico**. Si lo comparas con IKEv1, la SA IKE hace el papel de la SA ISAKMP de la fase 1, y las Child SA, el de las SA IPsec de la fase 2."
+        },
+        {
           "rombo": "Temario p. 10-13",
           "type": "exam",
           "text": "Lo más preguntado: (1) La **fase 1** establece los parámetros que protegen **la siguiente fase IKE**, no los de AH ni ESP. (2) La **fase 2** negocia las **SA IPsec**, y todos sus mensajes van cifrados. (3) Es falso que las dos fases estén «completamente cifradas»: los primeros mensajes de la fase 1 van en claro. (4) La fase 2 no puede hacerse sin la fase 1, y la fase 2 sigue siendo necesaria tras la fase 1."
@@ -478,6 +637,68 @@
         {"rombo":"Temario p. 13-14 · test del tema","type":"diagram","kind":"compare","title":"Modo túnel frente a modo transporte","caption":"Pista para el test: cabecera interna y externa = modo túnel.","columns":[{"icon":"packages","title":"Modo túnel","text":"Paquete dentro de paquete","tone":"accent","items":["**Dos** cabeceras IP: interna y externa","Normalmente lo aplican las pasarelas","Uso típico: **VPN** entre redes","Coste mayor"]},{"icon":"arrows-exchange","title":"Modo transporte","text":"De extremo a extremo","items":["**Una** cabecera IP: la original","Lo aplican los propios extremos","Comunicación entre dos hosts","Coste menor"]}]},
         {"type":"code","lang":"python","title":"El mismo paquete en modo transporte y en modo túnel","text":"import ipaddress\nfrom scapy.all import IP, TCP, Raw\nfrom scapy.layers.ipsec import SecurityAssociation, ESP\n\n# Clave e IV fijos solo para que el ejemplo sea reproducible\ncifra = dict(crypt_algo=\"AES-CBC\", crypt_key=b\"c\" * 16,\n             auth_algo=\"HMAC-SHA1-96\", auth_key=b\"k\" * 20)\n# Paquete de un PC de Madrid (10.1.x) a un servidor de Sevilla\norig = (IP(src=\"10.1.0.5\", dst=\"10.2.0.9\")\n        / TCP(sport=51000, dport=443) / Raw(b\"nominas.xlsx\"))\n\nservidor = ipaddress.ip_address(\"10.2.0.9\").packed  # sus 4 bytes\n\ntransporte = SecurityAssociation(ESP, spi=0x300, **cifra)\n# Túnel: las pasarelas añaden una cabecera IP nueva (externa)\ntunel = SecurityAssociation(ESP, spi=0x301, **cifra,\n                            tunnel_header=IP(src=\"203.0.113.1\",\n                                             dst=\"198.51.100.1\"))\nfor nombre, sa in [(\"Transporte\", transporte), (\"Túnel\", tunel)]:\n    pkt = sa.encrypt(orig, iv=b\"\\0\" * 16)\n    print(f\"{nombre}: {pkt.summary()}  ({len(pkt)} bytes)\")\n    # ¿Queda a la vista la IP interna del servidor de Sevilla?\n    print(\"   ¿Se ve la IP real 10.2.0.9?\", servidor in bytes(pkt))\n    claro = sa.decrypt(pkt)\n    print(\"   Tras descifrar:\", claro.summary())\nprint(\"Original:\", orig.summary(), f\" ({len(orig)} bytes)\")","output":"Transporte: 10.1.0.5 > 10.2.0.9 esp / ESP  (104 bytes)\n   ¿Se ve la IP real 10.2.0.9? True\n   Tras descifrar: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw\nTúnel: 203.0.113.1 > 198.51.100.1 esp / ESP  (120 bytes)\n   ¿Se ve la IP real 10.2.0.9? False\n   Tras descifrar: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw\nOriginal: IP / TCP 10.1.0.5:51000 > 10.2.0.9:https S / Raw  (52 bytes)","note":"En **transporte** la cabecera IP es la original: quien mire el cable ve que se habla con 10.2.0.9, aunque no lo que se dice. En **túnel** la cabecera externa es «pasarela Madrid → pasarela Sevilla» (203.0.113.1 → 198.51.100.1) y la IP interna va cifrada dentro del ESP: por eso el paquete pesa más (120 frente a 104 bytes, por la cabecera IP extra y el relleno). Al descifrar, ambos devuelven el paquete original intacto."},
         {
+          "rombo": "Clase 10/12: «la parte más importante de la clase»",
+          "type": "p",
+          "text": "El profesor dijo que esta era **la parte más importante de la clase** y que tenía que quedar muy clara. La clave: **quien protege es el protocolo (AH o ESP); el modo solo dice hasta dónde se protege**. El modo transporte deja la cabecera IP original fuera; el modo túnel mete el paquete entero, con su IP original, dentro de otro. Y los modos no se mezclan: en cada conexión se usa **o túnel o transporte**."
+        },
+        {
+          "rombo": "Clase 10/12: qué protege cada una de las cuatro combinaciones",
+          "type": "table",
+          "title": "Las cuatro combinaciones: qué se ve y qué queda protegido",
+          "head": [
+            "Combinación",
+            "¿Se lee la IP original?",
+            "¿Qué se cifra?",
+            "Lo que dijo la clase"
+          ],
+          "rows": [
+            [
+              "Transporte + AH",
+              "Sí: es la única cabecera",
+              "Nada",
+              "Solo integridad y autenticación."
+            ],
+            [
+              "Transporte + ESP",
+              "Sí: queda fuera del encapsulado ESP",
+              "TCP/UDP y datos",
+              "Buena relación entre seguridad y velocidad."
+            ],
+            [
+              "Túnel + AH",
+              "Sí: hay una IP nueva fuera, pero la original va dentro **sin cifrar**",
+              "Nada",
+              "Trampa de test: aunque sea túnel, AH no cifra."
+            ],
+            [
+              "Túnel + ESP",
+              "No: va cifrada dentro del paquete ESP",
+              "Todo el paquete original (cabecera IP, TCP y datos)",
+              "**Máxima protección**."
+            ]
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: «sería una buena pregunta de test»",
+          "type": "exam",
+          "text": "Pregunta que el profesor planteó tal cual: «si en modo túnel la IP va protegida, ¿por qué con AH la IP original se ve?». Respuesta: **porque AH no cifra**. Con AH, el modo túnel añade una IP nueva por fuera y garantiza la integridad de la original, pero no la oculta. Para ocultarla hace falta **túnel + ESP**."
+        },
+        {
+          "rombo": "Clase 10/12 y diapositivas: ventajas e inconvenientes de cada modo",
+          "type": "list",
+          "title": "Elegir modo: eficiencia frente a protección",
+          "items": [
+            "**Transporte**: más **eficiente**, con menos sobrecarga y algo más rápido. Pero las IP originales viajan sin cifrar. Tiene sentido entre equipos que ya se conocen: cliente-servidor o servidor-servidor.",
+            "**Túnel**: **más protección**, porque también oculta la cabecera original (con ESP). A cambio, el paquete es **más grande** y aumenta la **latencia**: «nada es gratis». Uso: VPN de sitio a sitio (LAN a LAN) y de un cliente con la red corporativa.",
+            "Recomendación de clase: **máxima seguridad, túnel + ESP**; **buen equilibrio entre seguridad y velocidad, transporte + ESP**; **AH no se recomienda** porque no cifra, salvo que el cifrado venga de una capa superior (por ejemplo, TLS)."
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: cómo saber el modo mirando una captura",
+          "type": "p",
+          "text": "Truco de clase para saber el modo en una captura de tráfico (la clase lo relacionó con la Actividad 3): si la cabecera IP lleva las **direcciones reales de los equipos** que hablan, es **modo transporte**; si por fuera solo ves las **direcciones de las pasarelas** y la IP original va encapsulada dentro, es **modo túnel**."
+        },
+        {
           "rombo": "Temario p. 14 · test del tema (cabecera interna y externa)",
           "type": "exam",
           "text": "Señal inequívoca de modo túnel: **cabecera interna y externa**. Si la opción habla de «una sola cabecera de red», de «suprimir la cabecera interna» o de «no encapsular», es transporte o es falsa. Entre pasarelas → túnel; extremo a extremo → transporte."
@@ -486,6 +707,178 @@
           "rombo": "Temario p. 13-14",
           "type": "key",
           "text": "Túnel: paquete dentro de paquete, dos cabeceras IP, típico de VPN entre pasarelas. Transporte: una cabecera, se protege desde el nivel de transporte, típico entre dos hosts."
+        }
+      ]
+    },
+    {
+      "id": "strongswan-clase",
+      "title": "strongSwan: IPsec en Linux y cómo auditar su configuración (clase)",
+      "blocks": [
+        {
+          "rombo": "Clase 10/12: no está en el tema, pero puede caer en el examen",
+          "type": "p",
+          "text": "Este apartado sale **solo de la clase** del 10/12. El profesor avisó de que strongSwan **no está en los temas, pero puede caer en el examen**, porque en esta asignatura entra lo explicado en clase. Lo que se puede preguntar: **qué es strongSwan y para qué sirve**, y darte **un fichero de configuración** para que digas **qué vulnerabilidad tiene**. Cosas sencillas, sin detalles técnicos de su documentación. También dijo que los recursos audiovisuales del tema son para ampliar y no entran como tal; las clases, sí."
+        },
+        {
+          "rombo": "Diapositivas y clase 10/12",
+          "type": "term",
+          "term": "strongSwan",
+          "text": "Suite de software **de código abierto** que implementa **IPsec** y permite montar **VPN** seguras en Linux. Es la implementación de IPsec más usada en Linux, presente en servidores de producción de todo el mundo. Admite IKEv1 solo por compatibilidad: se desaconseja y se prioriza **IKEv2**."
+        },
+        {
+          "type": "analogy",
+          "text": "strongSwan es el **negociador**, no el transportista. Como un diplomático que pacta las condiciones (con IKE) y luego entrega las instrucciones a la aduana. La aduana, que es el **núcleo (kernel) de Linux**, es la que revisa y sella cada paquete según esas instrucciones. En clase se le llamó «intermediario» o «traductor» que le dice al kernel cómo construir los paquetes IPsec."
+        },
+        {
+          "rombo": "Clase 10/12 y diapositivas: el kernel aplica IPsec, no strongSwan",
+          "type": "p",
+          "text": "Punto que el profesor marcó como importante: **strongSwan no mueve los paquetes cifrados**. Gestiona la negociación IKE y las políticas, y las **instala en el kernel de Linux** mediante una interfaz; es el **kernel** el que aplica IPsec a cada paquete. En distribuciones modernas se maneja con la herramienta **swanctl** (cargar la configuración, iniciar o parar SA, ver el estado), y el demonio IKE (el programa que se queda funcionando en segundo plano) es **charon**, que suele ejecutarse como charon-systemd."
+        },
+        {
+          "rombo": "Diapositivas 10/12: ficheros de configuración de strongSwan",
+          "type": "table",
+          "title": "Dónde se configura strongSwan",
+          "head": [
+            "Fichero o herramienta",
+            "Para qué sirve"
+          ],
+          "rows": [
+            [
+              "**swanctl.conf** + **swanctl**",
+              "Familia de configuración **moderna**."
+            ],
+            [
+              "**/etc/ipsec.conf**",
+              "Familia **antigua (legacy)**: define las conexiones."
+            ],
+            [
+              "**/etc/ipsec.secrets**",
+              "Legacy: guarda las **claves precompartidas** (PSK)."
+            ],
+            [
+              "/etc/ipsec.d/",
+              "Directorio de configuración adicional."
+            ],
+            [
+              "/etc/strongswan.conf y /etc/strongswan.d/",
+              "Configuración global y ficheros de configuración modulares."
+            ]
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: activar el reenvío IP en una pasarela",
+          "type": "p",
+          "text": "Si el equipo hace de **pasarela** (VPN de sitio a sitio, o acceso remoto para llegar a una red interna), hay que activar el **reenvío IP (IP forwarding)**. Por defecto, un equipo que recibe un paquete cuyo destino no es él **lo ignora**; una pasarela, en cambio, debe **reenviarlo** hacia su destino. El profesor avisó de que olvidarlo da muchos quebraderos de cabeza, y que pasa lo mismo cuando un equipo hace de cortafuegos."
+        },
+        {
+          "rombo": "Diapositivas 10/12: instalación y reenvío IP",
+          "type": "code",
+          "lang": "bash",
+          "title": "Instalar strongSwan (Debian/Ubuntu) y activar el reenvío IP de forma persistente",
+          "text": "sudo apt-get install strongswan -y\n\n# Solo si el equipo hace de pasarela:\necho 'net.ipv4.ip_forward=1' | sudo tee -a /etc/sysctl.conf\nsudo sysctl -p"
+        },
+        {
+          "rombo": "Clase 10/12: fichero parecido al de clase (la diapositiva era una imagen)",
+          "type": "code",
+          "title": "/etc/ipsec.conf orientativo, como el de clase: ¿qué vulnerabilidad ves?",
+          "text": "conn sitio-a-sitio\n    keyexchange=ikev2\n    left=192.168.1.10\n    leftid=192.168.1.10\n    leftsubnet=10.1.0.0/24\n    right=192.168.1.20\n    rightid=192.168.1.20\n    rightsubnet=10.2.0.0/24\n    esp=aes256-sha1\n    authby=secret\n    auto=start\n\n# El otro extremo tiene lo mismo, con left y right intercambiados."
+        },
+        {
+          "rombo": "Diapositivas 10/12: clave precompartida en ipsec.secrets",
+          "type": "code",
+          "title": "/etc/ipsec.secrets: la clave precompartida (en los dos extremos)",
+          "text": "192.168.1.10 192.168.1.20 : PSK \"MiClaveSegura2024\""
+        },
+        {
+          "rombo": "Clase 10/12: «¿qué vulnerabilidad veis?», posible pregunta de test",
+          "type": "table",
+          "title": "Auditar el fichero: fallos y cómo corregirlos",
+          "head": [
+            "Lo que ves",
+            "Problema",
+            "Corrección"
+          ],
+          "rows": [
+            [
+              "esp=aes256-**sha1**",
+              "**El más prioritario.** SHA-1 es un algoritmo de **resumen (hash)** obsoleto: ya no garantiza la integridad, así que un atacante podría modificar o repetir paquetes protegidos por la VPN. Ojo: el fallo está en el hash, no en el cifrado; AES-256 está bien.",
+              "Un resumen actual, como SHA-256 o superior."
+            ],
+            [
+              "authby=secret",
+              "Autenticación con **clave precompartida (PSK)** en lugar de certificados: solo demuestra que los dos conocen la clave, no quién es cada uno.",
+              "Autenticación con **certificados**."
+            ],
+            [
+              "La PSK en /etc/ipsec.secrets",
+              "La clave está **en texto plano** en un fichero: si un atacante entra en el equipo y puede leerlo, obtiene la clave y rompe la VPN.",
+              "Certificados o, como mínimo, permisos de lectura muy restringidos."
+            ],
+            [
+              "keyexchange=ikev2",
+              "Correcto: IKEv2 es preferible a IKEv1.",
+              "Nada que cambiar."
+            ]
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: el certificado es mejor mecanismo que la PSK",
+          "type": "diagram",
+          "kind": "compare",
+          "title": "Clave precompartida frente a certificado",
+          "caption": "La PSK demuestra que conoces un secreto; el certificado, quién eres.",
+          "columns": [
+            {
+              "icon": "key",
+              "title": "Clave precompartida (PSK)",
+              "text": "Un secreto que conocen los dos",
+              "items": [
+                "Solo prueba que **ambos conocen la clave**",
+                "No dice **quién** es cada extremo",
+                "Suele estar en texto plano (ipsec.secrets)",
+                "Si se filtra, cae la VPN"
+              ]
+            },
+            {
+              "icon": "certificate",
+              "title": "Certificado",
+              "text": "Identidad unida a un par de claves",
+              "tone": "accent",
+              "items": [
+                "Asocia una **identidad** a una clave pública",
+                "Autentica con **criptografía asimétrica**",
+                "Mecanismo de autenticación **superior**",
+                "El recomendado en IKE_AUTH"
+              ]
+            }
+          ]
+        },
+        {
+          "rombo": "Diapositivas 10/12: autenticación con certificados",
+          "type": "code",
+          "title": "Pasar a certificados en ipsec.conf",
+          "text": "leftcert=server-cert.pem\nleftsendcert=always\nrightauth=eap-mschapv2\n\n# Mala idea: no pedir el certificado del otro extremo\nrightsendcert=never"
+        },
+        {
+          "rombo": "Clase 10/12: qué significa cada opción y su riesgo",
+          "type": "list",
+          "title": "Leer la configuración con certificados",
+          "items": [
+            "**leftcert**: la ruta del certificado de este extremo.",
+            "**leftsendcert=always**: enviar siempre el certificado. Si no se exige, se podría autenticar sin certificado y no se ganaría nada.",
+            "**rightauth=eap-mschapv2**: el otro extremo se autentica con **EAP**, el mismo marco de autenticación que usan WPA2 y WPA3 Empresarial con un servidor RADIUS (tema 7).",
+            "**rightsendcert=never**: no se pide el certificado del otro extremo, así que **no se comprueba quién es** y alguien podría **suplantarlo**. Conviene verificar siempre el certificado del otro extremo."
+          ]
+        },
+        {
+          "rombo": "Clase 10/12: cómo puede ser la pregunta de strongSwan",
+          "type": "exam",
+          "text": "Si te dan un fichero de strongSwan, repasa: (1) el **algoritmo de resumen** (¿SHA-1? integridad rota); (2) el **tipo de autenticación** (¿PSK o certificados?); (3) si la clave está **en texto plano**; (4) si se **verifica el certificado** del otro extremo; (5) si usa **IKEv1** en vez de IKEv2. No confundas el algoritmo de **cifrado** (AES-256, correcto) con el de **resumen** (SHA-1, el fallo)."
+        },
+        {
+          "rombo": "Clase 10/12",
+          "type": "key",
+          "text": "strongSwan: implementación de código abierto de IPsec en Linux. Negocia con IKE (mejor IKEv2) e instala las políticas en el kernel, que es quien aplica IPsec. Configuración moderna con swanctl y legacy con ipsec.conf e ipsec.secrets. Fallos típicos de un fichero: resumen SHA-1, PSK en vez de certificados, clave en texto plano y no verificar el certificado del otro extremo."
         }
       ]
     },
@@ -964,6 +1357,8 @@
     { "term": "SPI (Security Parameter Index)", "text": "Número de 32 bits que, con la IP de destino y el protocolo, identifica la SA de un paquete." },
     { "term": "Número de secuencia", "text": "Contador de paquetes que permite detectar y descartar repeticiones." },
     { "term": "ISAKMP", "text": "Marco para establecer, negociar, modificar y eliminar SA." },
+    { "term": "Child SA", "text": "En IKEv2, SA de ESP o AH que protege los datos; cuelga de la SA IKE." },
+    { "term": "strongSwan", "text": "Implementación de código abierto de IPsec para Linux: negocia con IKE e instala las políticas en el kernel." },
     { "term": "IKE (Internet Key Exchange)", "text": "Implementación de ISAKMP que negocia y gestiona las SA y sus claves en dos fases." },
     { "term": "Diffie-Hellman", "text": "Método para que dos partes calculen un secreto común sin enviarlo por la red." },
     { "term": "Modo túnel", "text": "IPsec encapsula el paquete entero en otro con cabecera externa; típico de VPN." },
@@ -1282,6 +1677,96 @@
         "b": "Incorrecta. El control antirrepetición actúa sobre paquetes ya protegidos.",
         "c": "Incorrecta. Encapsular datos en un túnel es aplicar la protección, no acordarla.",
         "d": "Correcta. El Handshake acuerda algoritmos y claves antes de enviar datos."
+      }
+    },
+    "redes-t08-31": {
+      "section": "modos-ipsec",
+      "reasoning": "En la clase del 10/12 el profesor insistió en que AH no cifra, use el modo que use. El modo túnel encapsula la IP original, pero con AH esa IP solo queda protegida en integridad, no en confidencialidad.",
+      "options": {
+        "a": "Correcta. AH solo garantiza integridad y autenticación; como no cifra, la IP original encapsulada sigue siendo legible.",
+        "b": "Incorrecta. El modo túnel sí encapsula el paquete entero, cabecera IP original incluida; por eso hay dos cabeceras IP.",
+        "c": "Incorrecta. AH puede usarse tanto en modo túnel como en modo transporte; las cuatro combinaciones existen.",
+        "d": "Incorrecta. Los routers intermedios no participan en IPsec ni descifran nada; además, con AH no hay nada cifrado."
+      }
+    },
+    "redes-t08-32": {
+      "section": "ah",
+      "reasoning": "La clase y las diapositivas del 10/12 presentan la incompatibilidad con NAT como el mayor problema de AH: NAT modifica las direcciones que AH protege y la verificación de integridad falla.",
+      "options": {
+        "a": "Incorrecta. NAT no cifra nada: solo traduce direcciones entre privadas y públicas.",
+        "b": "Incorrecta. AH funciona con cualquier dirección; el problema no es el tipo de dirección, sino que cambie por el camino.",
+        "c": "Correcta. Las direcciones forman parte de lo que AH protege; al cambiarlas NAT, el código recalculado no coincide.",
+        "d": "Incorrecta. NAT no toca la cabecera AH ni su número de secuencia; el fallo está en la comprobación de integridad."
+      }
+    },
+    "redes-t08-33": {
+      "section": "modos-ipsec",
+      "reasoning": "En la clase del 10/12, la parte que el profesor señaló como la más importante fue qué protege cada combinación: en transporte con ESP la IP queda fuera del encapsulado y no tiene confidencialidad.",
+      "options": {
+        "a": "Incorrecta. Los datos de la aplicación son justamente lo que ESP cifra en modo transporte.",
+        "b": "Incorrecta. La cabecera TCP o UDP va dentro de la parte cifrada por ESP.",
+        "c": "Incorrecta. En modo transporte la cabecera IP original queda fuera; solo el túnel con ESP la cifra.",
+        "d": "Correcta. En modo transporte la cabecera IP se mantiene original y visible; lo demás va cifrado."
+      }
+    },
+    "redes-t08-34": {
+      "section": "strongswan-clase",
+      "reasoning": "En la clase del 10/12 el profesor mostró un fichero de strongSwan y preguntó qué vulnerabilidad tenía: lo más prioritario era el hash SHA-1, y avisó de no confundirlo con el algoritmo de cifrado.",
+      "options": {
+        "a": "Incorrecta. Es al revés: IKEv2 es la versión recomendada e IKEv1 se desaconseja.",
+        "b": "Correcta. SHA-1 está roto como resumen; sin un hash fiable no hay integridad y podrían modificarse o repetirse paquetes.",
+        "c": "Incorrecta. AES-256 es un cifrado fuerte; el fallo está en el algoritmo de resumen, no en el de cifrado.",
+        "d": "Incorrecta. ESP sí cifra; el que no cifra es AH, así que cambiar a AH empeoraría la seguridad."
+      }
+    },
+    "redes-t08-35": {
+      "section": "strongswan-clase",
+      "reasoning": "En la clase del 10/12 el profesor explicó que la PSK no dice nada de la identidad de cada extremo, mientras que el certificado sí: por eso es un mecanismo de autenticación superior.",
+      "options": {
+        "a": "Incorrecta. El cifrado del tráfico lo pone ESP; PSK y certificados son dos formas de autenticar a los extremos.",
+        "b": "Incorrecta. IKEv2 admite clave precompartida (el fichero de clase usaba IKEv2 con PSK).",
+        "c": "Correcta. Una clave compartida solo prueba un secreto común; el certificado une una identidad a un par de claves.",
+        "d": "Incorrecta. Con certificados también se negocian las SA con IKE; el certificado solo se usa para autenticar."
+      }
+    },
+    "redes-t08-36": {
+      "section": "strongswan-clase",
+      "reasoning": "La clase y las diapositivas del 10/12 remarcan que el tráfico IPsec no lo mueve strongSwan en espacio de usuario: el kernel aplica IPsec con las políticas que strongSwan le instala.",
+      "options": {
+        "a": "Incorrecta. charon es el demonio IKE: negocia, pero no cifra los paquetes en espacio de usuario.",
+        "b": "Incorrecta. IPsec es de capa 3 y transparente para las aplicaciones: no tienen que adaptarse.",
+        "c": "Incorrecta. strongSwan configura el propio equipo, no los routers del proveedor.",
+        "d": "Correcta. strongSwan instala las políticas en el kernel, y es el kernel quien aplica IPsec a cada paquete."
+      }
+    },
+    "redes-t08-37": {
+      "section": "ike",
+      "reasoning": "Las diapositivas y la clase del 10/12 dividen IKEv2 en IKE_SA_INIT (parámetros, nonces y Diffie-Hellman) e IKE_AUTH (identidades, autenticación y primera Child SA).",
+      "options": {
+        "a": "Incorrecta. Eso es IKE_SA_INIT, el primer intercambio.",
+        "b": "Correcta. IKE_AUTH autentica a las dos partes y crea la primera Child SA.",
+        "c": "Incorrecta. IKE no transporta datos de la aplicación: los protege después ESP o AH.",
+        "d": "Incorrecta. La traducción de direcciones la hace NAT, no IKE."
+      }
+    },
+    "redes-t08-38": {
+      "section": "ipsec-sa",
+      "reasoning": "En la clase del 10/12 el profesor subrayó que IPsec no es de aplicación sino de capa 3, y que por eso es transparente: cualquier protocolo de aplicación funciona sobre él.",
+      "options": {
+        "a": "Correcta. Como protege desde la capa de red, todo lo que va por encima funciona sin cambios.",
+        "b": "Incorrecta. Es al revés: las aplicaciones no necesitan saber que existe IPsec.",
+        "c": "Incorrecta. TCP y UDP siguen funcionando encima del paquete IP protegido.",
+        "d": "Incorrecta. IPsec también tiene modo transporte, entre dos equipos."
+      }
+    },
+    "redes-t08-39": {
+      "section": "ipsec-sa",
+      "reasoning": "La clase y las diapositivas del 10/12 explican que IP no tiene control de integridad: sus sumas de comprobación están pensadas para fallos accidentales, no para adversarios, y por eso hace falta AH.",
+      "options": {
+        "a": "Incorrecta. El receptor sí las comprueba; el problema es que un atacante puede recalcularlas.",
+        "b": "Incorrecta. Una suma de comprobación no cifra nada.",
+        "c": "Incorrecta. La de TCP y UDP también cubre los datos; el problema es que no llevan clave.",
+        "d": "Correcta. Al no usar clave secreta, quien modifica el paquete puede volver a calcularlas."
       }
     },
     "redes-t08-c03": {

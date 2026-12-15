@@ -302,6 +302,11 @@
         },
         {"rombo":"Temario p. 10 (figura 2)","type":"figure","src":"figuras/sistemas/t07-cobertura.svg","title":"Ningún análisis cubre todas las vulnerabilidades","caption":"Redibujado de la figura del tema sobre el análisis híbrido; los tamaños son orientativos.","alt":"Un gran círculo representa el total de vulnerabilidades. Dentro hay círculos más pequeños que se solapan: SAST (el mayor), IAST, DAST, SCA y el análisis funcional de requisitos en el centro. Ninguno llena el círculo grande y quedan zonas sin cubrir. A la derecha, tres ideas: cada técnica cubre un trozo distinto del riesgo, se solapan y se confirman entre sí, y quedan huecos que exigen revisión manual."},
         {
+          "rombo": "Clase 11/12: un informe correlado conjunto, no cinco por separado",
+          "type": "p",
+          "text": "El profesor lo explicó con esta misma figura: los círculos **se solapan**, porque muchas vulnerabilidades las reporta más de un tipo de análisis (por ejemplo, una inyección SQL que avisan a la vez el estático y el interactivo). Por eso no se entregan cinco informes por separado, sino **un informe correlado de conjunto** donde cada vulnerabilidad aparece una sola vez, indicando qué análisis la encontraron."
+        },
+        {
           "rombo": "Temario p. 13-14 (tabla 1)",
           "type": "p",
           "text": "El tema incluye una «metodología sugerida para un análisis combinado» (Tabla 1), pero está en imagen y no se puede leer en el texto; su idea es organizar por fases lo que acabas de ver en el apartado anterior."
@@ -312,6 +317,34 @@
           "text": "La opción correcta habla de **complementariedad**: cada técnica cubre riesgos distintos y tiene limitaciones distintas. Trampas: «la combinación **garantiza** encontrar todos los defectos» (falso, nunca hay 100 %), «todas tienen la misma cobertura» (entonces no tendría sentido combinarlas) y «si coinciden ya no hace falta validar» (siempre hay que auditar)."
         },
         {"rombo":"Examen de ejemplo del profesor · clase 04/12: pregunta de desarrollo","type":"exam","text":"Pregunta 2 del examen de ejemplo (3 puntos, una cara): **cómo llevarías a cabo el análisis de seguridad de una aplicación web**, con los tipos de análisis, sus herramientas y un **esquema del orden** en que se ejecutan. El profesor explicó qué espera: completitud de requisitos de seguridad en el diseño; SAST y SCA (dependencias) en desarrollo; prueba funcional de seguridad y después DAST junto con IAST en pruebas; RASP en producción; y al final la **correlación** de todos los informes para quitar duplicados. Hay que contar qué es cada uno y cómo se realimentan entre sí. También puede preguntarse uno solo de estos análisis por separado."},
+        {
+          "rombo": "Diapositivas de la clase 11/12 (metodología comparativa)",
+          "type": "steps",
+          "title": "Metodología para comparar herramientas",
+          "items": [
+            "Elegir un **banco de pruebas**: una aplicación con vulnerabilidades conocidas, por ejemplo el **OWASP Benchmark**.",
+            "Elegir las **herramientas** SAST, DAST e IAST que se van a comparar.",
+            "Elegir las **métricas** (TPR, FPR, precisión, F-beta…).",
+            "**Ejecutar** las herramientas contra el banco de pruebas y calcular las métricas.",
+            "Analizar los resultados y establecer un **ranking**."
+          ]
+        },
+        {
+          "rombo": "Diapositivas de la clase 11/12: conclusiones de la comparativa",
+          "type": "list",
+          "title": "Conclusiones de la comparativa (diapositivas)",
+          "items": [
+            "Las herramientas de **caja blanca** (IAST y SAST) obtienen mejores resultados.",
+            "**IAST** es la que mejor resultado da en verdaderos y en falsos positivos.",
+            "**SAST** da **más falsos positivos**.",
+            "**DAST** da **menos falsos positivos**, pero también **menos verdaderos positivos**.",
+            "**Combinar** herramientas obtiene mejores resultados que usar una sola, y ninguna es perfecta: siempre hace falta auditoría final."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "El profesor dijo que la metodología comparativa la explicará en la clase siguiente; aquí está lo que traen las diapositivas."
+        },
         {
           "rombo": "Temario p. 12",
           "type": "key",
@@ -417,6 +450,11 @@
           "rombo": "Temario p. 17 y 42",
           "type": "p",
           "text": "El tema trae una tabla de herramientas SCA (Tabla 2) en imagen. En el apartado de correlación se citan como ejemplos **Snyk, WhiteSource y OWASP Dependency-Check**."
+        },
+        {
+          "rombo": "Clase 11/12: exigir el código fuente en el pliego al comprar software",
+          "type": "p",
+          "text": "En clase se recordó que **gran parte del código que usa una aplicación no lo escribimos nosotros**: son librerías de terceros, aplicaciones compradas o desarrollos encargados a otra empresa. Cuando se adquiere una aplicación suele haber un **pliego de prescripciones técnicas**, y en él se puede incluir una cláusula que exija la **propiedad intelectual del código fuente**. Así el código es nuestro: podemos **analizarlo en nuestro laboratorio** y, si la empresa proveedora quiebra o desaparece, lo seguimos teniendo."
         },
         {
           "rombo": "Temario p. 15",
@@ -628,6 +666,48 @@
           "text": "Definiciones directas: falso positivo = «hallazgo informado que no es una vulnerabilidad real»; falso negativo = «vulnerabilidad real que la herramienta no informa». Trampa: confundirlas con «defecto validado» (verdadero positivo) o «defecto corregido que ya no aparece». Recuerda también que **la ausencia de alertas no prueba la ausencia de vulnerabilidades**."
         },
         {
+          "rombo": "Clase 11/12: el profesor preguntó cuál es peor (el falso negativo)",
+          "type": "exam",
+          "text": "En clase el profesor lanzó la pregunta: **¿qué es peor, un falso positivo o un falso negativo?** Respuesta: el **falso negativo**, porque es una vulnerabilidad que la herramienta no encontró y que **se queda en el código** (o en la configuración). El falso positivo solo es **ruido**: una alerta que hay que revisar y eliminar, pero la vulnerabilidad no existe. Lo que se espera de una herramienta son **verdaderos positivos** (hay fallo y avisa) y **verdaderos negativos** (no hay fallo y no avisa)."
+        },
+        {
+          "rombo": "Diapositivas de la clase 11/12 (metodología comparativa de herramientas)",
+          "type": "table",
+          "title": "Métricas para comparar herramientas",
+          "head": [
+            "Métrica",
+            "Cómo se calcula",
+            "Qué dice"
+          ],
+          "rows": [
+            [
+              "**TPR** (tasa de verdaderos positivos, también llamada recall o sensibilidad)",
+              "verdaderos positivos / (verdaderos positivos + falsos negativos)",
+              "De todas las vulnerabilidades reales, qué parte encuentra. Lo que le falta hasta el 100 % son los falsos negativos"
+            ],
+            [
+              "**FPR** (tasa de falsos positivos)",
+              "falsos positivos / (falsos positivos + verdaderos negativos)",
+              "De todos los puntos sin fallo, en cuántos da una falsa alarma"
+            ],
+            [
+              "**Precisión**",
+              "verdaderos positivos / (verdaderos positivos + falsos positivos)",
+              "De todas sus alertas, qué parte son reales"
+            ],
+            [
+              "**F-beta** (Fβ-Score)",
+              "Combina precisión y recall en un solo número",
+              "Con β menor que 1 pesa más la precisión; con β mayor que 1, el recall"
+            ]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Ejemplo con números",
+          "text": "Una aplicación de prueba tiene 10 vulnerabilidades reales y 20 puntos sin fallo. La herramienta da 12 alertas: 8 son reales y 4 son falsas alarmas. Entonces: **TPR** = 8 / (8 + 2) = 80 % (se le escapan 2: falsos negativos); **FPR** = 4 / (4 + 16) = 20 %; **precisión** = 8 / 12 ≈ 67 %. Una herramienta ideal tendría TPR del 100 % y FPR del 0 %."
+        },
+        {
           "rombo": "Temario p. 21-22",
           "type": "key",
           "text": "Falso positivo = alarma sin fuego (cuesta tiempo); falso negativo = fuego sin alarma (cuesta seguridad). Todos los resultados se auditan revisando la traza y el contexto."
@@ -706,6 +786,11 @@
           "text": "**Enfoque**: manual y automatizado, con cualquier herramienta que ayude: proxy interceptador (se pone entre el navegador y el servidor para ver y modificar las peticiones), sniffer (captura el tráfico de red), fuerza bruta con diccionario, footprinting (recopilar información del objetivo)…"
         },
         {
+          "rombo": "Clase 11/12: el test funcional usa cualquier herramienta útil",
+          "type": "p",
+          "text": "Según la clase, el test funcional son **casos de prueba**, uno por cada requisito de seguridad de la lista completa, que comprueban su robustez. Vale **cualquier herramienta** que ayude: un ataque de fuerza bruta contra el login (con Hydra), un sniffer para ver si algo viaja sin cifrar, una herramienta de ataque de intermediario, un proxy como Burp Suite o sqlmap para probar inyecciones SQL."
+        },
+        {
           "type": "example",
           "title": "Caso práctico",
           "text": "Requisito: «los usuarios normales no pueden borrar cuentas». Una prueba incompleta sería comprobar solo que el botón «Borrar» no aparece en su pantalla: un atacante puede enviar la petición de borrado directamente con un proxy interceptador. La prueba correcta es **negativa**: iniciar sesión como usuario sin ese permiso e **intentar la operación** (por ejemplo, enviando la petición DELETE a mano) y comprobar que el servidor la rechaza. Probar que el administrador sí puede borrar está bien, pero no comprueba el requisito."
@@ -769,6 +854,63 @@
           ],
           "title": "Las fases de un análisis DAST"
         },
+        {
+          "rombo": "Clase 11/12: sin configuración es caja negra; con contexto, caja gris",
+          "type": "p",
+          "text": "Estas herramientas permiten escanear poniendo solo la URL de la aplicación y pulsando un botón. Eso es **caja negra pura**: la herramienta no sabe nada. Pero si en cada fase se le da **configuración** (tecnologías, cómo se inicia sesión, un usuario, la cookie de sesión…), el análisis deja de ser tan oscuro y pasa a ser de **caja gris**, y encuentra mucho más."
+        },
+        {
+          "rombo": "Clase 11/12: las fases explicadas con la herramienta (temario p. 32-33)",
+          "type": "table",
+          "title": "Las fases tal como se explicaron en clase",
+          "head": [
+            "Fase",
+            "Qué se hace",
+            "Detalle de la clase"
+          ],
+          "rows": [
+            [
+              "Reconocimiento",
+              "Averiguar tecnologías, métodos de autenticación y vectores de entrada (HTML, XML, JSON)",
+              "Ayuda un escáner de puertos como **Nmap** (o Zenmap, su versión gráfica): puertos abiertos, servidor web y versiones, métodos HTTP habilitados, cabeceras, robots.txt, formularios. Con las versiones se buscan CVE. Si antes se hizo el SSDLC (requisitos, SAST), este paso ya está casi hecho"
+            ],
+            [
+              "Crawling manual (modo proxy)",
+              "El auditor navega **por toda la aplicación** con un navegador controlado por la herramienta y **rellena y envía todos los formularios**",
+              "Todo queda registrado en el árbol del sitio. Es **muy importante**: muchas aplicaciones no se dejan descubrir con el crawling automático"
+            ],
+            [
+              "Configurar el **contexto**",
+              "Tecnologías, autenticación (por ejemplo, por formulario: URL de login y nombres de los campos de usuario y contraseña), usuario, gestión de sesión (normalmente por cookie) y autorización",
+              "Lo aprovechan después el crawling automático y el escaneo activo"
+            ],
+            [
+              "Crawling automático",
+              "La araña (spider) recorre sola la aplicación, dando valores a los campos",
+              "Para frontends con mucho JavaScript (aplicaciones SPA) hay una araña **AJAX** que navega con un navegador real"
+            ],
+            [
+              "Escaneo pasivo",
+              "En paralelo a los crawlings",
+              "Revisa las cabeceras de seguridad que faltan"
+            ],
+            [
+              "Escaneo activo",
+              "Inyecta payloads en cada campo de cada formulario descubierto",
+              "Usa el contexto, los objetivos inyectables y la política de ataque"
+            ],
+            [
+              "Auditoría",
+              "Confirmar a mano cada alerta",
+              "Con ayuda del fuzzer de la herramienta"
+            ]
+          ]
+        },
+        {
+          "rombo": "Clase 11/12: «muy importante» que el usuario del contexto sea administrador",
+          "type": "p",
+          "text": "En el contexto hay que añadir un usuario y, si se puede, **de tipo administrador**. Así todas las peticiones de la herramienta van autenticadas como administrador y llegan a muchas más partes de la aplicación, con lo que se detectan muchas más vulnerabilidades. Si no se puede, el usuario con más permisos que se consiga. Lo dice también el temario: el contexto incluye «información de usuario administrador»."
+        },
         {"rombo":"Temario p. 29 y 32-33 (figura 6)","type":"figure","src":"figuras/sistemas/t07-dast-fases.svg","title":"Las fases de un análisis DAST","caption":"Redibujado del esquema de análisis dinámico del tema, ajustado a las fases del texto.","alt":"Flujo de izquierda a derecha: Reconocimiento (tecnologías, puertos), Descubrimiento (crawling manual y automático, y escaneo pasivo que observa sin atacar), Ataque (escaneo activo que inyecta payloads, y fuzzing con entradas raras) y Auditoría manual e informe. Desde Ataque una flecha vuelve a Descubrimiento: los descubrimientos adicionales obligan a recorrer de nuevo. Nota: el escáner trabaja en modo proxy contra la aplicación en marcha y el analista repite cada ataque para confirmarlo."},
         {
           "rombo": "Temario p. 33",
@@ -796,6 +938,86 @@
             ]
           ],
           "title": "Pasivo frente a activo"
+        },
+        {
+          "rombo": "Clase 11/12: el pasivo revisa cabeceras de seguridad (temario p. 33)",
+          "type": "p",
+          "text": "En clase se insistió en que el **escaneo pasivo** corre **en paralelo** a los dos crawlings: mientras se navega, la herramienta mira las respuestas del servidor y avisa de las **cabeceras de seguridad que faltan**. Ejemplos de la clase: que no haya cabecera **Content-Security-Policy** (dice al navegador de dónde puede cargar scripts) o **X-Frame-Options** (impide que otra web meta la página dentro de un marco). Con eso ya salen las primeras alertas sin haber atacado nada."
+        },
+        {
+          "rombo": "Clase 11/12: el activo recorre cada formulario y cada campo inyectando payloads",
+          "type": "p",
+          "text": "El **escaneo activo** empieza cuando han terminado los crawlings y el pasivo. Recorre **todos los formularios descubiertos** y, dentro de cada uno, **cada campo**, inyectando payloads de cada vulnerabilidad que la herramienta sabe detectar: inyección SQL, XSS, path traversal… Por eso el crawling es tan importante: lo que no se descubrió, no se ataca. Aprovecha la configuración del contexto y otra propia, que se resume abajo."
+        },
+        {
+          "rombo": "Clase 11/12: configuración del escaneo activo (temario p. 33)",
+          "type": "table",
+          "title": "Lo que se configura antes del escaneo activo",
+          "head": [
+            "Ajuste",
+            "Qué es",
+            "Por qué importa"
+          ],
+          "rows": [
+            [
+              "**Objetivos inyectables**",
+              "Dónde mete payloads: parámetros de la URL (GET), datos POST, cabeceras y cookies",
+              "Si se marcan las cookies hay que decirle **cómo se llama la cookie de sesión**; si no, el payload pisa el identificador de sesión y la petición deja de estar autenticada"
+            ],
+            [
+              "**Vectores de entrada**",
+              "Formatos que usa la aplicación: HTML, XML, JSON, servicios web…",
+              "Hay que averiguar cuáles usa y marcarlos; los demás no se prueban"
+            ],
+            [
+              "**Token anti-CSRF**",
+              "Nombre del token que la aplicación pone en sus formularios",
+              "Si la aplicación lo usa y no se indica, sus formularios rechazan las peticiones de la herramienta"
+            ],
+            [
+              "**Política de ataque**",
+              "Por categoría (cliente, inyección, servidor…): **umbral** de alerta y **fuerza** de ataque",
+              "El umbral bajo (Low) avisa también de lo medio y alto; la fuerza dice cuántos payloads se lanzan (alta está bien; la máxima puede agotar la memoria)"
+            ],
+            [
+              "**Certificado de cliente**",
+              "Certificado en formato PKCS#12 (fichero .pfx) firmado por la autoridad de la aplicación",
+              "Necesario si la aplicación exige **TLS mutuo** (el servidor también comprueba al cliente)"
+            ],
+            [
+              "**Extensiones**",
+              "Reglas y ficheros de payloads adicionales",
+              "Más reglas de escaneo activo = más vulnerabilidades buscadas; cuáles añadir depende de las tecnologías vistas en el reconocimiento"
+            ]
+          ]
+        },
+        {
+          "type": "analogy",
+          "text": "Lo de la cookie de sesión es como probar cerraduras dentro de un hotel con la pulsera de huésped puesta: si en una de las pruebas te la quitas sin darte cuenta, el resto de puertas ya no te dejan pasar, y crees que están cerradas cuando el problema es que ya no te reconocen. Por eso se le dice a la herramienta qué cookie no debe tocar."
+        },
+        {
+          "rombo": "Clase 11/12: cada alerta trae riesgo y confianza",
+          "type": "term",
+          "term": "Riesgo y confianza de una alerta",
+          "text": "Cada alerta de la herramienta lleva dos etiquetas distintas. El **riesgo** es lo grave que sería la vulnerabilidad si es real (alto, medio, bajo…). La **confianza** es lo segura que está la herramienta de haber acertado. Tras auditarla, el analista la marca como **confirmada** o como **falso positivo**."
+        },
+        {
+          "rombo": "Clase 11/12: auditoría de alertas con fuzzing (temario p. 33)",
+          "type": "steps",
+          "title": "Cómo se audita una alerta (lo que se hizo en clase)",
+          "items": [
+            "Abrir la alerta y ver **qué payload** se inyectó y en qué parámetro (por ejemplo, un script en el campo de búsqueda).",
+            "Mirar la **respuesta**: si el script aparece tal cual dentro de la página devuelta, es buena señal de que es real.",
+            "Abrir esa petición **en el navegador**: si el script se ejecuta, es un **verdadero positivo**.",
+            "Si hay dudas, usar el **fuzzer** (en Burp Suite se llama Intruder): se selecciona el valor del parámetro y se lanza una lista de payloads de esa vulnerabilidad, uno por petición.",
+            "Buscar las respuestas en las que el payload **se refleja** y confirmarlas en el navegador.",
+            "Marcar la alerta como confirmada o falso positivo, **con evidencias** en los dos casos."
+          ]
+        },
+        {
+          "rombo": "Clase 11/12: una auditoría real revisa todas las alertas y destapa falsos negativos",
+          "type": "p",
+          "text": "En la actividad solo se piden tres, pero el profesor recalcó que una **auditoría real revisa las alertas una por una**, porque cualquiera puede ser un falso positivo. Y al revisarlas a mano se pueden descubrir **falsos negativos**: vulnerabilidades que la herramienta no había reportado. Hay que ser objetivo: si sale falso positivo, se dice; así se mide la eficacia real de la herramienta."
         },
         {
           "rombo": "Temario p. 30",
@@ -835,6 +1057,17 @@
           "title": "Características deseables de una DAST"
         },
         {
+          "rombo": "Clase 11/12: lo más importante al elegir DAST, la tasa de aciertos y falsas alarmas",
+          "type": "list",
+          "title": "Qué mirar al elegir una herramienta DAST (según la clase)",
+          "items": [
+            "**Cobertura de vulnerabilidades**: ¿detecta las principales? El profesor puso como referencia la lista **CWE Top 25** (las 25 debilidades de software más peligrosas).",
+            "**Métodos de autenticación** que soporta: si la aplicación usa uno que la herramienta no entiende, no podrá entrar a las zonas privadas.",
+            "**Vectores de entrada** que soporta (HTML, XML, JSON…): si la aplicación usa XML y la herramienta no lo soporta, no sirve.",
+            "Lo **más importante**: la proporción de **verdaderos positivos** frente a **falsos positivos**. Recuerda que verdaderos positivos y falsos negativos son **complementarios**: entre los dos suman el 100 % de las vulnerabilidades reales."
+          ]
+        },
+        {
           "rombo": "Temario p. 29 y 31",
           "type": "p",
           "text": "**Cobertura**: la eficacia de una DAST depende de cuánta superficie alcance. Hay que probar todas las entradas, **con todos los roles de usuario**, cada parámetro y cada respuesta. Para reducir falsos positivos, una buena táctica es **correlacionar** con los resultados del SAST o usar los hallazgos estáticos para generar casos de prueba del escáner."
@@ -853,6 +1086,10 @@
           "rombo": "Temario p. 30 y 33",
           "type": "exam",
           "text": "«¿Qué tipo de análisis hace DAST?» → **sintáctico** (no semántico, ni intra- ni interprocedural, que son propios del análisis de código). En pasivo/activo, la trampa es intercambiarlos: el **activo inyecta**, el **pasivo observa**. Y la auditoría de resultados **no es automática**."
+        },
+        {
+          "type": "p",
+          "text": "**Actividad 3 (no cae en el test).** En la actividad en grupo se analiza con **OWASP ZAP** una aplicación vulnerable que corre en una máquina virtual. La memoria se organiza con las mismas fases que acabas de ver (reconocimiento, crawling manual, crawling automático, escaneo activo y auditoría de **tres** vulnerabilidades del escaneo activo); en cada fase hay que contar **qué se configuró** y aportar **capturas como evidencia**, y se entrega también el informe HTML que genera la herramienta. Lo que sí sirve para el examen es entender las fases: la actividad es su versión práctica."
         },
         {
           "rombo": "Temario p. 28-33",
@@ -2097,6 +2334,66 @@
         "b": "Correcta. La prioridad debe basarse en el riesgo.",
         "c": "Incorrecta. Descartar por duplicado es otra trampa.",
         "d": "Incorrecta. Registrar tres defectos es justo lo que la correlación evita."
+      }
+    },
+    "sistemas-t07-31": {
+      "section": "dast",
+      "reasoning": "En la clase del 11/12 el profesor explicó que la DAST es de caja negra, pero que con configuraciones adecuadas en cada fase el análisis se vuelve «gris», algo más claro.",
+      "options": {
+        "a": "Correcta. Con configuración (contexto, autenticación, usuario) la herramienta sabe algo del interior sin ver el código: eso es caja gris, como explicó el profesor.",
+        "b": "Incorrecta. Un usuario permite entrar en zonas autenticadas, pero la DAST sigue sin acceso al código fuente; la caja blanca es propia de SAST e IAST.",
+        "c": "Incorrecta. El temario dice que las DAST son de caja negra **o gris**, y el profesor explicó justamente que la configuración la vuelve gris.",
+        "d": "Incorrecta. La DAST sigue atacando la aplicación en ejecución con peticiones; el análisis estático lee el código sin ejecutarlo."
+      }
+    },
+    "sistemas-t07-32": {
+      "section": "dast",
+      "reasoning": "Temario p. 32: el contexto incluye «información de usuario administrador»; en la clase del 11/12 el profesor insistió en que sea administrador porque así se cubre mucha más superficie.",
+      "options": {
+        "a": "Incorrecta. Sin usuario, la herramienta se queda en las zonas públicas y no cubre las autenticadas; justo lo contrario de lo que se busca.",
+        "b": "Correcta. Con el rol administrador las peticiones llegan a muchas más partes de la aplicación y se detectan más vulnerabilidades.",
+        "c": "Incorrecta. El riesgo existe en cualquier entorno de pruebas, pero el profesor recomendó el administrador precisamente para maximizar la detección.",
+        "d": "Incorrecta. Lo que se descubre y se ataca depende de lo que el usuario puede alcanzar; con más permisos hay más superficie."
+      }
+    },
+    "sistemas-t07-33": {
+      "section": "falsos-positivos",
+      "reasoning": "En la clase del 11/12 el profesor recordó que verdaderos positivos y falsos negativos son complementarios (suman el 100 %); las diapositivas definen TPR = verdaderos positivos / (verdaderos positivos + falsos negativos).",
+      "options": {
+        "a": "Incorrecta. Un falso positivo es una alerta sin vulnerabilidad real; aquí las 2 vulnerabilidades sí existen y la herramienta no avisó.",
+        "b": "Incorrecta. Un verdadero negativo es no avisar donde **no** hay fallo; aquí sí hay fallo, así que no avisar es un error.",
+        "c": "Correcta. Son vulnerabilidades reales que la herramienta no detectó: falsos negativos. Con los 8 verdaderos positivos completan el 100 %.",
+        "d": "Incorrecta. Las alertas totales hacen falta para calcular la precisión o los falsos positivos, no para saber qué pasó con las vulnerabilidades reales."
+      }
+    },
+    "sistemas-t07-34": {
+      "section": "dast",
+      "reasoning": "En la clase del 11/12 el profesor explicó, al configurar los objetivos inyectables, que si se marcan las cookies hay que indicar el nombre de la cookie de sesión para no machacar el identificador.",
+      "options": {
+        "a": "Incorrecta. El certificado de cliente solo hace falta si la aplicación exige TLS mutuo; no tiene que ver con inyectar en cookies.",
+        "b": "Incorrecta. Las cabeceras ausentes las detecta el escaneo pasivo por sí solo; no se configuran como objetivo del activo.",
+        "c": "Incorrecta. El problema no es a qué sitio se envían las cookies, sino que el payload sustituya el identificador de sesión.",
+        "d": "Correcta. Si la herramienta pisa el identificador de sesión con un payload, la petición deja de estar autenticada; por eso se declara el nombre de esa cookie."
+      }
+    },
+    "sistemas-t07-35": {
+      "section": "sca",
+      "reasoning": "En la clase del 11/12 el profesor recordó que mucho código es de terceros o adquirido, y que en el pliego se puede exigir la propiedad intelectual del código fuente para poder testearlo y no perderlo si la empresa quiebra.",
+      "options": {
+        "a": "Incorrecta. El informe del propio proveedor no sustituye a nuestro análisis; lo que permite analizarlo nosotros es tener el código fuente.",
+        "b": "Incorrecta. El profesor no habló de plazos de corrección; habló de quedarse con el código fuente.",
+        "c": "Correcta. Con la propiedad del código fuente se puede analizar en nuestro laboratorio y no se pierde si el proveedor desaparece.",
+        "d": "Incorrecta. Prohibir las librerías de terceros no es realista: las aplicaciones se construyen en gran parte con ellas, y por eso existe SCA."
+      }
+    },
+    "sistemas-t07-36": {
+      "section": "dast",
+      "reasoning": "Temario p. 32: el crawling se hace primero manualmente en modo proxy y después automático; en la clase del 11/12 el profesor recalcó que es muy importante porque muchas aplicaciones no se dejan descubrir con el automático.",
+      "options": {
+        "a": "Correcta. Navegando a mano por todo y enviando los formularios se descubren partes que la araña automática no encuentra, y esa información la aprovecha después.",
+        "b": "Incorrecta. El orden es el contrario: primero los crawlings y después el escaneo activo, que ataca lo descubierto.",
+        "c": "Incorrecta. En el crawling manual solo se navega y se dan valores normales; los payloads los inyecta el escaneo activo.",
+        "d": "Incorrecta. Las cabeceras ausentes las detecta el escaneo pasivo, que corre en paralelo a ambos crawlings."
       }
     }
   }

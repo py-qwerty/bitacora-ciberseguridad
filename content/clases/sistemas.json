@@ -393,6 +393,89 @@
           "clase": "Clase del 27 nov"
         }
       ]
+    },
+    {
+      "number": 7,
+      "questions": [
+        {
+          "question": "Un auditor lanza una herramienta DAST escribiendo solo la URL de la aplicación y pulsando «Scan», sin ninguna configuración. Después repite el análisis indicando tecnologías, método de autenticación y un usuario. ¿Cómo cambia el tipo de prueba?",
+          "options": [
+            "Pasa de caja negra a caja gris: la configuración le da un conocimiento parcial.",
+            "Pasa de caja negra a caja blanca, porque con un usuario la herramienta ya puede leer el código fuente.",
+            "No cambia: una DAST es siempre de caja negra, se configure como se configure.",
+            "Pasa a ser un análisis estático, porque deja de enviar peticiones y trabaja con la información dada."
+          ],
+          "correct": 0,
+          "explanation": "Escanear solo con la URL es caja negra pura. Al dar configuración en cada fase (contexto, autenticación, tecnologías) el análisis se vuelve menos oscuro: caja gris. Sigue sin ver el código, así que no es caja blanca.",
+          "difficulty": "media",
+          "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "Al configurar el contexto de una herramienta DAST hay que añadir un usuario. Según el profesor, ¿qué usuario conviene usar y por qué?",
+          "options": [
+            "Un usuario anónimo, para que el análisis refleje lo que vería un atacante externo cualquiera.",
+            "Uno administrador: sus peticiones autenticadas llegan a más partes y destapan más fallos.",
+            "Uno sin privilegios, porque con un administrador la herramienta podría borrar datos del sistema.",
+            "Da igual el usuario elegido: el escaneo activo prueba los mismos campos con cualquier rol."
+          ],
+          "correct": 1,
+          "explanation": "El profesor lo calificó de muy importante: con un usuario administrador las peticiones de la herramienta penetran mucho más en la aplicación y se detectan más vulnerabilidades. El temario también incluye el usuario administrador en el contexto.",
+          "difficulty": "baja",
+          "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "En un banco de pruebas hay 10 vulnerabilidades reales y la herramienta acierta 8 de ellas (8 verdaderos positivos). ¿Qué son las otras 2?",
+          "options": [
+            "Falsos positivos: alertas que la herramienta ha dado sin que exista la vulnerabilidad.",
+            "Verdaderos negativos, porque la herramienta no ha avisado de ninguna de las dos.",
+            "Falsos negativos: con los verdaderos positivos suman el 100 % de las reales.",
+            "No se puede saber sin conocer antes cuántas alertas totales ha emitido la herramienta."
+          ],
+          "correct": 2,
+          "explanation": "Verdaderos positivos y falsos negativos son complementarios: entre los dos suman el 100 % de las vulnerabilidades reales. Si acierta 8 de 10, las 2 restantes son falsos negativos (TPR = 80 %).",
+          "difficulty": "media",
+          "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "En la configuración del escaneo activo se marcan las cookies como objetivo donde inyectar payloads. ¿Qué hay que indicar además a la herramienta?",
+          "options": [
+            "El certificado de cliente PKCS#12, porque las cookies solo viajan cifradas con TLS mutuo.",
+            "La lista de cabeceras de seguridad que faltan, para que el pasivo no las repita.",
+            "El dominio de cada cookie, para que la herramienta no envíe cookies a otros sitios.",
+            "El nombre de la cookie de sesión, para que el payload no anule la autenticación."
+          ],
+          "correct": 3,
+          "explanation": "Si la herramienta inyecta en la cookie que guarda el identificador de sesión, lo machaca y la petición deja de estar autenticada. Por eso hay que decirle cómo se llama esa cookie (algunas, como PHPSESSID, ya vienen incluidas).",
+          "difficulty": "alta",
+          "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "Una organización va a comprar una aplicación a un proveedor externo. Según la clase, ¿qué cláusula conviene incluir en el pliego de prescripciones técnicas?",
+          "options": [
+            "Que el proveedor entregue un informe DAST propio y que con eso no haga falta analizarla.",
+            "Que el proveedor se haga cargo de corregir cualquier CVE durante los primeros diez años.",
+            "La propiedad intelectual del código fuente, para analizarlo nosotros y conservarlo.",
+            "La prohibición de usar librerías de terceros, para no tener que hacer análisis SCA."
+          ],
+          "correct": 2,
+          "explanation": "Exigir la propiedad intelectual del código fuente permite testearlo en nuestro laboratorio y, si el proveedor quiebra, seguir teniéndolo. Gran parte del código que usamos no lo escribimos nosotros.",
+          "difficulty": "baja",
+          "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "¿Por qué el profesor considera muy importante hacer el crawling manual en modo proxy antes del automático?",
+          "options": [
+            "Porque muchas aplicaciones no se dejan descubrir con el crawling automático.",
+            "Porque el crawling automático solo funciona si antes se ha lanzado el escaneo activo.",
+            "Porque en el crawling manual ya se inyectan los payloads en cada formulario descubierto.",
+            "Porque el modo proxy es el único que permite detectar las cabeceras de seguridad ausentes."
+          ],
+          "correct": 0,
+          "explanation": "En el crawling manual el auditor recorre toda la aplicación rellenando y enviando los formularios; todo queda registrado y ayuda al automático. Es clave porque muchas aplicaciones no se dejan descubrir solo con la araña automática.",
+          "difficulty": "media",
+          "clase": "Clase del 11 dic"
+        }
+      ]
     }
   ]
 }
