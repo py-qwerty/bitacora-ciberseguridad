@@ -1,8 +1,40 @@
-.rp-unit{display:flex;flex-direction:column;min-width:0;border-bottom:1px solid var(--color-border);padding:4px 0 10px}
-.rp-unit .topic-card{flex:1;border:0;padding-bottom:10px}
-.rp-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin:5px 0 0 44px;padding:7px 12px;min-height:38px;border-radius:var(--radius-control);color:var(--color-secondary);background:var(--color-tint);font-size:calc(13px*var(--fs,1));font-weight:800;text-decoration:none}
-.rp-link span{font-size:1.25em;transition:transform .18s}
-.rp-link:hover span{transform:translateX(4px)}
+/* El enlace secundario comparte la superficie y el estado del tema. */
+.topic-list:has(.rp-unit){gap:10px 18px}
+.rp-unit{
+  --rp-ink:#6041a4;
+  position:relative;display:flex;flex-direction:column;min-width:0;
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:12px;overflow:hidden;
+}
+[data-theme=dark] .rp-unit{--rp-ink:#c6b8ff}
+.rp-unit:has(.is-complete){
+  background:color-mix(in srgb,var(--color-success) 7%,var(--color-surface));
+  border-color:color-mix(in srgb,var(--color-success) 24%,var(--color-border));
+}
+.rp-unit .topic-card,.rp-unit .topic-card.is-complete{
+  flex:1;align-items:flex-start;min-height:0;padding:14px 14px 0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.rp-unit .topic-card:hover h2{text-decoration:underline;text-underline-offset:3px}
+.rp-unit .row-arrow{align-self:center}
+.rp-link{
+  display:inline-flex;align-self:flex-start;align-items:center;
+  gap:7px;margin:0 12px 3px 54px;padding:0 8px;min-height:38px;
+  color:var(--rp-ink);font-size:calc(12px*var(--fs,1));font-weight:700;
+  text-decoration:none;border-radius:var(--radius-control);
+}
+.rp-unit::before{
+  content:"";position:absolute;left:30px;top:54px;bottom:22px;width:15px;pointer-events:none;
+  border:solid color-mix(in srgb,var(--color-muted) 50%,transparent);
+  border-width:0 0 1.5px 1.5px;border-bottom-left-radius:7px;
+}
+.rp-link:hover,.rp-link:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent)}
+.rp-unit a:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+@media (pointer:coarse){.rp-link{min-height:44px}.rp-unit::before{bottom:25px}}
+@media (prefers-reduced-motion:no-preference){
+  .rp-link svg{transition:transform .18s}
+  .rp-link:hover svg{transform:translateY(-2px)}
+}
 main>.repaso{max-width:1280px;margin-inline:auto;container-type:inline-size;font-size:calc(15px*var(--fs,1));line-height:1.55;overflow-wrap:anywhere}
 .repaso h1,.repaso h2,.repaso h3,.repaso p,.repaso dl,.repaso dd,.repaso figure{margin:0}
 .repaso h1{font:700 clamp(28px,4cqw,42px)/1.12 var(--font-display);color:var(--color-primary)}
