@@ -151,6 +151,10 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
     const controller=new AbortController();
     pending=controller;
     wait(true);
+    const previousText=input.value;
+    const previousHeight=input.style.height;
+    let restore=mode==='answer'||mode==='pass';
+    if(restore){input.value='';input.style.height='';}
     const draft=document.createElement('div');
     draft.className='ai-msg is-user';
     if(text){
@@ -173,14 +177,17 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
       if(!root.isConnected||controller.signal.aborted) return;
       state=advance(state,mode,text,result,next);
       write(key,state);
-      if(mode!=='hint'){input.value='';input.style.height='';}
+      restore=false;
       paint();
       status.textContent='';
       chat.scrollTop=chat.scrollHeight;
       if(root.offsetParent)input.focus({preventScroll:true});
     } catch(e) {
       status.textContent=controller.signal.aborted?'Turno detenido. Tu nota no cambia.':e.message;
-    } finally {draft.remove();pending=null;wait(false);}
+    } finally {
+      if(restore){input.value=previousText;input.style.height=previousHeight;}
+      draft.remove();pending=null;wait(false);
+    }
   }
   form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();send('answer');});
   input.addEventListener('input',()=>{

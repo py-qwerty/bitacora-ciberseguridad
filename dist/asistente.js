@@ -1,4 +1,4 @@
-import { mountTutor } from './tutor.js?v=2';
+import { mountTutor } from './tutor.js?v=3';
 let topicContext;
 export function setupTutor(provider){
   topicContext=provider;
