@@ -91,3 +91,22 @@ body.in-exam>.ai-panel,body.in-exam .ai-ask-sel{display:none!important}
 .ai-opts .ai-reading{flex:1}
 .ai-model-pick select{width:auto;min-height:28px;padding:2px 22px 2px 8px;border:1px solid var(--color-border);border-radius:6px;background-color:var(--color-surface);font:600 calc(11px*var(--fs,1)) var(--font-body);color:var(--color-secondary);cursor:pointer}
 .ai-model-pick select:hover{border-color:var(--color-secondary)}
+/* Señalar en el texto (herramienta senalar_en_texto) */
+.ai-pin{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin:0 2px;padding:0 5px;vertical-align:1px;border:0;border-radius:999px;background:var(--color-warning);color:#1a1300;font:700 calc(11px*var(--fs,1))/1 var(--font-body);cursor:pointer}
+.ai-pin:hover,.ai-pin.is-active{outline:2px solid var(--color-text);outline-offset:1px}
+.ai-pin:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.ai-pin.is-miss{background:var(--color-border);color:var(--color-muted);text-decoration:line-through}
+.ai-pin-wait{display:inline-block;margin-top:6px;font-size:calc(12px*var(--fs,1));color:var(--color-muted);font-style:italic}
+::highlight(ai-pin-soft){background-color:color-mix(in srgb,var(--color-warning) 22%,transparent)}
+::highlight(ai-pin){background-color:color-mix(in srgb,var(--color-warning) 55%,transparent);color:var(--color-text)}
+.ai-pin-figure-soft{outline:2px dashed color-mix(in srgb,var(--color-warning) 60%,transparent);outline-offset:4px;border-radius:6px}
+.ai-pin-figure{outline:3px solid var(--color-warning)!important;outline-offset:4px;border-radius:6px}
+.ai-pin-note{position:absolute;z-index:60;display:flex;gap:8px;align-items:flex-start;max-width:min(360px,calc(100vw - 16px));padding:10px 32px 10px 10px;border:1px solid var(--color-warning);border-radius:10px;background:var(--color-surface);color:var(--color-text);box-shadow:0 6px 24px rgb(0 0 0/.18);font-size:calc(13px*var(--fs,1));line-height:1.45;animation:ai-pin-in .18s ease-out}
+.ai-pin-note p{margin:0}
+.ai-pin-note small{display:block;margin-top:4px;color:var(--color-muted)}
+.ai-pin-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:var(--color-warning);color:#1a1300;font-weight:700;font-size:11px}
+.ai-pin-x{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;background:none;color:var(--color-muted);font-size:18px;line-height:1;cursor:pointer}
+.ai-pin-back{align-self:center;flex:none;padding:4px 8px;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);color:var(--color-text);font:600 12px var(--font-body);cursor:pointer}
+@keyframes ai-pin-in{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.ai-pin-note{animation:none}}
+@media(forced-colors:active){.ai-pin,.ai-pin-num{border:1px solid CanvasText}.ai-pin-note{border:2px solid CanvasText}}

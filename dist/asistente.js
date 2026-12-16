@@ -11,6 +11,7 @@ export function setupTutor(provider){
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
 // habla directamente con la API de Anthropic, sin servidor intermedio.
 import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client } from './corrector.js?v=3';
+import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar } from './senalar.js?v=1';
 
 const CHAT = 'bitacora-ciber:v1:ai:chat';
 const OPEN = 'bitacora-ciber:v1:ai:open';
@@ -69,12 +70,25 @@ function md(src) {
   }).join('');
 }
 
+const TYPING = '<span class="ai-typing" aria-label="Claude está escribiendo"><i></i><i></i><i></i></span>';
+function botHTML(m, streaming = false) {
+  const html = withPins(m.text, md, streaming);
+  const wait = m.acting ? '<span class="ai-pin-wait">Señalando en el texto…</span>' : '';
+  return (html || (wait ? '' : TYPING)) + wait;
+}
+// Subrayado suave de las señales de la última respuesta, si es de la página abierta.
+function markLast() {
+  const lastBot = [...msgs].reverse().find(m => m.role === 'assistant');
+  const el = [...log.querySelectorAll('.ai-msg.is-bot')].pop();
+  if (lastBot && el && lastBot.page === pageTitle()) softMark(pinIdsIn(el)); else softMark([]);
+}
+
 function bubble(m) {
   if (m.role === 'user') {
     const q = m.quote ? `<blockquote><span>${esc(m.quote.origin || 'Texto subrayado')}</span>${esc(m.quote.text)}</blockquote>` : (m.ctx ? `<small class="ai-ctx-tag">Leyendo: ${esc(m.ctx.heading)}</small>` : '');
     return `<div class="ai-msg is-user">${q}${m.text ? `<p>${esc(m.text)}</p>` : ''}</div>`;
   }
-  return `<div class="ai-msg is-bot${m.error ? ' is-error' : ''}">${md(m.text) || '<span class="ai-typing" aria-label="Claude está escribiendo"><i></i><i></i><i></i></span>'}</div>`;
+  return `<div class="ai-msg is-bot${m.error ? ' is-error' : ''}">${botHTML(m)}</div>`;
 }
 
 function renderLog(mode = 'bottom') {
@@ -161,7 +175,7 @@ function reading() {
 
 function apiMessages(skip) {
   return msgs.filter(m => m !== skip && (m.role === 'user' || (!m.error && m.text))).map(m => {
-    if (m.role === 'assistant') return { role: 'assistant', content: m.text };
+    if (m.role === 'assistant') return { role: 'assistant', content: m.text.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, '(señalado en el texto: «$1»)') };
     const bits = [];
     if (m.page) bits.push(`<pagina>${m.page}</pagina>`);
     if (m.ctx) bits.push(`<parrafo_que_estoy_leyendo apartado="${esc(m.ctx.heading)}">\n${m.ctx.text}\n</parrafo_que_estoy_leyendo>`);
@@ -186,32 +200,63 @@ function systemBlocks() {
   const t = temario();
   const blocks = [{ type: 'text', text: SYSTEM }];
   // El temario va en su propio bloque con caché: mientras sigas en el mismo tema, las preguntas siguientes lo leen de caché (mucho más barato).
+  if (t) blocks.push({ type: 'text', text: SENALAR_PROMPT });
   if (t) blocks.push({ type: 'text', text: `Este es el contenido de la página que el alumno tiene abierta («${pageTitle()}»). Úsalo como fuente principal y cítalo por apartado cuando ayude; si la duda va más allá, complétalo con tu conocimiento y dilo.\n<temario>\n${t}\n</temario>`, cache_control: { type: 'ephemeral' } });
   return blocks;
 }
 
+// Bucle agéntico (ReAct): Claude responde en streaming y, si decide usar una herramienta, la web la ejecuta
+// en el navegador, le devuelve el resultado y Claude continúa. Máximo MAX_STEPS vueltas por pregunta.
+const MAX_STEPS = 6;
 async function send(text) {
   if (busy || (!text && !quote)) return;
   const ctx = useReading.checked ? reading() : null;
   msgs.push({ role: 'user', text, quote: quote || undefined, ctx: ctx || undefined, page: pageTitle() });
   quote = null; renderQuote();
-  const reply = { role: 'assistant', text: '' };
+  const reply = { role: 'assistant', text: '', page: pageTitle() };
   msgs.push(reply);
   renderLog('question');
   setBusy(true);
   let Anthropic;
+  let pending = false;
+  const paint = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; const last = log.lastElementChild; if (last) { const top = log.scrollTop; last.innerHTML = botHTML(reply, true); log.scrollTop = top; } }); };
   try {
     const c = await client(); Anthropic = c.Anthropic;
     const history = apiMessages(reply).slice(-30);
     while (history.length && history[0].role !== 'user') history.shift();
-    busy = await c.api.messages.create({ model: chatModel(), max_tokens: 4000, system: systemBlocks(), messages: history, stream: true });
-    let pending = false;
-    for await (const ev of busy) {
-      if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
-        reply.text += ev.delta.text;
-        if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; const last = log.lastElementChild; if (last) { const top = log.scrollTop; last.innerHTML = md(reply.text); log.scrollTop = top; } }); }
+    const system = systemBlocks();
+    const tools = system.length > 1 ? [SENALAR_TOOL] : undefined;   // solo si hay un tema/página que señalar
+    for (let step = 0; step < MAX_STEPS; step++) {
+      busy = await c.api.messages.create({ model: chatModel(), max_tokens: 4000, system, messages: history, stream: true, ...(tools ? { tools, tool_choice: { type: 'auto' } } : {}) });
+      const content = [];            // bloques de esta vuelta, para devolverlos a la API
+      let stop = null;
+      for await (const ev of busy) {
+        if (ev.type === 'content_block_start') {
+          const b = ev.content_block;
+          content[ev.index] = b.type === 'tool_use' ? { type: 'tool_use', id: b.id, name: b.name, input: {}, json: '' } : { type: 'text', text: '' };
+          if (b.type === 'tool_use') { reply.acting = true; paint(); }
+        } else if (ev.type === 'content_block_delta') {
+          const b = content[ev.index];
+          if (ev.delta?.type === 'text_delta') { b.text += ev.delta.text; reply.text += ev.delta.text; paint(); }
+          else if (ev.delta?.type === 'input_json_delta') b.json += ev.delta.partial_json;
+        } else if (ev.type === 'content_block_stop') {
+          const b = content[ev.index];
+          if (b?.type === 'tool_use') { try { b.input = b.json ? JSON.parse(b.json) : {}; } catch { b.input = {}; } }
+        } else if (ev.type === 'message_delta' && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
       }
-      if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') reply.text ||= 'Claude no ha querido responder a esto. Prueba a reformular la pregunta.';
+      if (stop === 'refusal') { reply.text ||= 'Claude no ha querido responder a esto. Prueba a reformular la pregunta.'; break; }
+      const calls = content.filter(b => b?.type === 'tool_use');
+      if (stop !== 'tool_use' || !calls.length) break;
+      // Actuar: ejecutar cada herramienta y devolver la observación a Claude.
+      history.push({ role: 'assistant', content: content.filter(Boolean).filter(b => b.type !== 'text' || b.text).map(b => b.type === 'tool_use' ? { type: 'tool_use', id: b.id, name: b.name, input: b.input } : { type: 'text', text: b.text }) });
+      const results = calls.map(b => {
+        const r = b.name === SENALAR_TOOL.name ? runSenalar(b.input) : { error: true, content: `Herramienta desconocida: ${b.name}` };
+        if (r.marker) reply.text += (reply.text && !/\s$/.test(reply.text) ? ' ' : '') + r.marker + ' ';
+        return { type: 'tool_result', tool_use_id: b.id, content: r.content, ...(r.error ? { is_error: true } : {}) };
+      });
+      history.push({ role: 'user', content: results });
+      reply.acting = false; paint();
+      requestAnimationFrame(markLast);
     }
   } catch (e) {
     const msg = Anthropic ? friendly(Anthropic, e) : (e?.message || 'No se ha podido cargar Claude.');
@@ -219,7 +264,8 @@ async function send(text) {
     else if (!reply.text) reply.text = '*(Detenido)*';
     if (!hasKey()) renderSetup(true);
   } finally {
-    busy = null; setBusy(false); save(); renderLog('keep');
+    reply.acting = false;
+    busy = null; setBusy(false); save(); renderLog('keep'); markLast();
   }
 }
 
@@ -369,7 +415,7 @@ export function initAsistente() {
     if (a === 'close') setOpen(false);
     else if (a==='ask'||a==='test'){showMode(a==='test');renderSetup(false);focusMode();}
     else if (a==='new'&&isTest())tutor.reset();
-    else if (a === 'new') { if (busy) busy.controller.abort(); msgs = []; save(); renderLog(); input.focus(); }
+    else if (a === 'new') { if (busy) busy.controller.abort(); msgs = []; save(); renderLog(); softMark([]); input.focus(); }
     else if (a === 'settings') renderSetup(setupBox.hidden);
     else if (a === 'close-setup') renderSetup(false);
     else if (a === 'drop-quote') { quote = null; renderQuote(); input.focus(); }
@@ -399,6 +445,9 @@ export function initAsistente() {
   fillPick();
   pick.addEventListener('change', () => { safeSet(CHAT_MODEL, pick.value); const s = setupBox.querySelector('select[name=model]'); if (s) s.value = pick.value; });
   panel.addEventListener('change', e => { if (e.target.matches('.ai-setup select[name=model]')) { safeSet(CHAT_MODEL, e.target.value); fillPick(); } });
+  initSenalar({ isDesktop, closeChat: () => setOpen(false), openChat: () => setOpen(true) });
+  // Al volver a la página de la última respuesta, sus señales se vuelven a subrayar (el tema se pinta después).
+  addEventListener('hashchange', () => setTimeout(markLast, 600));
   if (isDesktop() && safeGet(OPEN) === '1') setOpen(true);
-  renderLog(); renderSetup(false); renderQuote();
+  renderLog(); renderSetup(false); renderQuote(); setTimeout(markLast, 800);
 }
