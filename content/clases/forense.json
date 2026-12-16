@@ -622,6 +622,71 @@
           "explanation": "En iOS casi siempre se parte de un backup de iTunes o de Magnet ACQUIRE, y Autopsy no trabaja bien con ellos. Por eso se usan herramientas específicas (gratuitas, como iBackup Viewer o Dr. Fone) o suites de pago muy caras.",
           "difficulty": "media",
           "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "En la práctica del audio, el juzgado entrega una adquisición ya hecha junto con su hash. Según el profesor, ¿qué es lo primero que hay que hacer?",
+          "options": [
+            "Descomprimirla y abrir el audio para escuchar si hay cortes",
+            "Calcular su hash y comprobar que coincide con el facilitado",
+            "Pasarla por Autopsy para recuperar los archivos borrados",
+            "Volver a adquirir el iPhone para tener una copia propia"
+          ],
+          "correct": 1,
+          "explanation": "El profesor insistió («siempre, siempre, siempre»): con cualquier adquisición recibida, lo primero es comprobar que el hash coincide, por si ha sido manipulada por el camino.",
+          "difficulty": "baja",
+          "clase": "Clase del 15 dic"
+        },
+        {
+          "question": "¿Dónde se encontró, en la práctica, el indicio de que el iPhone era de un tal Manuel?",
+          "options": [
+            "En la base SQLite de grabaciones, en la tabla de usuarios",
+            "En el Manifest.plist general, junto a la lista de archivos",
+            "En los metadatos del audio, en el campo del codificador",
+            "En los archivos .waveform de la carpeta de fragmentos"
+          ],
+          "correct": 2,
+          "explanation": "Con ExifTool (o MediaInfo) sobre el archivo de audio, el campo del codificador muestra la app de notas de voz y el nombre del dispositivo, «iPhone de Manuel». Es un indicio: ese nombre lo pone el usuario.",
+          "difficulty": "media",
+          "clase": "Clase del 15 dic"
+        },
+        {
+          "question": "Los archivos .waveform de la carpeta fragments no se reproducen con ningún programa de audio. ¿Qué son en realidad y cómo se leen?",
+          "options": [
+            "Plist binarios; se abren con un visor de Plist binario",
+            "Audio cifrado; hace falta la clave del backup del iPhone",
+            "Audio dañado; se reparan con una herramienta de carving",
+            "Bases SQLite; se consultan con un visor de SQLite"
+          ],
+          "correct": 0,
+          "explanation": "ExifTool, que mira el contenido y no la extensión, revela que son listas de propiedades binarias. Con un visor de Plist binario (como el de iBackup Viewer) se ven los segmentos y la duración de cada parte.",
+          "difficulty": "media",
+          "clase": "Clase del 15 dic"
+        },
+        {
+          "question": "Solo se dispone de la carpeta Recordings y se busca un indicio de una grabación de hace años que ya no está. ¿Qué se hizo en clase?",
+          "options": [
+            "Recuperar archivos borrados del sistema de ficheros",
+            "Hacer file carving sobre el espacio no asignado del ZIP",
+            "Pedir a Apple el historial de grabaciones de la cuenta",
+            "Mirar el Manifest.plist general, en la raíz"
+          ],
+          "correct": 3,
+          "explanation": "Sin sistema de ficheros no se pueden buscar borrados. El Manifest.plist general de la raíz lista los archivos que ha contenido la carpeta, y ahí aparecía una «Nueva grabación» de 2018 que ya no estaba.",
+          "difficulty": "media",
+          "clase": "Clase del 15 dic"
+        },
+        {
+          "question": "Analizando una actividad, una herramienta te dice que el ICCID de la SIM del terminal es 6497. ¿Qué indicó el profesor?",
+          "options": [
+            "Copiarlo tal cual: el dato lo ha extraído una herramienta forense",
+            "Que es válido, porque el ICCID son los últimos dígitos del IMSI",
+            "Sospechar: un ICCID tiene de 18 a 20 cifras, así que es erróneo",
+            "Que es normal, porque el ICCID es el PIN de cuatro cifras de la SIM"
+          ],
+          "correct": 2,
+          "explanation": "El profesor quiere que se interpreten los resultados: el ICCID identifica la tarjeta SIM y tiene de 18 a 20 cifras, así que un valor de 4 cifras es erróneo y hay que contrastarlo.",
+          "difficulty": "media",
+          "clase": "Clase del 15 dic"
         }
       ]
     }

@@ -227,6 +227,57 @@
         "ike",
         "modos-ipsec"
       ]
+    },
+    {
+      "id": "redes-t08-c3",
+      "title": "Revisar el TLS de una tienda online",
+      "scenario": [
+        "Una tienda online pide revisar su web antes de la campaña de Navidad. Con sslscan se ve que el servidor acepta SSL 3.0, TLS 1.0, TLS 1.1 y TLS 1.2, pero no TLS 1.3.",
+        "Entre las suites aceptadas aparece TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, junto con otras antiguas que usan claves RSA «de exportación» de 512 bits.",
+        "El servidor usa una versión antigua de OpenSSL que nadie actualiza desde hace años. Un empleado, al ver una captura de Wireshark, se alarma porque el Client Hello y el Server Hello «van sin cifrar»."
+      ],
+      "minutes": 15,
+      "points": 3,
+      "questions": [
+        {
+          "prompt": "¿Qué riesgos ves en la configuración y qué cambiarías? Relaciónalo con los ataques conocidos.",
+          "keyPoints": [
+            "Pide desactivar SSL 3.0, TLS 1.0 y TLS 1.1 (los navegadores ya los rechazan)",
+            "Relaciona SSL 3.0 con POODLE, un ataque de degradación que explota el relleno del cifrado en bloque",
+            "Relaciona las claves RSA de 512 bits con FREAK y pide eliminar esas suites",
+            "Recomienda TLS 1.2 como mínimo y activar TLS 1.3 como preferida",
+            "Señala que una OpenSSL sin actualizar puede ser vulnerable a fallos como Heartbleed (lectura de la memoria del servidor, incluidas claves privadas)",
+            "Propone volver a comprobar con una herramienta (testssl.sh, SSLyze, sslscan o Nmap) tras los cambios"
+          ],
+          "model": [
+            "El servidor acepta versiones obsoletas: **SSL 3.0, TLS 1.0 y TLS 1.1** deben desactivarse (los navegadores modernos ya las rechazan). SSL 3.0 es especialmente grave por **POODLE**, un ataque que degrada la conexión hasta SSL 3.0 y explota el relleno del cifrado en bloque. Dejaría **TLS 1.2 como mínimo** y activaría **TLS 1.3**, que es más rápida y segura por defecto.",
+            "Las suites con **RSA de 512 bits** permiten un ataque de degradación como **FREAK**: el atacante fuerza esa clave corta y la rompe. Hay que eliminarlas y quedarse con suites modernas.",
+            "Además, una **OpenSSL sin actualizar** es un riesgo en sí: **Heartbleed** fue un fallo de esa biblioteca que permitía leer la memoria del servidor, incluidas claves privadas. Actualizaría el software y repetiría el escaneo con testssl.sh, SSLyze o sslscan para comprobar el resultado."
+          ]
+        },
+        {
+          "prompt": "Explica qué hace cada parte de la suite TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 y responde al empleado: ¿es un problema que los saludos vayan sin cifrar?",
+          "keyPoints": [
+            "ECDHE: intercambio de la clave de sesión con Diffie-Hellman efímero sobre curvas elípticas (asimétrica)",
+            "RSA: autenticación del servidor mediante su firma, verificable con el certificado",
+            "AES_256_GCM: cifrado simétrico de los datos con clave de 256 bits en modo GCM",
+            "SHA384: función hash de la familia SHA-2",
+            "Explica que en los saludos solo se negocian versión, suites y números aleatorios, sin secretos",
+            "Indica que la seguridad no depende de ocultar el algoritmo (no hay seguridad por oscuridad) y que lo que se protege es el secreto o la clave, que no viaja en claro"
+          ],
+          "model": [
+            "La suite se lee de izquierda a derecha: **ECDHE** acuerda la clave de sesión (Diffie-Hellman efímero con curvas elípticas, asimétrica); **RSA** autentica al servidor con su firma, que el cliente comprueba con el certificado; **AES_256_GCM** cifra los datos con criptografía simétrica (AES de 256 bits en modo GCM); y **SHA384** es la función hash.",
+            "Al empleado: no es un problema. En el Client Hello y el Server Hello solo se acuerda «el idioma»: la versión, la suite y unos números aleatorios que evitan repeticiones. Un protocolo bien diseñado **no basa su seguridad en ocultar el algoritmo**: saber que se usa AES no ayuda a romperlo. Lo que debe protegerse es el secreto del que salen las claves, y ese **nunca viaja en claro**; después del Change Cipher Spec y el Finished, todo va cifrado."
+          ]
+        }
+      ],
+      "tip": "Para auditar TLS: versiones aceptadas, suites (claves cortas, algoritmos viejos), versión del software y una herramienta para comprobarlo. Lee la suite como intercambio → autenticación → cifrado → hash.",
+      "fromClass": true,
+      "sections": [
+        "tls-clase",
+        "ssl-arquitectura",
+        "handshake"
+      ]
     }
   ],
   "order": [

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.1",
+  "version": "2026-12-16.1",
   "title": "Bitácora Ciber",
   "context": "Práctica personal a partir del material docente. Solo la categoría campus-confirmed incorpora corrección observada en el campus; las demás claves están razonadas para estudiar. Las preguntas del test del campus sin corrección observada (campus-reasoned) llevan una clave razonada con el temario. Los simulacros no reproducen reglas oficiales. Las referencias de versiones y normativa pertenecen al material citado.",
   "courses": [
@@ -49833,6 +49833,129 @@
       }
     },
     {
+      "id": "redes-t06-37",
+      "course": "redes",
+      "topic": 16,
+      "test": "Tema 6 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "El profesor dijo que podía caer en el test: en la suite TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, ¿qué papel tiene RSA?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Acordar la clave de sesión entre el cliente y el servidor."
+        },
+        {
+          "key": "b",
+          "text": "Cifrar los datos de la aplicación una vez acabado el Handshake."
+        },
+        {
+          "key": "c",
+          "text": "Autenticar al servidor mediante su firma digital."
+        },
+        {
+          "key": "d",
+          "text": "Calcular el resumen que protege la integridad de cada registro."
+        }
+      ],
+      "correct": "c",
+      "explanation": "En esa suite ECDHE acuerda la clave, RSA autentica al servidor (firma), AES-256-GCM cifra los datos y SHA-384 es el hash. Siglas y términos: AES: Advanced Encryption Standard, estándar avanzado de cifrado. ECDHE: Elliptic Curve Diffie-Hellman Ephemeral, Diffie-Hellman con curvas elípticas y claves efímeras (nuevas en cada conexión). GCM: Galois/Counter Mode, modo de cifrado que cifra y además comprueba la integridad (p. ej., AES-GCM). RSA: Rivest, Shamir y Adleman, apellidos de los autores del algoritmo criptográfico asimétrico. SHA: Secure Hash Algorithm, familia de algoritmos de resumen seguro. TLS: Transport Layer Security, seguridad de la capa de transporte.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 6. Criptografía aplicada a la seguridad en redes"
+      },
+      "glossary": {
+        "AES": "Advanced Encryption Standard, estándar avanzado de cifrado.",
+        "ECDHE": "Elliptic Curve Diffie-Hellman Ephemeral, Diffie-Hellman con curvas elípticas y claves efímeras (nuevas en cada conexión).",
+        "GCM": "Galois/Counter Mode, modo de cifrado que cifra y además comprueba la integridad (p. ej., AES-GCM).",
+        "RSA": "Rivest, Shamir y Adleman, apellidos de los autores del algoritmo criptográfico asimétrico.",
+        "SHA": "Secure Hash Algorithm, familia de algoritmos de resumen seguro.",
+        "TLS": "Transport Layer Security, seguridad de la capa de transporte."
+      }
+    },
+    {
+      "id": "redes-t06-38",
+      "course": "redes",
+      "topic": 16,
+      "test": "Tema 6 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "En la misma suite, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, ¿qué algoritmo cifra los datos de la aplicación?",
+      "options": [
+        {
+          "key": "a",
+          "text": "SHA384, porque es el último elemento de la suite."
+        },
+        {
+          "key": "b",
+          "text": "ECDHE, porque es el algoritmo que se negocia en primer lugar."
+        },
+        {
+          "key": "c",
+          "text": "RSA, con la clave pública incluida en el certificado."
+        },
+        {
+          "key": "d",
+          "text": "AES_256_GCM, el cifrado simétrico que va tras «WITH»."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Los datos se cifran con criptografía simétrica: AES con clave de 256 bits en modo GCM. ECDHE acuerda la clave, RSA autentica y SHA-384 es el hash. Siglas y términos: AES: Advanced Encryption Standard, estándar avanzado de cifrado. ECDHE: Elliptic Curve Diffie-Hellman Ephemeral, Diffie-Hellman con curvas elípticas y claves efímeras (nuevas en cada conexión). GCM: Galois/Counter Mode, modo de cifrado que cifra y además comprueba la integridad (p. ej., AES-GCM). RSA: Rivest, Shamir y Adleman, apellidos de los autores del algoritmo criptográfico asimétrico. SHA: Secure Hash Algorithm, familia de algoritmos de resumen seguro. TLS: Transport Layer Security, seguridad de la capa de transporte.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 6. Criptografía aplicada a la seguridad en redes"
+      },
+      "glossary": {
+        "AES": "Advanced Encryption Standard, estándar avanzado de cifrado.",
+        "ECDHE": "Elliptic Curve Diffie-Hellman Ephemeral, Diffie-Hellman con curvas elípticas y claves efímeras (nuevas en cada conexión).",
+        "GCM": "Galois/Counter Mode, modo de cifrado que cifra y además comprueba la integridad (p. ej., AES-GCM).",
+        "RSA": "Rivest, Shamir y Adleman, apellidos de los autores del algoritmo criptográfico asimétrico.",
+        "SHA": "Secure Hash Algorithm, familia de algoritmos de resumen seguro.",
+        "TLS": "Transport Layer Security, seguridad de la capa de transporte."
+      }
+    },
+    {
+      "id": "redes-t06-39",
+      "course": "redes",
+      "topic": 16,
+      "test": "Tema 6 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Según la clase, ¿por qué SSL/TLS no cifra toda la conversación con criptografía asimétrica?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque es muy costosa con muchos datos; se reserva para acordar la clave."
+        },
+        {
+          "key": "b",
+          "text": "Porque la asimétrica no da confidencialidad, solo autenticación del servidor."
+        },
+        {
+          "key": "c",
+          "text": "Porque la clave pública del servidor deja de valer al terminar el Handshake."
+        },
+        {
+          "key": "d",
+          "text": "Porque TCP no permite transportar mensajes cifrados con clave pública."
+        }
+      ],
+      "correct": "a",
+      "explanation": "La asimétrica resuelve el intercambio de claves pero es computacionalmente costosa para grandes volúmenes; la simétrica es rápida. TLS usa cada una para lo que mejor hace. Siglas y términos: SSL: Secure Sockets Layer, capa de sockets seguros, tecnología antecesora de TLS. TCP: Transmission Control Protocol, protocolo de control de transmisión. TLS: Transport Layer Security, seguridad de la capa de transporte.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 6. Criptografía aplicada a la seguridad en redes"
+      },
+      "glossary": {
+        "SSL": "Secure Sockets Layer, capa de sockets seguros, tecnología antecesora de TLS.",
+        "TCP": "Transmission Control Protocol, protocolo de control de transmisión.",
+        "TLS": "Transport Layer Security, seguridad de la capa de transporte."
+      }
+    },
+    {
       "id": "redes-t06-c05",
       "course": "redes",
       "topic": 16,
@@ -56792,6 +56915,43 @@
         "IP": "Internet Protocol, protocolo de Internet.",
         "TCP": "Transmission Control Protocol, protocolo de control de transmisión.",
         "UDP": "User Datagram Protocol, protocolo de datagramas de usuario."
+      }
+    },
+    {
+      "id": "redes-t08-40",
+      "course": "redes",
+      "topic": 18,
+      "test": "Tema 8 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Según la clase, un cliente solo soporta TLS 1.2 y el servidor soporta TLS 1.2 y TLS 1.3. ¿Qué ocurre en el Handshake?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El servidor impone TLS 1.3 porque es la versión más alta que él soporta."
+        },
+        {
+          "key": "b",
+          "text": "Se usa TLS 1.2, la versión más alta que soportan los dos."
+        },
+        {
+          "key": "c",
+          "text": "La conexión se rechaza porque las listas de versiones no coinciden."
+        },
+        {
+          "key": "d",
+          "text": "Se baja a TLS 1.1 para garantizar la compatibilidad con ambos."
+        }
+      ],
+      "correct": "b",
+      "explanation": "En el ClientHello el cliente indica la versión más alta que soporta y en el ServerHello el servidor fija la más alta común a los dos: aquí, TLS 1.2. Siglas y términos: TLS: Transport Layer Security, seguridad de la capa de transporte.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Protocolos de Seguridad"
+      },
+      "glossary": {
+        "TLS": "Transport Layer Security, seguridad de la capa de transporte."
       }
     },
     {
@@ -88604,6 +88764,182 @@
       "source": {
         "kind": "practice",
         "title": "Clase del 11 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-36",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "En la práctica del audio, el juzgado entrega una adquisición ya hecha junto con su hash. Según el profesor, ¿qué es lo primero que hay que hacer?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Descomprimirla y abrir el audio para escuchar si hay cortes"
+        },
+        {
+          "key": "b",
+          "text": "Calcular su hash y comprobar que coincide con el facilitado"
+        },
+        {
+          "key": "c",
+          "text": "Pasarla por Autopsy para recuperar los archivos borrados"
+        },
+        {
+          "key": "d",
+          "text": "Volver a adquirir el iPhone para tener una copia propia"
+        }
+      ],
+      "correct": "b",
+      "explanation": "El profesor insistió («siempre, siempre, siempre»): con cualquier adquisición recibida, lo primero es comprobar que el hash coincide, por si ha sido manipulada por el camino.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-37",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "¿Dónde se encontró, en la práctica, el indicio de que el iPhone era de un tal Manuel?",
+      "options": [
+        {
+          "key": "a",
+          "text": "En la base SQLite de grabaciones, en la tabla de usuarios"
+        },
+        {
+          "key": "b",
+          "text": "En el Manifest.plist general, junto a la lista de archivos"
+        },
+        {
+          "key": "c",
+          "text": "En los metadatos del audio, en el campo del codificador"
+        },
+        {
+          "key": "d",
+          "text": "En los archivos .waveform de la carpeta de fragmentos"
+        }
+      ],
+      "correct": "c",
+      "explanation": "Con ExifTool (o MediaInfo) sobre el archivo de audio, el campo del codificador muestra la app de notas de voz y el nombre del dispositivo, «iPhone de Manuel». Es un indicio: ese nombre lo pone el usuario.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-38",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "Los archivos .waveform de la carpeta fragments no se reproducen con ningún programa de audio. ¿Qué son en realidad y cómo se leen?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Plist binarios; se abren con un visor de Plist binario"
+        },
+        {
+          "key": "b",
+          "text": "Audio cifrado; hace falta la clave del backup del iPhone"
+        },
+        {
+          "key": "c",
+          "text": "Audio dañado; se reparan con una herramienta de carving"
+        },
+        {
+          "key": "d",
+          "text": "Bases SQLite; se consultan con un visor de SQLite"
+        }
+      ],
+      "correct": "a",
+      "explanation": "ExifTool, que mira el contenido y no la extensión, revela que son listas de propiedades binarias. Con un visor de Plist binario (como el de iBackup Viewer) se ven los segmentos y la duración de cada parte.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-39",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Solo se dispone de la carpeta Recordings y se busca un indicio de una grabación de hace años que ya no está. ¿Qué se hizo en clase?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Recuperar archivos borrados del sistema de ficheros"
+        },
+        {
+          "key": "b",
+          "text": "Hacer file carving sobre el espacio no asignado del ZIP"
+        },
+        {
+          "key": "c",
+          "text": "Pedir a Apple el historial de grabaciones de la cuenta"
+        },
+        {
+          "key": "d",
+          "text": "Mirar el Manifest.plist general, en la raíz"
+        }
+      ],
+      "correct": "d",
+      "explanation": "Sin sistema de ficheros no se pueden buscar borrados. El Manifest.plist general de la raíz lista los archivos que ha contenido la carpeta, y ahí aparecía una «Nueva grabación» de 2018 que ya no estaba.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Análisis forense de dispositivos móviles"
+      }
+    },
+    {
+      "id": "forense-t08-40",
+      "course": "forense",
+      "topic": 28,
+      "test": "Tema 8 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Analizando una actividad, una herramienta te dice que el ICCID de la SIM del terminal es 6497. ¿Qué indicó el profesor?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Copiarlo tal cual: el dato lo ha extraído una herramienta forense"
+        },
+        {
+          "key": "b",
+          "text": "Que es válido, porque el ICCID son los últimos dígitos del IMSI"
+        },
+        {
+          "key": "c",
+          "text": "Sospechar: un ICCID tiene de 18 a 20 cifras, así que es erróneo"
+        },
+        {
+          "key": "d",
+          "text": "Que es normal, porque el ICCID es el PIN de cuatro cifras de la SIM"
+        }
+      ],
+      "correct": "c",
+      "explanation": "El profesor quiere que se interpreten los resultados: el ICCID identifica la tarjeta SIM y tiene de 18 a 20 cifras, así que un valor de 4 cifras es erróneo y hay que contrastarlo. Siglas y términos: ICCID: Integrated Circuit Card Identifier, número que identifica la propia tarjeta SIM. IMSI: International Mobile Subscriber Identity, identidad internacional del abonado móvil guardada en la SIM. PIN: Personal Identification Number, número de identificación personal. SIM: Subscriber Identity Module, módulo de identidad del abonado.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Análisis forense de dispositivos móviles"
+      },
+      "glossary": {
+        "ICCID": "Integrated Circuit Card Identifier, número que identifica la propia tarjeta SIM.",
+        "IMSI": "International Mobile Subscriber Identity, identidad internacional del abonado móvil guardada en la SIM.",
+        "PIN": "Personal Identification Number, número de identificación personal.",
+        "SIM": "Subscriber Identity Module, módulo de identidad del abonado."
       }
     },
     {
@@ -150275,6 +150611,185 @@
         "kind": "practice",
         "title": "Temario UNIR · Tema 8. Tipos delictivos II",
         "page": 12
+      }
+    },
+    {
+      "id": "ciberdelitos-t08-31",
+      "course": "ciberdelitos",
+      "topic": 48,
+      "test": "Tema 8 · Clase",
+      "order": 31,
+      "fromClass": true,
+      "text": "Un usuario se registró en una web de contactos para adultos y ahora recibe un vídeo de un encapuchado armado que le exige pagar un servicio. Según la clase, ¿qué es correcto?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Es una carta nigeriana, porque el delincuente promete una fortuna a cambio de un pequeño pago previo."
+        },
+        {
+          "key": "b",
+          "text": "Es el timo del sicario: el vídeo se envía en masa a los registrados, así que no hay que pagar sino denunciar."
+        },
+        {
+          "key": "c",
+          "text": "Es un romancescam, porque el contacto nació en una web de citas y existe una relación sentimental previa."
+        },
+        {
+          "key": "d",
+          "text": "Es una amenaza personalizada: el vídeo prueba que el delincuente conoce el domicilio y la familia de la víctima."
+        }
+      ],
+      "correct": "b",
+      "explanation": "En el timo del sicario los delincuentes recogen datos con una web de contactos falsa y envían a todos los registrados la misma amenaza, incluso en vídeo. Es genérico: no hay que pagar, sino denunciar.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Tipos delictivos II"
+      }
+    },
+    {
+      "id": "ciberdelitos-t08-32",
+      "course": "ciberdelitos",
+      "topic": 48,
+      "test": "Tema 8 · Clase",
+      "order": 32,
+      "fromClass": true,
+      "text": "En el SIM swapping, ¿para qué pide el delincuente a la operadora un duplicado de la SIM de la víctima?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Para clonar la banda magnética de la tarjeta bancaria asociada a ese número de teléfono."
+        },
+        {
+          "key": "b",
+          "text": "Para instalar en el móvil un falso antivirus que simule infecciones y cobre una licencia."
+        },
+        {
+          "key": "c",
+          "text": "Para leer el PIN de la tarjeta bancaria, que la operadora guarda cifrado dentro de la SIM del titular."
+        },
+        {
+          "key": "d",
+          "text": "Para recibir los SMS con los códigos OTP y superar así la autenticación multifactor del banco."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Con una filtración de datos el delincuente ya tiene la contraseña; le falta el segundo factor. El duplicado de la SIM hace que los SMS con los códigos OTP le lleguen a él. Siglas y términos: OTP: One-Time Password, contraseña de un solo uso (por ejemplo, el código que llega por SMS o genera una app). PIN: Personal Identification Number, número de identificación personal. SIM: Subscriber Identity Module, módulo de identidad del abonado. SMS: Short Message Service, servicio de mensajes cortos.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Tipos delictivos II"
+      },
+      "glossary": {
+        "OTP": "One-Time Password, contraseña de un solo uso (por ejemplo, el código que llega por SMS o genera una app).",
+        "PIN": "Personal Identification Number, número de identificación personal.",
+        "SIM": "Subscriber Identity Module, módulo de identidad del abonado.",
+        "SMS": "Short Message Service, servicio de mensajes cortos."
+      }
+    },
+    {
+      "id": "ciberdelitos-t08-33",
+      "course": "ciberdelitos",
+      "topic": 48,
+      "test": "Tema 8 · Clase",
+      "order": 33,
+      "fromClass": true,
+      "text": "En el romancescam, ¿qué es el love bombing según la clase?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Colmar a la víctima de atenciones y casualidades para crear deprisa una confianza intensa."
+        },
+        {
+          "key": "b",
+          "text": "Amenazar con difundir fotos íntimas de la víctima si deja de enviar dinero al estafador."
+        },
+        {
+          "key": "c",
+          "text": "Publicar un perfil muy atractivo y esperar a que las víctimas escriban primero al estafador."
+        },
+        {
+          "key": "d",
+          "text": "Enviar a la víctima un vídeo masivo de un falso sicario que le exige pagar una deuda."
+        }
+      ],
+      "correct": "a",
+      "explanation": "El love bombing es la fase de enganche: halagos, coincidencias y declaraciones de amor muy rápidas para ganarse la confianza antes de pedir dinero. Puede hacerse de forma masiva.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Tipos delictivos II"
+      }
+    },
+    {
+      "id": "ciberdelitos-t08-34",
+      "course": "ciberdelitos",
+      "topic": 48,
+      "test": "Tema 8 · Clase",
+      "order": 34,
+      "fromClass": true,
+      "text": "Dos hermanas mayores creen mantener una relación por Facebook con dos militares estadounidenses destinados en el extranjero que les piden dinero. Según la clase, ¿qué comprobación sencilla habría desmontado el engaño?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Una videollamada con ellos, porque alguien que habla en directo no puede ser nunca un personaje inventado."
+        },
+        {
+          "key": "b",
+          "text": "Pedirles una foto de uniforme, porque las organizaciones criminales no tienen acceso a ese material."
+        },
+        {
+          "key": "c",
+          "text": "Una búsqueda inversa de sus fotos, que habría mostrado que eran de otras personas reales y conocidas."
+        },
+        {
+          "key": "d",
+          "text": "Comprobar que escribían sin faltas, porque los estafadores siempre redactan sus mensajes con errores."
+        }
+      ],
+      "correct": "c",
+      "explanation": "En el caso de Morata de Tajuña, una búsqueda inversa de imágenes revelaba que las fotos eran de un general retirado y de un exalcalde estadounidenses, no de los supuestos militares.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Tipos delictivos II"
+      }
+    },
+    {
+      "id": "ciberdelitos-t08-35",
+      "course": "ciberdelitos",
+      "topic": 48,
+      "test": "Tema 8 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "Según la clase, ¿qué papel tiene hoy la mala redacción para detectar una carta nigeriana?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Ya no se ve, porque los filtros antispam actuales bloquean todos los correos con errores gramaticales."
+        },
+        {
+          "key": "b",
+          "text": "Antes servía de criba para detectarla, pero con la IA los mensajes ya pueden llegar bien escritos."
+        },
+        {
+          "key": "c",
+          "text": "Es una prueba segura: un mensaje escrito sin faltas nunca puede ser una carta nigeriana."
+        },
+        {
+          "key": "d",
+          "text": "Da igual, porque estas estafas ya solo llegan por llamadas de voz y no por mensajes escritos."
+        }
+      ],
+      "correct": "b",
+      "explanation": "La mala gramática hacía de criba, pero la inteligencia artificial permite generar mensajes bien redactados. Un texto sin faltas no demuestra que el mensaje sea legítimo. Siglas y términos: IA: Inteligencia Artificial.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 15 dic · Tema 8. Tipos delictivos II"
+      },
+      "glossary": {
+        "IA": "Inteligencia Artificial."
       }
     },
     {

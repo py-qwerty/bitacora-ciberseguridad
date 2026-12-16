@@ -194,6 +194,7 @@
             "Documentos con sellos y firmas que aparentan autoridad."
           ]
         },
+        {"rombo":"Clase 15 dic","type":"p","text":"Dos ideas de la clase. Primera: la carta nigeriana **ha evolucionado** y hoy también llega por **WhatsApp**. El profesor mostró un mensaje de una desconocida que dice tener una enfermedad terminal y ninguna familia, y que quiere dejar su fortuna a «una persona honesta»… siempre que antes **done dinero** a unos niños huérfanos para demostrar que es buena persona. Cambia el disfraz, no la estructura: **promesa enorme + pequeño pago previo**. Segunda: la **mala redacción** era una criba que delataba el fraude, pero con la **IA** los mensajes ya pueden llegar bien escritos, así que un texto sin faltas **no demuestra nada**."},
         {"type":"code","lang":"python","title":"Señales de alarma de una carta nigeriana con email.parser","text":"import re\nfrom email.parser import Parser\nfrom email.utils import parseaddr\n\nCRUDO = \"\"\"From: \"Sr. X, director\" <director.banco@correo-gratuito.com>\nSubject: URGENTE Y CONFIDENCIAL\n\nHe descubierto una cuenta sin dueño con 11 millones de dólares.\nLe ofrezco el 30 %. Envíeme su número de cuenta y su pasaporte.\nPor favor, no lo comente con nadie.\"\"\"\n\nmsg = Parser().parsestr(CRUDO)          # texto -> cabeceras + cuerpo\nnombre, direccion = parseaddr(msg[\"From\"])\ndominio = direccion.split(\"@\")[1]\ncuerpo = msg.get_payload().lower()\n\n# Señales de alarma del tema convertidas en reglas sencillas\nsenales = {\n    \"dice ser un banco, pero usa correo gratuito\":\n        \"banc\" in direccion and \"gratuito\" in dominio,\n    \"urgencia en el asunto\": \"URGENTE\" in msg[\"Subject\"].upper(),\n    \"cantidad enorme\": bool(re.search(r\"\\d+ millones\", cuerpo)),\n    \"comisión generosa\": bool(re.search(r\"\\d+ ?%\", cuerpo)),\n    \"pide cuenta o documentos\": \"pasaporte\" in cuerpo,\n    \"petición de secreto\": \"no lo comente\" in cuerpo,\n}\nfor texto, hay in senales.items():\n    print((\"[!] \" if hay else \"[ ] \") + texto)\nprint(f\"Remitente: {nombre} <{dominio}>\")\nprint(f\"{sum(senales.values())} de {len(senales)} señales\")","output":"[!] dice ser un banco, pero usa correo gratuito\n[!] urgencia en el asunto\n[!] cantidad enorme\n[!] comisión generosa\n[!] pide cuenta o documentos\n[!] petición de secreto\nRemitente: Sr. X, director <correo-gratuito.com>\n6 de 6 señales","note":"El parser separa **cabeceras** (`From`, `Subject`) y **cuerpo**, y cada regla es una señal de alarma de la lista de arriba: un supuesto director de banco que escribe desde un **correo gratuito**, la **urgencia**, una **cantidad enorme** con una **comisión** generosa, la petición de **cuenta y pasaporte** y la de **secreto**. Este correo inventado enciende las **6 de 6**. Ninguna señal sola prueba el fraude, pero juntas dibujan el patrón del pago anticipado. Hay señales que unas reglas tan simples no ven, como la traducción automática: el código ayuda a mirar, no sustituye a pensar."},
         {
           "rombo": "Temario p. 12",
@@ -218,6 +219,7 @@
           "title": "Por qué funciona la cadena de pagos",
           "text": "Luis ya ha pagado 300 € de «tasas». Ahora le piden 800 € más por un «certificado antiterrorista». Si no paga, pierde lo invertido y la fortuna prometida; si paga, cree que está más cerca. Es la **expectativa de la recompensa** lo que sostiene los adelantos sucesivos, no ninguna comprobación real: Luis nunca ha controlado los fondos ni ha recibido nada."
         },
+        {"type":"p","text":"**Encaje penal, según la clase** (no está en el temario y el profesor dijo que **no hace falta memorizarlo**): la carta nigeriana es una **estafa** (art. 248 CP). Pasa al **tipo agravado** (art. 250 CP) cuando la cuantía es muy alta (el profesor citó, de memoria, más de 50.000 €) o cuando es una acción **masiva** que afecta a muchas víctimas. Puede ir acompañada de otros delitos: **falsedad documental** (los certificados falsos) y **blanqueo de capitales** si se usan mulas (personas que reciben el dinero en su cuenta y lo reenvían a la organización)."},
         {
           "rombo": "Temario p. 6 · pregunta 8 del test del tema",
           "type": "exam",
@@ -228,6 +230,19 @@
           "type": "key",
           "text": "Carta nigeriana = promesa de una fortuna ajena + adelantos que nunca terminan. El dinero prometido es el cebo; el negocio real son los pagos previos."
         }
+      ]
+    },
+    {
+      "id": "timo-sicario",
+      "title": "El timo del sicario: miedo en lugar de codicia",
+      "blocks": [
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"p","text":"Esta estafa **no aparece en el temario**: la explicó el profesor en la clase del 15 de diciembre como ejemplo actual de ingeniería social. La carta nigeriana juega con la **codicia** y el romancescam con el **cariño**; aquí el gancho es el **miedo**."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"term","term":"Timo del sicario","text":"Fraude en el que el delincuente se hace pasar por un **sicario** (asesino a sueldo) o un «cobrador» y amenaza a la víctima con hacerle daño a ella o a su familia si no paga. Sus víctimas suelen ser personas que dejaron sus datos en **webs de contactos para adultos falsas**."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"steps","title":"Cómo funciona, según la clase","items":["Los delincuentes montan una **web de contactos clonada** (copia de una real) o publican anuncios falsos en webs de contactos para adultos.","Los usuarios se registran y dejan sus datos de contacto (correo, teléfono).","Después el «sicario» les escribe: dice que usaron un servicio sin pagarlo y exige el pago.","A quien no paga le llega un **vídeo amenazante**: un encapuchado con un arma que habla en primera persona y anuncia que lo «arreglará» en persona.","El vídeo es **el mismo para todos**: se envía de forma masiva a la lista de registrados, sin nombre ni datos concretos de la víctima."]},
+        {"type":"analogy","text":"Es como el pescador que lanza una red enorme: no apunta a ningún pez concreto. El «sicario» no sabe de ti más que tu correo o tu teléfono; manda el mismo vídeo a cientos de personas y espera a que unas pocas paguen por miedo."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"p","text":"El profesor citó una operación de la **Guardia Civil** que desarticuló una banda dedicada a este timo, con cientos de perjudicados. Su consejo: aunque el vídeo asusta, **es genérico**; no hay que pagar, sino **denunciar**, y si una víctima pide ayuda, transmitirle tranquilidad. El miedo y la **vergüenza** (no querer que se sepa que se visitó esa web) son justo lo que explota el delincuente, y por eso muchos casos acaban en la **cifra negra**."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"exam","text":"Si un caso describe una **amenaza de daño físico** para cobrar un supuesto servicio de una web de contactos, piensa en el **timo del sicario**. No es una carta nigeriana (no promete ninguna fortuna) ni un romancescam (no hay relación sentimental). Claves para razonar: el mensaje es **masivo y genérico**, y los datos los consiguieron cuando la víctima se registró en la web falsa."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"key","text":"Timo del sicario = web de contactos falsa para recoger datos + amenaza masiva (incluso en vídeo) para cobrar por miedo. Es genérico: no pagar y denunciar."}
       ]
     },
     {
@@ -390,6 +405,8 @@
             "Si la víctima insiste en hablar por teléfono o por llamadas por Internet (como Skype), la organización tiene **personas que siguen un guion** para no contradecir lo escrito."
           ]
         },
+        {"rombo":"Clase 15 dic","type":"p","text":"Dos matices de la clase. El profesor llama a la vía pasiva **modo honeypot** («tarro de miel»): el estafador pone un perfil irresistible como cebo y espera a que las víctimas vengan solas. Y la **IA** abarata la estafa: antes la organización compraba paquetes de fotos y vídeos de personas reales; hoy puede generar el personaje entero. Como noticia reciente citó un **avatar creado con IA** que se hacía pasar por una mujer rusa, reunió cientos de miles de seguidores y engañó a hombres adinerados."},
+        {"rombo":"Clase 15 dic","type":"term","term":"Love bombing («bombardeo de amor»)","text":"Inundar a la víctima de atenciones, halagos, «casualidades» («¿a ti también te encanta el morado? ¡a mí también!») y declaraciones de amor muy deprisa para crear una confianza intensa. En el romancescam es la fase de enganche antes de pedir dinero. Según la clase, como el phishing, puede hacerse de forma **masiva**, con mensajes casi iguales a muchas víctimas."},
         {
           "rombo": "Temario p. 28-30",
           "type": "table",
@@ -408,6 +425,10 @@
           "title": "La cadena de excusas",
           "text": "Marta envía 400 € a Daniel para un billete de avión. Una semana después, a él le han robado y necesita 600 €. Luego es una deuda de su padre. Cada excusa es distinta, pero el resultado es siempre el mismo: otra transferencia. Mirar la **cadena completa** (repetición de peticiones y evolución de las excusas) revela el patrón; evaluar cada pago por separado lo oculta."
         },
+        {"rombo":"Clase 15 dic","type":"p","text":"Qué pasa cuando la víctima **deja de pagar**, según la clase: llegan las **presiones psicológicas** y nuevos «escenarios de emergencia» y, si el estafador tiene **material íntimo** que la víctima le envió, puede pasar a la **extorsión** (amenazar con difundirlo si no paga). Las peticiones suelen empezar por importes pequeños o **tarjetas regalo**. El profesor insistió en el **daño emocional**: muchas víctimas dicen que les duele más el golpe en la autoestima y la desconfianza que les queda que el dinero perdido."},
+        {"rombo":"Clase 15 dic","type":"term","term":"Búsqueda inversa de imágenes","text":"Buscar en Internet **a partir de una foto** (en lugar de escribir palabras) para ver en qué otras webs aparece. Si la foto del supuesto enamorado pertenece a otra persona, a un famoso o sale en muchas páginas, el perfil es falso. Es la comprobación más sencilla contra el romancescam."},
+        {"rombo":"Clase 15 dic","type":"example","title":"Dos casos reales que contó el profesor","text":"**El falso Brad Pitt**: una red que actuaba **desde España** (con detenidos en varias provincias) convenció a mujeres de que el actor les escribía por WhatsApp y necesitaba dinero para una operación urgente. La pregunta que desmonta el engaño: si es millonario, ¿por qué me pide dinero a mí? **Las hermanas de Morata de Tajuña** (Madrid): dos hermanas mayores creyeron mantener una relación por Facebook con dos supuestos militares estadounidenses destinados en Afganistán. Una **búsqueda inversa** de las fotos habría mostrado que eran de personas reales y conocidas sin relación con el caso (un general retirado y un exalcalde estadounidenses). Se endeudaron para seguir pagando, nunca descubrieron el engaño y el caso terminó en tragedia."},
+        {"rombo":"Clase 15 dic · ejemplo de pregunta de desarrollo del profesor","type":"exam","text":"El profesor puso **«¿qué es el romancescam?»** (y también «¿qué es el phishing?») como ejemplo de lo que puede preguntar en su pregunta de desarrollo. Respuesta en cuatro ideas: **relación sentimental fabricada** en webs de citas o redes sociales; vía **activa** (escribe el estafador) o **pasiva** (perfil cebo); **love bombing** para crear confianza; y **peticiones de dinero** con excusas cambiantes que, si la víctima se niega, pasan a presión o extorsión. Añade un ejemplo (novia rusa, accidente en el extranjero) y cierra con por qué es una **estafa** (engaño, error, pago voluntario, ánimo de lucro y perjuicio)."},
         {
           "rombo": "Temario p. 28 · pregunta 9 del test del tema",
           "type": "exam",
@@ -451,6 +472,7 @@
             "Invita a comprar la **licencia** de la versión completa en una web, pagando con tarjeta bancaria."
           ]
         },
+        {"rombo":"Clase 15 dic","type":"p","text":"Detalle de la clase: el rogue suele llegar escondido en un programa descargado de **webs de descargas poco fiables o redes P2P**. El «análisis» que enseña es puro teatro: la barra de progreso es una simple **animación** y nunca encuentra nada real, porque no hay nada que buscar. El único objetivo es que pagues la licencia o un falso «desbloqueo»."},
         {
           "rombo": "Temario p. 31",
           "type": "p",
@@ -466,6 +488,22 @@
           "type": "key",
           "text": "Rogue = falsa alarma de virus + falso antivirus de pago. El mismo que asusta es el que cobra; pagar no demuestra que hubiera ningún problema."
         }
+      ]
+    },
+    {
+      "id": "sim-swapping",
+      "title": "SIM swapping: robar tu número para saltarse el MFA",
+      "blocks": [
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"p","text":"El profesor cerró el tema con una técnica que **no está en el temario**, pero que hoy es muy habitual para vaciar cuentas bancarias. Antes, tres conceptos."},
+        {"type":"term","term":"MFA (Multi-Factor Authentication, autenticación multifactor)","text":"Pedir dos o más pruebas de identidad de tipos distintos: algo que sabes (la contraseña), algo que tienes (el móvil) o algo que eres (la huella). Así, robar la contraseña ya no basta para entrar."},
+        {"type":"term","term":"OTP (One-Time Password, contraseña de un solo uso)","text":"Código que sirve una sola vez y caduca enseguida, como el que manda el banco por **SMS** para confirmar una transferencia."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"term","term":"SIM swapping (duplicado fraudulento de la SIM)","text":"Conseguir que la **operadora** de telefonía active el número de la víctima en una tarjeta **SIM** (la tarjeta del móvil que identifica tu número) controlada por el delincuente, normalmente pidiendo un **duplicado** haciéndose pasar por el titular. Desde ese momento, las llamadas y los SMS de la víctima, incluidos los códigos OTP, le llegan al delincuente."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"steps","title":"Cómo funciona, según la clase","items":["El delincuente compra en Internet una **filtración de datos** (data leak) con información de la víctima: por ejemplo, su acceso a la banca online y su número de teléfono.","Intenta entrar, pero el banco le pide un **segundo factor**: un código OTP que llega por SMS al móvil de la víctima.","Para saltárselo, pide a la **operadora** un duplicado de la SIM de la víctima, suplantándola.","Si la operadora se lo concede, el móvil de la víctima se queda **sin línea** y el del delincuente recibe sus llamadas, SMS y códigos OTP.","Con la contraseña y el código, entra en la banca online y hace transferencias."]},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"diagram","kind":"sequence","title":"SIM swapping para superar el MFA del banco","caption":"La contraseña ya la tenía; el duplicado de la SIM le da el segundo factor.","actors":[{"icon":"spy","title":"Delincuente","text":"con datos filtrados"},{"icon":"building","title":"Operadora"},{"icon":"building-bank","title":"Banco"},{"icon":"user","title":"Víctima"}],"steps":[{"note":"Compra una filtración de datos","at":0},{"from":0,"to":2,"text":"Entra con la clave filtrada","tone":"bad"},{"from":2,"to":0,"text":"Pide el código OTP por SMS","reply":true},{"from":0,"to":1,"text":"Pide un duplicado de la SIM","tone":"bad"},{"from":1,"to":0,"text":"Activa el número en su SIM","reply":true,"tone":"warn"},{"note":"Su móvil se queda sin línea","at":3},{"from":2,"to":0,"text":"El SMS con el código le llega","tone":"warn"},{"from":0,"to":2,"text":"Introduce el código y transfiere","tone":"bad"}]},
+        {"type":"analogy","text":"Es como si un ladrón que ya tiene la llave de tu casa (la contraseña) convenciera a la empresa de alarmas de que le dé a él el mando (tu número). El banco cree que el código llega a tu bolsillo, pero llega al suyo."},
+        {"type":"p","text":"La lección práctica: el **SMS como segundo factor** depende de que la operadora no se deje engañar. Una señal de alarma es que el móvil se quede de repente **sin línea** sin motivo. Una app de autenticación o una llave física son segundos factores más robustos que el SMS."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"exam","text":"Si un caso cuenta que la víctima se queda sin línea en el móvil y poco después aparecen transferencias confirmadas con códigos enviados por SMS, es **SIM swapping**: el duplicado sirve para **recibir los códigos OTP** y saltarse el MFA. No lo confundas con el carding (datos visibles de la tarjeta) ni con el skimming (clonar la banda magnética)."},
+        {"rombo":"Clase 15 dic (no está en el temario)","type":"key","text":"SIM swapping = datos filtrados + duplicado de la SIM pedido a la operadora suplantando a la víctima → el delincuente recibe los SMS con los códigos OTP y supera el MFA."}
       ]
     },
     {
@@ -748,15 +786,18 @@
     "El Código Penal distingue la estafa clásica, en la que Internet solo facilita el engaño, de la estafa informática, basada en una manipulación que logra una transferencia no consentida. El uso fraudulento de tarjetas o de sus datos también es estafa (art. 248 en el temario; art. 249 tras la LO 14/2022).",
     "Todas las ciberestafas se apoyan en la ingeniería social.",
     "Carta nigeriana (scam 419): fortuna ajena + adelantos sucesivos. La lotería falsa es su variante con premio inexistente y certificados falsificados.",
+    "Timo del sicario (clase, no está en el temario): web de contactos falsa para recoger datos y amenaza masiva, incluso en vídeo, para cobrar por miedo.",
     "En la venta de vehículos el estafador copia un anuncio real, alega estar en el extranjero y usa una falsa empresa escrow para cobrar pagos sucesivos, no el precio del coche.",
     "Romancescam: relación sentimental fabricada (novia rusa, accidente en el extranjero) para pedir dinero con excusas cambiantes.",
     "Rogue: malware que se instala de forma oculta al navegar por webs poco seguras, simula infecciones y vende un falso antivirus.",
+    "SIM swapping (clase, no está en el temario): con datos filtrados, el delincuente pide un duplicado de la SIM de la víctima para recibir sus códigos OTP por SMS y saltarse el MFA.",
     "Carding (CNP fraud): usar número, caducidad y CVC para comprar a distancia sin la tarjeta.",
     "Skimming: clonar la banda magnética y capturar el PIN, que no está en ninguna pista. Se castiga en el art. 399 bis CP (LO 5/2010).",
     "Captura por dispositivos en cajeros y TPV (boca lectora, cámara, teclado falso) o por empleados desleales con lectores portátiles.",
     "Los dumps se venden en foros (contacto por ICQ) y sobre todo en la darknet; el chip EMV, al cifrar, frena el skimming."
   ],
   "glossary": [
+    { "term": "Búsqueda inversa de imágenes", "text": "Buscar en Internet a partir de una foto para ver dónde más aparece; desmonta perfiles falsos." },
     { "term": "Carding / CNP fraud", "text": "Fraude de tarjeta no presente: compras por Internet o teléfono con los datos visibles de una tarjeta ajena." },
     { "term": "Carta nigeriana (scam 419)", "text": "Fraude de pago anticipado que promete parte de una gran fortuna a cambio de adelantos sucesivos." },
     { "term": "Cifra negra", "text": "Delitos cometidos que no se denuncian y no aparecen en las estadísticas oficiales." },
@@ -770,13 +811,16 @@
     { "term": "ICQ", "text": "Programa de mensajería instantánea usado durante años para contactar con vendedores de datos de tarjetas." },
     { "term": "Ingeniería social", "text": "Manipulación psicológica de una persona para que haga lo que interesa al atacante." },
     { "term": "Ley orgánica (LO)", "text": "Ley que requiere mayoría absoluta del Congreso y regula materias como los derechos fundamentales o el Código Penal." },
+    { "term": "Love bombing", "text": "Bombardeo de atenciones y declaraciones de amor para crear deprisa una confianza intensa." },
     { "term": "Malware", "text": "Software malicioso." },
     { "term": "Pharming", "text": "Ataque que altera la resolución de nombres de dominio (DNS) para llevar a la víctima a una web falsa." },
     { "term": "PIN (Personal Identification Number)", "text": "Número secreto del titular de la tarjeta; no se graba en ninguna pista de la banda." },
     { "term": "Ransomware", "text": "Malware que cifra los archivos de la víctima y pide un rescate." },
     { "term": "Rogue", "text": "Falso antivirus: malware que simula infecciones para vender una falsa solución." },
     { "term": "Romancescam", "text": "Estafa sentimental: relación fabricada a distancia para obtener dinero." },
+    { "term": "SIM swapping", "text": "Duplicado fraudulento de la SIM de la víctima para recibir sus SMS y códigos OTP." },
     { "term": "Skimming", "text": "Técnicas para clonar tarjetas copiando la banda magnética y capturando el PIN." },
+    { "term": "Timo del sicario", "text": "Amenaza masiva de un falso sicario para cobrar a quien se registró en una web de contactos falsa." },
     { "term": "TPV (terminal punto de venta)", "text": "Datáfono de los comercios para pagar con tarjeta." },
     { "term": "Vishing", "text": "Phishing realizado mediante llamadas de voz." }
   ],
@@ -1079,6 +1123,56 @@
         "b": "Correcta. Refuerzan una apariencia de autoridad y reducen la consulta a terceros que podrían cuestionar el pago.",
         "c": "Incorrecta. Los documentos son falsos y no acreditan que exista el dinero.",
         "d": "Incorrecta. No hay verificación independiente: todo procede del propio remitente."
+      }
+    },
+    "ciberdelitos-t08-31": {
+      "section": "timo-sicario",
+      "reasoning": "El profesor explicó que el vídeo del supuesto sicario es el mismo para todos: se manda de forma masiva a la lista de usuarios de la web de contactos clonada, sin datos concretos de cada víctima. Su consejo fue no pagar y denunciar.",
+      "options": {
+        "a": "Incorrecta. La carta nigeriana promete una fortuna; aquí no se promete nada, se amenaza para cobrar por miedo.",
+        "b": "Correcta. Es el timo del sicario: la amenaza es masiva y genérica, enviada a todos los que se registraron en la web falsa; no hay que pagar, sino denunciar.",
+        "c": "Incorrecta. En el romancescam hay una relación sentimental fabricada; aquí no la hay, solo una amenaza tras registrarse en la web.",
+        "d": "Incorrecta. El vídeo no está personalizado: el profesor insistió en que se envía igual a todos los registrados."
+      }
+    },
+    "ciberdelitos-t08-32": {
+      "section": "sim-swapping",
+      "reasoning": "Según la clase, tras comprar un data leak el atacante necesita evadir el MFA. Para ello pide el duplicado de la SIM y así recibe los SMS, las llamadas y los códigos OTP de la víctima.",
+      "options": {
+        "a": "Incorrecta. Clonar la banda magnética es skimming y no tiene nada que ver con la SIM del móvil.",
+        "b": "Incorrecta. El falso antivirus es el rogue; el SIM swapping no instala nada en el móvil de la víctima.",
+        "c": "Incorrecta. El PIN de la tarjeta no está en la SIM ni lo guarda la operadora.",
+        "d": "Correcta. El duplicado sirve para recibir los SMS con los códigos de un solo uso (OTP) y saltarse el segundo factor."
+      }
+    },
+    "ciberdelitos-t08-33": {
+      "section": "romancescam",
+      "reasoning": "El profesor presentó el love bombing como la técnica para crear confianza en los supuestos enamorados, y advirtió de que, como el phishing, suele hacerse de forma masiva.",
+      "options": {
+        "a": "Correcta. Es el bombardeo de atenciones y coincidencias que crea una confianza intensa antes de pedir dinero.",
+        "b": "Incorrecta. Eso es la extorsión, una fase posterior que llega cuando la víctima deja de pagar.",
+        "c": "Incorrecta. Eso es la vía pasiva (modo honeypot), una forma de contactar, no el love bombing.",
+        "d": "Incorrecta. Eso es el timo del sicario, que se basa en el miedo, no en el cariño."
+      }
+    },
+    "ciberdelitos-t08-34": {
+      "section": "romancescam",
+      "reasoning": "El profesor mostró que, con una búsqueda inversa en Internet, el discurso de los dos exmilitares se caía: las fotos pertenecían a personas reales conocidas sin relación con el caso.",
+      "options": {
+        "a": "Incorrecta. El tema advierte que una videollamada no demuestra nada: puede ser alguien de la organización con un guion.",
+        "b": "Incorrecta. Las organizaciones consiguen fotos de Internet o de personas que posan, e incluso las generan con IA.",
+        "c": "Correcta. La búsqueda inversa de imágenes habría mostrado que las fotos eran de otras personas reales.",
+        "d": "Incorrecta. Con la IA los mensajes pueden llegar bien escritos: la buena redacción no prueba nada."
+      }
+    },
+    "ciberdelitos-t08-35": {
+      "section": "carta-nigeriana",
+      "reasoning": "En clase se comentó que la mala gramática servía de criba, y el profesor añadió que la IA facilita generar estos mensajes y mantener la conversación con la víctima.",
+      "options": {
+        "a": "Incorrecta. Los filtros antispam no bloquean todos los correos con errores; y estos mensajes siguen llegando, también por WhatsApp.",
+        "b": "Correcta. La mala redacción era una pista, pero la IA permite que los mensajes lleguen bien escritos.",
+        "c": "Incorrecta. Es justo al revés: un texto correcto no garantiza nada, sobre todo con la IA.",
+        "d": "Incorrecta. La clase mostró ejemplos actuales por correo y por WhatsApp, es decir, por escrito."
       }
     },
     "ciberdelitos-t08-c03": {

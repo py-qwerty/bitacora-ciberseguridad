@@ -1147,6 +1147,7 @@
           "type": "p",
           "text": "Fíjate en el **orden**: primero se usa la asimétrica para acordar la clave y después la simétrica para cifrar el grueso de los datos. No es una cuestión de «robustez», sino de que sin el primer paso no hay forma segura de tener la clave del segundo."
         },
+        {"rombo":"Clase 15 dic: leer una suite de cifrado de TLS","type":"example","title":"Las tres piezas dentro de una suite de TLS (clase del 15 dic)","text":"En la clase de SSL/TLS el profesor puso esta suite y avisó de que podía caer en el test: **TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384**. Se lee de izquierda a derecha: **ECDHE** (asimétrica: acuerda la clave de sesión con Diffie-Hellman efímero sobre curvas elípticas), **RSA** (asimétrica: autentica al servidor con su firma), **AES_256_GCM** (simétrica: cifra los datos) y **SHA384** (hash). Es la tabla de arriba en una sola línea; el detalle está en el tema 8."},
         {
           "rombo": "Clase 18/11: certificados X.509",
           "type": "term",
@@ -1605,6 +1606,36 @@
         "b": "Incorrecta. 12 vueltas son de la clave de 192 bits, y ShiftRows sí está en la vuelta final.",
         "c": "Incorrecta. La vuelta final no duplica AddRoundKey: lo que hace es omitir MixColumns.",
         "d": "Correcta. Clave de 256 bits: 14 vueltas, y la final no lleva MixColumns."
+      }
+    },
+    "redes-t06-37": {
+      "section": "aplicaciones-cripto",
+      "reasoning": "La suite se lee de izquierda a derecha: intercambio de claves (ECDHE), autenticación (RSA), cifrado simétrico (AES-256-GCM) y hash (SHA-384).",
+      "options": {
+        "a": "Incorrecta. El acuerdo de la clave lo hace ECDHE (Diffie-Hellman efímero con curvas elípticas), que va antes de RSA en la suite.",
+        "b": "Incorrecta. Los datos se cifran con el algoritmo simétrico que va tras «WITH»: AES de 256 bits en modo GCM.",
+        "c": "Correcta. RSA es la parte de autenticación: el servidor firma con su clave privada y el cliente lo verifica con el certificado.",
+        "d": "Incorrecta. El resumen lo aporta el hash del final de la suite, SHA-384, no RSA."
+      }
+    },
+    "redes-t06-38": {
+      "section": "aplicaciones-cripto",
+      "reasoning": "Tras acordar la clave con asimétrica, todo el volumen de datos se cifra con el algoritmo simétrico de la suite.",
+      "options": {
+        "a": "Incorrecta. SHA-384 es una función hash: resume, no cifra ni se puede descifrar.",
+        "b": "Incorrecta. ECDHE es asimétrica y solo sirve para acordar la clave de sesión.",
+        "c": "Incorrecta. RSA aquí autentica al servidor; cifrar muchos datos con asimétrica sería demasiado costoso.",
+        "d": "Correcta. AES-256 en modo GCM es el cifrado simétrico que protege los datos con la clave de sesión."
+      }
+    },
+    "redes-t06-39": {
+      "section": "aplicaciones-cripto",
+      "reasoning": "La clase lo resumió como «lo mejor de los dos mundos»: asimétrica para intercambiar la clave y simétrica para cifrar el grueso de la comunicación.",
+      "options": {
+        "a": "Correcta. Cifrar mucho con asimétrica es muy lento; se usa solo para acordar la clave de sesión y luego se cifra con simétrica.",
+        "b": "Incorrecta. La asimétrica sí puede dar confidencialidad (cifrando con la clave pública); el problema es su coste.",
+        "c": "Incorrecta. La clave pública está en el certificado y vale mientras el certificado sea válido, no solo durante el Handshake.",
+        "d": "Incorrecta. TCP transporta cualquier dato; no sabe ni le importa cómo va cifrado."
       }
     },
     "redes-t06-c05": {

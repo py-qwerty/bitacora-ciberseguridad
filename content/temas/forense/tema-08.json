@@ -947,6 +947,23 @@
           "text": "iOS: particiones cifradas y apps en sandbox, así que se trabaja sobre backups; la información está sobre todo en bases SQLite y en Plist (clave-valor, XML o binario)."
         }
       ]
+    },
+    {
+      "id": "pericial-audio-ios",
+      "title": "Caso práctico de clase: pericial de un audio de iPhone sospechoso de manipulación",
+      "blocks": [
+        {"rombo": "Clase 15 dic: práctica de pericial de un audio de iPhone", "type": "p", "text": "En la clase del 15 de diciembre se resolvió una práctica que sirve de modelo para el caso teórico-práctico del examen. El encargo: un **juzgado** pide a un perito analizar un **audio grabado supuestamente con un iPhone** del que se sospecha que **ha sido manipulado**. Al perito no le dan el teléfono, sino una **adquisición ya hecha**: según la clase, se adquirió con **Magnet ACQUIRE** y, con **iBackup Viewer**, se extrajo solo la carpeta **Recordings** (la de la app de notas de voz, donde está el audio), entregada en un ZIP junto con su hash."},
+        {"rombo": "Clase 15 dic: adquisición parcial: solo la carpeta Recordings", "type": "term", "term": "Adquisición parcial", "text": "Copia de solo una parte de la información del dispositivo (aquí, una carpeta) en lugar de todo. Es más rápida y proporcionada, pero limita lo que se puede investigar: sin el sistema de ficheros **no se pueden buscar archivos borrados** como se haría en un disco."},
+        {"rombo": "Clase 15 dic: lo primero, siempre, comprobar el hash de lo recibido", "type": "exam", "text": "Antes de abrir nada: **comprobar que el hash de lo recibido coincide con el que viene en el encargo**. El profesor lo repitió («siempre, siempre, siempre»): si no coincide, la copia pudo alterarse por el camino y lo que se concluya sobre ella pierde valor. Vale cualquier herramienta: en clase se usó **HashMyFiles** (gratuita, de NirSoft), que calcula a la vez MD5, SHA-1, SHA-256, SHA-512 y CRC32; los alumnos usaron también las propiedades del archivo en Windows o las órdenes de hash de Linux. Se compara el algoritmo que indique el encargo (en la práctica, SHA-1). En el caso del examen, escríbelo como **primer paso**: es parte de la **cadena de custodia**."},
+        {"rombo": "Clase 15 dic: qué hay en la carpeta Recordings de un iPhone", "type": "table", "title": "Qué hay dentro de la carpeta Recordings de un iPhone (según la clase)", "head": ["Elemento", "Qué es", "Para qué le sirve al perito"], "rows": [["Archivo de audio", "La grabación en sí.", "Sus **metadatos** (con ExifTool o MediaInfo) dicen con qué se grabó, fechas, duración y el nombre del dispositivo."], ["Bases de datos SQLite", "El registro de grabaciones de la app.", "Listan las grabaciones con sus fechas (la grabación entera, no sus partes)."], ["Manifest.plist general", "Un Plist en la raíz de la carpeta.", "Enumera los archivos que ha contenido la carpeta, incluso alguno que ya no está."], ["Carpeta .composition", "Va asociada a cada grabación; dentro, un **manifest.plist** propio y una carpeta **fragments**.", "Su manifest da la **fecha de creación y la de grabación**; fragments guarda las **partes** que forman el audio."], ["Archivos .waveform", "Parecen de audio, pero son **Plist binarios** con la forma de onda y los segmentos.", "Abiertos con un visor de Plist binario, dan los **segmentos y la duración** de cada parte."]]},
+        {"type": "analogy", "text": "Un .waveform es como una caja con la etiqueta «CD de música» que, al abrirla, contiene un cuaderno de notas sobre el disco. La etiqueta (la extensión) no manda; manda el contenido (la firma, tema 5). Por eso el reproductor de Windows no sabe abrirlo y ExifTool, que mira el contenido, dice que es un Plist binario."},
+        {"rombo": "Clase 15 dic: las cuatro preguntas de la práctica y dónde estaba la respuesta", "type": "table", "title": "Las cuatro preguntas del encargo y cómo se respondieron", "head": ["Pregunta del juzgado", "Dónde se miró", "Qué se encontró"], "rows": [["¿Hay algún indicio de que el iPhone es de un tal Manuel?", "Metadatos del archivo de audio, con ExifTool (o MediaInfo).", "En el campo del codificador aparecen la app de notas de voz y el nombre del dispositivo, «iPhone de Manuel»."], ["¿Cuántas grabaciones hay y cuándo empieza y acaba cada una?", "El manifest.plist **de la composición** de cada grabación (no el general) y la base SQLite de grabaciones.", "La fecha de creación y la de grabación de cada audio."], ["Si una grabación fue manipulada, ¿cuántas partes la forman y cuánto dura cada una?", "La carpeta fragments: un .waveform por parte, abierto con un **visor de Plist binario** (el de iBackup Viewer; en Linux, las utilidades de libplist).", "Tres partes, con sus segmentos y la duración de cada una."], ["¿Hay indicios de una grabación de hace unos seis años?", "El **Manifest.plist general**, en la raíz. No se pueden buscar borrados: no hay sistema de ficheros, solo una carpeta.", "Un archivo «Nueva grabación» de 2018 que ya no está: la carpeta llegó a tener una grabación más."]]},
+        {"rombo": "Clase 15 dic: cómo responder y justificar cada hallazgo", "type": "list", "title": "Cómo justificar las conclusiones (lo que se valora)", "items": ["**Pregunta → respuesta → cómo se obtuvo**: cada respuesta lleva una línea con el archivo, el campo y la herramienta de donde sale. Así otro perito puede repetirlo y comprobarlo.", "**Indicio, no certeza**: «iPhone de Manuel» es el nombre que el usuario le puso al teléfono y se puede cambiar; las tres partes del audio son compatibles con una edición, pero no dicen quién la hizo ni por qué. Se redacta como «existen indicios que apoyan…».", "**Fechas con referencia horaria**: el profesor insistió en que en forense una fecha sin su referencia de tiempo (UTC o la zona horaria) no vale; es lo que se puntúa.", "**Interpretar, no copiar**: si la herramienta da un valor imposible, hay que sospechar (ver el ejemplo del ICCID, abajo).", "**Contrastar herramientas**: ninguna lo saca todo; el profesor recomienda usar al menos dos (iPhone Analyzer, Dr. Fone, iBackup Viewer). Con backups de iPhone, Autopsy no es la mejor opción; con Android sí funciona bien.", "**Conocer la estructura antes de analizar**: primero se averigua qué contiene normalmente esa carpeta en un iPhone, para saber qué buscar y darse cuenta de lo que falta."]},
+        {"rombo": "Clase 15 dic: un ICCID de 4 cifras es un dato erróneo", "type": "example", "text": "Ejemplo del profesor: ejecutas Dr. Fone y te dice que el **ICCID** de la SIM es **6497**. ¿Lo copias tal cual? No. El ICCID (el número que identifica la tarjeta SIM) tiene **entre 18 y 20 cifras** (el del apartado «ICCID e IMSI con números» tiene 19). Un valor de 4 cifras es **erróneo**: la herramienta ha leído otro campo o algo se está haciendo mal. Lo correcto es señalarlo, buscar el dato con otra herramienta o en otro archivo y explicar la discrepancia. Ese «pasito más» de interpretación es lo que distingue un análisis pericial de pulsar un botón."},
+        {"rombo": "Clase 15 dic: el recorrido de la práctica", "type": "diagram", "kind": "flow", "title": "La práctica del audio, paso a paso", "items": [{"icon": "hash", "title": "Comprobar el hash", "text": "Coincide con el del encargo", "tone": "good"}, {"icon": "folder", "title": "Conocer la estructura", "text": "Qué guarda la carpeta Recordings"}, {"icon": "file-text", "title": "Metadatos del audio", "text": "ExifTool: «iPhone de Manuel»"}, {"icon": "clock", "title": "Manifest de la composición", "text": "Fechas de creación y grabación"}, {"icon": "binary", "title": "Fragmentos .waveform", "text": "Plist binarios: partes y duración", "tone": "warn"}, {"icon": "archive", "title": "Manifest general", "text": "Rastro de una grabación de 2018"}, {"icon": "report-analytics", "title": "Conclusiones", "text": "Respuesta, fuente e indicio", "tone": "accent"}], "links": ["íntegro", "se identifica", "se fecha", "se desmonta", "se busca lo antiguo", "se justifica"]},
+        {"type": "list", "title": "Actividad 3 (no cae en el test)", "items": ["Analizar el **backup cifrado** de un iPhone implicado en una **fuga de información** (la clave para descifrarlo viene en el enunciado).", "Herramientas recomendadas: iPhone Analyzer, Dr. Fone e iBackup Viewer; mejor usar al menos dos.", "Preguntas del tipo: fecha del último backup, ICCID de la SIM, llamadas realizadas y la de mayor duración, SMS enviados y recibidos, contactos de la agenda, correo y nombre del dispositivo, si tiene WhatsApp (y cómo se sabe), grabaciones de voz y notas.", "Formato: **no es un informe pericial**. Pregunta, respuesta y una línea de cómo se obtuvo; sin capturas ni imágenes; **máximo 2 páginas**. Se valora la interpretación de los resultados.", "Entrega: 11 de enero. La resolución de la actividad anterior se hará en clase en enero."]},
+        {"rombo": "Clase 15 dic: resumen de la práctica", "type": "key", "text": "Pericial de un audio de iPhone: 1) verificar el hash; 2) conocer la estructura de Recordings; 3) metadatos del audio para el dispositivo; 4) manifest de la composición para las fechas; 5) los .waveform son Plist binarios con las partes y su duración; 6) el Manifest general guarda rastro de lo que ya no está. Cada respuesta con su fuente y como indicio, fechas con zona horaria y sospecha ante valores imposibles."}
+      ]
     }
   ],
   "summary": [
@@ -1841,6 +1858,56 @@
         "b": "Incorrecta. El jailbreak no tiene que ver; el problema es el formato de los backups de iPhone.",
         "c": "Incorrecta. Precisamente se recomienda el backup cifrado de iTunes.",
         "d": "Correcta. Autopsy no se lleva bien con esos backups de iPhone, así que se usan herramientas específicas."
+      }
+    },
+    "forense-t08-36": {
+      "section": "pericial-audio-ios",
+      "reasoning": "En la clase del 15/12 el profesor remarcó que, siempre que se recibe una adquisición, lo primero es calcular su hash (en clase, con HashMyFiles) y compararlo con el facilitado; si no coincide, la copia pudo alterarse.",
+      "options": {
+        "a": "Incorrecta. Abrir y trabajar con el contenido antes de verificar el hash es justo lo que se quiere evitar: primero hay que saber que la copia es la correcta.",
+        "b": "Correcta. Es el primer paso que el profesor repitió: comprobar que el hash coincide antes de analizar nada.",
+        "c": "Incorrecta. Autopsy no es la herramienta indicada para un iPhone y, además, aquí solo hay una carpeta, no un sistema de ficheros donde buscar borrados.",
+        "d": "Incorrecta. El perito trabaja con la adquisición que le entrega el juzgado; lo que tiene que hacer es verificar su integridad, no repetirla."
+      }
+    },
+    "forense-t08-37": {
+      "section": "pericial-audio-ios",
+      "reasoning": "En la clase del 15/12 se leyeron los metadatos del audio con ExifTool: el codificador incluía el nombre del dispositivo, «iPhone de Manuel». En los Plist revisados no aparecía.",
+      "options": {
+        "a": "Incorrecta. La base SQLite lista las grabaciones y sus fechas; el nombre del dispositivo salió de los metadatos del audio.",
+        "b": "Incorrecta. En clase se comprobó que el Plist no decía nada de Manuel; el Manifest general sirvió para la última pregunta, la de la grabación antigua.",
+        "c": "Correcta. Los metadatos del audio, vistos con ExifTool, recogen en el codificador el nombre «iPhone de Manuel».",
+        "d": "Incorrecta. Los .waveform son Plist binarios con los segmentos y su duración; sirvieron para la pregunta de las partes del audio."
+      }
+    },
+    "forense-t08-38": {
+      "section": "pericial-audio-ios",
+      "reasoning": "En la clase del 15/12, ExifTool mostró que los .waveform eran Plist binarios; abiertos con el visor de listas de propiedades de iBackup Viewer dieron los segmentos y su duración. Binario no es cifrado.",
+      "options": {
+        "a": "Correcta. Son Plist binarios: un visor compatible muestra los segmentos y la duración de cada parte del audio.",
+        "b": "Incorrecta. No son audio ni están cifrados: binario no significa cifrado, y un visor de Plist binario los lee sin clave.",
+        "c": "Incorrecta. No están dañados: no son audio, por eso el reproductor no reconoce la extensión.",
+        "d": "Incorrecta. Las bases SQLite de la carpeta son otros archivos; los .waveform son Plist binarios."
+      }
+    },
+    "forense-t08-39": {
+      "section": "pericial-audio-ios",
+      "reasoning": "En la clase del 15/12 el profesor recordó que una adquisición parcial (solo una carpeta) no permite buscar borrados; la respuesta estaba en el Manifest.plist general, que listaba una grabación antigua ya ausente.",
+      "options": {
+        "a": "Incorrecta. Es lo primero que propusieron los alumnos, pero el profesor recordó que no hay sistema de ficheros: solo una carpeta.",
+        "b": "Incorrecta. Un ZIP con una carpeta extraída no contiene el espacio no asignado del teléfono; no hay dónde hacer carving.",
+        "c": "Incorrecta. El encargo se resolvió con la evidencia entregada; no se planteó pedir datos a Apple.",
+        "d": "Correcta. El Manifest.plist general de la raíz conservaba la referencia a una grabación de 2018 que ya no estaba en la carpeta."
+      }
+    },
+    "forense-t08-40": {
+      "section": "pericial-audio-ios",
+      "reasoning": "En la clase del 15/12 el profesor puso este ejemplo para pedir que se interprete lo que da la herramienta: un ICCID no tiene 4 cifras (tiene de 18 a 20), así que hay que sospechar y contrastar.",
+      "options": {
+        "a": "Incorrecta. Es justo lo que el profesor no quiere: copiar sin interpretar. Las herramientas también se equivocan o leen otro campo.",
+        "b": "Incorrecta. El ICCID identifica la tarjeta y el IMSI la línea: son identificadores distintos, no uno parte del otro.",
+        "c": "Correcta. El formato del ICCID es de 18 a 20 cifras; un valor de 4 es un dato erróneo que hay que señalar y contrastar.",
+        "d": "Incorrecta. El PIN es un código de acceso, no un identificador; el ICCID es el número largo impreso en la tarjeta."
       }
     }
   }

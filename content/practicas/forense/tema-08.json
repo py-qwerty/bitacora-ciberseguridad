@@ -216,6 +216,58 @@
         }
       ],
       "sections": ["peculiaridades", "vias-terminal", "magnet-ios", "adb", "custom-recovery", "metodos-avanzados", "analisis-ios", "tarjeta-sim"]
+    },
+    {
+      "id": "forense-t08-c3",
+      "title": "Un audio de iPhone sospechoso de manipulación",
+      "scenario": [
+        "Un juzgado te encarga, como perito, una pericial sobre un **audio que supuestamente se grabó con un iPhone** y que se sospecha que **ha sido manipulado**. No te entregan el teléfono: recibes un ZIP con una **adquisición parcial** (solo la carpeta **Recordings** de la app de notas de voz, adquirida con Magnet ACQUIRE y extraída con iBackup Viewer) y el **hash SHA-1** de ese ZIP.",
+        "El juzgado pregunta: 1) si hay indicios de que el iPhone es de un tal Manuel; 2) cuántas grabaciones hay y cuándo se iniciaron y finalizaron; 3) si alguna está manipulada, cuántas partes la componen y cuánto dura cada una; y 4) si el dispositivo albergó alguna grabación de hace unos seis años."
+      ],
+      "minutes": 25,
+      "points": 3,
+      "questions": [
+        {
+          "prompt": "Describe el procedimiento que seguirías, desde que recibes el ZIP, para responder a las cuatro preguntas. Indica en cada paso qué archivo miras y con qué tipo de herramienta.",
+          "keyPoints": [
+            "Empieza calculando el hash del ZIP y comparándolo con el facilitado antes de analizar nada",
+            "Documenta qué estructura tiene normalmente la carpeta Recordings de un iPhone",
+            "Propietario: metadatos del archivo de audio (ExifTool o MediaInfo), campo del codificador con el nombre del dispositivo",
+            "Grabaciones y fechas: manifest.plist de la composición de cada grabación y la base SQLite de grabaciones",
+            "Partes: carpeta fragments; los .waveform son Plist binarios que se leen con un visor de Plist binario y dan segmentos y duración",
+            "Grabación antigua: no se pueden buscar borrados al no haber sistema de ficheros; se revisa el Manifest.plist general de la raíz",
+            "Trabaja sobre una copia y documenta cada paso para la cadena de custodia"
+          ],
+          "model": [
+            "Lo primero es **calcular el hash SHA-1 del ZIP** (por ejemplo, con HashMyFiles) y compararlo con el del encargo. Si no coincide, lo comunico y no sigo: la copia pudo alterarse. Si coincide, lo anoto en mi documentación de cadena de custodia y trabajo sobre una copia.",
+            "Antes de analizar, documento la **estructura normal** de la carpeta Recordings: archivos de audio, bases SQLite, Plist, archivos .waveform y una carpeta .composition por grabación con su manifest.plist y una subcarpeta fragments. Así sé qué buscar y qué falta.",
+            "1) **Propietario**: leo los metadatos del audio con ExifTool o MediaInfo; el campo del codificador muestra el nombre del dispositivo. 2) **Grabaciones y fechas**: el manifest.plist de la composición de cada grabación da la fecha de creación y la de grabación, y lo contrasto con la base SQLite. 3) **Partes**: en fragments hay un .waveform por parte; aunque parecen audio, son **Plist binarios** (lo revela ExifTool), así que los abro con un visor de Plist binario para ver los segmentos y su duración. 4) **Grabación antigua**: al ser una adquisición parcial no hay sistema de ficheros donde buscar borrados; reviso el **Manifest.plist general** de la raíz, que lista los archivos que ha contenido la carpeta."
+          ]
+        },
+        {
+          "prompt": "Encuentras «iPhone de Manuel» en los metadatos del audio y que la grabación sospechosa está formada por tres partes. ¿Cómo redactarías estas conclusiones en el informe?",
+          "keyPoints": [
+            "Presenta cada hallazgo con la fuente: archivo, campo y herramienta",
+            "Explica que el nombre del dispositivo lo pone el usuario y se puede cambiar, por lo que es un indicio, no una prueba",
+            "Explica que varias partes son compatibles con una edición, pero no indican quién ni por qué",
+            "Da las fechas con referencia horaria (UTC o zona horaria)",
+            "Contrasta con más de una herramienta y señala los valores que no tengan sentido"
+          ],
+          "model": [
+            "Cada conclusión va con su **fuente**: «en los metadatos del archivo de audio, campo del codificador, obtenidos con ExifTool, figura el nombre de dispositivo “iPhone de Manuel”». Y la redacto como **indicio**: ese nombre lo pone el usuario y se puede cambiar, así que **apoya** la hipótesis de que el teléfono es de Manuel, pero no la demuestra por sí solo.",
+            "Sobre la grabación: «la grabación está compuesta por tres fragmentos, de las duraciones indicadas en los archivos de segmentos». Eso es **compatible con una edición** (cortes o añadidos), pero no dice quién la hizo ni con qué intención; lo dejo claro para que el juez valore el conjunto de indicios.",
+            "Todas las fechas, con su **referencia horaria** (UTC o la zona horaria), y lo contrasto con una segunda herramienta. Si alguna devuelve un valor imposible (por ejemplo, un ICCID de 4 cifras, cuando tiene de 18 a 20), lo señalo como erróneo en lugar de copiarlo."
+          ]
+        }
+      ],
+      "tip": "Es la práctica que el profesor resolvió en la clase del 15 de diciembre, muy parecida a la Actividad 3. Lo que se valora es interpretar: verificar el hash primero, decir de dónde sale cada dato y redactar los hallazgos como indicios.",
+      "fromClass": true,
+      "sections": [
+        "pericial-audio-ios",
+        "magnet-ios",
+        "analisis-ios",
+        "tarjeta-sim"
+      ]
     }
   ],
   "order": [
