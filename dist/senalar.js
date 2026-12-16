@@ -46,9 +46,10 @@ export function initSenalar(h) {
   document.addEventListener('click', e => {
     const b = e.target.closest('.ai-pin');
     if (b) { e.preventDefault(); goTo(b); return; }
-    if (bubble && !e.target.closest('.ai-pin-note')) closeNote();
+    // Pulsar fuera (en la página, no en el chat ni en la nota) quita todos los subrayados.
+    if (!e.target.closest('.ai-pin-note, .ai-panel')) { closeNote(); clearSoft(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNote(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeNote(); clearSoft(); } });
   addEventListener('hashchange', () => { closeNote(); clearSoft(); });
   addEventListener('resize', closeNote);
 }

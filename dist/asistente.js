@@ -11,7 +11,7 @@ export function setupTutor(provider){
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
 // habla directamente con la API de Anthropic, sin servidor intermedio.
 import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client } from './corrector.js?v=3';
-import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar } from './senalar.js?v=1';
+import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar } from './senalar.js?v=2';
 
 const CHAT = 'bitacora-ciber:v1:ai:chat';
 const OPEN = 'bitacora-ciber:v1:ai:open';
@@ -446,8 +446,6 @@ export function initAsistente() {
   pick.addEventListener('change', () => { safeSet(CHAT_MODEL, pick.value); const s = setupBox.querySelector('select[name=model]'); if (s) s.value = pick.value; });
   panel.addEventListener('change', e => { if (e.target.matches('.ai-setup select[name=model]')) { safeSet(CHAT_MODEL, e.target.value); fillPick(); } });
   initSenalar({ isDesktop, closeChat: () => setOpen(false), openChat: () => setOpen(true) });
-  // Al volver a la página de la última respuesta, sus señales se vuelven a subrayar (el tema se pinta después).
-  addEventListener('hashchange', () => setTimeout(markLast, 600));
   if (isDesktop() && safeGet(OPEN) === '1') setOpen(true);
-  renderLog(); renderSetup(false); renderQuote(); setTimeout(markLast, 800);
+  renderLog(); renderSetup(false); renderQuote();
 }
