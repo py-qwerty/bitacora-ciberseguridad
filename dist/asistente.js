@@ -11,7 +11,7 @@ export function setupTutor(provider){
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
 // habla directamente con la API de Anthropic, sin servidor intermedio.
 import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client } from './corrector.js?v=3';
-import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar } from './senalar.js?v=2';
+import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar, autoFocusPin } from './senalar.js?v=3';
 
 const CHAT = 'bitacora-ciber:v1:ai:chat';
 const OPEN = 'bitacora-ciber:v1:ai:open';
@@ -256,7 +256,7 @@ async function send(text) {
       });
       history.push({ role: 'user', content: results });
       reply.acting = false; paint();
-      requestAnimationFrame(markLast);
+      requestAnimationFrame(() => { markLast(); const el = [...log.querySelectorAll('.ai-msg.is-bot')].pop(); const ids = el ? pinIdsIn(el) : []; if (results.some(r => !r.is_error) && ids.length) autoFocusPin(ids[ids.length - 1]); });
     }
   } catch (e) {
     const msg = Anthropic ? friendly(Anthropic, e) : (e?.message || 'No se ha podido cargar Claude.');

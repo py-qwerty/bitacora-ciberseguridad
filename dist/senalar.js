@@ -177,20 +177,27 @@ export function pinIdsIn(el) { return [...el.querySelectorAll('.ai-pin')].map(b 
 
 function closeNote() { bubble?.remove(); bubble = null; setHL('ai-pin', []); document.querySelectorAll('.ai-pin-figure').forEach(e => e.classList.remove('ai-pin-figure')); document.querySelectorAll('.ai-pin.is-active').forEach(b => b.classList.remove('is-active')); }
 
-function goTo(btn) {
+// Autoscroll: cuando Claude acaba de señalar, la página va sola a la frase (como si se pulsara el botón).
+// En móvil no se cierra el chat a mitad de respuesta: la página se coloca detrás y al cerrar el chat ya está ahí.
+export function autoFocusPin(id) {
+  const btn = document.querySelector(`.ai-pin[data-pin="${id}"]`);
+  if (btn) goTo(btn, true);
+}
+
+function goTo(btn, auto = false) {
   const p = pins.get(btn.dataset.pin);
   if (!p) return;
   const hit = locate(p.quote);
   if (!hit) {
     btn.classList.add('is-miss');
     btn.title = 'No encuentro esta cita en la página abierta (puede ser de otro tema)';
-    hooks.toast?.('No encuentro esa cita en la página que tienes abierta.');
+    if (!auto) hooks.toast?.('No encuentro esa cita en la página que tienes abierta.');
     return;
   }
   closeNote();
   btn.classList.add('is-active');
   openAncestors(hit.range.startContainer);
-  if (!hooks.isDesktop?.()) hooks.closeChat?.();   // en móvil el chat tapa la página
+  if (!auto && !hooks.isDesktop?.()) hooks.closeChat?.();   // en móvil el chat tapa la página
   const fig = figureOf(hit.range);
   const target = fig && fig.closest('svg, figure, .fig-body') ? fig : null;
   if (target) target.classList.add('ai-pin-figure');
