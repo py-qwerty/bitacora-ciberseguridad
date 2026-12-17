@@ -1,5 +1,7 @@
-// Cada ficha se vincula al número dentro de Redes. Los dibujos y las siglas
+// Cada ficha se vincula al número dentro de su asignatura. Los dibujos y las siglas
 // pertenecen al tema digital, las preguntas rápidas no escriben en el historial.
+import { forense } from './resumenes-forense.js';
+
 export const redes = {
   1: {
     title:'¿Qué propiedad se ha perdido?',
@@ -163,18 +165,25 @@ export const redes = {
   }
 };
 
+const fichas = { redes, forense };
+export function tieneResumen(topic) {
+  return !!fichas[topic?.course]?.[topic?.number];
+}
+
 export function resumenHTML(t, id, {rich, esc, ICONS}) {
-  const r = redes[t.number];
+  const course = t.course;
+  const r = fichas[course][t.number];
   const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[key]}</svg>`;
   const blocks = t.sections.flatMap(section => section.blocks);
   const pictures = r.figures.map(([label, file], i) => {
-    const fig = blocks.find(b => b.src === 'figuras/redes/'+file+'.svg');
+    const fig = blocks.find(b => b.src === 'figuras/'+course+'/'+file+'.svg');
     return `<figure ${i?'hidden':''}><div class="fig-body" tabindex="0" role="region" aria-label="${esc(label)}"><img src="${esc(fig.src)}" data-inline-svg alt="${esc(fig.alt)}"></div><figcaption>${rich(fig.title)}</figcaption></figure>`;
   }).join('');
   return `<article class="repaso">
-    <a class="back-link" href="#/asignatura/redes">← Temas de Redes</a>
+    <a class="back-link" href="#/asignatura/${course}">← Temas de ${course==="forense"?"Forense":"Redes"}</a>
     <p class="rp-label">Resumen gráfico · Tema ${t.number}</p>
     <h1>${rich(t.title)}</h1>
+    ${r.source ? `<p>${esc(r.source)}</p>` : ""}
     <section class="rp-banner">
       <h2>${esc(r.title)}</h2>
       <div class="rp-map">${r.map.map(([key,name,hint])=>`<div>${icon(key)}<div><b>${rich(name)}</b><span>${rich(hint)}</span></div></div>`).join('')}</div>
@@ -185,7 +194,7 @@ export function resumenHTML(t, id, {rich, esc, ICONS}) {
         ${pictures}
         <button type="button" class="rp-zoom" aria-pressed="false">Ampliar esquema</button>
       </section>
-      <section class="rp-keys"><h2>Claves para el test</h2>
+      <section class="rp-keys"><h2>${r.source ? "Claves de examen" : "Claves para el test"}</h2>
         <dl>${r.keys.map(([term,text])=>`<div><dt>${rich(term)}</dt><dd>${rich(text)}</dd></div>`).join('')}</dl>
       </section>
     </div>
@@ -210,6 +219,7 @@ export function conectarResumen(root) {
     dd.textContent=text;
     glossary.append(dt,dd);
   }
+  glossary.parentElement.hidden = terms.size === 0;
   const atlas = root.querySelector('.rp-atlas');
   const zoom = atlas.querySelector('.rp-zoom');
   root.addEventListener('click', event => {

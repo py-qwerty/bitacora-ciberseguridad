@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import * as resumenes from '../dist/resumenes.js';
 import * as core from '../dist/core.js';
 import * as practicas from '../dist/practicas.js';
 import * as siglas from '../dist/siglas.js';
@@ -15,9 +16,9 @@ function runtime(){
  const storage=new Map();const document={querySelector:get,querySelectorAll:()=>[],addEventListener:(k,fn)=>{(events[k]??=[]).push(fn)},activeElement:get('focus'),hidden:false};
  document.body=element();
  const window={addEventListener(){},scrollX:0,scrollY:0,scrollTo(){},innerHeight:700};
- const sandbox={...core,...practicas,...siglas,...camino,...evaluacion,document,window,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),key:i=>[...storage.keys()][i],get length(){return storage.size}},location:{hash:'#/temas'},setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout,URLSearchParams,Map,Set,Date,Math,JSON,Number,String,Object,Array,performance:{now:()=>0},crypto:{randomUUID:()=> 'simulation-1'},matchMedia:()=>({matches:true}),innerWidth:390};
+ const sandbox={...resumenes,...core,...practicas,...siglas,...camino,...evaluacion,document,window,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),key:i=>[...storage.keys()][i],get length(){return storage.size}},location:{hash:'#/temas'},setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout,URLSearchParams,Map,Set,Date,Math,JSON,Number,String,Object,Array,performance:{now:()=>0},crypto:{randomUUID:()=> 'simulation-1'},matchMedia:()=>({matches:true}),innerWidth:390};
  ctx=vm.createContext(sandbox);const script=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8').replace(/^import .*?;\n/,'').replace(/init\(\);\s*$/,'');
- vm.runInContext(script+`\nglobalThis.api={seed(data){bank=data;questionMap=new Map(bank.questions.map(q=>[q.id,q]));practiceMap=new Map(bank.topics.map(t=>[t.id,practiceBlocks(bank.questions,t.id)]));},home,coursePage,topicPage,practicePage,setup,resultsPage,historyPage,explanation,read,write,getPractice,savePractice,autoAdvanceEnabled,navigationContext,render,startExam,session:()=>session,temaPage,diagramBlock,temaQuestion,tqPicked,tqCount,toggleStudied,temaProgress,seedTema(n,data){temaIndex.set(n,{topic:n,sections:data.sections.length,minutes:data.minutes});temaCache.set(n,{status:'ready',data});}};`,ctx);
+ vm.runInContext(script+`\nglobalThis.api={seed(data){bank=data;questionMap=new Map(bank.questions.map(q=>[q.id,q]));practiceMap=new Map(bank.topics.map(t=>[t.id,practiceBlocks(bank.questions,t.id)]));},resumenPage,home,coursePage,topicPage,practicePage,setup,resultsPage,historyPage,explanation,read,write,getPractice,savePractice,autoAdvanceEnabled,navigationContext,render,startExam,session:()=>session,temaPage,diagramBlock,temaQuestion,tqPicked,tqCount,toggleStudied,temaProgress,seedTema(n,data){temaIndex.set(n,{topic:n,sections:data.sections.length,minutes:data.minutes});temaCache.set(n,{status:'ready',data});}};`,ctx);
  ctx.api.seed(fixture());return {api:ctx.api,ctx,elements,get,events,storage};
 }
 test('subject hierarchy and all30 entry render without simulation state',()=>{const {api}=runtime();assert.match(api.home(),/Asignaturas/);assert.match(api.coursePage('sistemas'),/Windows Server/);assert.match(api.topicPage(11),/Test completo/);assert.match(api.topicPage(11),/#\/practica\/11\/0/);assert.match(api.setup(),/45 minutos es orientativa/);});
@@ -148,4 +149,18 @@ test('camino: the topic page lists what to study first with links to exact secti
  assert.equal(camino.caminoBlock({}),'');
  assert.match(camino.caminoBlock({camino:{etapa:1,etapaTitulo:'Cimientos',pos:1,antes:[],conecta:[]}}),/cimientos del máster/);
  assert.match(camino.caminoPage(),/No se ha podido cargar el camino/);
+});
+
+test('Forense permite abrir los diez resúmenes desde la asignatura',()=>{
+  const {api}=runtime();
+  const data = file => JSON.parse(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'));
+  const bank = data('bank.json');
+  api.seed(bank);
+  const topics = bank.topics.filter(t=>t.course==='forense');
+  for(const {id} of topics) api.seedTema(id,data('temas/'+id+'.json'));
+  const html = api.coursePage('forense');
+  for(const {id} of topics){
+    assert.ok(html.includes('href="#/tema/'+id+'/resumen"'));
+    assert.match(api.resumenPage(id),/Claves de examen/);
+  }
 });
