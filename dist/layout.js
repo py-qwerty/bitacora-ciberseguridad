@@ -87,6 +87,15 @@ function followCurrent() {
   if (left < ol.scrollLeft + 24 || right > ol.scrollLeft + ol.clientWidth - 24)
     ol.scrollTo({ left: left - ol.clientWidth / 3 });
 }
+// Si la barra no cabe, la rueda del ratón la desplaza en horizontal (no tiene barra de desplazamiento visible).
+document.addEventListener('wheel', e => {
+  if (state.idx !== 'top' || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  const ol = e.target.closest?.('.tema-index ol');
+  if (!ol || ol.scrollWidth <= ol.clientWidth) return;
+  const max = ol.scrollWidth - ol.clientWidth;
+  if ((e.deltaY < 0 && ol.scrollLeft <= 0) || (e.deltaY > 0 && ol.scrollLeft >= max)) return;
+  e.preventDefault(); ol.scrollLeft += e.deltaY;
+}, { passive: false });
 addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; followCurrent(); }); }, { passive: true });
 
 apply();

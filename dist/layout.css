@@ -51,3 +51,11 @@
   body.lay-dragging{cursor:ew-resize;user-select:none}
 }
 @media(prefers-reduced-motion:reduce){.bottom-nav,main,footer,.global-notice{transition:none}}
+/* Vuelta a la asignatura siempre a mano en el índice (escritorio) */
+@media (min-width:1024px){
+  .tema-index-back{display:inline-flex;align-items:center;min-height:30px;margin:0 0 6px;font-size:calc(11px*var(--fs,1));color:var(--color-muted);text-decoration:none}
+  .tema-index-back:hover{color:var(--color-primary);text-decoration:underline}
+  body[data-idx="top"] .tema-index{display:flex;align-items:center;gap:8px}
+  body[data-idx="top"] .tema-index>details{flex:1;min-width:0}
+  body[data-idx="top"] .tema-index-back{flex:0 0 auto;margin:0;height:32px;padding:0 12px;border:1px solid var(--color-border);border-radius:999px;white-space:nowrap}
+}
