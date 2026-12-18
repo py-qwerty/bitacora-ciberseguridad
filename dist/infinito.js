@@ -244,7 +244,7 @@ export function mountInfinito(root, ctx) {
       state = { ...nextState, current: item };
       save();
     } catch (e) { if (!controller.signal.aborted) err = e.message; }
-    finally { pending = null; busy = ''; if (root.isConnected) { paintMain(); startPrefetch(); } }
+    finally { pending = null; busy = ''; if (root.isConnected) { paintMain(true); startPrefetch(); } }
   }
 
   function finish(score, extra) {
@@ -252,12 +252,11 @@ export function mountInfinito(root, ctx) {
     const { state: s, report } = record(state, cur, score);
     if (report) cur.report = report;
     state = { ...s, current: cur, history: [...s.history, cur].slice(-30) };
-    save(); paintMain(); paintStats();
+    save(); paintMain(true);
   }
   function answerTest(i) {
     const c = state.current; if (!c || c.done || c.q.tipo !== 'test') return;
     finish(i === c.q.correcta ? 10 : 0, { answer: i });
-    root.querySelector('[data-inf=next]')?.focus({ preventScroll: true });
   }
   async function answerOpen(text, gaveUp) {
     const c = state.current; if (!c || c.done || pending) return;
@@ -274,25 +273,31 @@ export function mountInfinito(root, ctx) {
     finally { if (pending === controller) { pending = null; busy = ''; } if (root.isConnected) paintMain(); }
   }
 
-  // ----- pintado -----
-  root.innerHTML = `<a class="back-link" href="#/asignatura/${esc(course.id)}">← ${esc(course.shortTitle || course.title)}</a>
-<header class="page-heading inf-head"><p class="eyebrow">TEST INFINITO CON CLAUDE</p><h1>${esc(course.shortTitle || course.title)}</h1><p class="lead">Preguntas nuevas derivadas del banco y del temario: tipo test, de redactar, casos prácticos y «detecta el error». Elige qué temas entran.</p></header>
-<div class="inf-grid"><aside class="inf-side" aria-label="Qué entra en el test"></aside><section class="inf-main" aria-live="polite"></section></div>`;
-  const side = root.querySelector('.inf-side'), main = root.querySelector('.inf-main');
+  // ----- pintado (estilo chat) -----
+  const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>';
+  const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  const courseName = esc(course.shortTitle || course.title);
+  root.innerHTML = `<div class="inf-app">
+<aside class="inf-side" id="inf-side" aria-label="Qué entra en el test"></aside>
+<section class="inf-chat" aria-label="Test infinito con Claude">
+<header class="inf-bar"><a class="inf-back" href="#/asignatura/${esc(course.id)}" title="Volver a ${courseName}" aria-label="Volver a ${courseName}">←</a><span class="inf-logo" aria-hidden="true">${SPARK}</span><div class="inf-bar-t"><h1>Test infinito <span>· ${courseName}</span></h1><p class="inf-stats"></p></div><button type="button" class="inf-tool inf-pickbtn" data-inf="pick" aria-controls="inf-side" aria-expanded="false">Temas</button><button type="button" class="inf-tool" data-inf="clear" title="Vaciar la conversación (se mantienen tus estadísticas)" aria-label="Vaciar la conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></header>
+<div class="inf-log" role="log" aria-live="polite" aria-label="Conversación"></div>
+<div class="inf-composer"></div>
+</section><div class="inf-scrim" data-inf="unpick" hidden></div></div>`;
+  const app = root.querySelector('.inf-app'), side = root.querySelector('.inf-side'), log = root.querySelector('.inf-log'), composer = root.querySelector('.inf-composer');
 
   function paintSide() {
     const sel = new Set(state.topics);
     const st = studiedTopics();
     const allSt = st.length && state.onlyStudied && st.length === sel.size && st.every(t => sel.has(t));
     const nBank = pool.filter(p => !p.id.startsWith('sec:')).length, nSec = pool.length - nBank;
-    side.innerHTML = `<h2>Temas</h2>
+    side.innerHTML = `<div class="inf-side-head"><h2>Temas</h2><button type="button" class="btn text inf-side-close" data-inf="unpick">Listo</button></div>
 <div class="inf-quick"><button type="button" class="inf-q${allSt ? ' is-on' : ''}" data-inf="studied"${st.length ? '' : ' disabled title="Aún no has marcado apartados como estudiados"'}>Todo lo estudiado</button><button type="button" class="inf-q${sel.size === courseTopics.length && !state.onlyStudied ? ' is-on' : ''}" data-inf="all">Toda la asignatura</button><button type="button" class="inf-q" data-inf="none">Ninguno</button></div>
 <ul class="inf-topics">${topics.map(t => { const secs = sectionsCount(t.id) || 0, s = Object.keys(studied(t.id)).filter(k => !SKIP.has(k)).length; const avg = state.stats[t.id]; return `<li><label class="inf-topic${sel.has(t.id) ? ' is-on' : ''}"><input type="checkbox" data-inf-topic="${t.id}"${sel.has(t.id) ? ' checked' : ''}><span class="inf-tn">${String(t.number).padStart(2, '0')}</span><span class="inf-tt">${esc(String(t.title).replace(/^Tema\s+\d+\s*[.:–—-]?\s*/i, ''))}<small>${secs ? (s >= secs ? 'Estudiado ✓' : s ? `${s}/${secs} apartados estudiados` : 'Sin estudiar') : ''}${avg?.n ? ` · media ${nota(avg.sum / avg.n)} (${avg.n})` : ''}</small></span></label></li>`; }).join('')}</ul>
 <label class="inf-only"><input type="checkbox" data-inf="only"${state.onlyStudied ? ' checked' : ''}><span>Solo los apartados que he marcado como estudiados</span></label>
 <h2>Tipos de pregunta</h2>
 <div class="inf-formats">${FORMATS.map(f => `<label class="inf-fmt${state.formats.includes(f.id) ? ' is-on' : ''}" title="${esc(f.hint)}"><input type="checkbox" data-inf-format="${f.id}"${state.formats.includes(f.id) ? ' checked' : ''}><span>${f.label}</span></label>`).join('')}</div>
 <p class="inf-count">${!poolReady ? 'Preparando los temas…' : pool.length ? `Entran <b>${pool.length}</b> fuentes: ${nBank} preguntas del banco${nSec ? ` y ${nSec} apartados sin pregunta` : ''}.` : 'No entra nada todavía: elige algún tema.'}</p>
-<label class="inf-model"><span>Modelo</span><select data-inf="model">${CHAT_MODELS.map(m => `<option value="${m.id}"${m.id === chatModel() ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>
 <p class="local-note">Cada pregunta y cada corrección abierta consumen saldo de tu cuenta de Anthropic. Las de tipo test se corrigen gratis aquí mismo. Se guarda solo en este navegador.</p>`;
   }
 
@@ -300,52 +305,89 @@ export function mountInfinito(root, ctx) {
     const all = Object.values(state.stats).reduce((a, x) => ({ n: a.n + x.n, sum: a.sum + x.sum }), { n: 0, sum: 0 });
     const el = root.querySelector('.inf-stats');
     const sel = state.topics.length ? [...state.topics].sort((x, y) => tnum(x) - tnum(y)).map(t => 'T' + tnum(t)).join(', ') : 'ningún tema';
-    if (el) el.innerHTML = `<span class="inf-sel">${state.onlyStudied ? 'Lo estudiado de ' : ''}${sel} <button type="button" class="inf-change" data-inf="pick">Cambiar</button></span>` + (all.n ? `<span><b>${all.n}</b> respondidas</span><span>media <b>${nota(all.sum / all.n)}</b></span><span>${BALANCE - state.last10.length} para el próximo balance</span>${state.review.length ? `<span>${state.review.length} por repasar</span>` : ''}` : '<span>Aún no has respondido ninguna.</span>');
+    if (el) el.innerHTML = `<span class="inf-sel">${state.onlyStudied ? 'Lo estudiado de ' : ''}${sel}</span>` + (all.n ? `<span><b>${all.n}</b> respondidas</span><span>media <b>${nota(all.sum / all.n)}</b></span><span>${BALANCE - state.last10.length} para el balance</span>${state.review.length ? `<span>${state.review.length} por repasar</span>` : ''}` : '');
   }
 
   const fmtLabel = id => FORMATS.find(f => f.id === id)?.label || id;
+  const bot = (inner, cls = '') => `<div class="inf-m is-bot${cls}"><span class="inf-av" aria-hidden="true">${SPARK}</span><div class="inf-m-body">${inner}</div></div>`;
+  const user = inner => `<div class="inf-m is-user"><div class="inf-m-body">${inner}</div></div>`;
+  const typing = label => bot(`<p class="inf-typing"><span class="inf-dots" aria-hidden="true"><i></i><i></i><i></i></span>${label}</p>`);
+  const multiline = t => esc(t).replace(/\n/g, '<br>');
   function sourceLine(c) {
     const fromBank = !c.src.id.startsWith('sec:');
-    return `<p class="inf-src"><span class="topic-tag">T${tnum(c.src.topic)}</span><span class="inf-kind inf-k-${c.q.tipo}">${fmtLabel(c.q.tipo)}</span>${c.review ? '<span class="inf-rev">Repaso</span>' : ''}<span>${fromBank ? 'Derivada de una pregunta del banco' : 'Inventada con el texto del tema'}${c.sectionTitle ? ` · <a href="${sectionHref(c.src.topic, c.src.section)}">${esc(c.sectionTitle)}</a>` : ''}</span></p>`;
+    return `<p class="inf-src"><span class="topic-tag">T${tnum(c.src.topic)}</span><span class="inf-kind inf-k-${c.q.tipo}">${fmtLabel(c.q.tipo)}</span>${c.review ? '<span class="inf-rev">Repaso</span>' : ''}<span>${fromBank ? 'Derivada del banco' : 'Inventada con el temario'}${c.sectionTitle ? ` · <a href="${sectionHref(c.src.topic, c.src.section)}">${esc(c.sectionTitle)}</a>` : ''}</span></p>`;
   }
   function reportHTML(r) {
-    return `<div class="inf-report"><b>${nota(r.avg)}<small>/10</small></b><div><p><strong>Balance de las últimas ${BALANCE}.</strong> ${r.tests ? `Tipo test: ${r.right} de ${r.tests} bien. ` : ''}${r.weak.length ? `Flojea${r.weak.length > 1 ? 'n' : ''}: ${r.weak.map(t => `<a href="#/tema/${t}/estudio">tema ${tnum(t)}</a>`).join(', ')}. Esas fuentes volverán con otro ejemplo.` : 'Ningún tema por debajo del 5.'}</p></div></div>`;
+    return `<div class="inf-report" role="note"><b>${nota(r.avg)}<small>/10</small></b><p><strong>Balance de las últimas ${BALANCE}.</strong> ${r.tests ? `Tipo test: ${r.right} de ${r.tests} bien. ` : ''}${r.weak.length ? `Flojea${r.weak.length > 1 ? 'n' : ''}: ${r.weak.map(t => `<a href="#/tema/${t}/estudio">tema ${tnum(t)}</a>`).join(', ')}. Esas fuentes volverán con otro ejemplo.` : 'Ningún tema por debajo del 5.'}</p></div>`;
   }
-  function questionHTML(c) {
+  // Una pregunta y lo que vino después: tu respuesta y la corrección de Claude.
+  function itemHTML(c, live, latest) {
     const q = c.q;
-    let body;
-    if (q.tipo === 'test') {
-      body = `<div class="inf-opts" role="group" aria-label="Opciones">${q.opciones.map((o, i) => { const cls = c.done ? (i === q.correcta ? ' is-right' : i === c.answer ? ' is-wrong' : ' is-dim') : ''; return `<button type="button" class="inf-opt${cls}" data-inf-opt="${i}"${c.done ? ' disabled' : ''}><span class="option-letter">${LETTERS[i]}</span><span>${md(o)}</span></button>`; }).join('')}</div>`;
-      if (c.done) body += `<div class="inf-fb ${c.score >= 5 ? 'ok' : 'ko'}"><p class="inf-verdict">${c.score >= 5 ? '✓ Correcta' : `✗ Era la ${LETTERS[q.correcta]}`}</p>${md(q.explicacion)}</div>`;
-    } else if (!c.done) {
-      body = `<form class="inf-answer"><label class="sr-only" for="inf-text">Tu respuesta</label><textarea id="inf-text" rows="6" maxlength="4000" placeholder="${q.tipo === 'error' ? 'Di cuál es el error y cómo sería correcto…' : 'Escribe tu respuesta como en el examen…'}"${pending ? ' readonly' : ''}>${esc(c.draft || '')}</textarea><div class="inf-actions"><button type="submit" class="btn"${pending ? ' disabled' : ''}>${pending ? 'Corrigiendo…' : 'Corregir'}</button><button type="button" class="btn secondary" data-inf="giveup"${pending ? ' disabled' : ''}>No lo sé</button><span class="inf-hint">Ctrl/⌘ + Enter para enviar</span></div></form>`;
-    } else {
-      body = `<div class="inf-yours"><p class="inf-lbl">Tu respuesta</p>${c.answer ? `<p>${esc(c.answer).replace(/\n/g, '<br>')}</p>` : '<p><i>Sin responder</i></p>'}</div>
-<div class="inf-fb ${c.score >= 5 ? 'ok' : 'ko'}"><p class="inf-verdict">${nota(c.score)}<small>/10</small></p>${md(c.feedback || '')}<ul class="inf-keys">${q.puntosClave.map((k, i) => `<li class="${c.cubiertos?.[i] ? 'ok' : 'ko'}"><span aria-hidden="true">${c.cubiertos?.[i] ? '✓' : '✗'}</span><span class="sr-only">${c.cubiertos?.[i] ? 'Incluido' : 'Falta'}: </span>${md(k)}</li>`).join('')}</ul></div>
-<details class="inf-model-ans" open><summary>Respuesta modelo</summary>${md(q.explicacion)}</details>`;
+    let out = '';
+    let ask = sourceLine(c) + `<div class="inf-q-text">${md(q.enunciado)}</div>`;
+    if (q.tipo === 'test') ask += `<div class="inf-opts" role="group" aria-label="Opciones">${q.opciones.map((o, i) => { const cls = c.done ? (i === q.correcta ? ' is-right' : i === c.answer ? ' is-wrong' : ' is-dim') : ''; return `<button type="button" class="inf-opt${cls}" data-inf-opt="${i}"${live && !c.done ? '' : ' disabled'}><span class="option-letter">${LETTERS[i]}</span><span>${md(o)}</span></button>`; }).join('')}</div>`;
+    out += bot(ask, ' is-ask');
+    if (c.skipped) return out + '<p class="inf-note">Pregunta saltada</p>';
+    if (!c.done) {
+      if (live && busy === 'fix') out += user(multiline(c.draft || '')) + typing('Claude está corrigiendo tu respuesta…');
+      return out;
     }
-    return `<article class="inf-card">${sourceLine(c)}<div class="inf-q-text">${md(q.enunciado)}</div>${body}${c.report ? reportHTML(c.report) : ''}</article>`;
+    if (q.tipo === 'test') {
+      out += user(`<b>${LETTERS[c.answer] ?? '–'}.</b> ${esc(String(q.opciones[c.answer] ?? '').replace(/\*\*/g, ''))}`);
+      out += bot(`<p class="inf-verdict ${c.score >= 5 ? 'ok' : 'ko'}">${c.score >= 5 ? '✓ Correcta' : `✗ No. Era la ${LETTERS[q.correcta]}`}</p>${md(q.explicacion)}`);
+    } else {
+      out += user(c.answer ? multiline(c.answer) : '<i>No lo sé</i>');
+      out += bot(`<p class="inf-verdict ${c.score >= 5 ? 'ok' : 'ko'}">${nota(c.score)}<small>/10</small></p>${md(c.feedback || '')}<ul class="inf-keys">${q.puntosClave.map((k, i) => `<li class="${c.cubiertos?.[i] ? 'ok' : 'ko'}"><span aria-hidden="true">${c.cubiertos?.[i] ? '✓' : '✗'}</span><span class="sr-only">${c.cubiertos?.[i] ? 'Incluido' : 'Falta'}: </span>${md(k)}</li>`).join('')}</ul><details class="inf-model-ans"${latest ? ' open' : ''}><summary>Respuesta modelo</summary>${md(q.explicacion)}</details>`);
+    }
+    if (c.report) out += reportHTML(c.report);
+    return out;
   }
 
-  function paintMain() {
+  function paintLog() {
     const c = state.current;
-    const toolbar = `<div class="inf-stats"></div>`;
-    let html;
-    if (!hasKey()) html = `<div class="inf-empty"><h2>Conecta tu API key de Claude</h2><p>El test usa la misma clave que el chat. Configúrala una vez y vuelve aquí.</p><button type="button" class="btn" data-inf="settings">Configurar la API key</button></div>`;
-    else if (poolReady && !pool.length) html = `<div class="inf-empty"><h2>Elige qué entra</h2><p>Marca uno o varios temas a la izquierda, o pulsa «Todo lo estudiado».</p></div>`;
-    else if (!c || busy === 'gen') html = busy === 'gen' ? `<div class="inf-empty"><span class="spinner" aria-hidden="true"></span><p>Claude está preparando la pregunta…</p><button type="button" class="btn text" data-inf="stop">Detener</button></div>` : `<div class="inf-empty"><h2>¿Empezamos?</h2><p>Cada pregunta es nueva: Claude la deriva de una pregunta del banco o del texto de un apartado. Cada ${BALANCE} respuestas verás un balance, y lo que falles volverá con otro ejemplo.</p><button type="button" class="btn" data-inf="next"${poolReady ? '' : ' disabled'}>Primera pregunta</button></div>`;
-    else html = questionHTML(c) + (c.done ? `<div class="inf-nav"><button type="button" class="btn" data-inf="next">Siguiente pregunta →</button></div>` : `<div class="inf-nav"><button type="button" class="btn text" data-inf="next">Otra pregunta (saltar)</button></div>`);
-    const past = state.history.filter(h => h !== c && h.done).slice(-12).reverse();
-    main.innerHTML = toolbar + (err ? `<p class="inf-err" role="alert">${esc(err)}</p>` : '') + html +
-      (past.length ? `<details class="inf-past"><summary>Anteriores (${past.length})</summary><ol>${past.map(h => `<li><span class="inf-pscore ${h.score >= 5 ? 'ok' : 'ko'}">${nota(h.score)}</span><span class="topic-tag">T${tnum(h.src.topic)}</span> <span class="inf-kind inf-k-${h.q.tipo}">${fmtLabel(h.q.tipo)}</span> ${esc(h.q.enunciado.replace(/\*\*/g, '').slice(0, 140))}${h.q.enunciado.length > 140 ? '…' : ''}${h.report ? `<div class="inf-past-rep">Balance: <b>${nota(h.report.avg)}/10</b>${h.report.weak.length ? ` · flojos: ${h.report.weak.map(t => 'tema ' + tnum(t)).join(', ')}` : ''}</div>` : ''}</li>`).join('')}</ol></details>` : '');
-    paintStats();
-    if (c && !c.done && c.q.tipo !== 'test' && !pending) {
-      const ta = main.querySelector('textarea');
-      ta?.addEventListener('input', () => { c.draft = ta.value; });
-    }
+    const items = state.history.slice(-30);
+    let html = '';
+    if (!items.length && !(c && !c.done)) html += `<div class="inf-hello"><span class="inf-hello-av" aria-hidden="true">${SPARK}</span><h2>Test infinito de ${courseName}</h2><p>Te hago preguntas nuevas, derivadas de las del banco o inventadas con el texto del temario: tipo test, de redactar, casos prácticos y «detecta el error». Cada ${BALANCE} respuestas te doy un balance, y lo que falles vuelve con otro ejemplo.</p></div>`;
+    items.forEach((h, i) => { html += itemHTML(h, false, i === items.length - 1 && !(c && !c.done)); });
+    if (c && !c.done) html += itemHTML(c, true, true);
+    if (busy === 'gen') html += typing('Claude está preparando la pregunta…');
+    if (!hasKey()) html += bot(`<p><b>Conecta tu API key de Claude.</b> El test usa la misma clave que el chat lateral; configúrala una vez y vuelve aquí.</p><button type="button" class="btn" data-inf="settings">Configurar la API key</button>`);
+    else if (poolReady && !pool.length) html += bot('<p>No entra ningún tema todavía. Marca uno o varios en <b>Temas</b>, o pulsa «Todo lo estudiado».</p>');
+    if (err) html += bot(`<p>${esc(err)}</p>`, ' is-error');
+    log.innerHTML = html;
+    // Baja al final; si el último mensaje no cabe entero, deja ver su principio.
+    requestAnimationFrame(() => {
+      const last = log.lastElementChild; if (!last) return;
+      log.scrollTop = last.offsetHeight > log.clientHeight - 24 ? last.offsetTop - 12 : log.scrollHeight;
+    });
   }
+
+  function paintComposer(focus) {
+    const c = state.current;
+    const modelSel = `<label class="inf-modelsel"><span class="sr-only">Modelo</span><select data-inf="model">${CHAT_MODELS.map(m => `<option value="${m.id}"${m.id === chatModel() ? ' selected' : ''}>${esc(m.label.split('·')[0].trim())}</option>`).join('')}</select></label>`;
+    const box = (ta, left, right) => `<form class="inf-box">${ta}<div class="inf-box-row"><div class="inf-box-left">${left}</div><div class="inf-box-right">${modelSel}${right}</div></div></form>`;
+    const sendBtn = (dis, label = 'Enviar respuesta') => `<button type="submit" class="inf-send" aria-label="${label}" title="${label}"${dis ? ' disabled' : ''}>${SEND}</button>`;
+    const fakeTa = ph => `<p class="inf-box-ph">${ph}</p>`;
+    let html;
+    if (!hasKey() || (poolReady && !pool.length)) html = box(fakeTa(!hasKey() ? 'Falta tu API key de Claude.' : 'Elige algún tema para empezar.'), '', sendBtn(true));
+    else if (busy) html = box(fakeTa(busy === 'gen' ? 'Claude está escribiendo…' : 'Claude está corrigiendo…'), '', `<button type="button" class="inf-send is-stop" data-inf="stop" aria-label="Detener" title="Detener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg></button>`);
+    else if (!c || c.done) html = box(fakeTa(c ? 'Pulsa Enter o el botón para seguir.' : 'Pulsa Enter o el botón para empezar.'), '', `<button type="button" class="btn inf-go" data-inf="next"${poolReady ? '' : ' disabled'}>${c ? 'Siguiente pregunta' : 'Primera pregunta'} →</button>`);
+    else if (c.q.tipo === 'test') html = box(fakeTa('Elige una opción de arriba (o pulsa 1–4 / A–D).'), `<button type="button" class="inf-chip" data-inf="next">Saltar</button>`, sendBtn(true));
+    else html = box(`<label class="sr-only" for="inf-text">Tu respuesta</label><textarea id="inf-text" rows="3" maxlength="4000" placeholder="${c.q.tipo === 'error' ? 'Di cuál es el error y cómo sería correcto…' : 'Escribe tu respuesta como en el examen…'}"${pending ? ' readonly' : ''}>${esc(c.draft || '')}</textarea>`,
+      `<button type="button" class="inf-chip" data-inf="giveup"${pending ? ' disabled' : ''}>No lo sé</button><button type="button" class="inf-chip" data-inf="next"${pending ? ' disabled' : ''}>Saltar</button><span class="inf-hint">Enter envía · Mayús+Enter, nueva línea</span>`, sendBtn(pending));
+    composer.innerHTML = html;
+    const ta = composer.querySelector('textarea');
+    if (ta) {
+      const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, Math.round(window.innerHeight * 0.4)) + 'px'; };
+      ta.addEventListener('input', () => { c.draft = ta.value; fit(); }); fit();
+      if (focus) ta.focus({ preventScroll: true });
+    } else if (focus) composer.querySelector('.inf-go')?.focus({ preventScroll: true });
+  }
+
+  function paintMain(focus) { paintLog(); paintComposer(focus); paintStats(); }
 
   // ----- eventos -----
+  const setPick = on => { app.classList.toggle('is-pick', on); root.querySelector('.inf-scrim').hidden = !on; root.querySelector('.inf-pickbtn').setAttribute('aria-expanded', String(on)); if (on) side.querySelector('input,button')?.focus({ preventScroll: true }); };
   function changed() { save(); refreshPool(); }
   root.addEventListener('change', e => {
     const t = e.target;
@@ -355,13 +397,15 @@ export function mountInfinito(root, ctx) {
     else if (t.dataset.inf === 'model') { try { localStorage.setItem('bitacora-ciber:v1:ai:chat-model', t.value); } catch { /* sin almacenamiento */ } }
   });
   root.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+    const b = e.target.closest('button,[data-inf=unpick]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.inf;
     if (b.dataset.infOpt) answerTest(Number(b.dataset.infOpt));
     else if (a === 'next') nextQuestion();
     else if (a === 'giveup') answerOpen('', true);
     else if (a === 'stop') pending?.abort();
-    else if (a === 'pick') { side.scrollIntoView({ behavior: 'smooth', block: 'start' }); side.querySelector('input')?.focus({ preventScroll: true }); }
+    else if (a === 'pick') setPick(!app.classList.contains('is-pick'));
+    else if (a === 'unpick') setPick(false);
+    else if (a === 'clear') { if (!state.history.length) return; if (!confirm('¿Vaciar la conversación? Tus estadísticas y repasos se mantienen.')) return; state.history = []; if (state.current?.done) state.current = null; save(); paintMain(); }
     else if (a === 'settings') document.dispatchEvent(new Event('claude-settings'));
     else if (a === 'studied') { state.topics = studiedTopics(); state.onlyStudied = true; changed(); }
     else if (a === 'all') { state.topics = [...courseTopics]; state.onlyStudied = false; changed(); }
@@ -369,11 +413,19 @@ export function mountInfinito(root, ctx) {
   });
   root.addEventListener('submit', e => { e.preventDefault(); const ta = root.querySelector('#inf-text'); if (ta) answerOpen(ta.value, false); });
   root.addEventListener('keydown', e => {
-    if (e.target.id === 'inf-text' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); root.querySelector('.inf-answer')?.requestSubmit(); return; }
-    if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-    const c = state.current;
-    if (c && !c.done && c.q.tipo === 'test') { const i = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase()); if (i >= 0 && e.key.length === 1) { e.preventDefault(); answerTest(i); } }
+    if (e.key === 'Escape' && app.classList.contains('is-pick')) { setPick(false); return; }
+    if (e.target.id === 'inf-text' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); root.querySelector('.inf-box')?.requestSubmit(); return; }
   });
+  // Atajos fuera de los campos: 1–4 / A–D para el test y Enter para seguir.
+  const onKey = e => {
+    if (!root.isConnected) { document.removeEventListener('keydown', onKey); return; }
+    if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || app.classList.contains('is-pick')) return;
+    if (e.target.closest?.('.ai-panel')) return;
+    const c = state.current;
+    if (c && !c.done && c.q.tipo === 'test' && e.key.length === 1) { const k = e.key.toLowerCase(); const i = '1234'.includes(k) ? '1234'.indexOf(k) : 'abcd'.indexOf(k); if (i >= 0) { e.preventDefault(); answerTest(i); } }
+    else if (e.key === 'Enter' && (!c || c.done) && !busy && hasKey() && pool.length && !e.target.closest?.('button,a,summary')) { e.preventDefault(); nextQuestion(); }
+  };
+  document.addEventListener('keydown', onKey);
   document.addEventListener('claude-key', () => { if (root.isConnected) { paintMain(); startPrefetch(); } });
 
   paintSide(); paintMain();
