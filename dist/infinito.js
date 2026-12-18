@@ -290,15 +290,16 @@ export function mountInfinito(root, ctx) {
     const sel = new Set(state.topics);
     const st = studiedTopics();
     const allSt = st.length && state.onlyStudied && st.length === sel.size && st.every(t => sel.has(t));
+    const allOn = sel.size === courseTopics.length && !state.onlyStudied;
     const nBank = pool.filter(p => !p.id.startsWith('sec:')).length, nSec = pool.length - nBank;
+    const seg = (a, label, on, dis) => `<button type="button" data-inf="${a}" aria-pressed="${on ? 'true' : 'false'}"${dis ? ' disabled title="Aún no has marcado apartados como estudiados"' : ''}>${label}</button>`;
     side.innerHTML = `<div class="inf-side-head"><h2>Temas</h2><button type="button" class="btn text inf-side-close" data-inf="unpick">Listo</button></div>
-<div class="inf-quick"><button type="button" class="inf-q${allSt ? ' is-on' : ''}" data-inf="studied"${st.length ? '' : ' disabled title="Aún no has marcado apartados como estudiados"'}>Todo lo estudiado</button><button type="button" class="inf-q${sel.size === courseTopics.length && !state.onlyStudied ? ' is-on' : ''}" data-inf="all">Toda la asignatura</button><button type="button" class="inf-q" data-inf="none">Ninguno</button></div>
-<ul class="inf-topics">${topics.map(t => { const secs = sectionsCount(t.id) || 0, s = Object.keys(studied(t.id)).filter(k => !SKIP.has(k)).length; const avg = state.stats[t.id]; return `<li><label class="inf-topic${sel.has(t.id) ? ' is-on' : ''}"><input type="checkbox" data-inf-topic="${t.id}"${sel.has(t.id) ? ' checked' : ''}><span class="inf-tn">${String(t.number).padStart(2, '0')}</span><span class="inf-tt">${esc(String(t.title).replace(/^Tema\s+\d+\s*[.:–—-]?\s*/i, ''))}<small>${secs ? (s >= secs ? 'Estudiado ✓' : s ? `${s}/${secs} apartados estudiados` : 'Sin estudiar') : ''}${avg?.n ? ` · media ${nota(avg.sum / avg.n)} (${avg.n})` : ''}</small></span></label></li>`; }).join('')}</ul>
-<label class="inf-only"><input type="checkbox" data-inf="only"${state.onlyStudied ? ' checked' : ''}><span>Solo los apartados que he marcado como estudiados</span></label>
-<h2>Tipos de pregunta</h2>
+<div class="inf-seg" role="group" aria-label="Selección rápida">${seg('studied', 'Estudiado', allSt, !st.length)}${seg('all', 'Todo', allOn)}${seg('none', 'Ninguno', !sel.size)}</div>
+<ul class="inf-topics">${topics.map(t => { const secs = sectionsCount(t.id) || 0, s = Object.keys(studied(t.id)).filter(k => !SKIP.has(k)).length; const avg = state.stats[t.id]; const mark = secs && s >= secs ? '<span class="inf-st is-done" title="Estudiado">✓</span>' : s ? `<span class="inf-st" title="${s} de ${secs} apartados estudiados">${s}/${secs}</span>` : ''; return `<li><label class="inf-topic${sel.has(t.id) ? ' is-on' : ''}"${avg?.n ? ` title="Media ${nota(avg.sum / avg.n)} en ${avg.n} respuestas"` : ''}><input type="checkbox" data-inf-topic="${t.id}"${sel.has(t.id) ? ' checked' : ''}><span class="inf-tn">${t.number}</span><span class="inf-tt">${esc(String(t.title).replace(/^Tema\s+\d+\s*[.:–—-]?\s*/i, ''))}</span>${mark}</label></li>`; }).join('')}</ul>
+<label class="inf-only"><input type="checkbox" data-inf="only"${state.onlyStudied ? ' checked' : ''}><span>Solo apartados estudiados</span></label>
+<h2>Tipos</h2>
 <div class="inf-formats">${FORMATS.map(f => `<label class="inf-fmt${state.formats.includes(f.id) ? ' is-on' : ''}" title="${esc(f.hint)}"><input type="checkbox" data-inf-format="${f.id}"${state.formats.includes(f.id) ? ' checked' : ''}><span>${f.label}</span></label>`).join('')}</div>
-<p class="inf-count">${!poolReady ? 'Preparando los temas…' : pool.length ? `Entran <b>${pool.length}</b> fuentes: ${nBank} preguntas del banco${nSec ? ` y ${nSec} apartados sin pregunta` : ''}.` : 'No entra nada todavía: elige algún tema.'}</p>
-<p class="local-note">Cada pregunta y cada corrección abierta consumen saldo de tu cuenta de Anthropic. Las de tipo test se corrigen gratis aquí mismo. Se guarda solo en este navegador.</p>`;
+<p class="inf-count">${!poolReady ? 'Preparando…' : pool.length ? `${pool.length} fuentes · ${nBank} del banco${nSec ? ` · ${nSec} del temario` : ''}` : 'Elige algún tema.'}</p>`;
   }
 
   function paintStats() {
@@ -406,7 +407,7 @@ export function mountInfinito(root, ctx) {
     else if (a === 'pick') setPick(!app.classList.contains('is-pick'));
     else if (a === 'unpick') setPick(false);
     else if (a === 'clear') { if (!state.history.length) return; if (!confirm('¿Vaciar la conversación? Tus estadísticas y repasos se mantienen.')) return; state.history = []; if (state.current?.done) state.current = null; save(); paintMain(); }
-    else if (a === 'settings') document.dispatchEvent(new Event('claude-settings'));
+    else if (a === 'settings') { document.body.classList.add('inf-ai'); document.dispatchEvent(new Event('claude-settings')); }
     else if (a === 'studied') { state.topics = studiedTopics(); state.onlyStudied = true; changed(); }
     else if (a === 'all') { state.topics = [...courseTopics]; state.onlyStudied = false; changed(); }
     else if (a === 'none') { state.topics = []; changed(); }
@@ -426,8 +427,9 @@ export function mountInfinito(root, ctx) {
     else if (e.key === 'Enter' && (!c || c.done) && !busy && hasKey() && pool.length && !e.target.closest?.('button,a,summary')) { e.preventDefault(); nextQuestion(); }
   };
   document.addEventListener('keydown', onKey);
-  document.addEventListener('claude-key', () => { if (root.isConnected) { paintMain(); startPrefetch(); } });
+  document.addEventListener('claude-key', () => { if (root.isConnected) { document.body.classList.remove('inf-ai'); paintMain(); startPrefetch(); } });
 
+  document.body.classList.remove('inf-ai');
   paintSide(); paintMain();
   refreshPool().then(() => { if (state.current && !state.current.done) startPrefetch(); });
 }
