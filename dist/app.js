@@ -145,12 +145,12 @@ function labLibs(src){
   const expl=fresh.length?`<dl class="lab-libdef">${fresh.map(m=>`<div><dt><code class="ic">${esc(m)}</code></dt><dd>${rich(BIB[m],'inline')}</dd></div>`).join('')}</dl>`:'';
   return chips+expl;
 }
-// «Así cae en el test»: si son varias preguntas con su respuesta, una tarjeta por pregunta (P en ámbar, R en verde).
+// «Así cae en el test»: si son varias preguntas con su respuesta, una tarjeta por pregunta (pregunta en negrita y respuesta debajo).
 const capFirst=t=>t.replace(/^((?:\*\*|«|¿)*)([a-záéíóúñ])/,(m,a,c)=>a+c.toUpperCase());
 function examBlock(b,title){
   const qa=examQA(b.text);
   if(!qa)return `<aside class="tb tb-exam"><span class="tb-label">Así cae en el test</span>${title}<p>${rich(b.text,'inline')}</p></aside>`;
-  const items=qa.pairs.map(p=>`<li><p class="qa-q"><span class="qa-tag" aria-label="Pregunta">P</span><span>${rich(capFirst(p.q),'inline')}</span></p><p class="qa-a"><span class="qa-tag" aria-label="Respuesta">R</span><span>${rich(capFirst(p.a),'inline')}</span></p></li>`).join('');
+  const items=qa.pairs.map(p=>`<li><p class="qa-q">${rich(capFirst(p.q),'inline')}</p><p class="qa-a">${rich(capFirst(p.a),'inline')}</p></li>`).join('');
   return `<aside class="tb tb-exam tb-exam-qa"><span class="tb-label">Así cae en el test${qa.pairs.length>1?` · ${qa.pairs.length} preguntas`:''}</span>${title}${qa.intro?`<p class="qa-intro">${rich(qa.intro,'inline')}</p>`:''}<ol class="exam-qa">${items}</ol></aside>`;
 }
 function shHighlight(t){return t.split('\n').map(l=>/^\s*#/.test(l)?`<span class="sh-c">${esc(l)}</span>`:esc(l).replace(/(^|\s)(-[A-Za-z]|--[a-z-]+)(?=\s|$)/g,'$1<span class="sh-o">$2</span>')).join('\n')}
