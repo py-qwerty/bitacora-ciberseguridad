@@ -1,4 +1,4 @@
-import { setupTutor } from './asistente.js?v=14'; import { resumenHTML, conectarResumen, tieneResumen } from './resumenes.js?v=2'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=18'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=11'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
+import { terminalHTML, isTerminal } from './terminal.js?v=2'; import { COMANDOS } from './comandos.js?v=2'; import { setupTutor } from './asistente.js?v=14'; import { resumenHTML, conectarResumen, tieneResumen } from './resumenes.js?v=2'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=19'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=11'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => n.toLocaleString('es-ES');
@@ -130,7 +130,7 @@ function pyHighlight(src){
   }
   return out+esc(src.slice(last));
 }
-let libSeen=new Set();
+let libSeen=new Set(),cmdSeen=new Set();
 function labModules(src){
   const mods=new Set();
   for(const m of src.matchAll(/^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w., ]+))/gm)){
@@ -160,7 +160,7 @@ function temaBlock(b){
     case 'table':return `<div class="tb-table">${title}<div class="table-wrap"><table><thead><tr>${b.head.map(h=>`<th scope="col">${rich(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th scope="row">${rich(c)}</th>`:`<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
     case 'example':return `<aside class="tb tb-example"><span class="tb-label">Ejemplo</span>${title}<p>${rich(b.text,'inline')}</p></aside>`;
     case 'exam':return `<aside class="tb tb-exam"><span class="tb-label">Así cae en el test</span>${title}<p>${rich(b.text,'inline')}</p></aside>`;
-    case 'code':return b.lang==='python'?labBlock(b):b.lang==='tex'?texBlock(b):`<figure class="tb-code${b.note?' has-note':''}">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}<pre><code>${b.lang==='bash'?shHighlight(b.text):esc(b.text)}</code></pre>${b.output?`<p class="lab-out-label">Salida</p><pre class="lab-out"><code>${esc(b.output)}</code></pre>`:''}${b.note?`<p class="lab-note cmd-note"><span>Ojo</span>${rich(b.note,'inline')}</p>`:''}</figure>`;
+    case 'code':return isTerminal(b)?terminalHTML(b,{dict:COMANDOS,seen:cmdSeen,md:x=>rich(x,'inline'),rich:x=>rich(x)}):b.lang==='python'?labBlock(b):b.lang==='tex'?texBlock(b):`<figure class="tb-code${b.note?' has-note':''}">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}<pre><code>${b.lang==='bash'?shHighlight(b.text):esc(b.text)}</code></pre>${b.output?`<p class="lab-out-label">Salida</p><pre class="lab-out"><code>${esc(b.output)}</code></pre>`:''}${b.note?`<p class="lab-note cmd-note"><span>Ojo</span>${rich(b.note,'inline')}</p>`:''}</figure>`;
     case 'diagram':return diagramBlock(b);
     case 'figure':return `<figure class="tb-diagram tb-figure${b.credit?' tb-photo':''}"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="fig-body"><img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy"${/\.svg$/.test(b.src)?' data-inline-svg':''}></div>${b.credit?`<p class="fig-credit">Foto: <a href="${esc(b.credit.url)}" target="_blank" rel="noopener">${esc(b.credit.author)}, Wikimedia Commons</a> · <a href="${esc(b.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(b.credit.license)}</a></p>`:''}</figure>`;
     case 'widget':return `<figure class="tb-diagram tb-widget"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="lw" data-widget="${esc(b.name)}"><p class="lw-loading">Cargando la animación…</p></div></figure>`;
@@ -245,7 +245,7 @@ function resueltaPage(id){
   const back=`<a class="back-link" href="#/resueltas">← Actividades resueltas</a>`;
   if(e.status==='loading')return `${back}<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando la actividad…</p></div>`;
   if(e.status==='error')return `${back}${heading('No se ha podido cargar la actividad.','Comprueba tu conexión y vuelve a intentarlo.')}`;
-  const a=e.data;libSeen=new Set();const href=s=>`#/resuelta/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const a=e.data;libSeen=new Set();cmdSeen=new Set();const href=s=>`#/resuelta/${esc(id)}?apartado=${encodeURIComponent(s)}`;
   const temaLink=a.topic&&topicInfo(a.topic)?`<a class="btn secondary" href="#/tema/${a.topic}/estudio">Repasar el tema: ${esc(topicTitle(a.topic).replace(/^Tema \d+\.\s*/,''))}</a>`:'';
   return `${back}<header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">${esc(courseTitle(a.course))} · actividad resuelta</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li><li>${esc(a.subtitle||'')}</li></ul><p class="tema-why">${rich(a.intro,'inline')}</p>${temaLink}</div></header>
 <div class="tema-layout"><nav class="tema-index" aria-label="Apartados de la actividad"><details open><summary>Apartados</summary><ol>${a.sections.map((s,i)=>`<li><a href="${href(s.id)}"><span class="tema-index-number">${i+1}</span><span>${esc(s.title)}</span></a></li>`).join('')}</ol></details></nav>
@@ -261,7 +261,7 @@ function especialPage(id){
   const e=loadRes('esp-'+id,`especiales/${id}.json`);
   if(e.status==='loading')return `<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando el capítulo…</p></div>`;
   if(e.status==='error')return `<a class="back-link" href="#/temas">← Asignaturas</a>${heading('No se ha podido cargar el capítulo.','Comprueba tu conexión y vuelve a intentarlo.')}`;
-  const a=e.data;libSeen=new Set();const href=s=>`#/especial/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const a=e.data;libSeen=new Set();cmdSeen=new Set();const href=s=>`#/especial/${esc(id)}?apartado=${encodeURIComponent(s)}`;
   const back=`<a class="back-link" href="#/asignatura/${esc(a.course)}">← ${esc(courseTitle(a.course))}</a>`;
   const temaLink=a.topic&&topicInfo(a.topic)?`<a class="btn secondary" href="#/tema/${a.topic}/estudio">Tema relacionado: ${esc(topicTitle(a.topic).replace(/^Tema \d+\.\s*/,''))}</a>`:'';
   return `${back}<header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">${esc(courseTitle(a.course))} · capítulo especial</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p>${temaLink}</div></header>
@@ -288,7 +288,7 @@ function lecturaPage(id){
   const e=loadRes('lec-'+id,`lecturas/${id}.json`);
   if(e.status==='loading')return `<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando la lectura…</p></div>`;
   if(e.status==='error')return `<a class="back-link" href="#/tfm">← TFM</a>${heading('No se ha podido cargar la lectura.','Comprueba tu conexión y vuelve a intentarlo.')}`;
-  const a=e.data;libSeen=new Set();const href=s=>`#/lectura/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const a=e.data;libSeen=new Set();cmdSeen=new Set();const href=s=>`#/lectura/${esc(id)}?apartado=${encodeURIComponent(s)}`;
   const nav=[...a.sections.map(s=>[s.id,s.title]),...(a.readings?.length?[['para-leer','Para seguir leyendo']]:[])];
   return `<a class="back-link" href="#/tfm">← TFM · Material para profundizar</a><header class="tema-hero" data-math><div class="tema-hero-main"><p class="tema-kicker">${esc(a.area||'Lectura')} · para profundizar</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> apartados</li>${a.minutes?`<li><b>${a.minutes}</b> min de lectura</li>`:''}${a.readings?.length?`<li><b>${a.readings.length}</b> lecturas recomendadas</li>`:''}${a.subtitle?`<li>${esc(a.subtitle)}</li>`:''}</ul><p class="tema-why">${rich(a.intro,'inline')}</p></div></header>
 <div class="tema-layout" data-math><nav class="tema-index" aria-label="Apartados de la lectura"><details open><summary>Apartados</summary><ol>${nav.map(([sid,t],i)=>`<li><a href="${href(sid)}"><span class="tema-index-number">${i+1}</span><span>${esc(t)}</span></a></li>`).join('')}</ol></details></nav>
@@ -332,7 +332,7 @@ function experimentoPage(id){
   const back=`<a class="back-link" href="#/experimentos">← Experimentos</a>`;
   if(e.status==='loading')return `${back}<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando el experimento…</p></div>`;
   if(e.status==='error')return `${back}${heading('No se ha podido cargar el experimento.','Comprueba tu conexión y vuelve a intentarlo.')}`;
-  const a=e.data;libSeen=new Set();const href=s=>`#/experimento/${esc(id)}?apartado=${encodeURIComponent(s)}`;
+  const a=e.data;libSeen=new Set();cmdSeen=new Set();const href=s=>`#/experimento/${esc(id)}?apartado=${encodeURIComponent(s)}`;
   const pos=list.findIndex(x=>x.id===id);const prev=pos>0?list[pos-1]:null,next=pos>=0&&pos<list.length-1?list[pos+1]:null;
   const pager=(prev||next)?`<nav class="exp-pager" aria-label="Otros experimentos">${prev?`<a class="btn secondary" href="#/experimento/${esc(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#/experimento/${esc(next.id)}">Siguiente: ${esc(next.title)} →</a>`:''}</nav>`:'';
   return `${back}<header class="tema-hero"><div class="tema-hero-main"><p class="tema-kicker">Experimento${pos>=0?' '+(pos+1):''}${a.time?' · '+esc(a.time):''}</p><h1>${esc(a.title)}</h1><ul class="tema-facts"><li><b>${a.sections.length}</b> pasos</li><li>${esc(a.subtitle||'')}</li></ul><p class="tema-why">${rich(a.intro,'inline')}</p></div></header>
@@ -364,7 +364,7 @@ function temaPage(n){
   const entry=loadTema(n);const back=`<a class="back-link" href="#/tema/${n}">← ${esc(topicTitle(n))}</a>`;
   if(entry.status==='loading')return `${back}<div class="loading"><span class="spinner" aria-hidden="true"></span><p>Cargando el tema digital…</p></div>`;
   if(entry.status==='error')return `${back}${heading('No se ha podido cargar el tema digital.','Comprueba tu conexión y vuelve a intentarlo.')}<button class="btn" data-action="tema-retry" data-topic="${n}">Volver a intentarlo</button>`;
-  const t=entry.data;libSeen=new Set();const qs=topicQuestions(bank.questions,n);
+  const t=entry.data;libSeen=new Set();cmdSeen=new Set();const qs=topicQuestions(bank.questions,n);
   const bySection=new Map(t.sections.map(s=>[s.id,[]]));qs.forEach(q=>bySection.get(t.questions[q.id].section)?.push(q));
   const intro=t.intro;const prog=temaProgress(n);const secIds=t.sections.filter(s=>!s.anexo).map(s=>s.id);const nAnexos=t.sections.length-secIds.length;const doneN=secIds.filter(i=>prog.studied[i]).length;const lastIdx=secIds.indexOf(prog.last);
   const progress=`<div class="tema-progress"><p class="tema-progress-text"><b>${doneN}</b> de ${secIds.length} apartados estudiados</p><progress max="${secIds.length}" value="${doneN}" aria-label="Apartados estudiados"></progress>${lastIdx>=0?`<a class="btn secondary tema-resume" href="${sectionHref(n,prog.last)}" data-resume="${esc(prog.last)}">Continuar donde lo dejaste · apartado ${lastIdx+1}</a>`:''}</div>`;

@@ -792,3 +792,39 @@ html[data-read=easy] .tb-table table{font-size:calc(15px*var(--fs,1))}
 .tema-section-content .tb :is(ul,ol){margin:6px 0 0 1.1em}
 html[data-read=easy] .tema-section-content .tb-list>:is(ul,ol){margin-left:1.5em}
 html[data-read=easy] .tema-section-content .tb-list li+li{margin-top:14px}
+
+/* ── Terminal emulada (bloques de órdenes bash / cmd) ─────────────────
+   Fondo negro, órdenes en blanco, salida en ámbar, comentarios en gris y prompt en verde.
+   Siempre oscura, también en el tema claro: así se reconoce de un vistazo que es una terminal. */
+.term{margin:0;border-radius:10px;overflow:hidden;background:#0c0c0c;border:1px solid #2b2b2b;box-shadow:0 6px 18px #0000002e}
+.term-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#202020;border-bottom:1px solid #2f2f2f;color:#d0d0d0;font:600 calc(12.5px*var(--fs,1))/1.4 var(--font-body);letter-spacing:0;word-spacing:0}
+.term-bar code.ic{background:#ffffff18;color:#f2f2f2}
+.term-dots{display:inline-flex;gap:7px;flex:none}
+.term-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+.term-dots i:nth-child(2){background:#febc2e}.term-dots i:nth-child(3){background:#28c840}
+.term-body{margin:0;padding:14px 16px 16px;background:#0c0c0c;color:#f4f4f4;font:calc(13.5px*var(--fs,1))/1.65 var(--font-mono);letter-spacing:0;word-spacing:0;white-space:pre;overflow-x:auto;tab-size:8;max-width:none}
+.term-body:focus-visible{outline:3px solid var(--color-focus);outline-offset:-3px}
+.term-body code{font:inherit;color:inherit;background:none;padding:0}
+.t-ps{color:#4ade80;font-weight:700;user-select:none}
+.t-cmd{color:#fff;font-weight:700}
+.t-out{color:#fbbf24}
+.t-com{color:#8b949e}
+.t-op{color:#7dd3fc}
+.term abbr.sg{text-decoration-color:#7dd3fc;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.term abbr.sg.t-opt{color:#e8e8e8;text-decoration-color:#7dd3fc99}
+.term abbr.sg:hover,.term abbr.sg[aria-describedby]{background:#ffffff26;color:#fff}
+.term.has-note .term-note{margin:0;border:0;border-top:1px solid #2f2f2f;border-radius:0;background:#1a1712;color:#f1e6cf}
+.term.has-note .term-note span{color:#fbbf24}
+.term-note code.ic{background:#ffffff18;color:#fff}
+/* Órdenes nuevas: se explican debajo la primera vez que salen en la página */
+.cmd-def{margin:10px 0 0;padding:10px 14px 12px;display:grid;gap:8px;border:1px solid var(--color-border);border-left:4px solid #0c0c0c;border-radius:var(--radius-control);background:var(--color-surface)}
+.cmd-def-h{margin:0;font:700 calc(11.5px*var(--fs,1))/1.4 var(--font-body);letter-spacing:.6px;text-transform:uppercase;color:var(--color-muted)}
+.cmd-def-h span{text-transform:none;letter-spacing:0;font-weight:400}
+.cmd-def div{display:grid;grid-template-columns:minmax(5.5em,auto) 1fr;gap:4px 12px;align-items:baseline}
+.cmd-def dt{margin:0}.cmd-def dd{margin:0;font-size:calc(14.5px*var(--fs,1));line-height:1.55}
+@media (max-width:640px){.cmd-def div{grid-template-columns:1fr}}
+html[data-theme=dark] .cmd-def{border-left-color:#e6e6e6}
+html[data-read=easy] .term-body{font-size:calc(15px*var(--fs,1));line-height:1.75}
+.term .term-note{max-width:none}
+.term-note strong{color:#fff}
+.term-note abbr.sg{text-decoration-color:#fbbf24}

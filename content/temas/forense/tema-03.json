@@ -197,6 +197,7 @@
           "rombo": "Temario p. 11 (tabla 1: «forense» y «Forense»)",
           "type": "code",
           "title": "Una sola mayúscula cambia todo el hash",
+          "lang": "bash",
           "text": "$ printf forense | md5\ne1576f172c3b126ae7a6026e8995da85\n$ printf Forense | md5\nf0128cf087fa49732bf066306d5f4a6f\n\n$ printf forense | shasum -a 1\n12fce1fcce8913c12c37e925500af2e03016289a\n$ printf Forense | shasum -a 1\nda984d2a2eaa8acf2289ccbc388c812ef21c97ed"
         },
         {
@@ -291,6 +292,7 @@
         {
           "type": "code",
           "title": "Calcular el hash de un disco completo en Linux",
+          "lang": "bash",
           "text": "$ sudo sha256sum /dev/sdb\n3b1f0c9a...(64 caracteres hexadecimales)...e27d  /dev/sdb"
         },
         {
@@ -437,6 +439,7 @@
         {
           "type": "code",
           "title": "Sobrescribir con ceros un disco de destino en Linux",
+          "lang": "bash",
           "text": "# ¡Cuidado! /dev/sdc debe ser el DESTINO, nunca la evidencia\n$ sudo dd if=/dev/zero of=/dev/sdc bs=1M status=progress"
         },
         {
@@ -774,6 +777,7 @@
         {
           "type": "code",
           "title": "Ejemplo: volcar la RAM de Windows con una herramienta portable desde nuestro USB",
+          "lang": "cmd",
           "text": "E:\\> winpmem_mini_x64.exe E:\\caso042\\ram_PC-ADMIN.raw\nE:\\> certutil -hashfile E:\\caso042\\ram_PC-ADMIN.raw SHA256"
         },
         {
@@ -954,6 +958,14 @@
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · El destino, separado del origen",
+          "text": "forense-unir:~# date -Iseconds\n2026-10-22T20:21:01+02:00\nforense-unir:~# lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS\nNAME    SIZE FSTYPE LABEL      MOUNTPOINTS\nvda       8G\n├─vda1  264M vfat              /boot/efi\n└─vda2  7.7G ext4              /\nvdb      16G ext4   EVIDENCIAS /evidencias\nforense-unir:~# findmnt /evidencias\nTARGET      SOURCE   FSTYPE OPTIONS\n/evidencias /dev/vdb ext4   rw,relatime\nforense-unir:~# df -h /evidencias\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vdb         16G   56K   15G   1% /evidencias",
+          "note": "`vda` es el **origen** (el sistema, 8 GiB) y no se escribe en él. `vdb` es el **destino**: un disco aparte, recién formateado y etiquetado EVIDENCIAS, montado en /evidencias. Todo lo que se adquiere va ahí."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
           "type": "term",
           "term": "LiME (Linux Memory Extractor)",
           "text": "Módulo del núcleo de Linux que vuelca la memoria RAM a un archivo. Hay que **compilarlo para la versión exacta del núcleo** del equipo (aquí, 6.18.58-0-virt) y se carga con `insmod`. Su formato `lime` guarda, junto a cada trozo de memoria, **la dirección del rango** que ocupa, lo que permite comprobar después que el volcado está completo."
@@ -962,9 +974,17 @@
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
           "type": "code",
           "lang": "bash",
-          "title": "Captura de la RAM con LiME",
-          "text": "cd /evidencias/CASO-UNIR-20261022\ninsmod herramientas/lime.ko \"path=/evidencias/CASO-UNIR-20261022/ram/E01-RAM.lime\" format=lime timeout=0\nsha256sum ram/E01-RAM.lime > ram/E01-RAM.lime.sha256\nrmmod lime",
-          "note": "El volcado se guarda en el **disco de destino**, nunca en el de origen. Antes de cargar el módulo se anotaron los procesos, el tiempo encendido y el mapa de memoria (`/proc/iomem`). Se conservaron el módulo, su huella y el registro de compilación."
+          "title": "Recreación · LiME, compilado para el núcleo exacto",
+          "text": "forense-unir:~# uname -r\n6.18.58-0-virt\nforense-unir:~# modinfo /evidencias/CASO-UNIR-20261022/herramientas/lime.ko\nfilename:       /evidencias/CASO-UNIR-20261022/herramientas/lime.ko\nlicense:        GPL\nname:           lime\nvermagic:       6.18.58-0-virt SMP preempt mod_unload modversions aarch64\nparm:           path:charp\nparm:           dio:int\nforense-unir:~# sha256sum /evidencias/CASO-UNIR-20261022/herramientas/lime.ko\ne24646394cff32e1e8cb58ac8afd2a9a389eeaf604b36d7b13988371fb7792bd  /evidencias/CASO-UNIR-20261022/herramientas/lime.ko",
+          "note": "Lo que hay que mirar: `vermagic` coincide con `uname -r` (6.18.58-0-virt). Si no coincidiera, el núcleo **rechazaría el módulo**. La huella del propio lime.ko también se anota, para poder demostrar qué herramienta se usó."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Volcado de la RAM y su comprobación",
+          "text": "forense-unir:/evidencias/CASO-UNIR-20261022# cat /proc/iomem > registros/mapa-ram-antes.txt\nforense-unir:/evidencias/CASO-UNIR-20261022# insmod herramientas/lime.ko \"path=/evidencias/CASO-UNIR-20261022/ram/E01-RAM.lime\" format=lime timeout=0\nforense-unir:/evidencias/CASO-UNIR-20261022# rmmod lime\nforense-unir:/evidencias/CASO-UNIR-20261022# herramientas/validar-lime ram/E01-RAM.lime registros/mapa-ram-antes.txt\nRango 1: 0x40000000-0x7c15ffff (1008074752 bytes)\nRango 2: 0x7c480000-0x7f75ffff (53346304 bytes)\nRango 3: 0x7f7f0000-0x7f7fffff (65536 bytes)\nRango 4: 0x7f920000-0x7fffffff (7208960 bytes)\nESTRUCTURA_LIME_OK: 4 rangos, 1068695552 bytes de RAM, 1068695680 bytes de archivo.\nforense-unir:/evidencias/CASO-UNIR-20261022# sha256sum ram/E01-RAM.lime | tee ram/E01-RAM.lime.sha256\n7d32a8e86ed16cfb6c92896f3b7f5af2dac4145deb765aea0448d952fff5676c  ram/E01-RAM.lime",
+          "note": "El archivo ocupa **128 bytes más** que la RAM: son las cuatro cabeceras de 32 bytes que añade el formato `lime` (una por rango). Los cuatro rangos coinciden con `/proc/iomem`, y la huella del archivo queda guardada para comprobarlo después."
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
@@ -975,9 +995,9 @@
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
           "type": "code",
           "lang": "bash",
-          "title": "Imagen del disco en caliente con dd",
-          "text": "dd if=/dev/vda of=disco/E02-DISCO-vda.raw bs=4M iflag=fullblock conv=sparse,fsync status=progress 2> registros/11-dd-progreso.log",
-          "note": "`if` es el disco de origen entero y `of` el archivo imagen en el destino. `bs=4M` lee en trozos de 4 MiB. `iflag=fullblock` obliga a llenar cada trozo. `conv=sparse` no escribe los bloques de ceros: los 8 GiB lógicos ocuparon unos 769 MiB. `fsync` fuerza la escritura real al terminar. El progreso queda en un registro."
+          "title": "Recreación · Imagen del disco en caliente con dd",
+          "text": "forense-unir:/evidencias/CASO-UNIR-20261022# findmnt /\nTARGET SOURCE    FSTYPE OPTIONS\n/      /dev/vda2 ext4   rw,relatime\nforense-unir:/evidencias/CASO-UNIR-20261022# dd if=/dev/vda of=disco/E02-DISCO-vda.raw bs=4M iflag=fullblock conv=sparse,fsync status=progress\n1816133632 bytes (1.8 GB, 1.7 GiB) copied, 1 s, 1.8 GB/s\nforense-unir:/evidencias/CASO-UNIR-20261022# ls -lh disco/E02-DISCO-vda.raw\n-rw------- 1 root root  8.0G Oct 22 20:28 disco/E02-DISCO-vda.raw\nforense-unir:/evidencias/CASO-UNIR-20261022# sha256sum disco/E02-DISCO-vda.raw | tee disco/E02-DISCO-vda.raw.sha256\n95ab377a74bb1a972e7f6f6b312822099665c7c9df65931b4fe579757f9b5eca  disco/E02-DISCO-vda.raw",
+          "note": "`rw` en la primera salida: el disco de origen **sigue montado en lectura y escritura** mientras se copia. Por eso aquí no hay HA1 ni HA2 que valgan; la referencia es la huella de la **imagen** (HB)."
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
@@ -991,13 +1011,45 @@
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · El USB, montado en solo lectura (macOS)",
+          "text": "analista@mac ~ % diskutil list external physical\n/dev/disk5 (external, physical):\n   #:                       TYPE NAME                    SIZE       IDENTIFIER\n   0:     FDisk_partition_scheme                        *512.1 GB   disk5\n   1:               Windows_NTFS PENDRIVE                512.1 GB   disk5s1\nanalista@mac ~ % diskutil unmountDisk /dev/disk5\nUnmount of all volumes on disk5 was successful\nanalista@mac ~ % diskutil mount readOnly /dev/disk5s1\nVolume PENDRIVE on /dev/disk5s1 mounted\nanalista@mac ~ % diskutil info /dev/disk5s1 | grep Read-Only\n   Media Read-Only:           No\n   Volume Read-Only:          Yes (read-only mount flag set)",
+          "note": "Las dos últimas líneas resumen la diferencia: el **volumen** está en solo lectura (*Volume Read-Only: Yes*), pero el **dispositivo** no (*Media Read-Only: No*). Es una protección por software; un bloqueador hardware haría que el propio dispositivo fuera de solo lectura."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
           "type": "p",
           "text": "**Imagen parcial y alcance del hash.** El USB tenía 512 GB y no cabía en el espacio libre, así que se adquirió solo **el primer GiB** desde el byte cero (`dd if=/dev/rdisk5 … bs=4m count=256`). Se calcularon HA1 (origen antes), HA2 (origen después) y HB (imagen) **sobre ese mismo intervalo**, y los tres coincidieron. La conclusión es limitada y hay que decirlo en el informe: **solo se acredita ese GiB**. El resto del dispositivo no se adquirió ni se verificó. Es la regla del **mismo algoritmo y el mismo alcance**."
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · HA1 = HA2 = HB sobre el mismo primer GiB",
+          "text": "analista@mac ~ % sudo dd if=/dev/rdisk5 bs=4m count=256 iflag=fullblock status=progress | shasum -a 256\nccbf45cd09c990bae7f9c40fc2e4e0acd6d9a48214849a164300a6a373940864  -\nanalista@mac ~ % sudo dd if=/dev/rdisk5 of=E03-USB-primer-GiB-verificada.raw bs=4m count=256 iflag=fullblock status=progress\n256+0 records in\n256+0 records out\nanalista@mac ~ % sudo dd if=/dev/rdisk5 bs=4m count=256 iflag=fullblock status=progress | shasum -a 256\nccbf45cd09c990bae7f9c40fc2e4e0acd6d9a48214849a164300a6a373940864  -\nanalista@mac ~ % shasum -a 256 E03-USB-primer-GiB-verificada.raw\nccbf45cd09c990bae7f9c40fc2e4e0acd6d9a48214849a164300a6a373940864  E03-USB-primer-GiB-verificada.raw",
+          "note": "Primero **HA1** (el origen antes de copiar), luego la copia, luego **HA2** (el origen después) y por último **HB** (la imagen). Las cuatro órdenes leen exactamente el mismo tramo: `count=256` bloques de 4 MiB = 1 GiB. Si el alcance fuera distinto, los hashes no serían comparables."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
           "type": "p",
           "text": "**Las incidencias también se documentan.** Durante la lectura de la RAM, el núcleo registró avisos **KFENCE** (lecturas inválidas en `copy_page`). La estructura y la huella del volcado eran correctas, pero eso **no descarta errores de adquisición**. Por eso se conservaron el volcado y el registro y se explicó en el informe. Ocultar una incidencia resta credibilidad a toda la pericial."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Los avisos del núcleo durante la captura",
+          "text": "forense-unir:~# dmesg | grep -A4 KFENCE\n[  505.182754] BUG: KFENCE: use-after-free read in copy_page+0x1c/0xc4\n[  505.182755] Use-after-free read at 0x000000002be15cc3 (in kfence-#220):\n[  505.182755]  copy_page+0x1c/0xc4\n[  505.182756]  do_one_initcall+0x54/0x298\n--\n[  505.182899] BUG: KFENCE: invalid read in copy_page+0x1c/0xc4\n[  505.182900] Invalid read at 0x0000000024ce3a82:\n[  505.182900]  copy_page+0x1c/0xc4\n[  505.182901]  do_one_initcall+0x54/0x298",
+          "note": "KFENCE es un detector de errores de memoria del núcleo. Saltó mientras LiME copiaba páginas. **No se oculta**: se guarda la salida y se anota la limitación en el informe."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Al día siguiente: ¿siguen intactas las imágenes?",
+          "text": "forense-unir:/evidencias/CASO-UNIR-20261022# sha256sum -c ram/E01-RAM.lime.sha256\nram/E01-RAM.lime: OK\nforense-unir:/evidencias/CASO-UNIR-20261022# sha256sum -c disco/E02-DISCO-vda.raw.sha256\ndisco/E02-DISCO-vda.raw: OK\nforense-unir:/evidencias/CASO-UNIR-20261022# stat -c '%n: %s bytes' ram/E01-RAM.lime disco/E02-DISCO-vda.raw\nram/E01-RAM.lime: 1068695680 bytes\ndisco/E02-DISCO-vda.raw: 8589934592 bytes",
+          "note": "`sha256sum -c` vuelve a calcular la huella y la compara con la guardada. **OK** prueba que la imagen no ha cambiado desde que se hizo, pero no corrige lo que pasó durante la captura (el KFENCE sigue anotado)."
         },
         {
           "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",

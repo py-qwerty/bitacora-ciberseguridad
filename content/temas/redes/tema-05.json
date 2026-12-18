@@ -573,7 +573,8 @@
           "rombo": "Temario p. 12",
           "type": "code",
           "title": "Instalación",
-          "text": "# apt-get install squid"
+          "lang": "bash",
+          "text": "root@proxy:~# apt-get install squid"
         },
         {
           "rombo": "Test del tema, preguntas 7 y 8",
@@ -629,7 +630,8 @@
           "rombo": "Temario p. 14",
           "type": "code",
           "title": "Aplicar los cambios",
-          "text": "# service squid reload"
+          "lang": "bash",
+          "text": "root@proxy:~# service squid reload"
         },
         {
           "rombo": "Temario p. 14",
@@ -671,7 +673,15 @@
           "rombo": "Temario p. 12-14",
           "type": "code",
           "title": "Comandos y configuración del ejemplo",
-          "text": "# apt-get install apache2-utils\n# touch /etc/squid/usrpass\n# chmod 600 /etc/squid/usrpass\n# chown proxy:proxy /etc/squid/usrpass\n# htpasswd /etc/squid/usrpass ana\n\n# En /etc/squid/squid.conf:\nauth_param basic program /usr/lib/squid/ncsa_auth /etc/squid/usrpass\nacl password proxy_auth REQUIRED\nhttp_access allow localnet password\nhttp_access allow localhost\nhttp_access deny all\n\n# service squid reload"
+          "lang": "bash",
+          "text": "root@proxy:~# apt-get install apache2-utils\nroot@proxy:~# touch /etc/squid/usrpass\nroot@proxy:~# chmod 600 /etc/squid/usrpass\nroot@proxy:~# chown proxy:proxy /etc/squid/usrpass\nroot@proxy:~# htpasswd /etc/squid/usrpass ana\nroot@proxy:~# service squid reload"
+        },
+        {
+          "rombo": "Temario p. 12-14",
+          "type": "code",
+          "lang": "text",
+          "title": "Y en /etc/squid/squid.conf",
+          "text": "auth_param basic program /usr/lib/squid/ncsa_auth /etc/squid/usrpass\nacl password proxy_auth REQUIRED\nhttp_access allow localnet password\nhttp_access allow localhost\nhttp_access deny all"
         },
         {
           "rombo": "Temario p. 13",

@@ -57,8 +57,9 @@
         {
           "rombo": "Temario p. 6",
           "type": "code",
-          "text": "C:\\> date /t & time /t\nPS C:\\> Get-Date",
-          "title": "Fecha y hora en CMD (consola de comandos) y en PowerShell"
+          "title": "Fecha y hora en CMD (consola de comandos) y en PowerShell",
+          "lang": "cmd",
+          "text": "C:\\> date /t & time /t\nPS C:\\> Get-Date"
         },
         {
           "type": "term",
@@ -196,8 +197,9 @@
         {
           "rombo": "Temario p. 9-11",
           "type": "code",
-          "text": "C:\\> ipconfig /all\nC:\\> nbtstat -c\nC:\\> netstat -ano      (conexiones activas y PID de cada una)\nC:\\> netstat -r        (tabla de rutas)",
-          "title": "Comandos de red del sistema"
+          "title": "Comandos de red del sistema",
+          "lang": "cmd",
+          "text": "C:\\> ipconfig /all\nC:\\> nbtstat -c\nC:\\> netstat -ano      (conexiones activas y PID de cada una)\nC:\\> netstat -r        (tabla de rutas)"
         },
         {
           "type": "term",
@@ -936,6 +938,14 @@
         },
         {
           "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Lo primero: comprobar las imágenes y ver sus particiones",
+          "text": "analista@forense:~/caso$ ewfverify cfreds_2015_data_leakage_pc.E01\newfverify 20140813\n\nMD5 hash stored in file:          a49d1254c873808c58e6f1bcd60b5bde\nMD5 hash calculated over data:    a49d1254c873808c58e6f1bcd60b5bde\nSHA1 hash stored in file:         afe5c9ab487bd47a8a9856b1371c2384d44fd785\nSHA1 hash calculated over data:   afe5c9ab487bd47a8a9856b1371c2384d44fd785\n\newfverify: SUCCESS\nanalista@forense:~/caso$ mmls cfreds_2015_data_leakage_pc.E01\nDOS Partition Table\nOffset Sector: 0\nUnits are in 512-byte sectors\n\n      Slot      Start        End          Length       Description\n000:  Meta      0000000000   0000000000   0000000001   Primary Table (#0)\n001:  -------   0000000000   0000002047   0000002048   Unallocated\n002:  000:000   0000002048   0000206847   0000204800   NTFS / exFAT (0x07)\n003:  000:001   0000206848   0041940991   0041734144   NTFS / exFAT (0x07)\n004:  -------   0041940992   0041943039   0000002048   Unallocated",
+          "note": "`ewfverify` recalcula el hash de los datos y lo compara con el que se guardó al adquirir la imagen: **SUCCESS** = íntegra. `mmls` da las particiones: la pequeña de 100 MB (sector 2048) es la reservada del sistema y la grande (sector **206848**) es C:. Ese número es el que se pasa a las demás herramientas con `-o`."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
           "type": "timeline",
           "title": "Lo que pasó, según los artefactos (horas en UTC)",
           "groups": [
@@ -1100,6 +1110,14 @@
         },
         {
           "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Shellbags: las carpetas que se abrieron (salida recortada)",
+          "text": "analista@forense:~/caso$ rip.pl -r UsrClass.dat -p shellbags\nshellbags v.20200428\n(USRCLASS.DAT) Shell/BagMRU traversal in Win7+ USRCLASS.DAT hives\n\nMRU Time             | Resource\n2015-03-25 15:30:06  | My Computer [Desktop\\1\\]\n                     | My Computer\\E:\\ [Desktop\\1\\0\\]\n2015-03-24 13:38:31  | My Computer\\E:\\RM#1\\Secret Project Data\n2015-03-24 13:38:52  | My Computer\\E:\\RM#1\\Secret Project Data\\design\n2015-03-24 14:00:19  | My Computer\\E:\\Secret Project Data",
+          "note": "Se han quitado columnas vacías. Las shellbags prueban que el usuario **navegó** por la carpeta Secret Project Data del pendrive (E:), con la hora de cada visita, aunque esa carpeta ya no exista en el PC."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
           "type": "term",
           "term": "Accesos directos LNK y jump lists",
           "text": "Cada vez que se abre un documento, Windows crea un **LNK** en la carpeta Recent del usuario. El LNK guarda la **ruta del archivo de destino, sus fechas, su tamaño y el tipo y número de serie del volumen**, aunque el archivo original haya desaparecido o estuviera en un USB. Las **jump lists** (Recent\\AutomaticDestinations) agrupan esos accesos por programa: por ejemplo, los últimos documentos abiertos con PowerPoint."
@@ -1117,9 +1135,25 @@
         },
         {
           "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · Zona horaria y pendrives en el hive SYSTEM (RegRipper)",
+          "text": "analista@forense:~/caso$ rip.pl -r SYSTEM -p timezone\ntimezone v.20200518\n(System) Get TimeZoneInformation key contents\n\nControlSet001\\Control\\TimeZoneInformation\nLastWrite Time 2015-03-25 10:34:25Z\n  Bias           -> 300 (5 hours)\n  ActiveTimeBias -> 240 (4 hours)\n  TimeZoneKeyName-> Eastern Standard Time\nanalista@forense:~/caso$ rip.pl -r SYSTEM -p usbstor\nusbstor v.20200515\n(System) Get USBStor key info\n\nControlSet001\\Enum\\USBStor\n\nDisk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01 [2015-03-24 13:58:32]\n  S/N: 4C530012450531101593&0 [2015-03-24 13:38:00Z]\n    FriendlyName          : SanDisk Cruzer Fit USB Device\n  S/N: 4C530012550531106501&0 [2015-03-24 13:58:33Z]",
+          "note": "**ActiveTimeBias 240** = la hora local iba 4 horas por detrás de UTC (horario de verano del Este de EE. UU.). En USBSTOR aparecen **dos números de serie** del mismo modelo SanDisk: dos pendrives distintos, conectados el 24/03."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
           "type": "example",
           "title": "Tres trucos del sospechoso y cómo se destaparon",
           "text": "**Nombres y extensiones falsos:** los documentos se copiaron como winter_storm.amr o my_favorite_cars.db, pero los **metadatos de Office** y la firma del archivo revelaron que eran presentaciones y hojas de cálculo del proyecto. **Formateo rápido del USB 2 (FAT32):** las entradas de directorio seguían en el área de datos, y se reconstruyeron 17 archivos con su nombre falso. **CD multisesión:** la última sesión solo mostraba tres fotos, pero las **sesiones anteriores** del disco UDF seguían ahí con cinco carpetas confidenciales, idénticas por MD5 a las del USB."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Recreación · El pendrive formateado: fls aún ve los archivos (salida recortada)",
+          "text": "analista@forense:~/caso$ fls -r -p RM#2.E01\nr/r 3:       IAMAN $_@   (Volume Label Entry)\nV/V 33423366:        $OrphanFiles\n-/d * 133:   $OrphanFiles/design\nr/r * 263:   $OrphanFiles/design/winter_storm.amr\nr/r * 267:   $OrphanFiles/design/winter_whether_advisory.zip\n-/d * 136:   $OrphanFiles/PRICIN~1\nr/r * 967047:        $OrphanFiles/PRICIN~1/my_favorite_cars.db\nr/r * 967050:        $OrphanFiles/PRICIN~1/my_favorite_movies.7z",
+          "note": "El `*` marca lo **borrado**. Tras un formateo rápido FAT32 las entradas de directorio siguen en los datos, pero sin carpeta padre: The Sleuth Kit las cuelga de `$OrphanFiles`. Los nombres son falsos (.amr, .db, .7z): al abrirlos aparecieron los documentos del proyecto."
         },
         {
           "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
@@ -1211,6 +1245,7 @@
         {
           "rombo": "Temario p. 29-30",
           "type": "code",
+          "lang": "bash",
           "text": "$ date\n$ date --utc\n$ sudo hwclock --show --utc"
         },
         {
@@ -1282,6 +1317,7 @@
         {
           "rombo": "Temario p. 34",
           "type": "code",
+          "lang": "bash",
           "text": "$ ifconfig\n$ lsof -i TCP                # conexiones TCP\n$ lsof -i UDP                # conexiones UDP\n$ lsof -iTCP -sTCP:LISTEN    # puertos TCP a la escucha\n$ lsof -i :80                # quién usa el puerto 80\n$ lsof -i :http              # quién usa el servicio http"
         },
         {
@@ -1323,8 +1359,9 @@
         {
           "rombo": "Temario p. 35",
           "type": "code",
-          "text": "$ ps aux\n$ pstree -p\n$ top",
-          "title": "Comandos de procesos"
+          "title": "Comandos de procesos",
+          "lang": "bash",
+          "text": "$ ps aux\n$ pstree -p\n$ top"
         },
         {
           "rombo": "Temario p. 35",
@@ -1400,8 +1437,9 @@
         },
         {
           "type": "code",
-          "text": "$ cat /proc/1709/cmdline | tr '\\0' ' '\n/tmp/.x/miner --pool stratum+tcp://203.0.113.5:3333 --user wallet123",
-          "title": "Ver con qué parámetros arrancó el proceso 1709"
+          "title": "Ver con qué parámetros arrancó el proceso 1709",
+          "lang": "bash",
+          "text": "$ cat /proc/1709/cmdline | tr '\\0' ' '\n/tmp/.x/miner --pool stratum+tcp://203.0.113.5:3333 --user wallet123"
         },
         {
           "rombo": "Temario p. 37-38",
@@ -1411,8 +1449,9 @@
         {
           "rombo": "Temario p. 38",
           "type": "code",
-          "text": "# Ejecutables de root, ordenados por fecha de modificación (%T)\nfind . -type f -user root -perm /111 -printf '%TY%Tm%Td%TH%TM%TS %h/%f\\n' | sort -nr\n\n# Lo mismo con la fecha de cambio de estado (%C), 30 más recientes\nfind . -type f -perm /111 -printf '%CY%Cm%Cd%CH%CM%CS %h/%f\\n' | sort -nr | head -30",
-          "title": "Comandos del temario (en find moderno, -perm +111 se escribe -perm /111)"
+          "title": "Comandos del temario (en find moderno, -perm +111 se escribe -perm /111)",
+          "lang": "bash",
+          "text": "# Ejecutables de root, ordenados por fecha de modificación (%T)\nfind . -type f -user root -perm /111 -printf '%TY%Tm%Td%TH%TM%TS %h/%f\\n' | sort -nr\n\n# Lo mismo con la fecha de cambio de estado (%C), 30 más recientes\nfind . -type f -perm /111 -printf '%CY%Cm%Cd%CH%CM%CS %h/%f\\n' | sort -nr | head -30"
         },
         {
           "rombo": "Temario p. 38",
@@ -1677,8 +1716,9 @@
         {
           "rombo": "Temario p. 49-50",
           "type": "code",
-          "text": "# Ejecutables de root modificados desde una fecha\nfind . -type f -user root -perm +111 -newermt '2026-10-01 00:00'\n# ...y creados desde una fecha\nfind . -type f -user root -perm +111 -newerBt '2026-10-01 00:00'",
-          "title": "Línea temporal con find en macOS"
+          "title": "Línea temporal con find en macOS",
+          "lang": "bash",
+          "text": "# Ejecutables de root modificados desde una fecha\nfind . -type f -user root -perm +111 -newermt '2026-10-01 00:00'\n# ...y creados desde una fecha\nfind . -type f -user root -perm +111 -newerBt '2026-10-01 00:00'"
         },
         {
           "rombo": "Temario p. 49",
