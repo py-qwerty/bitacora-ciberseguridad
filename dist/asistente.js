@@ -18,7 +18,7 @@ const OPEN = 'bitacora-ciber:v1:ai:open';
 const MAX_SAVED = 40;
 // El chat tiene su propio modelo (independiente del corrector). Haiku por defecto: rápido y barato para dudas.
 const CHAT_MODEL = 'bitacora-ciber:v1:ai:chat-model';
-const CHAT_MODELS = [
+export const CHAT_MODELS = [
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · rápido y el más barato' },
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · equilibrado' },
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · el más preciso y caro' }
@@ -45,11 +45,11 @@ function load() {
   try { const v = JSON.parse(safeGet(CHAT) || '[]'); return Array.isArray(v) ? v.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string') : []; }
   catch { return []; }
 }
-const chatModel = () => CHAT_MODELS.some(m => m.id === safeGet(CHAT_MODEL)) ? safeGet(CHAT_MODEL) : CHAT_MODELS[0].id;
+export const chatModel = () => CHAT_MODELS.some(m => m.id === safeGet(CHAT_MODEL)) ? safeGet(CHAT_MODEL) : CHAT_MODELS[0].id;
 const save = () => safeSet(CHAT, msgs.length ? JSON.stringify(msgs.slice(-MAX_SAVED)) : '');
 
 // Markdown mínimo y seguro (se escapa todo antes de dar formato).
-function md(src) {
+export function md(src) {
   const parts = String(src).split(/```[a-zA-Z0-9-]*\n?/);
   return parts.map((chunk, i) => {
     if (i % 2) return `<pre><code>${esc(chunk.replace(/\n$/, ''))}</code></pre>`;
@@ -185,7 +185,7 @@ function apiMessages(skip) {
   });
 }
 
-function friendly(Anthropic, e) {
+export function friendly(Anthropic, e) {
   if (e?.name === 'AbortError' || e instanceof Anthropic.APIUserAbortError) return null;
   if (e instanceof Anthropic.AuthenticationError) return 'La API key no es válida o se ha revocado. Cámbiala con el botón de ajustes (⚙).';
   if (e instanceof Anthropic.PermissionDeniedError) return 'Esa API key no tiene permiso para usar este modelo. Prueba con el otro en ajustes (⚙).';
@@ -403,6 +403,8 @@ export function initAsistente() {
   document.addEventListener('open-tutor',openTest);
   document.addEventListener('click',e=>{if(e.target.closest('[data-open-test]'))openTest();});
   document.addEventListener('claude-ask',()=>showMode(false));
+  // Otras páginas (Test infinito) piden abrir los ajustes de la API key.
+  document.addEventListener('claude-settings',()=>{setOpen(true);showMode(false);renderSetup(true);focusMode();});
   updateTopic();
   const toggle = () => {
     setOpen(dock.dataset.open !== 'true');
@@ -432,7 +434,7 @@ export function initAsistente() {
     try { saveSettings(f.key.value); safeSet(CHAT_MODEL, f.model.value); } catch (err) { say(err.message, true); return; }
     if (!hasKey()) { say('Pega la API key para continuar.', true); return; }
     say('Comprobando la key…');
-    try { await verifyKey(); renderSetup(false); renderLog(); focusMode(); }
+    try { await verifyKey(); renderSetup(false); renderLog(); focusMode(); document.dispatchEvent(new Event('claude-key')); }
     catch (err) { say(err.message, true); form.hidden = !hasKey(); }
   });
   const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
