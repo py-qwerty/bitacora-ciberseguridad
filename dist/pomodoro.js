@@ -18,7 +18,10 @@ function load() {
   const cfg = {
     focus: clamp(raw.cfg?.focus, 1, 120, DEFAULTS.focus), short: clamp(raw.cfg?.short, 1, 60, DEFAULTS.short),
     long: clamp(raw.cfg?.long, 1, 90, DEFAULTS.long), every: clamp(raw.cfg?.every, 2, 8, DEFAULTS.every),
-    sound: raw.cfg?.sound !== false, autoNext: raw.cfg?.autoNext === true
+    sound: raw.cfg?.sound !== false, autoNext: raw.cfg?.autoNext === true,
+    // Anti-distracción: solo actúa durante una fase de Foco.
+    guardPause: raw.cfg?.guardPause !== false, guardBeep: raw.cfg?.guardBeep !== false, guardCount: raw.cfg?.guardCount !== false,
+    autoStart: raw.cfg?.autoStart !== false
   };
   const mode = MODES[raw.mode] ? raw.mode : 'focus';
   const total = cfg[mode] * 60000;
@@ -27,7 +30,10 @@ function load() {
     endsAt: Number.isFinite(raw.endsAt) ? raw.endsAt : null,
     left: Number.isFinite(raw.left) ? Math.min(total, Math.max(0, raw.left)) : total,
     day: raw.day === today() ? raw.day : today(), done: raw.day === today() ? clamp(raw.done, 0, 999, 0) : 0,
-    minutes: raw.day === today() ? clamp(raw.minutes, 0, 99999, 0) : 0, open: false
+    minutes: raw.day === today() ? clamp(raw.minutes, 0, 99999, 0) : 0, open: false,
+    awayMs: raw.day === today() ? clamp(raw.awayMs, 0, 864e5, 0) : 0,
+    awayN: raw.day === today() ? clamp(raw.awayN, 0, 9999, 0) : 0,
+    autoPaused: raw.autoPaused === true && !Number.isFinite(raw.endsAt) && raw.mode === 'focus'
   };
 }
 const save = () => { try { const { open, ...s } = st; localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
@@ -48,22 +54,42 @@ function beep() {
     });
   } catch {}
 }
+// Pitido de aviso mientras estás fuera: un buffer en bucle dentro del propio AudioContext,
+// así no depende de setInterval (que el navegador frena en pestañas ocultas).
+let alarm;
+function alarmOn() {
+  if (alarm) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume?.();
+    const sr = audio.sampleRate, len = Math.round(sr * 2.5), buf = audio.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    // Dos tonos cortos (880 → 660 Hz) y silencio hasta completar 2,5 s.
+    [[0, 880], [.18, 660]].forEach(([t0, f]) => {
+      const a = Math.round(t0 * sr), n = Math.round(.14 * sr);
+      for (let i = 0; i < n; i++) { const env = Math.min(1, i / 300, (n - i) / 300); d[a + i] = .28 * env * Math.sin(2 * Math.PI * f * i / sr); }
+    });
+    const src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.connect(audio.destination); src.start(); alarm = src;
+  } catch {}
+}
+function alarmOff() { try { alarm?.stop(); } catch {} alarm = null; }
+
 function notify(title, body) {
   try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(title, { body, icon: 'assets/notebook.svg' }); } catch {}
 }
 
-function setMode(mode) { st.mode = mode; st.endsAt = null; st.left = total(); save(); paint(); }
+function setMode(mode) { presentSince = null; st.autoPaused = false; st.mode = mode; st.endsAt = null; st.left = total(); save(); paint(); }
 function start() {
   if (running()) return;
   try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch {}
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
   st.endsAt = Date.now() + (st.left > 0 ? st.left : total()); save(); paint();
 }
-function pause() { if (!running()) return; st.left = remaining(); st.endsAt = null; save(); paint(); }
-function reset() { st.endsAt = null; st.left = total(); save(); paint(); }
+function pause() { if (!running()) return; presentSince = null; st.left = remaining(); st.endsAt = null; st.autoPaused = false; save(); paint(); }
+function reset() { presentSince = null; st.autoPaused = false; st.endsAt = null; st.left = total(); save(); paint(); }
 function complete() {
   const wasFocus = st.mode === 'focus';
-  if (st.day !== today()) { st.day = today(); st.done = 0; st.minutes = 0; }
+  if (st.day !== today()) { st.day = today(); st.done = 0; st.minutes = 0; st.awayMs = 0; st.awayN = 0; }
   if (wasFocus) { st.done++; st.minutes += st.cfg.focus; st.cycle++; }
   st.mode = wasFocus ? (st.cycle % st.cfg.every === 0 ? 'long' : 'short') : 'focus';
   st.endsAt = null; st.left = total();
@@ -72,7 +98,60 @@ function complete() {
   if (st.cfg.autoNext) { st.endsAt = Date.now() + st.left; }
   save(); paint(); announce(wasFocus ? `Pomodoro completado. ${MODES[st.mode].label}.` : 'Descanso terminado. Hora de concentrarse.');
 }
-function skip() { st.endsAt = null; if (st.mode === 'focus') { st.mode = 'short'; } else st.mode = 'focus'; st.left = total(); save(); paint(); }
+function skip() { presentSince = null; st.autoPaused = false; st.endsAt = null; if (st.mode === 'focus') { st.mode = 'short'; } else st.mode = 'focus'; st.left = total(); save(); paint(); }
+
+// ── Anti-distracción ───────────────────────────────────────────────
+// «Fuera» = pestaña oculta (otra pestaña, ventana minimizada) o ventana sin foco (otra app).
+// Solo cuenta durante el Foco: en los descansos puedes salir sin que pase nada.
+let awaySince = null, awayTimer = null, toastTimer = null;
+const isAway = () => document.hidden || !document.hasFocus();
+const guardActive = () => st.mode === 'focus' && (running() || st.autoPaused);
+const fmtDur = ms => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? `${h} h ${m} min` : m ? `${m} min${r ? ` ${r} s` : ''}` : `${r} s`; };
+function leave() {
+  if (awaySince !== null || !guardActive()) return;
+  awaySince = Date.now();
+  if (st.cfg.guardPause && running()) { st.left = remaining(); st.endsAt = null; st.autoPaused = true; save(); }
+  if (st.cfg.guardBeep) alarmOn();
+  paint();
+}
+function comeBack() {
+  if (awaySince === null) return;
+  const ms = Date.now() - awaySince; awaySince = null;
+  alarmOff();
+  if (st.day !== today()) { st.day = today(); st.done = 0; st.minutes = 0; st.awayMs = 0; st.awayN = 0; }
+  if (st.cfg.guardCount) { st.awayMs += ms; st.awayN++; }
+  let resumed = false;
+  if (st.autoPaused) { st.autoPaused = false; st.endsAt = Date.now() + (st.left > 0 ? st.left : total()); resumed = true; }
+  save(); paint();
+  toast(`Has estado fuera ${fmtDur(ms)}${resumed ? ' · pomodoro reanudado' : ''}`);
+}
+// Al salir esperamos un instante (evita falsos positivos al abrir un diálogo del sistema);
+// al volver se reacciona al momento.
+function checkAway() {
+  clearTimeout(awayTimer);
+  if (isAway()) awayTimer = setTimeout(() => { if (isAway()) leave(); }, document.hidden ? 0 : 1200);
+  else comeBack();
+}
+// Arranque automático: si llevas AUTO_MS seguidos dentro de la app sin pomodoro en marcha,
+// arranca la fase que toque (Foco, o el descanso pendiente). Pausar a mano da otro minuto de margen.
+const AUTO_MS = 60000;
+let presentSince = null;
+function autoStartCheck() {
+  if (!st.cfg.autoStart || running() || st.autoPaused || isAway()) { presentSince = null; return; }
+  presentSince ??= Date.now();
+  if (Date.now() - presentSince < AUTO_MS) return;
+  presentSince = null;
+  const resuming = st.left > 0 && st.left < total();
+  st.endsAt = Date.now() + (st.left > 0 ? st.left : total()); save(); paint();
+  toast(`Llevas 1 min en la app: ${resuming ? 'reanudo' : 'empiezo'} ${st.mode === 'focus' ? 'el Foco' : `el ${MODES[st.mode].label.toLowerCase()}`}`);
+}
+
+function toast(text) {
+  const t = root?.querySelector('.pomo-toast'); if (!t) return;
+  t.textContent = text; t.hidden = false; announce(text);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 7000);
+}
 
 let root, live;
 function announce(t) { if (live) { live.textContent = ''; setTimeout(() => live.textContent = t, 50); } }
@@ -82,6 +161,7 @@ function build() {
   root = document.createElement('div');
   root.className = 'pomo';
   root.innerHTML = `
+  <p class="pomo-toast" role="status" hidden></p>
   <div class="pomo-bar">
     <button type="button" class="pomo-quick" data-act="toggle" hidden></button>
     <button type="button" class="pomo-fab" aria-expanded="false" aria-controls="pomo-panel" aria-label="Pomodoro">
@@ -108,6 +188,7 @@ function build() {
       <button type="button" class="pomo-icon" data-act="skip" aria-label="Saltar a la siguiente fase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7zM18 5v14"/></svg></button>
     </div>
     <p class="pomo-stats"></p>
+    <p class="pomo-away" hidden></p>
     <form class="pomo-settings" hidden>
       <label>Foco (min)<input type="number" name="focus" min="1" max="120" inputmode="numeric"></label>
       <label>Pausa corta<input type="number" name="short" min="1" max="60" inputmode="numeric"></label>
@@ -115,6 +196,12 @@ function build() {
       <label>Larga cada<input type="number" name="every" min="2" max="8" inputmode="numeric"></label>
       <label class="pomo-check"><input type="checkbox" name="sound"> Sonido al terminar</label>
       <label class="pomo-check"><input type="checkbox" name="autoNext"> Iniciar la siguiente fase sola</label>
+      <fieldset class="pomo-guard"><legend>Anti-distracción (durante el Foco)</legend>
+        <label class="pomo-check"><input type="checkbox" name="guardPause"> Pausar si salgo de la pestaña y reanudar al volver</label>
+        <label class="pomo-check"><input type="checkbox" name="guardBeep"> Pitar mientras estoy fuera</label>
+        <label class="pomo-check"><input type="checkbox" name="guardCount"> Contar el tiempo que paso fuera</label>
+        <label class="pomo-check"><input type="checkbox" name="autoStart"> Empezar solo si llevo 1 min en la app sin pomodoro</label>
+      </fieldset>
     </form>
     <span class="sr-only" role="status" aria-live="polite" id="pomo-live"></span>
   </section>`;
@@ -135,6 +222,8 @@ function build() {
     c.focus = clamp(d.get('focus'), 1, 120, c.focus); c.short = clamp(d.get('short'), 1, 60, c.short);
     c.long = clamp(d.get('long'), 1, 90, c.long); c.every = clamp(d.get('every'), 2, 8, c.every);
     c.sound = form.sound.checked; c.autoNext = form.autoNext.checked;
+    c.guardPause = form.guardPause.checked; c.guardBeep = form.guardBeep.checked; c.guardCount = form.guardCount.checked; c.autoStart = form.autoStart.checked;
+    if (!c.guardPause && st.autoPaused) st.autoPaused = false;
     if (!running()) st.left = total();
     fillForm(); save(); paint();
   });
@@ -145,13 +234,18 @@ function build() {
   });
   document.addEventListener('click', e => { if (st.open && e.target.isConnected && !root.contains(e.target)) toggleOpen(false); });
   addEventListener('storage', e => { if (e.key === KEY) { const o = st.open; st = load(); st.open = o; paint(); } });
-  document.addEventListener('visibilitychange', tick);
+  document.addEventListener('visibilitychange', () => { checkAway(); tick(); });
+  addEventListener('blur', checkAway); addEventListener('focus', checkAway); addEventListener('pageshow', checkAway);
+  // Tras recargar, el navegador exige un gesto para poder sonar: lo desbloqueamos al primer clic/tecla.
+  const unlock = () => { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch {} };
+  addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
   fillForm();
 }
 function fillForm() {
   const f = root.querySelector('.pomo-settings'), c = st.cfg;
   ['focus', 'short', 'long', 'every'].forEach(k => { if (document.activeElement !== f[k]) f[k].value = c[k]; });
   f.sound.checked = c.sound; f.autoNext.checked = c.autoNext;
+  f.guardPause.checked = c.guardPause; f.guardBeep.checked = c.guardBeep; f.guardCount.checked = c.guardCount; f.autoStart.checked = c.autoStart;
 }
 function toggleOpen(v = !st.open) {
   st.open = v;
@@ -160,7 +254,8 @@ function toggleOpen(v = !st.open) {
   root.classList.toggle('is-open', v);
 }
 
-const TITLE_PREFIX = /^\d{2,}:\d{2} · [^—]+— /;
+const TITLE_PREFIX = /^(?:⚠ )?\d{1,}:\d{2} · [^—]+— /;
+const fmtClock = ms => { const s = Math.floor(ms / 1000); return `⚠ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function paint() {
   if (!root) return;
   const $ = s => root.querySelector(s), rem = remaining(), frac = total() ? rem / total() : 0, m = MODES[st.mode];
@@ -169,11 +264,15 @@ function paint() {
   $('.pomo-label').textContent = m.label;
   $('.pomo-arc').style.strokeDashoffset = String(C * (1 - frac));
   $('.pomo-main').textContent = running() ? 'Pausar' : (rem < total() ? 'Reanudar' : 'Empezar');
+  root.dataset.away = String(awaySince !== null);
   root.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === st.mode; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   const inCycle = st.cycle % st.cfg.every;
   $('.pomo-dots').innerHTML = Array.from({ length: st.cfg.every }, (_, i) => `<i class="${i < inCycle ? 'on' : ''}${i === inCycle && st.mode === 'focus' ? ' now' : ''}"></i>`).join('');
   $('.pomo-count').textContent = `${st.done} hoy`;
   $('.pomo-stats').textContent = st.done ? `Hoy: ${st.done} ${st.done === 1 ? 'pomodoro' : 'pomodoros'} · ${st.minutes >= 60 ? `${Math.floor(st.minutes / 60)} h ${st.minutes % 60} min` : `${st.minutes} min`} de foco` : 'Aún no has completado ningún pomodoro hoy.';
+  const aw = $('.pomo-away');
+  aw.hidden = !st.cfg.guardCount || !st.awayN;
+  aw.textContent = `Hoy fuera de la app: ${fmtDur(st.awayMs)} en ${st.awayN} ${st.awayN === 1 ? 'salida' : 'salidas'}`;
   const pill = $('.pomo-fab-time'), paused = !running() && rem < total();
   pill.hidden = !running() && !paused; pill.textContent = fmt(rem);
   const quick = $('.pomo-quick');
@@ -184,11 +283,18 @@ function paint() {
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
   const base = document.title.replace(TITLE_PREFIX, '');
-  document.title = running() ? `${fmt(rem)} · ${m.short} — ${base}` : base;
+  document.title = awaySince !== null ? `${fmtClock(Date.now() - awaySince)} · Fuera — ${base}`
+    : running() ? `${fmt(rem)} · ${m.short} — ${base}` : base;
 }
 function tick() {
+  // Si el Foco termina o se reinicia estando fuera, deja de pitar (guarda el tiempo contado hasta ahí).
+  if (awaySince !== null && !guardActive()) {
+    if (st.cfg.guardCount) { st.awayMs += Date.now() - awaySince; st.awayN++; }
+    awaySince = null; alarmOff(); save();
+  }
   if (running() && Date.now() >= st.endsAt) complete();
-  else if (running() || root?.classList.contains('is-open')) paint();
+  else if (running() || awaySince !== null || root?.classList.contains('is-open')) paint();
+  autoStartCheck();
 }
 
 export function initPomodoro() {
@@ -196,4 +302,5 @@ export function initPomodoro() {
   build(); paint();
   if (running() && Date.now() >= st.endsAt) complete();
   setInterval(tick, 500);
+  checkAway();
 }
