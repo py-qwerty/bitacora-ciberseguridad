@@ -50,3 +50,13 @@ test('Pasar programa un repaso después de dos preguntas intermedias',()=>{
   assert.equal(again.source,s.source);
   assert.deepEqual(again.review,[]);
 });
+test('El Test ∞ del chat junta varios temas y «solo lo estudiado» filtra por apartado',async()=>{
+  const {selectPool}=await import('../dist/tutor.js');
+  const qs=bank.questions.filter(q=>q.course==='redes');
+  const two=selectPool({questions:qs,sel:{topics:[11,12],onlyStudied:false},studied:()=>({}),temas:new Map()});
+  assert.ok(two.length>60&&two.every(q=>q.topic===11||q.topic===12));
+  const t11=JSON.parse(readFileSync(new URL('../dist/temas/11.json',import.meta.url)));
+  const sec=Object.values(t11.questions)[0].section;
+  const only=selectPool({questions:qs,sel:{topics:[11,12],onlyStudied:true},studied:t=>t===11?{[sec]:true}:{},temas:new Map([[11,t11]])});
+  assert.ok(only.length>0&&only.every(q=>q.topic===11&&t11.questions[q.id].section===sec));
+});

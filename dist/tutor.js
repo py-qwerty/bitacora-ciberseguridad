@@ -89,13 +89,50 @@ async function request(data,signal,chatModel,friendly) {
   } catch {throw Error('Claude no ha completado el turno. Vuelve a intentarlo sin perder tu respuesta.');}
 }
 
-export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,friendly,settings}) {
-  const key='tutor:v2:'+topic.id;
-  const saved=read(key);
+// Temas que entran en el Test ∞: por defecto el tema abierto; se pueden añadir otros de la asignatura
+// o elegir «Todo lo estudiado» (solo los apartados marcados como estudiados).
+export function selectPool({questions,sel,studied,temas}) {
+  const set=new Set(sel.topics);
+  return questions.filter(q=>{
+    if(!set.has(q.topic))return false;
+    if(!sel.onlyStudied)return true;
+    const st=studied(q.topic),t=temas.get(q.topic);
+    if(!t)return Object.keys(st).length>0;
+    const sec=t.questions?.[q.id]?.section;
+    return !!(sec&&st[sec]);
+  });
+}
+const studiedTopicsOf=(topics,studied)=>topics.filter(t=>Object.keys(studied(t.id)).some(k=>k!=='resumen'&&k!=='glosario')).map(t=>t.id);
+
+export function mountTutor(root,{topic:startTopic,course,courseId,topics=[startTopic],questions,studied=()=>({}),loadTema=()=>Promise.resolve(null),read,write,esc,md,chatModel,friendly,settings}) {
+  let topic=startTopic;
+  const cid=courseId||String(topic.course||topic.id);
+  const key='tutor:v3:'+cid, selKey='tutor:sel:'+cid;
+  const all=questions||[];
+  const byId=new Map(all.map(q=>[q.id,q]));
+  let sel=read(selKey,null);
+  if(!sel||!Array.isArray(sel.topics))sel={topics:[topic.id],onlyStudied:false};
+  sel={topics:sel.topics.filter(t=>topics.some(x=>x.id===t)),onlyStudied:sel.onlyStudied===true};
+  if(!sel.topics.length)sel.topics=[topic.id];
+  const temas=new Map();
+  // Mezcla estable: el orden no depende del tema, así se alternan los temas elegidos.
+  const h=id=>{let x=2166136261;for(const c of id)x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0;};
+  const mix=qs=>[...qs].sort((a,b)=>h(a.id)-h(b.id));
+  let pool=mix(selectPool({questions:all,sel,studied,temas}));
+  // Conversación por asignatura; si no la hay, se recupera la que hubiera del tema (versión anterior).
+  const saved=read(key)??read('tutor:v2:'+topic.id);
   let state=saved && Array.isArray(saved.history) && Array.isArray(saved.review) &&
-    pool.some(q=>q.id===saved.source) ? saved : emptySession();
+    byId.has(saved.source) ? saved : emptySession();
   let pending=null;
-  root.innerHTML=`<div class="tu-topic">Tema ${topic.number} · ${esc(topic.title)}</div>
+  const tn=id=>topics.find(t=>t.id===id)?.number??id;
+  async function refresh(){
+    if(sel.onlyStudied)await Promise.all(sel.topics.map(async t=>{if(!temas.has(t)){const d=await loadTema(t).catch(()=>null);if(d)temas.set(t,d);}}));
+    pool=mix(selectPool({questions:all,sel,studied,temas}));
+    if(root.isConnected)paintPick();
+  }
+  function setSel(next){sel=next;write(selKey,sel);paintPick();refresh();}
+  root.innerHTML=`<div class="tu-topic"><span class="tu-sel"></span> <button type="button" class="tu-change" data-pick aria-expanded="false">Cambiar temas</button></div>
+    <div class="tu-pick" hidden></div>
     <div class="ai-log tu-chat" role="log" aria-label="Test con Claude"></div>
     <p class="tu-status" role="status"></p>
     <form class="ai-form tu-form">
@@ -110,6 +147,30 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
         <button class="ai-send" type="submit">Enviar</button>
       </div>
     </form>`;
+  const pickBox=root.querySelector('.tu-pick'), selLabel=root.querySelector('.tu-sel');
+  function paintPick(){
+    const ids=[...sel.topics].sort((a,b)=>tn(a)-tn(b));
+    selLabel.innerHTML=ids.length===1&&!sel.onlyStudied?`Tema ${tn(ids[0])} · ${esc(topics.find(t=>t.id===ids[0])?.title||'')}`:`${sel.onlyStudied?'Lo estudiado de ':''}${ids.length?ids.map(t=>'T'+tn(t)).join(', '):'ningún tema'} <small>(${pool.length} preguntas de base)</small>`;
+    if(pickBox.hidden)return;
+    const st=studiedTopicsOf(topics,studied), on=new Set(sel.topics);
+    pickBox.innerHTML=`<div class="tu-quick"><button type="button" data-sel="this">Solo el tema ${tn(topic.id)}</button><button type="button" data-sel="studied"${st.length?'':' disabled title="Aún no has marcado apartados como estudiados"'}>Todo lo estudiado</button><button type="button" data-sel="all">Toda la asignatura</button></div>
+      <div class="tu-chips">${topics.map(t=>`<label class="tu-chip${on.has(t.id)?' is-on':''}" title="${esc(t.title)}"><input type="checkbox" data-sel-topic="${t.id}"${on.has(t.id)?' checked':''}>T${t.number}</label>`).join('')}</div>
+      <label class="tu-only"><input type="checkbox" data-sel-only${sel.onlyStudied?' checked':''}> Solo apartados marcados como estudiados</label>
+      <p class="tu-pool">${pool.length?`Entran ${pool.length} preguntas de base. La conversación sigue; las próximas preguntas saldrán de aquí.`:'No entra ninguna pregunta: elige algún tema.'}</p>`;
+  }
+  root.querySelector('[data-pick]').addEventListener('click',e=>{pickBox.hidden=!pickBox.hidden;e.currentTarget.setAttribute('aria-expanded',String(!pickBox.hidden));paintPick();});
+  pickBox.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.dataset.selTopic){const id=Number(t.dataset.selTopic);setSel({...sel,topics:t.checked?[...new Set([...sel.topics,id])]:sel.topics.filter(x=>x!==id)});}
+    else if('selOnly' in t.dataset)setSel({...sel,onlyStudied:t.checked});
+  });
+  pickBox.addEventListener('click',e=>{
+    const b=e.target.closest('[data-sel]');if(!b)return;
+    if(b.dataset.sel==='this')setSel({topics:[topic.id],onlyStudied:false});
+    else if(b.dataset.sel==='studied')setSel({topics:studiedTopicsOf(topics,studied),onlyStudied:true});
+    else setSel({topics:topics.map(t=>t.id),onlyStudied:false});
+  });
+  paintPick();refresh();
   const get=sel=>root.querySelector(sel);
   const chat=get('.tu-chat'), form=get('form'), input=get('textarea'), status=get('.tu-status');
   const controls=()=>root.querySelectorAll('button:not([data-stop])');
@@ -117,7 +178,7 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
     const {history,question}=state;
     form.hidden=!question;
     if(!question) {
-      chat.innerHTML=`<div class="tu-start">Te preguntaré sobre este tema y comentaremos tus respuestas. Cada diez te daré una nota razonada y seguiremos.
+      chat.innerHTML=`<div class="tu-start">Te preguntaré sobre los temas elegidos (arriba, «Cambiar temas») y comentaremos tus respuestas. Cada diez te daré una nota razonada y seguiremos.
         <button type="button" class="ai-send" data-mode="start">Primera pregunta</button>
         <small>Cada envío consume saldo de Anthropic.</small></div>`;
       return;
@@ -148,6 +209,9 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
       status.textContent='Configura la clave de Claude en el chat y vuelve a pulsar el botón.';
       settings();return;
     }
+    if(!pool.length) {
+      status.textContent='No entra ninguna pregunta: pulsa «Cambiar temas» y elige alguno.';return;
+    }
     const controller=new AbortController();
     pending=controller;
     wait(true);
@@ -167,8 +231,8 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
     const help=mode==='hint';
     try {
       const result=await request({
-        asignatura:course,tema:topic.title,modo:mode,pregunta:state.question,
-        referenciaActual:reference(pool.find(q=>q.id===state.source)),
+        asignatura:course,tema:(byId.get(state.source)&&topics.find(t=>t.id===byId.get(state.source).topic)?.title)||topic.title,modo:mode,pregunta:state.question,
+        referenciaActual:reference(byId.get(state.source)),
         respuesta:text,contexto:state.history.slice(-5).map(e=>({...e,text:e.text.slice(0,500)})),
         siguiente:help?null:reference(next.q),repaso:next.review,
         formatoSiguiente:next.review?'Repaso con otro ejemplo':formats[(state.count+Number(mode!=='start'))%formats.length],
@@ -209,8 +273,9 @@ export function mountTutor(root,{topic,course,pool,read,write,esc,md,chatModel,f
   resize.observe(chat);
   return {
     destroy(){resize.disconnect();pending?.abort();root.remove();},
+    setTopic(t){topic=t;paintPick();},
     reset(){
-      if(pending||!state.question||!window.confirm('¿Reiniciar la conversación de Test de este tema?'))return;
+      if(pending||!state.question||!window.confirm('¿Reiniciar la conversación del Test de esta asignatura?'))return;
       state=emptySession();write(key,state);input.value='';status.textContent='';paint();
     },
     show(){chat.scrollTop=chat.scrollHeight;},

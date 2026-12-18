@@ -1,4 +1,4 @@
-import { mountTutor } from './tutor.js?v=3';
+import { mountTutor } from './tutor.js?v=4';
 let topicContext;
 export function setupTutor(provider){
   topicContext=provider;
@@ -381,10 +381,11 @@ export function initAsistente() {
   function updateTopic(){
     const match=location.hash.match(/^#\/(?:tema|practica)\/(\d+)(?:[/?]|$)/);
     const id=match?Number(match[1]):null;
-    if(context&&context.topic.id!==id){
-      tutor?.destroy();tutor=null;context=null;
-    }
-    if(id&&!context&&topicContext)context=topicContext(id);
+    const next=id&&topicContext?topicContext(id):null;
+    // Dentro de la misma asignatura el Test ∞ sigue (con sus temas elegidos); solo cambia «este tema».
+    if(context&&next&&context.courseId===next.courseId){context=next;tutor?.setTopic(next.topic);}
+    else if(context){tutor?.destroy();tutor=null;context=null;}
+    if(next&&!context)context=next;
     testButton.hidden=!context;
     if(!context)showMode(false);
   }
