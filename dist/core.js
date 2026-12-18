@@ -89,6 +89,27 @@ const TONES = ['accent','good','bad','warn'];
 const text = v => typeof v === 'string' && v.trim().length > 0;
 const texts = v => Array.isArray(v) && v.length > 0 && v.every(text);
 // Línea del tiempo: hitos {date, title, text?, group?}; los grupos opcionales dan color con leyenda (máx. 6).
+// Bloques «Así cae en el test»: si el texto es una serie de preguntas con su respuesta, lo trocea para pintarlas por separado.
+// Reconoce «¿Pregunta?» → respuesta (también «a» o «b» → respuesta) y **¿Pregunta?** respuesta.
+// Devuelve { intro, pairs: [{ q, a }] } o null si el texto no sigue ninguno de los dos patrones.
+export function examQA(text) {
+  const src = String(text || '');
+  const arrow = /((?:«[^»\n]+»(?:\s*(?:,|o|u|y)\s*(?=«))?)+)\s*→\s*/g;
+  const bold = /\*\*(¿[^*\n]+?\?)\*\*\s*/g;
+  const pick = [...src.matchAll(arrow)].length ? arrow : [...src.matchAll(bold)].length ? bold : null;
+  if (!pick) return null;
+  const ms = [...src.matchAll(pick)];
+  const pairs = ms.map((m, k) => {
+    let q = m[1].trim();
+    if (pick === arrow && /^«[^»]+»$/.test(q)) q = q.slice(1, -1);
+    const a = src.slice(m.index + m[0].length, k + 1 < ms.length ? ms[k + 1].index : src.length).trim();
+    return { q, a };
+  });
+  if (pairs.some(p => !p.a)) return null;
+  const intro = src.slice(0, ms[0].index).trim().replace(/^Preguntas probables:?$/i, '');
+  return { intro, pairs };
+}
+
 export function validTimeline(b) {
   const ok = v => typeof v === 'string' && v.trim().length > 0;
   if (!Array.isArray(b.items) || b.items.length < 2 || b.items.length > 14) return false;

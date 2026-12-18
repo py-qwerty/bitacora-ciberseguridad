@@ -58,3 +58,11 @@ test('every command used in the content has an explanation in comandos.js', () =
   assert.deepEqual([...missing], [], `Añade a dist/comandos.js: ${[...missing].join(', ')}`);
   for (const [k, e] of Object.entries(COMANDOS)) assert.ok(typeof e.t === 'string' && e.t.length > 10, `explicación de ${k}`);
 });
+
+test('exam blocks split into one card per question when they list «question» → answer', async () => {
+  const { examQA } = await import('../dist/core.js');
+  const qa = examQA('Asocia. «¿A?» → uno. «Trampa» no. «B» o «C» → dos.');
+  assert.deepEqual(qa, { intro: 'Asocia.', pairs: [{ q: '¿A?', a: 'uno. «Trampa» no.' }, { q: '«B» o «C»', a: 'dos.' }] });
+  assert.deepEqual(examQA('Preguntas probables: **¿Qué?** Esto. **¿Y?** Aquello.'), { intro: '', pairs: [{ q: '¿Qué?', a: 'Esto.' }, { q: '¿Y?', a: 'Aquello.' }] });
+  assert.equal(examQA('Memoriza **24 → 72 → 1 mes**.'), null);
+});
