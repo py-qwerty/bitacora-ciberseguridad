@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ICONS,shuffle,signature,generateExam,gradeExam,remaining,formatTime,practiceBlocks,topicQuestions,validPractice,isValidSession,swipeDirection,validateBank,validateTema,DURATION} from '../dist/core.js';
+import {ICONS,shuffle,signature,generateExam,gradeExam,remaining,formatTime,practiceBlocks,topicQuestions,validPractice,isValidSession,swipeDirection,validateBank,validateTema,validTimeline,DURATION} from '../dist/core.js';
 export function fixture(){
  const courses=[{id:'sistemas',title:'Sistemas',shortTitle:'Sistemas'},{id:'redes',title:'Redes',shortTitle:'Redes'}];
  const topics=[{id:11,course:'sistemas',number:1,title:'Windows Server'},{id:12,course:'sistemas',number:2,title:'Linux'},{id:21,course:'redes',number:1,title:'Redes'}];
@@ -57,4 +57,15 @@ test('sequence diagrams are validated: actors, messages and notes',()=>{
  const t0=tema();t0.sections[0].blocks.push(JSON.parse(JSON.stringify(seq)));assert.equal(validateTema(t0,bank).id,11);
  const sb=[b=>{b.actors=[node()]},b=>{b.steps[0].to=0},b=>{b.steps[0].to=2},b=>{b.steps[0].text=' '},b=>{b.steps[1].tone='azul'},b=>{b.steps[2].at=5},b=>{b.steps=[{note:'a',at:0},{note:'b',at:1}]},b=>{b.steps[1].reply='sí'}];
  for(const m of sb){const t=tema();const b=JSON.parse(JSON.stringify(seq));m(b);t.sections[0].blocks.push(b);assert.throws(()=>validateTema(t,bank));}
+});
+
+test('timeline blocks need dated, titled items and groups that exist', () => {
+  const ok = {type:'timeline', items:[{date:'1995', title:'A'}, {date:'1999', title:'B', text:'x'}]};
+  assert.equal(validTimeline(ok), true);
+  assert.equal(validTimeline({...ok, items:[{date:'1995', title:'A'}]}), false, 'al menos dos hitos');
+  assert.equal(validTimeline({...ok, items:[{date:'', title:'A'}, {date:'1999', title:'B'}]}), false, 'fecha obligatoria');
+  const g = {type:'timeline', groups:[{id:'ue', label:'UE'}], items:[{date:'1', title:'A', group:'ue'}, {date:'2', title:'B', group:'ue'}]};
+  assert.equal(validTimeline(g), true);
+  assert.equal(validTimeline({...g, items:[{date:'1', title:'A', group:'ue'}, {date:'2', title:'B', group:'es'}]}), false, 'grupo inexistente');
+  assert.equal(validTimeline({...ok, items:[{date:'1', title:'A', group:'ue'}, {date:'2', title:'B'}]}), false, 'grupo sin leyenda');
 });

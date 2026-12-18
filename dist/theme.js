@@ -2,7 +2,7 @@
 // Guarda en localStorage («ui:appearance»); el script inline del <head> lo aplica antes de pintar.
 const KEY = 'ui:appearance';
 const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.45, 1.6];
-const DEF = { size: 1, theme: 'system', contrast: 'normal' };
+const DEF = { size: 1, theme: 'system', contrast: 'normal', read: 'normal' };
 const root = document.documentElement;
 const media = matchMedia('(prefers-color-scheme: dark)');
 
@@ -17,6 +17,7 @@ function apply() {
   const dark = state.theme === 'dark' || (state.theme === 'system' && media.matches);
   root.dataset.theme = dark ? 'dark' : 'light';
   if (state.contrast === 'high') root.dataset.contrast = 'high'; else delete root.dataset.contrast;
+  if (state.read === 'easy') root.dataset.read = 'easy'; else delete root.dataset.read;
   root.style.setProperty('--fs', String(state.size));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#12232a' : '#103f4f';
@@ -56,6 +57,11 @@ function render() {
       <div class="appear-label"><span>Contraste</span></div>
       ${seg('contrast', state.contrast, [['normal', 'Normal'], ['high', 'Alto']])}
     </div>
+    <div class="appear-row">
+      <div class="appear-label"><span>Lectura</span></div>
+      ${seg('read', state.read, [['normal', 'Normal'], ['easy', 'Fácil · dislexia']])}
+      <p class="appear-hint">Letra más grande, más espacio entre letras y líneas, líneas más cortas y fondo crema.</p>
+    </div>
     <button type="button" class="appear-reset" data-reset>Restablecer</button>`;
 }
 
@@ -81,7 +87,7 @@ function mount() {
   inner.append(tools);
   btn = wrap.querySelector('.appear-btn');
   panel = wrap.querySelector('.appear-panel');
-  btn.setAttribute('aria-label', 'Apariencia: tamaño de letra, tema y contraste');
+  btn.setAttribute('aria-label', 'Apariencia: tamaño de letra, tema, contraste y lectura fácil');
 
   btn.addEventListener('click', () => open(panel.hidden));
   panel.addEventListener('click', (e) => {
@@ -93,6 +99,7 @@ function mount() {
       panel.querySelector(`[data-step="${t.dataset.step}"]:not(:disabled)`)?.focus() || panel.querySelector('input')?.focus();
     } else if (t.dataset.theme) { set({ theme: t.dataset.theme }); panel.querySelector(`[data-theme="${t.dataset.theme}"]`)?.focus(); }
     else if (t.dataset.contrast) { set({ contrast: t.dataset.contrast }); panel.querySelector(`[data-contrast="${t.dataset.contrast}"]`)?.focus(); }
+    else if (t.dataset.read) { set({ read: t.dataset.read }); panel.querySelector(`[data-read="${t.dataset.read}"]`)?.focus(); }
     else if ('reset' in t.dataset) { set({ ...DEF }); panel.querySelector('[data-reset]')?.focus(); }
   });
   panel.addEventListener('input', (e) => {

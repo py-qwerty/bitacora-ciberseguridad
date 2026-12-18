@@ -1,4 +1,4 @@
-import { setupTutor } from './asistente.js?v=14'; import { resumenHTML, conectarResumen, tieneResumen } from './resumenes.js?v=2'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=17'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=11'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
+import { setupTutor } from './asistente.js?v=14'; import { resumenHTML, conectarResumen, tieneResumen } from './resumenes.js?v=2'; import { DURATION, EXAM_SIZE, generateExam, gradeExam, remaining, formatTime, isValidSession, practiceBlocks, topicQuestions, baseQuestions, campusQuestions, extraBlocks, validPractice, swipeDirection, validateBank, validateTema, ICONS } from './core.js?v=18'; import { setupPracticas, loadPracticasIndex, practicasRoute, isPracticasPath, practicasCard, courseExamLink, simulacroExamLink } from './practicas.js?v=11'; import { setupSiglas, sgStart, sgEnd, sgApply, sgList } from './siglas.js?v=3'; import { setupCamino, loadCamino, caminoPage, caminoBlock } from './camino.js?v=4'; import { BIBLIOTECAS } from './bibliotecas.js?v=2'; import { examenesPage, examBanner, startCountdown } from './evaluacion.js?v=1';
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => n.toLocaleString('es-ES');
@@ -164,9 +164,16 @@ function temaBlock(b){
     case 'diagram':return diagramBlock(b);
     case 'figure':return `<figure class="tb-diagram tb-figure${b.credit?' tb-photo':''}"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="fig-body"><img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy"${/\.svg$/.test(b.src)?' data-inline-svg':''}></div>${b.credit?`<p class="fig-credit">Foto: <a href="${esc(b.credit.url)}" target="_blank" rel="noopener">${esc(b.credit.author)}, Wikimedia Commons</a> · <a href="${esc(b.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(b.credit.license)}</a></p>`:''}</figure>`;
     case 'widget':return `<figure class="tb-diagram tb-widget"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="lw" data-widget="${esc(b.name)}"><p class="lw-loading">Cargando la animación…</p></div></figure>`;
+    case 'timeline':return timelineBlock(b);
     case 'key':return `<aside class="tb tb-key"><span class="tb-label">Idea clave</span><p>${rich(b.text,'inline')}</p></aside>`;
     default:return '';
   }
+}
+// Línea del tiempo: lista ordenada de hitos; horizontal si cabe (container query), vertical en móvil. Los grupos dan color + leyenda.
+function timelineBlock(b){
+  const gi=new Map((b.groups||[]).map((g,i)=>[g.id,i+1]));
+  const legend=b.groups?`<ul class="tl-legend">${b.groups.map((g,i)=>`<li class="tl-g${i+1}"><i aria-hidden="true"></i>${rich(g.label)}</li>`).join('')}</ul>`:'';
+  return `<figure class="tb-tl">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}${legend}<ol class="tl">${b.items.map(i=>{const g=gi.get(i.group);const gl=g?b.groups[g-1].label:'';return `<li class="tl-item${g?` tl-g${g}`:''}"><span class="tl-dot" aria-hidden="true"></span><span class="tl-date">${esc(i.date)}</span><b class="tl-title">${rich(i.title)}</b>${gl?`<span class="sr-only"> (${esc(gl)})</span>`:''}${i.text?`<p>${rich(i.text,'inline')}</p>`:''}</li>`;}).join('')}</ol></figure>`;
 }
 // ◆ = materia de examen (temario original o remarcado en clase); el resto es contexto añadido.
 let rbOn=false;

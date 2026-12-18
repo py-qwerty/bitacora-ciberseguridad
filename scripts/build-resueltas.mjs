@@ -6,7 +6,7 @@
 //    Admiten además bloques «widget» (animaciones de dist/lecturas.js) y una lista «readings» de material externo.
 // Se comprueba lo básico y que las figuras existan.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
-import { TEMA_BLOCKS, validateDiagram, validFigure } from '../dist/core.js';
+import { TEMA_BLOCKS, validateDiagram, validFigure, validTimeline } from '../dist/core.js';
 import { WIDGET_NAMES } from '../dist/lecturas.js';
 const READ_KINDS = ['libro', 'articulo', 'paper', 'norma', 'web', 'video', 'codigo'];
 const KINDS = [
@@ -38,6 +38,7 @@ for (const K of KINDS) {
         if (!TEMA_BLOCKS.includes(b.type)) fail(a.id, `bloque desconocido ${b.type} en ${s.id}`);
         if (b.type === 'figure' && !validFigure(b)) fail(a.id, `figura no válida en ${s.id} (ruta, textos o créditos de la foto)`);
         if (b.type === 'figure' && !existsSync(`dist/${b.src}`)) fail(a.id, `no existe ${b.src}`);
+        if (b.type === 'timeline' && !validTimeline(b)) fail(a.id, `línea del tiempo no válida en ${s.id}`);
         if (b.type === 'code' && typeof b.text !== 'string') fail(a.id, `código sin texto en ${s.id}`);
         if (b.type === 'diagram') validateDiagram(b, s.id, msg => fail(a.id, `esquema: ${msg}`));
       }

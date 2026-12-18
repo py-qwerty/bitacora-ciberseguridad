@@ -88,6 +88,98 @@
           "text": "**El gran problema de la simétrica: repartir la clave.** Con solo criptografía simétrica es **imposible** enviar una clave de forma segura por un canal inseguro: para cifrarla necesitarías otra clave, que a su vez habría que enviar… un círculo sin salida. Toda la criptografía **clásica** (desde la antigüedad hasta mediados del siglo XX, incluida la máquina Enigma alemana) era simétrica y tenía este talón de Aquiles: los aliados consiguieron leer los mensajes alemanes en parte gracias a material de claves capturado en submarinos. La **criptografía moderna** nace con los ordenadores, y la asimétrica, en los años 70, resolvió por fin el reparto de claves: el profesor la calificó como uno de los mayores descubrimientos del siglo pasado."
         },
         {
+          "type": "timeline",
+          "title": "Medio siglo de criptografía moderna",
+          "groups": [
+            {
+              "id": "sim",
+              "label": "Cifra simétrica"
+            },
+            {
+              "id": "asim",
+              "label": "Clave pública"
+            },
+            {
+              "id": "hash",
+              "label": "Funciones hash"
+            }
+          ],
+          "items": [
+            {
+              "date": "1976",
+              "group": "asim",
+              "title": "Diffie-Hellman",
+              "text": "Primer método publicado para acordar una clave secreta a la vista de todos."
+            },
+            {
+              "date": "1977",
+              "group": "sim",
+              "title": "DES, estándar de EE. UU.",
+              "text": "Bloques de 64 bits y clave efectiva de 56 bits."
+            },
+            {
+              "date": "1978",
+              "group": "asim",
+              "title": "RSA",
+              "text": "Rivest, Shamir y Adleman publican el primer sistema práctico de cifrado y firma con clave pública."
+            },
+            {
+              "date": "1987",
+              "group": "sim",
+              "title": "RC4",
+              "text": "Cifra en flujo de Ron Rivest. Muy usada (WEP, primeras versiones de TLS) y hoy prohibida."
+            },
+            {
+              "date": "1992",
+              "group": "hash",
+              "title": "MD5",
+              "text": "Resumen de 128 bits (RFC 1321)."
+            },
+            {
+              "date": "1995",
+              "group": "hash",
+              "title": "SHA-1",
+              "text": "Resumen de 160 bits, publicado por el NIST."
+            },
+            {
+              "date": "1998",
+              "group": "sim",
+              "title": "DES cae por fuerza bruta",
+              "text": "La máquina «Deep Crack» de la EFF encuentra una clave DES en unos días: 56 bits ya no bastan."
+            },
+            {
+              "date": "2001",
+              "group": "sim",
+              "title": "AES",
+              "text": "Rijndael gana el concurso del NIST y sustituye a DES."
+            },
+            {
+              "date": "2004",
+              "group": "hash",
+              "title": "Colisiones en MD5",
+              "text": "Se encuentran dos mensajes distintos con el mismo MD5: deja de ser seguro."
+            },
+            {
+              "date": "2015",
+              "group": "hash",
+              "title": "SHA-3",
+              "text": "Nuevo estándar basado en la construcción de esponja (Keccak)."
+            },
+            {
+              "date": "2017",
+              "group": "hash",
+              "title": "Primera colisión de SHA-1",
+              "text": "El ataque SHAttered produce dos PDF distintos con el mismo SHA-1."
+            },
+            {
+              "date": "2024",
+              "group": "asim",
+              "title": "Estándares poscuánticos",
+              "text": "El NIST publica los primeros algoritmos de clave pública resistentes a ordenadores cuánticos."
+            }
+          ]
+        },
+        {
           "rombo": "Temario p. 4 y 19 (una clave frente a dos)",
           "type": "exam",
           "text": "Trampa clásica: «la simétrica usa una clave para cifrar y otra para descifrar». Es al revés: **dos claves distintas** es lo que define a la **asimétrica**. Otra trampa: «la simétrica cifra en bloques y la asimétrica en flujo». Bloque/flujo es una subdivisión **dentro** de la simétrica, no lo que la separa de la asimétrica."

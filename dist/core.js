@@ -82,12 +82,20 @@ export function validFigure(b) {
   if (/^fotos\/[a-z0-9-]+\.(jpg|png|webp)$/.test(b.src)) { const c = b.credit; return !!c && t(c.author) && t(c.license) && httpsUrl(c.licenseUrl) && httpsUrl(c.url); }
   return false;
 }
-export const TEMA_BLOCKS = ['p','analogy','term','list','steps','table','example','exam','key','code','diagram','figure'];
+export const TEMA_BLOCKS = ['p','analogy','term','list','steps','table','example','exam','key','code','diagram','figure','timeline'];
 export const DIAGRAM_KINDS = ['hub','flow','layers','compare','tree','matrix','sequence'];
 const TONES = ['accent','good','bad','warn'];
 // Text is always escaped when rendered, so code samples such as <script> are allowed.
 const text = v => typeof v === 'string' && v.trim().length > 0;
 const texts = v => Array.isArray(v) && v.length > 0 && v.every(text);
+// Línea del tiempo: hitos {date, title, text?, group?}; los grupos opcionales dan color con leyenda (máx. 6).
+export function validTimeline(b) {
+  const ok = v => typeof v === 'string' && v.trim().length > 0;
+  if (!Array.isArray(b.items) || b.items.length < 2 || b.items.length > 14) return false;
+  const groups = b.groups === undefined ? null : b.groups;
+  if (groups && !(Array.isArray(groups) && groups.length >= 1 && groups.length <= 6 && groups.every(g => g && /^[a-z0-9-]+$/.test(g.id) && ok(g.label)) && new Set(groups.map(g => g.id)).size === groups.length)) return false;
+  return b.items.every(i => i && ok(i.date) && ok(i.title) && (i.text === undefined || ok(i.text)) && (groups ? groups.some(g => g.id === i.group) : i.group === undefined));
+}
 export function validateDiagram(b, where, fail) {
   const bad = what => fail(`esquema ${what} en ${where}`);
   const icon = i => typeof i === 'string' && Object.hasOwn(ICONS, i);
@@ -147,6 +155,7 @@ export function validateTema(tema, bank) {
       if (b.rombo !== undefined && !text(b.rombo)) fail(`rombo vacío en ${s.id}`);
       if (b.type === 'diagram') { validateDiagram(b, s.id, fail); continue; }
       if (b.type === 'figure') { if (!validFigure(b)) fail(`figura en ${s.id}`); continue; }
+      if (b.type === 'timeline') { if (!validTimeline(b)) fail(`línea del tiempo en ${s.id}`); continue; }
       if (['list','steps'].includes(b.type) ? !texts(b.items) : b.type === 'table' ? !(texts(b.head) && Array.isArray(b.rows) && b.rows.length && b.rows.every(r => texts(r) && r.length === b.head.length)) : !text(b.text)) fail(`contenido de bloque ${b.type} en ${s.id}`);
       if (b.type === 'term' && !text(b.term)) fail(`término vacío en ${s.id}`);
       if (b.type === 'code' && ((b.lang !== undefined && !['python','bash','text','tex'].includes(b.lang)) || (b.output !== undefined && !text(b.output)) || (b.note !== undefined && !text(b.note)))) fail(`bloque de código en ${s.id}`);

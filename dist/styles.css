@@ -96,7 +96,7 @@ a.page-ref:hover{color:var(--color-primary)}
 
 .tema-body{min-width:0}
 .tema-section{padding:36px 0 40px;border-top:1px solid var(--color-border);scroll-margin-top:76px}
-.tema-section-content{font-size:calc(15px*var(--fs,1));line-height:1.8}
+.tema-section-content{font-size:calc(17px*var(--fs,1));line-height:1.75}
 .tema-section-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:start;margin-bottom:8px}
 .tema-section-number{font:700 calc(46px*var(--fs,1))/.82 var(--font-display);color:#5aa89d;font-variant-numeric:tabular-nums;min-width:.6em}
 .tema-section-head h2{font:700 calc(26px*var(--fs,1))/1.08 var(--font-display);color:var(--color-primary);letter-spacing:.1px;text-wrap:balance}
@@ -694,7 +694,7 @@ body.hide-questions .tq-show{display:inline-flex}
 .rb-legend{margin:0 0 24px;padding:14px 16px;border:1px solid var(--rb-line);background:var(--rb-bg);color:var(--color-text);border-radius:var(--radius-panel)}
 .rb-legend p{margin:0 0 8px}
 .rb-dot{color:var(--rb-gold);font-size:1.15em}
-.rb-ctx-sample{opacity:.55;font-style:italic}
+.rb-ctx-sample{opacity:.55}
 @media (max-width:700px){.rb-on{margin-left:0}}
 /* Portada: temas estudiados */
 .study-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--color-border);border-radius:999px;white-space:nowrap}
@@ -717,3 +717,69 @@ body.hide-questions .tq-show{display:inline-flex}
 .tema-anexo-tag{display:inline-block;margin:0 0 6px;padding:2px 10px;border:1px solid var(--color-border);border-radius:999px;font-size:.8rem;color:var(--color-muted);background:var(--color-tint)}
 .tema-index li.is-anexo .tema-index-number{color:var(--color-muted)}
 .solo-rombo .tema-anexo{display:none}
+
+/* ---------- Color con significado y lectura cómoda (2026-12-18) ----------
+   Paleta de 6 tonos legibles sobre fondo claro (en oscuro se aclaran en theme.css).
+   Cada apartado toma un tono (--sec) para orientarse; cada tipo de bloque tiene su color fijo con etiqueta. */
+:root{--h1:#126e70;--h2:#1f5fa8;--h3:#6a43b0;--h4:#a8452a;--h5:#7d5310;--h6:#3f6a1f}
+.tema-section{--sec:var(--h1)}
+.tema-section:nth-of-type(6n+2){--sec:var(--h2)}
+.tema-section:nth-of-type(6n+3){--sec:var(--h3)}
+.tema-section:nth-of-type(6n+4){--sec:var(--h4)}
+.tema-section:nth-of-type(6n+5){--sec:var(--h5)}
+.tema-section:nth-of-type(6n+6){--sec:var(--h6)}
+.tema-section:not(.tema-anexo){border-top:3px solid color-mix(in srgb,var(--sec) 55%,var(--color-border))}
+html .tema-section:not(.tema-anexo) .tema-section-number{color:var(--sec)}
+.tema-section-content h4,.tema-section-content .tb-list>h4{color:var(--sec)}
+.tb-steps>li::before{background:var(--sec);color:var(--color-surface)}
+.tb-list ul>li::before{background:var(--sec)}
+.tb-term{border-left-color:var(--sec)}
+.tb-table thead th{background:color-mix(in srgb,var(--sec) 11%,var(--color-surface));border-bottom:2px solid color-mix(in srgb,var(--sec) 50%,var(--color-border))}
+/* Tipos de bloque: analogía violeta, ejemplo azul (examen ya es ámbar, idea clave verde azulado) */
+.tb-analogy{background:color-mix(in srgb,var(--h3) 9%,var(--color-surface))}
+.tb-analogy .tb-label{color:var(--h3)}
+.tb-example{border-left:4px solid var(--h2);border-radius:0 var(--radius-control) var(--radius-control) 0}
+.tb-example .tb-label{color:var(--h2)}
+/* Medida de línea: la prosa no pasa de ~75 caracteres (WCAG 1.4.8); tablas, diagramas y líneas del tiempo usan todo el ancho */
+.tema-section-content :is(p,li,dd,dt,h4){max-width:75ch}
+.tema-section-content :is(.tb-analogy,.tb-example,.tb-exam,.tb-key){max-width:calc(75ch + 44px)}
+.tema-section-content :is(p,li,dd){text-align:left;hyphens:manual}
+
+/* ---------- Línea del tiempo ---------- */
+.tb-tl{container-type:inline-size;margin:24px 0 0}
+.tb-tl figcaption{margin-bottom:8px;font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--color-muted)}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;list-style:none;font-size:calc(13px*var(--fs,1))}
+.tl-legend li{display:flex;align-items:center;gap:6px;max-width:none}
+.tl-legend i{width:12px;height:12px;border-radius:3px;background:var(--tc)}
+.tl-g1{--tc:var(--h2)}.tl-g2{--tc:var(--h3)}.tl-g3{--tc:var(--h4)}.tl-g4{--tc:var(--h5)}.tl-g5{--tc:var(--h1)}.tl-g6{--tc:var(--h6)}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl-item{--tc:var(--sec,var(--color-secondary));position:relative;padding:0 0 14px 30px;max-width:none}
+.tl-item.tl-g1{--tc:var(--h2)}.tl-item.tl-g2{--tc:var(--h3)}.tl-item.tl-g3{--tc:var(--h4)}.tl-item.tl-g4{--tc:var(--h5)}.tl-item.tl-g5{--tc:var(--h1)}.tl-item.tl-g6{--tc:var(--h6)}
+.tl-item::before{content:"";position:absolute;left:7px;top:18px;bottom:-2px;width:2px;background:var(--color-border)}
+.tl-item:last-child::before{display:none}
+.tl-dot{position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 3px var(--color-surface)}
+.tl-date{display:block;font:700 calc(18px*var(--fs,1))/1.2 var(--font-display);letter-spacing:.3px;color:var(--tc)}
+.tl-title{display:block;margin-top:2px;line-height:1.45;color:var(--color-text)}
+.tl-item p{margin:4px 0 0;padding:8px 10px;border-left:3px solid var(--tc);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--tc) 8%,var(--color-surface));font-size:.9em;line-height:1.6}
+@container (min-width:640px){
+  .tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(128px,1fr);gap:0 12px;overflow-x:auto;padding-bottom:6px}
+  .tl-item{padding:30px 0 0}
+  .tl-item::before{left:0;right:-12px;top:7px;bottom:auto;width:auto;height:2px}
+  .tl-item:last-child::before{display:block;right:0}
+  .tl-dot{top:0}
+}
+@media(forced-colors:active){.tl-dot{border:2px solid CanvasText}}
+
+/* ---------- Lectura fácil (dislexia), opción en Apariencia ----------
+   Basado en Rello y Baeza-Yates (tamaño ≈18 px y más espacio entre letras), WCAG 1.4.8/1.4.12 y guías de dislexia:
+   fondo crema en vez de blanco, interlineado amplio, líneas cortas, sin justificar ni cursiva. */
+html[data-read=easy]{--color-surface:#fffaf0;--color-background:#f7f1e3}
+html[data-read=easy][data-theme=dark]{--color-surface:#1b2226;--color-background:#121719}
+html[data-read=easy] .tema-section-content{font-size:calc(19px*var(--fs,1));line-height:1.9;letter-spacing:.035em;word-spacing:.16em}
+html[data-read=easy] .tema-section-content :is(p,li,dd,dt,h4){max-width:62ch}
+html[data-read=easy] .tema-section-content :is(.tb-analogy,.tb-example,.tb-exam,.tb-key){max-width:calc(62ch + 44px)}
+html[data-read=easy] .tema-section-content>p+p,html[data-read=easy] .tema-section-content .rb+.rb{margin-top:1.4em}
+html[data-read=easy] .tb-list li+li{margin-top:12px}
+html[data-read=easy] :is(em,i:not([aria-hidden]),cite){font-style:normal}
+html[data-read=easy] .tb-table table{font-size:calc(15px*var(--fs,1))}
+.appear-hint{margin:6px 2px 0;font-size:calc(12px*var(--fs,1));line-height:1.5;color:var(--color-muted)}
