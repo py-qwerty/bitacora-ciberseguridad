@@ -58,7 +58,7 @@ if (caminoSrc) {
   const etapas = caminoSrc.etapas.map((e, ei) => ({ id: e.id, titulo: e.titulo, idea: e.idea, temas: e.temas.map(ref => {
     if (seen.has(ref)) throw Error(`camino.json: ${ref} aparece dos veces en las etapas`); seen.add(ref);
     const { t, topic } = caminoTopic(ref);
-    return { topic: topic.id, course: topic.course, number: topic.number, title: t.title, sections: t.sections.length, minutes: t.minutes ?? null };
+    return { topic: topic.id, course: topic.course, number: topic.number, title: t.title, sections: t.sections.filter(s => !s.anexo).length, minutes: t.minutes ?? null };
   }) }));
   for (const ref of allTemas.keys()) if (!seen.has(ref)) throw Error(`camino.json: falta ${ref} en las etapas`);
   for (const ref of Object.keys(caminoSrc.temas)) caminoTopic(ref);
@@ -81,7 +81,7 @@ for (const course of bank.courses) {
     if (tema.course !== course.id || `tema-${String(tema.number).padStart(2, '0')}.json` !== file) throw Error(`${course.id}/${file}: asignatura o número no coinciden con el nombre`);
     const topic = validateTema(tema, bank);
     await writeFile(path.join(out, `${topic.id}.json`), JSON.stringify({ ...tema, topic: topic.id, siglas: siglasDe(tema, course.id), clases: clasesDe(course.id, tema.number), ...(caminoPorTema.has(`${course.id}/${tema.number}`) ? { camino: caminoPorTema.get(`${course.id}/${tema.number}`) } : {}) }) + '\n');
-    index.push({ topic: topic.id, sections: tema.sections.length, minutes: tema.minutes ?? null, doubts: Object.values(tema.questions).filter(q => q.doubt).length });
+    index.push({ topic: topic.id, sections: tema.sections.filter(s => !s.anexo).length, minutes: tema.minutes ?? null, doubts: Object.values(tema.questions).filter(q => q.doubt).length });
   }
 }
 if (caminoOut) await writeFile(path.join(root, 'dist/camino.json'), JSON.stringify(caminoOut) + '\n');

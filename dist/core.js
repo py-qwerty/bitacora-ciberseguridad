@@ -139,6 +139,7 @@ export function validateTema(tema, bank) {
     if (!s || typeof s.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id) || sections.has(s.id)) fail(`id de apartado ${s?.id}`);
     sections.add(s.id);
     if (!text(s.title) || !Array.isArray(s.blocks) || !s.blocks.length) fail(`apartado ${s.id} incompleto`);
+    if (s.anexo !== undefined && s.anexo !== true) fail(`anexo de ${s.id} debe ser true`);
     if (s.pages && !(Array.isArray(s.pages) && s.pages.every(p => Number.isInteger(p) && p > 0))) fail(`páginas de ${s.id}`);
     for (const b of s.blocks) {
       if (!b || !TEMA_BLOCKS.includes(b.type)) fail(`bloque ${b?.type} en ${s.id}`);

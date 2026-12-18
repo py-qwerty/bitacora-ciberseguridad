@@ -1213,6 +1213,110 @@
           "text": "TLS y las VPN combinan asimétrica (acordar la clave), simétrica (cifrar) y hash (integridad). Los certificados X.509 atan una clave pública a una identidad gracias a la firma de una autoridad, que es su punto débil. La firma electrónica tiene tres niveles legales, y blockchain se apoya en hashes encadenados."
         }
       ]
+    },
+    {
+      "id": "anexo-rsa-demostracion",
+      "anexo": true,
+      "title": "Demostración de que RSA funciona",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "En el apartado de RSA se afirma que «los exponentes $e$ y $d$ se anulan porque son inversos en $\\Phi(n)$». Este anexo lo **demuestra** paso a paso, sin saltos. Primero se prueban las herramientas (cinco lemas) y después el teorema. Hay que demostrar que **descifrar deshace siempre el cifrado**: $$\\left(N^{e}\\right)^{d} \\equiv N \\pmod n \\qquad \\text{para todo } 0 \\le N < n$$"
+        },
+        {
+          "type": "code",
+          "lang": "tex",
+          "title": "Datos de partida",
+          "text": "\\begin{aligned} & p,\\ q \\ \\text{primos distintos}, \\qquad n = p\\,q \\\\ & \\Phi(n) = (p-1)(q-1) \\\\ & \\operatorname{mcd}(e, \\Phi(n)) = 1, \\qquad d = e^{-1} \\bmod \\Phi(n) \\\\ & e\\,d = 1 + k\\,\\Phi(n) \\quad \\text{para algún entero } k \\ge 0 \\end{aligned}",
+          "note": "La última línea es la clave: $e \\cdot d$ **no vale 1** como número entero, sino «1 más un múltiplo de $\\Phi(n)$». Con el ejemplo del tema ($n = 119$, $e = 5$, $d = 77$): $5 \\cdot 77 = 385 = 1 + 4 \\cdot 96$, así que $k = 4$."
+        },
+        {
+          "type": "p",
+          "title": "Lema 1 · Las congruencias se pueden sumar, multiplicar y elevar",
+          "text": "Si $a \\equiv b \\pmod n$, entonces $a + c \\equiv b + c$, $a\\,c \\equiv b\\,c$ y $a^{k} \\equiv b^{k}$. **Por qué:** $a \\equiv b$ significa que $a = b + t\\,n$. Al sumar o multiplicar, el término $t\\,n$ solo produce más múltiplos de $n$, que desaparecen módulo $n$. Una potencia es multiplicar varias veces. Por eso **la base se puede reducir módulo $n$ en cualquier momento**. El exponente no se puede reducir módulo $n$."
+        },
+        {
+          "type": "p",
+          "title": "Lema 2 · Bézout: si mcd(a, n) = 1, a tiene inverso",
+          "text": "El algoritmo extendido de Euclides encuentra enteros $x$ e $y$ tales que $$a\\,x + n\\,y = 1$$ Tomando módulo $n$, el término $n\\,y$ desaparece y queda $a\\,x \\equiv 1$. Así que $x$ **es el inverso de $a$**. Este lema garantiza que $d$ existe, porque $e$ se elige con $\\operatorname{mcd}(e, \\Phi(n)) = 1$."
+        },
+        {
+          "type": "p",
+          "title": "Lema 3 · Euclides: si un primo divide a un producto, divide a un factor",
+          "text": "Si $p$ es primo, divide a $a\\,b$ y no divide a $a$, entonces **divide a $b$**. **Demostración:** como $p$ no divide a $a$, $\\operatorname{mcd}(a, p) = 1$. Por Bézout, $a\\,x + p\\,y = 1$. Multiplicando por $b$ queda $a\\,b\\,x + p\\,b\\,y = b$. El primo $p$ divide a $a\\,b$ y a $p\\,b\\,y$, así que divide a su suma, que es $b$. $\\blacksquare$"
+        },
+        {
+          "type": "steps",
+          "title": "Lema 4 · Pequeño teorema de Fermat: si p no divide a a, a^(p−1) ≡ 1 (mod p)",
+          "items": [
+            "Se toman los números $1, 2, \\dots, p-1$ y se multiplican todos por $a$: $\\ a\\cdot 1,\\ a\\cdot 2,\\ \\dots,\\ a\\cdot(p-1)$.",
+            "**Ninguno es 0 módulo $p$:** si $a\\,i \\equiv 0$, $p$ dividiría a $a\\,i$. Por el lema 3 dividiría a $i$, lo cual es imposible porque $i < p$.",
+            "**Son todos distintos módulo $p$:** si $a\\,i \\equiv a\\,j$, se multiplica por $a^{-1}$, que existe por el lema 2, y queda $i \\equiv j$.",
+            "Son $p-1$ números distintos y no nulos módulo $p$, así que **son $1, 2, \\dots, p-1$ reordenados**.",
+            "Se multiplican todos: $\\ a^{p-1}\\,(p-1)! \\equiv (p-1)! \\pmod p$.",
+            "$(p-1)!$ no es múltiplo de $p$, así que tiene inverso. Al cancelarlo queda $\\ a^{p-1} \\equiv 1 \\pmod p$. $\\blacksquare$"
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Fermat con p = 5 y a = 2",
+          "text": "Los productos $2\\cdot1,\\ 2\\cdot2,\\ 2\\cdot3,\\ 2\\cdot4$ valen $2, 4, 6, 8 \\equiv 2, 4, 1, 3 \\pmod 5$. Es el conjunto $\\{1, 2, 3, 4\\}$ reordenado. Y, en efecto, $2^{4} = 16 \\equiv 1 \\pmod 5$."
+        },
+        {
+          "type": "p",
+          "title": "Lema 5 · Si dos primos distintos dividen a D, su producto también",
+          "text": "Si $p$ divide a $D$, se puede escribir $D = p\\,t$. Si además $q$ divide a $D = p\\,t$ y $q$ no divide a $p$, por ser primos distintos, el lema 3 dice que $q$ divide a $t$. Entonces $t = q\\,s$ y $D = p\\,q\\,s = n\\,s$. Es decir, **$n$ divide a $D$**. $\\blacksquare$"
+        },
+        {
+          "type": "steps",
+          "title": "El teorema: N^(ed) ≡ N (mod n) para todo N",
+          "items": [
+            "**Paso 1, módulo $p$, caso A: $p$ divide a $N$.** Entonces $N \\equiv 0 \\pmod p$ y los dos lados valen 0: $\\ N^{ed} \\equiv 0 \\equiv N$.",
+            "**Paso 1, módulo $p$, caso B: $p$ no divide a $N$.** Se puede aplicar Fermat (lema 4). El cálculo está en el bloque siguiente.",
+            "**Paso 2, módulo $q$:** es idéntico, cambiando $p$ por $q$. Funciona porque $\\Phi(n)$ también contiene el factor $q-1$.",
+            "**Paso 3, juntar:** sea $D = N^{ed} - N$. Por los pasos 1 y 2, $p$ y $q$ dividen a $D$. Por el lema 5, $n = p\\,q$ divide a $D$, es decir, $\\ N^{ed} \\equiv N \\pmod n$. $\\blacksquare$"
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "tex",
+          "title": "Caso B: dónde entra Fermat",
+          "text": "\\begin{aligned} N^{ed} &= N^{1 + k\\Phi(n)} = N \\cdot N^{k(p-1)(q-1)} \\\\ &= N \\cdot \\left(N^{p-1}\\right)^{k(q-1)} \\\\ &\\equiv N \\cdot 1^{k(q-1)} = N \\pmod p \\end{aligned}",
+          "note": "Todo el truco está en que $\\Phi(n)$ contiene el factor $p-1$. Así, $N^{p-1}$ aparece «escondido» en el exponente y Fermat lo convierte en 1. El «$1 +$» de $e\\,d = 1 + k\\,\\Phi(n)$ es lo que devuelve la $N$."
+        },
+        {
+          "type": "key",
+          "text": "RSA funciona porque $e\\,d = 1 + k\\,\\Phi(n)$. Módulo cada primo, Fermat hace que $N^{k\\Phi(n)} \\equiv 1$, o el caso es trivial si el primo divide a $N$. Así que $N^{ed} \\equiv N$ módulo $p$ y módulo $q$, y por tanto módulo $n = p\\,q$."
+        },
+        {
+          "type": "p",
+          "title": "¿Por qué no basta con el teorema de Euler?",
+          "text": "El teorema de Euler dice que $N^{\\Phi(n)} \\equiv 1 \\pmod n$, **pero solo si $\\operatorname{mcd}(N, n) = 1$**. Y nada garantiza que el mensaje sea coprimo con $n$. Los múltiplos de $p$ o de $q$ no lo son, y hay $p + q - 1$ de ellos entre $0$ y $n - 1$ (es justo $n - \\Phi(n)$). Por eso la demostración va **primo a primo**: el caso A cubre esos mensajes. En la práctica son despreciables: la probabilidad es del orden de $1/p + 1/q \\approx 2^{-1023}$ con primos de 1024 bits. Si apareciera uno, $\\operatorname{mcd}(N, n)$ revelaría $p$ y la clave quedaría rota, pero encontrarlo es tan difícil como factorizar $n$."
+        },
+        {
+          "type": "code",
+          "lang": "tex",
+          "title": "Comprobación con el ejemplo del tema (n = 119 = 7 · 17, e = 5, d = 77)",
+          "text": "\\begin{aligned} N = 10 \\ (\\text{caso B}):\\quad & C = 10^{5} \\bmod 119 = 40, \\qquad 40^{77} \\bmod 119 = 10 \\\\ N = 14 \\ (\\text{caso A, } 7 \\mid 14):\\quad & C = 14^{5} \\bmod 119 = 63, \\qquad 63^{77} \\bmod 119 = 14 \\end{aligned}",
+          "note": "Para $N = 14$, módulo 7: $63 \\equiv 0$ y $14 \\equiv 0$, así que es el caso A. Módulo 17: $63 \\equiv 12$, y como $12^{16} \\equiv 1$ se reduce $77 \\bmod 16 = 13$: $12^{13} \\equiv 14 \\pmod{17}$, que coincide con $14$. Los dos casos descifran bien."
+        },
+        {
+          "type": "p",
+          "title": "Un requisito: N tiene que ser menor que n",
+          "text": "Al descifrar se calcula $C^{d} \\bmod n$, cuyo resultado está siempre entre $0$ y $n-1$. Lo que se recupera en realidad es $N \\bmod n$. Si $N \\ge n$, se pierde información: con $n = 119$, cifrar $N = 129$ da lo mismo que cifrar $N = 10$. En la práctica no ocurre, porque RSA solo cifra cosas pequeñas, como una clave simétrica (**cifrado híbrido**). Además, el relleno (OAEP) deja el número por debajo de $n$ y evita mensajes demasiado pequeños, para los que $N^{e} < n$ y bastaría hacer la raíz $e$-ésima."
+        },
+        {
+          "type": "steps",
+          "title": "Esquema para escribirla en un examen",
+          "items": [
+            "$e\\,d = 1 + k\\,\\Phi(n)$; hay que ver que $N^{ed} \\equiv N \\pmod n$.",
+            "Módulo $p$: si $p$ divide a $N$, los dos lados valen 0. Si no, $N^{ed} = N\\,(N^{p-1})^{k(q-1)} \\equiv N$ por Fermat.",
+            "Módulo $q$: igual.",
+            "$p$ y $q$ dividen a $N^{ed} - N$ y son primos distintos, así que $n = p\\,q$ lo divide. $\\blacksquare$",
+            "Si piden justificar Fermat: los productos $a\\cdot1, \\dots, a\\cdot(p-1)$ son una permutación de $1, \\dots, p-1$; se multiplican todos y se cancela $(p-1)!$."
+          ]
+        }
+      ]
     }
   ],
   "summary": [
