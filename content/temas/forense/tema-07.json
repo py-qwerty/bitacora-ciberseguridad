@@ -927,6 +927,261 @@
       ]
     },
     {
+      "id": "caso-nist-fuga",
+      "title": "Caso práctico: la fuga de información del NIST, artefacto a artefacto (Actividad 2)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La Actividad 2 (grupal) fue el caso **Data Leakage** del NIST (CFReDS). Un empleado, Iaman Informant, filtra los documentos de un proyecto secreto a un cómplice. Hay cuatro evidencias en formato **E01**: el disco del PC con Windows 7, dos memorias USB y un CD-R. Responder sus 30 preguntas obliga a usar casi todos los artefactos de Windows de este tema, y alguno más."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "timeline",
+          "title": "Lo que pasó, según los artefactos (horas en UTC)",
+          "groups": [
+            {
+              "id": "prep",
+              "label": "Preparación"
+            },
+            {
+              "id": "fuga",
+              "label": "Fuga"
+            },
+            {
+              "id": "anti",
+              "label": "Antiforense"
+            }
+          ],
+          "items": [
+            {
+              "date": "23/03 18:02",
+              "group": "prep",
+              "title": "Se documenta",
+              "text": "Busca en Chrome sobre fugas de información, robo de propiedad intelectual y antiforense."
+            },
+            {
+              "date": "23/03 20:02",
+              "group": "fuga",
+              "title": "Instala Google Drive",
+              "text": "Sincroniza la cuenta personal iaman.informant.personal@gmail.com."
+            },
+            {
+              "date": "23/03 20:26",
+              "group": "fuga",
+              "title": "Abre el proyecto secreto",
+              "text": "Documentos de la unidad de red V: (\\\\10.11.11.128\\secured_drive)."
+            },
+            {
+              "date": "23/03 20:32",
+              "group": "fuga",
+              "title": "Sube y comparte dos muestras",
+              "text": "Con nombres inocuos (happy_holiday.jpg, un .mp3). Envía los enlaces por correo y a las 20:42 los borra."
+            },
+            {
+              "date": "24/03 13:54",
+              "group": "fuga",
+              "title": "Copia al USB 2",
+              "text": "Los documentos, ya renombrados con extensiones falsas."
+            },
+            {
+              "date": "24/03 19:34",
+              "group": "fuga",
+              "title": "Aviso del cómplice",
+              "text": "«USB device may be easily detected. So, try another method»."
+            },
+            {
+              "date": "24/03 19:47",
+              "group": "fuga",
+              "title": "Graba un CD multisesión",
+              "text": "Con la grabación integrada de Windows, hasta las 20:58. A las 21:05 escribe «Done»."
+            },
+            {
+              "date": "25/03 14:46",
+              "group": "anti",
+              "title": "Descarga Eraser y CCleaner",
+              "text": "Busca «anti-forensic tools» y los instala a las 14:57–14:58."
+            },
+            {
+              "date": "25/03 15:13",
+              "group": "anti",
+              "title": "Borrado seguro y limpieza",
+              "text": "Eraser sobrescribe la papelera; a las 15:15, CCleaner limpia rastros."
+            },
+            {
+              "date": "25/03 15:22",
+              "group": "anti",
+              "title": "Cierra la cuenta de Drive",
+              "text": "Borra las bases de datos de sincronización y la carpeta."
+            },
+            {
+              "date": "25/03 15:28",
+              "group": "prep",
+              "title": "«Imprime» la carta de renuncia",
+              "text": "Con la impresora virtual XPS. A las 15:31, último apagado."
+            }
+          ]
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "table",
+          "title": "Qué se preguntaba y dónde estaba la respuesta",
+          "head": [
+            "Pregunta",
+            "Artefacto"
+          ],
+          "rows": [
+            [
+              "Sistema operativo, fecha de instalación y propietario",
+              "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion (InstallDate, RegisteredOwner)"
+            ],
+            [
+              "Zona horaria",
+              "SYSTEM\\…\\Control\\TimeZoneInformation (Bias y ActiveTimeBias)"
+            ],
+            [
+              "Cuentas, último inicio de sesión",
+              "Colmena SAM (RID, número de inicios, Last Login Date)"
+            ],
+            [
+              "Último apagado",
+              "SYSTEM\\…\\Control\\Windows (ShutdownTime)"
+            ],
+            [
+              "Última IP y si era DHCP",
+              "SYSTEM\\…\\Services\\Tcpip\\Parameters\\Interfaces (DhcpIPAddress, EnableDHCP)"
+            ],
+            [
+              "Programas instalados",
+              "Claves Uninstall, completadas con UserAssist y Prefetch"
+            ],
+            [
+              "Webs visitadas y búsquedas",
+              "Chrome: base SQLite History. IE 10/11: WebCacheV01.dat"
+            ],
+            [
+              "Búsquedas en el Explorador",
+              "NTUSER.DAT\\…\\Explorer\\WordWheelQuery"
+            ],
+            [
+              "USB y unidades conectadas",
+              "USBSTOR, MountedDevices, Windows Portable Devices y los LNK"
+            ],
+            [
+              "Carpetas recorridas, incluso en red",
+              "Shellbags"
+            ],
+            [
+              "Archivos abiertos y cuándo",
+              "Accesos directos LNK y jump lists, RecentDocs, OpenSavePidlMRU"
+            ],
+            [
+              "Correo",
+              "Outlook 2013: archivo OST del perfil"
+            ],
+            [
+              "Nube",
+              "Cliente de Google Drive: sync_log.log (subidas, comparticiones, borrados)"
+            ],
+            [
+              "Grabación del CD",
+              "Área de preparación AppData\\Local\\Microsoft\\Windows\\Burn\\Burn"
+            ],
+            [
+              "Papelera",
+              "$Recycle.Bin\\<SID>: los $I conservan ruta y hora de borrado"
+            ]
+          ]
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "term",
+          "term": "Shellbags",
+          "text": "Claves del Registro del usuario (en NTUSER.DAT y, en Windows 7, sobre todo en **UsrClass.dat**, bajo **BagMRU** y **Bags**) donde Windows recuerda cómo se veía cada carpeta abierta en el Explorador. Como efecto secundario, **demuestran qué carpetas recorrió el usuario y cuándo**, incluidas las de **unidades de red, USB o CD**, aunque la carpeta ya no exista. En el caso mostraron la navegación por las subcarpetas de Secret Project Data en la unidad de red y la creación de carpetas en el USB y en el CD."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "term",
+          "term": "Accesos directos LNK y jump lists",
+          "text": "Cada vez que se abre un documento, Windows crea un **LNK** en la carpeta Recent del usuario. El LNK guarda la **ruta del archivo de destino, sus fechas, su tamaño y el tipo y número de serie del volumen**, aunque el archivo original haya desaparecido o estuviera en un USB. Las **jump lists** (Recent\\AutomaticDestinations) agrupan esos accesos por programa: por ejemplo, los últimos documentos abiertos con PowerPoint."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "term",
+          "term": "WebCacheV01.dat",
+          "text": "Base de datos (formato ESE de Microsoft) donde **Internet Explorer 10 y 11** guardan el historial, la caché y las cookies. Está en AppData\\Local\\Microsoft\\Windows\\WebCache y se exporta con `esedbexport`. También registra rutas `file://`, es decir, **archivos locales o de red abiertos**: así apareció el Excel de precios abierto desde V:."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "p",
+          "text": "**La hora: primero, a UTC.** En TimeZoneInformation, **Bias = 300 minutos** indica que la zona es UTC−5 (costa este de EE. UU.). **ActiveTimeBias = 240** indica que en esas fechas regía el horario de verano, es decir, **UTC−4**. Todas las respuestas se dieron en **UTC**: para pasar a hora local basta con restar cuatro horas. Mezclar horas locales y UTC de artefactos distintos es el error más fácil de cometer en una línea temporal."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "example",
+          "title": "Tres trucos del sospechoso y cómo se destaparon",
+          "text": "**Nombres y extensiones falsos:** los documentos se copiaron como winter_storm.amr o my_favorite_cars.db, pero los **metadatos de Office** y la firma del archivo revelaron que eran presentaciones y hojas de cálculo del proyecto. **Formateo rápido del USB 2 (FAT32):** las entradas de directorio seguían en el área de datos, y se reconstruyeron 17 archivos con su nombre falso. **CD multisesión:** la última sesión solo mostraba tres fotos, pero las **sesiones anteriores** del disco UDF seguían ahí con cinco carpetas confidenciales, idénticas por MD5 a las del USB."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "p",
+          "text": "**El antiforense también deja rastro.** Eraser sobrescribió los $R de la papelera: quedaron con tamaño 0 y una fecha falsa. Pero los **$I** seguían diciendo qué se borró, de dónde y cuándo: las carpetas confidenciales que habían pasado por el área de grabación. Además, la propia instalación y ejecución de Eraser y CCleaner quedó en Uninstall, Prefetch y en el historial de búsquedas («anti-forensic tools»). Y el registro de Google Drive anotó el cierre de sesión («Sign out remove token success»). Intentar borrar las huellas es, en sí mismo, un indicio."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "table",
+          "title": "Herramientas que se usaron",
+          "head": [
+            "Herramienta",
+            "Para qué"
+          ],
+          "rows": [
+            [
+              "libewf (ewfinfo, ewfverify)",
+              "Leer las imágenes E01 y comprobar su hash interno"
+            ],
+            [
+              "The Sleuth Kit: mmls, fls, icat",
+              "Ver las particiones, listar archivos (también borrados) y extraer uno por su entrada en la MFT"
+            ],
+            [
+              "Línea temporal de la MFT (bodyfile)",
+              "Ordenar en el tiempo creaciones, modificaciones y accesos"
+            ],
+            [
+              "RegRipper",
+              "Extraer valores de las colmenas SYSTEM, SOFTWARE, SAM y NTUSER.DAT"
+            ],
+            [
+              "LnkParse3, olefile",
+              "Leer accesos directos LNK, jump lists y Sticky Notes"
+            ],
+            [
+              "sqlite3, esedbexport",
+              "Historial de Chrome y de Internet Explorer"
+            ],
+            [
+              "pffexport",
+              "Extraer los correos del buzón OST de Outlook"
+            ],
+            [
+              "foremost",
+              "Recuperar archivos por sus firmas (carving)"
+            ]
+          ]
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "exam",
+          "text": "Preguntas probables: **¿dónde ves qué carpetas de un USB o de red recorrió el usuario?** En las shellbags. **¿Qué conserva un LNK aunque el archivo ya no exista?** La ruta, las fechas y el volumen de origen. **¿Dónde está el historial de IE 10/11?** En WebCacheV01.dat. **Bias 300 y ActiveTimeBias 240:** UTC−5 con horario de verano activo, es decir, UTC−4. **Si Eraser vació los $R, ¿se pierde todo?** No: los $I siguen indicando qué se borró y cuándo."
+        },
+        {
+          "rombo": "Actividad 2 de la asignatura (caso Data Leakage del NIST)",
+          "type": "key",
+          "text": "Caso NIST: cruzar artefactos cuenta la historia completa. El Registro da el sistema, los usuarios, la hora y los USB. Shellbags, LNK y jump lists dicen qué carpetas y archivos se tocaron. Navegadores, OST y sync_log explican el plan y la nube. La papelera ($I), el área Burn y las sesiones antiguas del CD delatan lo que se intentó ocultar."
+        }
+      ]
+    },
+    {
       "id": "linux-volatil",
       "title": "Linux encendido: hora, usuarios, historial y conexiones",
       "pages": [

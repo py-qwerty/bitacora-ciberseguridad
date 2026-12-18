@@ -933,6 +933,117 @@
       ]
     },
     {
+      "id": "laboratorio-actividad1",
+      "title": "Nuestro laboratorio paso a paso: RAM, disco y USB (Actividad 1)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "En la Actividad 1 se aplicó todo lo anterior en un laboratorio real: una máquina virtual con **Alpine Linux** (en UTM sobre macOS) y un pendrive NTFS. Se hicieron **tres adquisiciones**, cada una con su forma de preservarla: la **memoria RAM** y el **disco** en caliente, y el **USB** en frío. Repasarlas sirve para el examen: obligan a decidir el orden, la herramienta y qué hash demuestra qué."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "steps",
+          "title": "El orden que se siguió y por qué",
+          "items": [
+            "**Preparar el destino.** Se distinguió el disco de origen (`/dev/vda`, 8 GiB, el sistema) de un **segundo disco de destino** (`/dev/vdb`, 16 GiB, etiqueta EVIDENCIAS). Solo se formateó el destino y se montó en `/evidencias`, con acceso restringido al administrador. **El soporte investigado nunca se particiona ni se formatea.**",
+            "**Primero la RAM**, porque es lo más volátil (orden de volatilidad): se capturó con **LiME** antes de tocar nada más.",
+            "**Después el disco, en caliente** y sin reiniciar, con `dd`, copiando el disco entero al destino.",
+            "**El USB, en frío**, con protección contra escritura y los **tres hashes** HA1, HA2 y HB.",
+            "**Verificar y documentar:** se recalcularon las huellas con `sha256sum -c` al día siguiente y se guardaron comandos, capturas, registros y un manifiesto con rutas, tamaños y huellas."
+          ]
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "term",
+          "term": "LiME (Linux Memory Extractor)",
+          "text": "Módulo del núcleo de Linux que vuelca la memoria RAM a un archivo. Hay que **compilarlo para la versión exacta del núcleo** del equipo (aquí, 6.18.58-0-virt) y se carga con `insmod`. Su formato `lime` guarda, junto a cada trozo de memoria, **la dirección del rango** que ocupa, lo que permite comprobar después que el volcado está completo."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Captura de la RAM con LiME",
+          "text": "cd /evidencias/CASO-UNIR-20261022\ninsmod herramientas/lime.ko \"path=/evidencias/CASO-UNIR-20261022/ram/E01-RAM.lime\" format=lime timeout=0\nsha256sum ram/E01-RAM.lime > ram/E01-RAM.lime.sha256\nrmmod lime",
+          "note": "El volcado se guarda en el **disco de destino**, nunca en el de origen. Antes de cargar el módulo se anotaron los procesos, el tiempo encendido y el mapa de memoria (`/proc/iomem`). Se conservaron el módulo, su huella y el registro de compilación."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "p",
+          "text": "**¿Cómo se comprobó la RAM, si no se puede calcular HA1?** En caliente la memoria cambia sin parar, así que no hay «hash del origen» que comparar. Se hicieron dos comprobaciones: que las **cuatro cabeceras** del archivo LiME coincidían con los cuatro rangos **System RAM** del mapa `/proc/iomem` tomado antes, y que el **tamaño** era el esperado (1.068.695.680 bytes). Después se calculó el hash **del archivo** (HB), que protege la copia desde ese momento. Es justo lo que dice la teoría de la preservación en caliente."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "code",
+          "lang": "bash",
+          "title": "Imagen del disco en caliente con dd",
+          "text": "dd if=/dev/vda of=disco/E02-DISCO-vda.raw bs=4M iflag=fullblock conv=sparse,fsync status=progress 2> registros/11-dd-progreso.log",
+          "note": "`if` es el disco de origen entero y `of` el archivo imagen en el destino. `bs=4M` lee en trozos de 4 MiB. `iflag=fullblock` obliga a llenar cada trozo. `conv=sparse` no escribe los bloques de ceros: los 8 GiB lógicos ocuparon unos 769 MiB. `fsync` fuerza la escritura real al terminar. El progreso queda en un registro."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "p",
+          "text": "**En caliente, el origen cambia mientras se copia.** Linux mantenía el disco montado en lectura y escritura, así que sus datos podían variar durante la copia. Por eso no se exige que el hash del origen coincida con el de la imagen: **la huella de la imagen es la referencia** para preservarla a partir de ese momento. Se comprobó que la imagen tenía el tamaño correcto (8.589.934.592 bytes) y las dos particiones."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "p",
+          "text": "**El USB en frío y la protección por software.** El pendrive se desmontó y se volvió a montar **en solo lectura**. Es una protección **por software**, válida solo en un entorno controlado: protege el volumen, pero **no impide escrituras directas a bajo nivel** sobre el dispositivo. Por eso un **bloqueador hardware** es la opción más fiable en un caso real."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "p",
+          "text": "**Imagen parcial y alcance del hash.** El USB tenía 512 GB y no cabía en el espacio libre, así que se adquirió solo **el primer GiB** desde el byte cero (`dd if=/dev/rdisk5 … bs=4m count=256`). Se calcularon HA1 (origen antes), HA2 (origen después) y HB (imagen) **sobre ese mismo intervalo**, y los tres coincidieron. La conclusión es limitada y hay que decirlo en el informe: **solo se acredita ese GiB**. El resto del dispositivo no se adquirió ni se verificó. Es la regla del **mismo algoritmo y el mismo alcance**."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "p",
+          "text": "**Las incidencias también se documentan.** Durante la lectura de la RAM, el núcleo registró avisos **KFENCE** (lecturas inválidas en `copy_page`). La estructura y la huella del volcado eran correctas, pero eso **no descarta errores de adquisición**. Por eso se conservaron el volcado y el registro y se explicó en el informe. Ocultar una incidencia resta credibilidad a toda la pericial."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "table",
+          "title": "Lo que se obtuvo",
+          "head": [
+            "Evidencia",
+            "Tamaño",
+            "Cómo se preservó"
+          ],
+          "rows": [
+            [
+              "Memoria RAM (archivo LiME)",
+              "1.068.695.680 B",
+              "Cuatro rangos coinciden con /proc/iomem; hash del archivo. Avisos KFENCE documentados."
+            ],
+            [
+              "Disco en caliente (dd)",
+              "8.589.934.592 B",
+              "Dos particiones reconocidas; hash de la imagen."
+            ],
+            [
+              "USB en frío, primer GiB",
+              "1.073.741.824 B",
+              "HA1 = HA2 = HB sobre el mismo intervalo."
+            ]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "Ojo con los nombres",
+          "text": "En el laboratorio las evidencias se llamaron E01, E02 y E03 (evidencia 1, 2 y 3). No hay que confundirlo con el **formato E01** (Expert Witness, el de EnCase), que es un tipo de imagen forense con el hash incluido. Las imágenes del laboratorio eran **en bruto** (`.raw` y `.lime`)."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "exam",
+          "text": "Preguntas probables: **¿qué se adquiere primero?** La RAM, por el orden de volatilidad. **¿Qué hash sirve en caliente?** Solo el de la copia, porque el origen cambia. **¿Montar en solo lectura equivale a un bloqueador?** No: protege el volumen, no las escrituras a bajo nivel. **¿Qué demuestra HA1 = HA2 = HB sobre una imagen parcial?** Solo que ese intervalo no cambió y se copió exacto."
+        },
+        {
+          "rombo": "Actividad 1 de la asignatura (laboratorio de adquisición)",
+          "type": "key",
+          "text": "Actividad 1: destino separado y nunca tocar el origen; RAM primero con LiME (comprobada contra /proc/iomem y con hash del archivo); disco en caliente con dd (la huella de la imagen es la referencia); USB en frío con HA1 = HA2 = HB sobre el mismo alcance; documentar también las incidencias."
+        }
+      ]
+    },
+    {
       "id": "supuestos-especiales",
       "title": "Supuestos especiales: críticos, parciales y almacenamiento",
       "pages": [33, 35],
