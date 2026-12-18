@@ -104,9 +104,9 @@ a.page-ref:hover{color:var(--color-primary)}
 .tema-section-meta .page-ref{font-size:inherit}
 .tema-section-content strong{color:var(--color-primary);font-weight:700}
 .tema-section-content h4{margin:0 0 4px;font-size:calc(14px*var(--fs,1));line-height:1.5;color:var(--color-primary)}
-.tema-section-content>*+*{margin-top:16px}
+.tema-section-content>*+*{margin-top:1.35em}
 .tema-section-content>.tema-section-head+*{margin-top:18px}
-.tema-section-content>p+p{margin-top:12px}
+.tema-section-content>p+p{margin-top:1.35em}
 
 .tb p{margin:0}
 .tb-label{display:block;margin-bottom:4px;font-size:calc(12px*var(--fs,1));font-weight:700;line-height:1.5}
@@ -778,8 +778,17 @@ html[data-read=easy][data-theme=dark]{--color-surface:#1b2226;--color-background
 html[data-read=easy] .tema-section-content{font-size:calc(19px*var(--fs,1));line-height:1.9;letter-spacing:.035em;word-spacing:.16em}
 html[data-read=easy] .tema-section-content :is(p,li,dd,dt,h4){max-width:62ch}
 html[data-read=easy] .tema-section-content :is(.tb-analogy,.tb-example,.tb-exam,.tb-key){max-width:calc(62ch + 44px)}
-html[data-read=easy] .tema-section-content>p+p,html[data-read=easy] .tema-section-content .rb+.rb{margin-top:1.4em}
+html[data-read=easy] .tema-section-content>*+*{margin-top:1.6em}
 html[data-read=easy] .tb-list li+li{margin-top:12px}
 html[data-read=easy] :is(em,i:not([aria-hidden]),cite){font-style:normal}
 html[data-read=easy] .tb-table table{font-size:calc(15px*var(--fs,1))}
 .appear-hint{margin:6px 2px 0;font-size:calc(12px*var(--fs,1));line-height:1.5;color:var(--color-muted)}
+
+/* Sangría y aire (2026-12-18): párrafos separados por espacio (no sangría de primera línea);
+   listas y pasos sangrados bajo su título para que se vea la jerarquía. */
+.tema-section-content .tb-list>:is(ul,ol){margin:8px 0 0 1.1em}
+.tema-section-content .tb-list li+li{margin-top:10px}
+.tema-section-content .tb-term dd{margin-left:.6em}
+.tema-section-content .tb :is(ul,ol){margin:6px 0 0 1.1em}
+html[data-read=easy] .tema-section-content .tb-list>:is(ul,ol){margin-left:1.5em}
+html[data-read=easy] .tema-section-content .tb-list li+li{margin-top:14px}
