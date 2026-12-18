@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 520">
+<defs><marker id="t04ns-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ink" d="M0 0L10 5L0 10z"/></marker><marker id="t04ns-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="bad" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="c2" x="10" y="44" width="60" height="44" rx="3"/>
+<text class="b" x="40.0" y="72" text-anchor="middle" style="font-size:15px">LBA 0</text>
+<rect class="c1" x="74" y="44" width="70" height="44" rx="3"/>
+<text class="b" x="109.0" y="72" text-anchor="middle" style="font-size:15px">$Boot</text>
+<rect class="box" x="148" y="44" width="150" height="44" rx="3"/>
+<rect class="c4" x="302" y="44" width="120" height="44" rx="3"/>
+<text class="b" x="338" y="72" text-anchor="middle" style="font-size:15px">$MFT</text>
+<rect class="box" x="426" y="44" width="140" height="44" rx="3"/>
+<rect class="c3" x="570" y="44" width="160" height="44" rx="3"/>
+<text class="b" x="650.0" y="72" text-anchor="middle" style="font-size:15px">datos</text>
+<text class="s" x="223" y="72" text-anchor="middle">…</text>
+<text class="s" x="496" y="72" text-anchor="middle">…</text>
+<text class="s" x="10" y="26">El disco (no a escala)</text>
+<rect x="74" y="36" width="656" height="4" class="ink" rx="2"/>
+<text class="s" x="730" y="26" text-anchor="end">partición C: →</text>
+<rect class="c5" x="380" y="52" width="34" height="28" rx="2"/>
+<text class="b" x="397" y="71" text-anchor="middle" style="font-size:13px">41</text>
+<path class="path" d="M40 90 C 40 134, 108 134, 108 92" marker-end="url(#t04ns-r)"/>
+<circle class="ink" cx="74.0" cy="122.5" r="12"/>
+<text class="w b" x="74.0" y="127.5" text-anchor="middle" style="font-size:14px">1</text>
+<path class="path" d="M118 90 C 118 148, 330 148, 330 92" marker-end="url(#t04ns-r)"/>
+<circle class="ink" cx="224.0" cy="133.0" r="12"/>
+<text class="w b" x="224.0" y="138.0" text-anchor="middle" style="font-size:14px">2</text>
+<path class="path" d="M340 90 C 340 128, 397 128, 397 92" marker-end="url(#t04ns-r)"/>
+<circle class="ink" cx="368.5" cy="118.0" r="12"/>
+<text class="w b" x="368.5" y="123.0" text-anchor="middle" style="font-size:14px">3</text>
+<path class="path" d="M405 90 C 405 152, 640 152, 640 92" marker-end="url(#t04ns-r)"/>
+<circle class="ink" cx="522.5" cy="136.0" r="12"/>
+<text class="w b" x="522.5" y="141.0" text-anchor="middle" style="font-size:14px">4</text>
+<circle class="ink" cx="26" cy="187" r="12"/>
+<text class="w b" x="26" y="192" text-anchor="middle" style="font-size:14px">1</text>
+<text x="48" y="192"><tspan class="b">Sector 0 (tabla de particiones): </tspan>C: empieza en el LBA 2048,</text>
+<text x="48" y="212">es decir, en el byte 2048 × 512 = 1.048.576.</text>
+<circle class="ink" cx="26" cy="237" r="12"/>
+<text class="w b" x="26" y="242" text-anchor="middle" style="font-size:14px">2</text>
+<text x="48" y="242"><tspan class="b">Primer sector de C: ($Boot): </tspan>512 bytes por sector × 8 sectores = clústeres de</text>
+<text x="48" y="262">4096 bytes; la $MFT empieza en el clúster 786.432.</text>
+<circle class="ink" cx="26" cy="287" r="12"/>
+<text class="w b" x="26" y="292" text-anchor="middle" style="font-size:14px">3</text>
+<text x="48" y="292"><tspan class="b">$MFT: </tspan>empieza en 786.432 × 4096 = 3.221.225.472 bytes. La ruta</text>
+<text x="48" y="312">C:\Videos\video.mp4 se sigue carpeta a carpeta desde el registro 5 (la raíz)</text>
+<text x="48" y="332">hasta llegar al registro 41.</text>
+<circle class="ink" cx="26" cy="357" r="12"/>
+<text class="w b" x="26" y="362" text-anchor="middle" style="font-size:14px">4</text>
+<text x="48" y="362"><tspan class="b">Registro 41 (video.mp4): </tspan>está en 41 × 1024 = 41.984 bytes dentro de la $MFT.</text>
+<text x="48" y="382">Sus tramos (data runs) dicen: 524.288 clústeres seguidos desde el 1.200.000.</text>
+<text x="48" y="402">Los datos empiezan en 1.200.000 × 4096 = 4.915.200.000 bytes dentro de C:.</text>
+<rect class="tint" x="10" y="458" width="720" height="56" rx="6"/>
+<text x="22" y="482"><tspan class="b">Cada salto es una cuenta: </tspan>posición = número × tamaño. Todas se cuentan</text>
+<text x="22" y="502">desde el inicio de C:; para el disco entero se suma 1.048.576 (el salto 1).</text>
+</svg>
