@@ -21,7 +21,7 @@ function load() {
     sound: raw.cfg?.sound !== false, autoNext: raw.cfg?.autoNext === true,
     // Anti-distracción: solo actúa durante una fase de Foco.
     guardPause: raw.cfg?.guardPause !== false, guardBeep: raw.cfg?.guardBeep !== false, guardCount: raw.cfg?.guardCount !== false,
-    autoStart: raw.cfg?.autoStart !== false
+    autoStart: raw.cfg?.autoStart !== false, idleStop: raw.cfg?.idleStop !== false
   };
   const mode = MODES[raw.mode] ? raw.mode : 'focus';
   const total = cfg[mode] * 60000;
@@ -117,7 +117,7 @@ function leave() {
 }
 function comeBack() {
   if (awaySince === null) return;
-  const ms = Date.now() - awaySince; awaySince = null;
+  const ms = Date.now() - awaySince; awaySince = null; lastActivity = Date.now();
   alarmOff();
   if (st.day !== today()) { st.day = today(); st.done = 0; st.minutes = 0; st.awayMs = 0; st.awayN = 0; }
   if (st.cfg.guardCount) { st.awayMs += ms; st.awayN++; }
@@ -138,13 +138,33 @@ function checkAway() {
 const AUTO_MS = 60000;
 let presentSince = null;
 function autoStartCheck() {
-  if (!st.cfg.autoStart || running() || st.autoPaused || isAway()) { presentSince = null; return; }
+  if (!st.cfg.autoStart || running() || st.autoPaused || isAway() || Date.now() - lastActivity >= 60000) { presentSince = null; return; }
   presentSince ??= Date.now();
   if (Date.now() - presentSince < AUTO_MS) return;
   presentSince = null;
   const resuming = st.left > 0 && st.left < total();
   st.endsAt = Date.now() + (st.left > 0 ? st.left : total()); save(); paint();
   toast(`Llevas 1 min en la app: ${resuming ? 'reanudo' : 'empiezo'} ${st.mode === 'focus' ? 'el Foco' : `el ${MODES[st.mode].label.toLowerCase()}`}`);
+}
+
+// Inactividad: si durante el Foco pasan IDLE_MS sin mover el ratón, hacer scroll, tocar ni teclear,
+// se para solo y se devuelven esos minutos al reloj (no cuentan como estudio).
+const IDLE_MS = 10 * 60000;
+let lastActivity = Date.now(), idleStopped = null;
+function activity() {
+  lastActivity = Date.now();
+  if (idleStopped !== null) {
+    const ms = Date.now() - idleStopped.since; idleStopped = null;
+    toast(`Pomodoro parado: estuviste ${fmtDur(ms)} sin mover el ratón ni hacer scroll. Esos minutos no cuentan.`);
+  }
+}
+function idleCheck() {
+  if (!st.cfg.idleStop || !running() || st.mode !== 'focus') return;
+  const idle = Date.now() - lastActivity;
+  if (idle < IDLE_MS) return;
+  st.left = Math.min(total(), remaining() + idle); st.endsAt = null; st.autoPaused = false;
+  idleStopped = { since: lastActivity }; presentSince = null;
+  save(); paint(); announce('Pomodoro parado por inactividad.');
 }
 
 function toast(text) {
@@ -200,6 +220,7 @@ function build() {
         <label class="pomo-check"><input type="checkbox" name="guardPause"> Pausar si salgo de la pestaña y reanudar al volver</label>
         <label class="pomo-check"><input type="checkbox" name="guardBeep"> Pitar mientras estoy fuera</label>
         <label class="pomo-check"><input type="checkbox" name="guardCount"> Contar el tiempo que paso fuera</label>
+        <label class="pomo-check"><input type="checkbox" name="idleStop"> Parar si paso 10 min sin mover el ratón ni hacer scroll</label>
         <label class="pomo-check"><input type="checkbox" name="autoStart"> Empezar solo si llevo 1 min en la app sin pomodoro</label>
       </fieldset>
     </form>
@@ -222,7 +243,7 @@ function build() {
     c.focus = clamp(d.get('focus'), 1, 120, c.focus); c.short = clamp(d.get('short'), 1, 60, c.short);
     c.long = clamp(d.get('long'), 1, 90, c.long); c.every = clamp(d.get('every'), 2, 8, c.every);
     c.sound = form.sound.checked; c.autoNext = form.autoNext.checked;
-    c.guardPause = form.guardPause.checked; c.guardBeep = form.guardBeep.checked; c.guardCount = form.guardCount.checked; c.autoStart = form.autoStart.checked;
+    c.guardPause = form.guardPause.checked; c.guardBeep = form.guardBeep.checked; c.guardCount = form.guardCount.checked; c.autoStart = form.autoStart.checked; c.idleStop = form.idleStop.checked;
     if (!c.guardPause && st.autoPaused) st.autoPaused = false;
     if (!running()) st.left = total();
     fillForm(); save(); paint();
@@ -238,6 +259,7 @@ function build() {
   addEventListener('blur', checkAway); addEventListener('focus', checkAway); addEventListener('pageshow', checkAway);
   // Tras recargar, el navegador exige un gesto para poder sonar: lo desbloqueamos al primer clic/tecla.
   const unlock = () => { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch {} };
+  ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, activity, { capture: true, passive: true }));
   addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
   fillForm();
 }
@@ -245,7 +267,7 @@ function fillForm() {
   const f = root.querySelector('.pomo-settings'), c = st.cfg;
   ['focus', 'short', 'long', 'every'].forEach(k => { if (document.activeElement !== f[k]) f[k].value = c[k]; });
   f.sound.checked = c.sound; f.autoNext.checked = c.autoNext;
-  f.guardPause.checked = c.guardPause; f.guardBeep.checked = c.guardBeep; f.guardCount.checked = c.guardCount; f.autoStart.checked = c.autoStart;
+  f.guardPause.checked = c.guardPause; f.guardBeep.checked = c.guardBeep; f.guardCount.checked = c.guardCount; f.autoStart.checked = c.autoStart; f.idleStop.checked = c.idleStop;
 }
 function toggleOpen(v = !st.open) {
   st.open = v;
@@ -292,6 +314,7 @@ function tick() {
     if (st.cfg.guardCount) { st.awayMs += Date.now() - awaySince; st.awayN++; }
     awaySince = null; alarmOff(); save();
   }
+  idleCheck();
   if (running() && Date.now() >= st.endsAt) complete();
   else if (running() || awaySince !== null || root?.classList.contains('is-open')) paint();
   autoStartCheck();
