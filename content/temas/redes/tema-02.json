@@ -568,7 +568,7 @@
           "title": "Los tres componentes",
           "items": [
             "**Tablas**: el nivel más alto; agrupan una funcionalidad (filtrado, NAT, modificación de paquetes…). Dentro de cada tabla hay cadenas.",
-            "**Cadenas**: puntos del recorrido donde se evalúan los paquetes que llegan (INPUT), salen (OUTPUT) o atraviesan (FORWARD) el cortafuegos. Cada una contiene reglas.",
+            "**Cadenas**: puntos del recorrido donde se evalúan los paquetes. En la tabla filter, INPUT trata los destinados a la máquina Linux, OUTPUT los creados por ella y FORWARD los que enruta entre otros equipos. Cada una contiene reglas.",
             "**Reglas**: condiciones que debe cumplir un paquete y la acción que se le aplica si las cumple."
           ]
         },
@@ -621,7 +621,7 @@
         {
           "rombo": "Temario p. 17-18 · clase 14/10: «lo más importante»",
           "type": "p",
-          "text": "Cada cadena es un **momento** del recorrido del paquete por el equipo. Para elegir la cadena correcta, hazte una sola pregunta: **¿el paquete es para mí, sale de mí o solo pasa por mí?**"
+          "text": "Cada cadena es un **momento** del recorrido del paquete por la máquina Linux donde se ejecuta iptables. Ponte siempre en el lugar de esa máquina, sea tu portátil (cortafuegos de host), un servidor o el router de la empresa (cortafuegos de red). **INPUT** significa que el paquete se entrega a un proceso de esa máquina, **OUTPUT** que lo genera un proceso de esa máquina y **FORWARD** que la máquina lo recibe y lo reenvía hacia otro equipo. Un mismo paquete puede pasar por diferentes cadenas en diferentes máquinas."
         },
         {
           "rombo": "Temario p. 17-18",
@@ -630,10 +630,10 @@
           "head": ["Cadena", "Qué paquetes afecta", "Tablas donde aparece (según el tema)"],
           "rows": [
             ["PREROUTING", "Los que **acaban de llegar** a la interfaz, antes de decidir hacia dónde enrutarlos", "nat, mangle, raw"],
-            ["INPUT", "Los que tienen como **destino el propio cortafuegos**, justo antes de entregarlos a un proceso local", "mangle, filter"],
-            ["FORWARD", "Los que **atraviesan** el cortafuegos: ni salen de él ni van para él (hace de router)", "mangle, filter"],
-            ["OUTPUT", "Los **generados por un proceso local** del propio cortafuegos, justo después de crearse", "raw, mangle, nat, filter"],
-            ["POSTROUTING", "Los que están a punto de **salir** por la interfaz", "nat, mangle, raw"]
+            ["INPUT", "Los que tienen como **destino la propia máquina Linux**, justo antes de entregarlos a un proceso local", "mangle, filter"],
+            ["FORWARD", "Los que la máquina Linux **reenvía entre equipos** cuando actúa como router", "mangle, filter"],
+            ["OUTPUT", "Los **generados por un proceso local** de la máquina Linux, justo después de crearse", "raw, mangle, nat, filter"],
+            ["POSTROUTING", "Los que están a punto de **salir** por la interfaz", "nat, mangle"]
           ]
         },
         {
@@ -652,7 +652,38 @@
           "title": "Tres casos prácticos",
           "text": "1) El propio equipo con iptables es el servidor web y recibe una conexión al puerto 80: **INPUT**. 2) El equipo es el cortafuegos de la empresa y el servidor web es otra máquina detrás de él: los paquetes de Internet al servidor lo **atraviesan**, así que **FORWARD**. 3) El cortafuegos descarga actualizaciones de su sistema: los paquetes los crea un proceso local, así que **OUTPUT**."
         },
-        {"rombo":"Temario p. 18","type":"diagram","kind":"tree","title":"¿Qué cadena uso para filtrar?","caption":"Para filtrar (tabla filter) solo existen estas tres cadenas.","question":{"icon":"help-circle","title":"¿Qué relación tiene el paquete conmigo?","text":"Para mí, desde mí o a través de mí"},"branches":[{"label":"Es para mí","result":{"icon":"door-enter","title":"INPUT","text":"Destino: el propio cortafuegos","tone":"good"}},{"label":"Sale de mí","result":{"icon":"door-exit","title":"OUTPUT","text":"Lo genera un proceso local","tone":"good"}},{"label":"Pasa por mí","result":{"icon":"arrows-exchange","title":"FORWARD","text":"Lo atraviesa hacia otro equipo","tone":"good"}}]},
+        {
+          "type": "table",
+          "title": "La misma conversación web, vista desde cada máquina",
+          "head": [
+            "Máquina donde instalas iptables",
+            "Petición hacia la web",
+            "Respuesta de la web"
+          ],
+          "rows": [
+            [
+              "Portátil Linux del empleado (host)",
+              "**OUTPUT**: el navegador genera la petición.",
+              "**INPUT**: el navegador recibe la respuesta."
+            ],
+            [
+              "Router Linux de la empresa (cortafuegos de red)",
+              "**FORWARD**: reenvía la petición del portátil hacia Internet.",
+              "**FORWARD**: reenvía la respuesta de Internet hacia el portátil."
+            ],
+            [
+              "Servidor web Linux",
+              "**INPUT**: el servicio web recibe la petición.",
+              "**OUTPUT**: el servicio web genera la respuesta."
+            ]
+          ]
+        },
+        {
+          "type": "example",
+          "title": "La trampa de examen: sale por una interfaz, pero ¿es OUTPUT?",
+          "text": "Un portátil visita una web externa por HTTPS (Hypertext Transfer Protocol Secure, protocolo seguro de transferencia de hipertexto). El router recibe los paquetes por la interfaz interna y los envía por la externa: **FORWARD** en ambos sentidos, porque los paquetes pertenecen al portátil y al servidor remoto. Si ese mismo router descarga sus propias actualizaciones, usa **OUTPUT** para su petición e **INPUT** para la respuesta. La traducción de IP de origen (NAT) del tráfico reenviado no lo convierte en OUTPUT."
+        },
+        {"rombo":"Temario p. 18","type":"diagram","kind":"tree","title":"¿Qué cadena uso para filtrar?","caption":"Para filtrar (tabla filter) solo existen estas tres cadenas.","question":{"icon":"help-circle","title":"¿Qué relación tiene el paquete conmigo?","text":"Para mí, desde mí o a través de mí"},"branches":[{"label":"Es para mí","result":{"icon":"door-enter","title":"INPUT","text":"Destino: la máquina Linux","tone":"good"}},{"label":"Sale de mí","result":{"icon":"door-exit","title":"OUTPUT","text":"Lo genera un proceso local","tone":"good"}},{"label":"Pasa por mí","result":{"icon":"arrows-exchange","title":"FORWARD","text":"Lo atraviesa hacia otro equipo","tone":"good"}}]},
         {
           "rombo": "Clase 14/10: orden de tablas y cadenas",
           "type": "steps",
@@ -669,13 +700,13 @@
         {
           "rombo": "Clase 14/10: «el orden es siempre raw, mangle, nat, filter»",
           "type": "p",
-          "text": "**Regla para recordarlo:** el orden de las tablas dentro de un mismo punto es siempre **raw, mangle, nat, filter**. Y la pregunta clave antes de escribir una regla es: **¿cuál es el origen y el destino del paquete?** Si el destino es el propio cortafuegos usa INPUT; si el origen es el cortafuegos, OUTPUT; si ninguno de los dos es el cortafuegos (solo lo atraviesa), FORWARD."
+          "text": "**Regla para recordarlo:** el orden de las tablas dentro de un mismo punto es siempre **raw, mangle, nat, filter**. Y la pregunta clave antes de escribir una regla es: **¿cuál es el origen y el destino del paquete?** Si el destino final de entrega es la propia máquina Linux, INPUT; si el paquete lo ha generado un proceso local, OUTPUT; si la máquina lo enruta hacia otro equipo, FORWARD. Ten en cuenta las traducciones de destino antes de enrutarse."
         },
         {
           "rombo": "Clase 14/10: ejemplo del profesor (REDIRECT y DNAT)",
           "type": "example",
           "title": "Redirigir y traducir: por qué NAT va en PREROUTING",
-          "text": "Si quieres **cambiar el destino** de un paquete (por ejemplo, mandar el tráfico web entrante a otro puerto del equipo, o el tráfico HTTPS hacia un servidor de una zona desmilitarizada), la decisión de enrutado todavía no se ha tomado: usas la tabla **nat** y la cadena **PREROUTING**. En clase se puso como ejemplo desviar el puerto 80 a otro puerto (el 3128, típico de un proxy) y reenviar el 443 a un servidor interno concreto. Al traducir hay que indicar **siempre a qué IP y a qué puerto** se envía: iptables no puede adivinarlo."
+          "text": "Si quieres **cambiar el destino** de un paquete (por ejemplo, mandar el tráfico web entrante a otro puerto del equipo, o el tráfico HTTPS hacia un servidor de una zona desmilitarizada), la decisión de enrutado todavía no se ha tomado: usas la tabla **nat** y la cadena **PREROUTING**. En clase se puso como ejemplo desviar el puerto 80 a otro puerto (el 3128, típico de un proxy) y reenviar el 443 a un servidor interno concreto. En estos ejemplos, NAT (Network Address Translation, traducción de direcciones de red) modifica el destino antes de elegir la ruta. REDIRECT hacia un servicio de la propia máquina termina en INPUT. DNAT (Destination NAT, traducción de la dirección de destino) hacia otro equipo termina en FORWARD. El filtrado se aplica al destino resultante de la traducción. En los ejercicios indica la dirección IP y el puerto según el enunciado; si DNAT no cambia el puerto, puede omitirse."
         },
         {
           "rombo": "Temario p. 17-18",
@@ -685,7 +716,7 @@
         {
           "rombo": "Temario p. 17-18",
           "type": "key",
-          "text": "Para mí → INPUT; a través de mí → FORWARD; desde mí → OUTPUT. PREROUTING y POSTROUTING marcan la llegada y la salida por la interfaz."
+          "text": "Para un proceso de esta máquina → INPUT; generado en esta máquina → OUTPUT; reenviado hacia otro equipo → FORWARD. Estas son las tres cadenas de filter. PREROUTING y POSTROUTING marcan los puntos antes y después del enrutado."
         }
       ]
     },
@@ -792,7 +823,7 @@
             "«**Reenvía el tráfico HTTPS a un servidor de la DMZ**»: es traducción de destino; va en la tabla **nat**, cadena **PREROUTING**, indicando IP y puerto del servidor."
           ]
         },
-        {"rombo":"Diapositivas de clase «IPTables» · clase 14/10","type":"code","lang":"bash","title":"Los ejemplos de la clase, uno a uno","text":"# 1) Política de entrada al cortafuegos: descartar todo por defecto\niptables -P INPUT DROP\n\n# 2) Aceptar NUEVAS conexiones entrantes al puerto 80 (TCP)\niptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT\n\n# 3) Permitir el tráfico local (interfaz de loopback, lo)\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# 4) Aceptar las conexiones YA ESTABLECIDAS entre otras máquinas\niptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT\n\n# 5) Desviar el tráfico del puerto 80 al 3128 (mismo equipo)\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 \\\n  -j REDIRECT --to-port 3128\n\n# 6) DNAT: mandar el HTTPS entrante a un servidor de la DMZ\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 \\\n  -j DNAT --to-destination 10.6.7.10:443","note":"**(1)** Es la **P**olítica de la cadena INPUT: lo que va dirigido al propio cortafuegos y no cumpla ninguna regla se descarta. **(2)** No lleva `-t filter` porque es la tabla por defecto, **pero en la actividad hay que escribirla**: no se da nada por supuesto. Lee bien el enunciado: «nuevas» es NEW, no todas las conexiones. **(4)** No es INPUT ni OUTPUT porque el tráfico va de una máquina a otra y solo **atraviesa** el cortafuegos: FORWARD. «Ya establecidas» es ESTABLISHED; cuidado con estos matices en la práctica. **(5) y (6)** Van en nat y PREROUTING porque el paquete aún no se ha enrutado. REDIRECT cambia solo el **puerto**, en el mismo equipo. DNAT cambia la **IP** de destino (y el puerto). **Indica siempre la IP y el puerto** en `--to-destination`: iptables no adivina a qué puerto mandarlo, sobre todo si el servidor no usa el estándar. La interfaz eth0 de estos ejemplos la eligió el profesor; el enunciado de la diapositiva no la daba. La `\\` final solo parte la línea en dos."},
+        {"rombo":"Diapositivas de clase «IPTables» · clase 14/10","type":"code","lang":"bash","title":"Los ejemplos de la clase, uno a uno","text":"# 1) Política de entrada al cortafuegos: descartar todo por defecto\niptables -P INPUT DROP\n\n# 2) Aceptar NUEVAS conexiones entrantes al puerto 80 (TCP)\niptables -A INPUT -p tcp --dport 80 -m state --state NEW -j ACCEPT\n\n# 3) Permitir el tráfico local (interfaz de loopback, lo)\niptables -A INPUT -i lo -j ACCEPT\niptables -A OUTPUT -o lo -j ACCEPT\n\n# 4) Aceptar las conexiones YA ESTABLECIDAS entre otras máquinas\niptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT\n\n# 5) Desviar el tráfico del puerto 80 al 3128 (mismo equipo)\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 \\\n  -j REDIRECT --to-port 3128\n\n# 6) DNAT: mandar el HTTPS entrante a un servidor de la DMZ\niptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 \\\n  -j DNAT --to-destination 10.6.7.10:443","note":"**(1)** Es la **P**olítica de la cadena INPUT: lo que va dirigido al propio cortafuegos y no cumpla ninguna regla se descarta. **(2)** No lleva `-t filter` porque es la tabla por defecto, **pero en la actividad hay que escribirla**: no se da nada por supuesto. Lee bien el enunciado: «nuevas» es NEW, no todas las conexiones. **(4)** No es INPUT ni OUTPUT porque el tráfico va de una máquina a otra y solo **atraviesa** el cortafuegos: FORWARD. «Ya establecidas» es ESTABLISHED; cuidado con estos matices en la práctica. **(5) y (6)** Van en nat y PREROUTING porque el paquete aún no se ha enrutado. REDIRECT dirige el paquete a la propia máquina y puede cambiar el **puerto**. DNAT cambia la **IP** de destino y permite cambiar el puerto. En los ejercicios indica la IP y el puerto de destino pedidos en `--to-destination`; si no se especifica otro puerto, DNAT conserva el original. Tras traducir, INPUT filtra REDIRECT hacia un servicio local y FORWARD filtra DNAT hacia otra máquina. La interfaz eth0 de estos ejemplos la eligió el profesor; el enunciado de la diapositiva no la daba. La `\\` final solo parte la línea en dos."},
         {
           "rombo": "Clase 14/10: errores que señaló el profesor",
           "type": "p",
