@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="920" viewBox="0 0 1000 920">
+<defs>
+ <marker id="blue" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse"><path d="M0 0L9 4L0 8Z" fill="#176a9b"/></marker>
+ <marker id="green" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse"><path d="M0 0L9 4L0 8Z" fill="#19805d"/></marker>
+ <style>text{font-family:Arial,sans-serif;fill:#132a3b} .title{font-size:30px;font-weight:bold}.sub{font-size:17px;fill:#526575}.head{font-size:20px;font-weight:bold}.label{font-size:17px;font-weight:bold}.detail{font-size:15px;fill:#526575}.tx{stroke:#176a9b;stroke-width:3;marker-end:url(#blue)}.ack{stroke:#19805d;stroke-width:3;marker-end:url(#green)}.lane{stroke:#adc1cf;stroke-width:2;stroke-dasharray:6 6}</style>
+</defs>
+<rect width="1000" height="920" rx="20" fill="#f3f7fa"/>
+<text x="50" y="52" class="title">TCP · Del saludo al intercambio de datos</text>
+<text x="50" y="82" class="sub">Transmission Control Protocol · Protocolo de control de transmisión</text>
+<rect x="95" y="105" width="190" height="43" rx="9" fill="#dcecf7"/><text x="190" y="133" text-anchor="middle" class="head">Cliente</text>
+<rect x="715" y="105" width="190" height="43" rx="9" fill="#dcecf7"/><text x="810" y="133" text-anchor="middle" class="head">Servidor</text>
+<rect x="35" y="160" width="930" height="269" rx="13" fill="#fff"/><rect x="35" y="441" width="930" height="360" rx="13" fill="#fff"/>
+<path d="M190 148V790M810 148V790" class="lane"/>
+<text x="55" y="185" class="head">1 · Saludo de tres pasos</text>
+<g text-anchor="middle">
+<text x="500" y="219" class="label">SYN · SEQ = 1000</text><path d="M190 230H810" class="tx"/><text x="500" y="250" class="detail">El cliente propone su número inicial.</text>
+<text x="500" y="277" class="label">SYN + ACK · SEQ = 5000 · ACK = 1001</text><path d="M810 288H190" class="ack"/><text x="500" y="308" class="detail">El servidor propone el suyo y confirma el SYN del cliente.</text>
+<text x="500" y="335" class="label">ACK · SEQ = 1001 · ACK = 5001</text><path d="M190 346H810" class="tx"/><text x="500" y="366" class="detail">El cliente confirma el SYN del servidor.</text>
+<rect x="330" y="381" width="340" height="31" rx="15" fill="#d9f3e7"/><text x="500" y="402" class="label" fill="#17664a">Conexión establecida</text>
+</g>
+<text x="55" y="467" class="head">2 · Datos y confirmaciones</text>
+<g text-anchor="middle">
+<text x="500" y="499" class="label">SEQ = 1001 · ACK = 5001 · 300 bytes</text><path d="M190 510H810" class="tx"/><text x="500" y="530" class="detail">Bytes del cliente 1001 a 1300.</text>
+<text x="500" y="557" class="label">SEQ = 1301 · ACK = 5001 · 200 bytes</text><path d="M190 568H810" class="tx"/><text x="500" y="588" class="detail">Bytes del cliente 1301 a 1500.</text>
+<text x="500" y="615" class="label">ACK · SEQ = 5001 · ACK = 1501</text><path d="M810 626H190" class="ack"/><text x="500" y="646" class="detail">El servidor confirma los 500 bytes de una vez.</text>
+<text x="500" y="673" class="label">SEQ = 5001 · ACK = 1501 · 100 bytes</text><path d="M810 684H190" class="ack"/><text x="500" y="704" class="detail">El servidor envía sus propios datos.</text>
+<text x="500" y="731" class="label">ACK · SEQ = 1501 · ACK = 5101</text><path d="M190 742H810" class="tx"/><text x="500" y="762" class="detail">El cliente confirma los 100 bytes del servidor.</text>
+</g>
+<rect x="35" y="814" width="930" height="86" rx="12" fill="#e1eaf2"/>
+<text x="54" y="840" class="label">SYN = Synchronize · ACK = Acknowledgment · SEQ = Sequence number</text>
+<text x="54" y="864" class="detail">SEQ indica el primer byte del segmento. ACK indica el siguiente byte esperado.</text>
+<text x="54" y="886" class="detail">SYN consume un número de secuencia; un ACK sin datos no lo consume.</text>
+</svg>

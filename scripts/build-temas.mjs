@@ -87,3 +87,5 @@ for (const course of bank.courses) {
 if (caminoOut) await writeFile(path.join(root, 'dist/camino.json'), JSON.stringify(caminoOut) + '\n');
 await writeFile(path.join(out, 'index.json'), JSON.stringify({ version: bank.version, temas: index }, null, 2) + '\n');
 console.log(`${index.length} temas digitales publicados`, index.map(t => t.topic).join(', '));
+
+await import('./guia-redes.mjs');

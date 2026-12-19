@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="760" viewBox="0 0 1040 760">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#326983"/></marker><style>text{font-family:Arial,sans-serif;fill:#163040}.title{font-size:29px;font-weight:bold}.head{font-size:22px;font-weight:bold}.label{font-size:17px;font-weight:bold}.small{font-size:15px;fill:#486173}.flow{stroke:#326983;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.box{stroke:#b3c9d6;stroke-width:1.5;fill:#fff}.hash{fill:#fff0c8;stroke:#d9af49;stroke-width:1.5}.sig{fill:#e9e1fa;stroke:#9b7ac6;stroke-width:1.5}</style></defs>
+<rect width="1040" height="760" rx="20" fill="#f3f7fa"/>
+<text x="35" y="46" class="title">Firma digital RSA · ¿Ha cambiado el mensaje?</text>
+<text x="35" y="75" class="small">RSA (Rivest, Shamir y Adleman) · Esquema conceptual de firma y verificación</text>
+<rect x="30" y="96" width="470" height="515" rx="15" fill="#e5eff5"/><rect x="540" y="96" width="470" height="515" rx="15" fill="#e5eff5"/>
+<g text-anchor="middle">
+<text x="265" y="127" class="head">EMISOR</text><text x="775" y="127" class="head">RECEPTOR</text>
+<rect x="125" y="150" width="280" height="65" rx="10" class="box"/><text x="265" y="176" class="label">Dato original</text><text x="265" y="198" class="small">Orden de pago: 100 €</text>
+<path d="M265 215V250" class="flow"/><text x="285" y="238" class="small" text-anchor="start">Calcular hash</text>
+<rect x="155" y="251" width="220" height="55" rx="10" class="hash"/><text x="265" y="284" class="label">Hash H</text>
+<path d="M265 306V359" class="flow"/><text x="285" y="332" class="small" text-anchor="start">Firmar</text>
+<rect x="48" y="322" width="150" height="38" rx="8" fill="#e9e1fa"/><text x="123" y="346" class="small">Clave privada RSA</text><path d="M198 341H240V359" class="flow"/>
+<rect x="155" y="360" width="220" height="55" rx="10" class="sig"/><text x="265" y="393" class="label">Firma digital S</text>
+<path d="M125 182H70V464H135" class="flow"/><path d="M265 415V448" class="flow"/>
+<rect x="135" y="449" width="260" height="64" rx="10" class="box"/><text x="265" y="476" class="label">Mensaje + firma S</text><text x="265" y="498" class="small">Se envían juntos</text>
+<path d="M395 481H520V182H635" class="flow"/>
+<rect x="635" y="150" width="280" height="65" rx="10" class="box"/><text x="775" y="176" class="label">Mensaje + firma recibidos</text><text x="775" y="198" class="small">Separar los dos elementos</text>
+<path d="M775 215V235H660V265" class="flow"/><path d="M775 235H890V265" class="flow"/>
+<rect x="560" y="266" width="200" height="55" rx="10" class="box"/><text x="660" y="299" class="label">Mensaje recibido</text>
+<rect x="790" y="266" width="200" height="55" rx="10" class="sig"/><text x="890" y="299" class="label">Firma recibida S</text>
+<path d="M660 321V370" class="flow"/><text x="660" y="344" class="small">Calcular hash</text>
+<rect x="560" y="371" width="200" height="52" rx="10" class="hash"/><text x="660" y="403" class="label">Hash H′</text>
+<rect x="790" y="371" width="200" height="52" rx="10" fill="#e9e1fa"/><text x="890" y="403" class="label">Clave pública RSA</text>
+<path d="M890 321V342H967V447H890V466" class="flow"/>
+<path d="M890 423V466" class="flow"/><path d="M660 423V466" class="flow"/>
+<rect x="600" y="467" width="350" height="62" rx="10" class="box"/><text x="775" y="492" class="label">Verificar firma con H′ y clave pública</text><text x="775" y="515" class="small">¿La firma corresponde al mensaje?</text>
+<path d="M775 529V544H660V560" class="flow"/><path d="M775 544H890V560" class="flow"/>
+<rect x="560" y="561" width="200" height="37" rx="8" fill="#ccebdc"/><text x="660" y="585" class="label">✓ Firma válida</text>
+<rect x="790" y="561" width="200" height="37" rx="8" fill="#f6dada"/><text x="890" y="585" class="label">✗ Firma inválida</text>
+</g>
+<rect x="30" y="625" width="980" height="110" rx="12" fill="#fff"/><text x="48" y="651" class="label">Si alguien cambia los 100 € por 1.000 €, el hash del mensaje cambia.</text>
+<text x="48" y="677" class="small">Con la clave pública se verifica la firma. La clave privada permite crear firmas válidas.</text>
+<text x="48" y="702" class="small">La firma protege integridad y autenticidad si confiamos en la clave pública del emisor.</text>
+<text x="48" y="723" class="small">El mensaje puede seguir siendo legible: la confidencialidad requiere cifrado independiente.</text>
+</svg>
