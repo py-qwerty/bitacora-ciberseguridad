@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 700">
+<defs><marker id="t01ctcpd-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--h2)"/></marker><marker id="t01ctcpd-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--h6)"/></marker></defs>
+<text x="20" y="34" class="h" text-anchor="start">TCP: del saludo al intercambio de datos</text>
+<text x="20" y="58" class="s" text-anchor="start">El tiempo corre hacia abajo. Azul: cliente → servidor. Verde: servidor → cliente.</text>
+<rect class="c4" x="50" y="72" width="140" height="32" rx="8"/>
+<text x="120" y="94" class="b" text-anchor="middle">Cliente</text>
+<rect class="c4" x="430" y="72" width="140" height="32" rx="8"/>
+<text x="500" y="94" class="b" text-anchor="middle">Servidor</text>
+<text x="600" y="94" class="b" text-anchor="start" style="fill:var(--color-muted)">Qué significa</text>
+<path class="dash" d="M120 104V574"/>
+<path class="dash" d="M500 104V574"/>
+<rect class="c1" x="12" y="116" width="856" height="198" rx="10" style="opacity:.35"/>
+<text x="26" y="140" class="b" text-anchor="start">1 · Saludo de tres pasos</text>
+<text x="310.0" y="164" class="b" text-anchor="middle" style="font-size:15px">SYN · SEQ = 1000</text>
+<path d="M120 176H494" style="fill:none;stroke:var(--h2);stroke-width:2.5" marker-end="url(#t01ctcpd-c)"/>
+<text x="600" y="166" class="s" text-anchor="start" style="fill:var(--color-text)">Propone su número inicial: 1000.</text>
+<text x="600" y="183" class="s" text-anchor="start">El SYN «gasta» un número.</text>
+<text x="310.0" y="208" class="b" text-anchor="middle" style="font-size:15px">SYN + ACK · SEQ = 5000 · ACK = 1001</text>
+<path d="M500 220H126" style="fill:none;stroke:var(--h6);stroke-width:2.5" marker-end="url(#t01ctcpd-s)"/>
+<text x="600" y="210" class="s" text-anchor="start" style="fill:var(--color-text)">Propone el suyo (5000) y confirma</text>
+<text x="600" y="227" class="s" text-anchor="start">el SYN: «espero tu 1001».</text>
+<text x="310.0" y="252" class="b" text-anchor="middle" style="font-size:15px">ACK · SEQ = 1001 · ACK = 5001</text>
+<path d="M120 264H494" style="fill:none;stroke:var(--h2);stroke-width:2.5" marker-end="url(#t01ctcpd-c)"/>
+<text x="600" y="254" class="s" text-anchor="start" style="fill:var(--color-text)">Confirma el SYN del servidor:</text>
+<text x="600" y="271" class="s" text-anchor="start">«espero tu 5001».</text>
+<rect class="c1" x="200.0" y="282" width="220" height="30" rx="15"/>
+<text x="310.0" y="302" class="b" text-anchor="middle">Conexión establecida</text>
+<text x="600" y="302" class="s" text-anchor="start" style="fill:var(--color-text)">Cada lado sabe dónde empieza el otro.</text>
+<rect class="c4" x="12" y="326" width="856" height="254" rx="10" style="opacity:.35"/>
+<text x="26" y="350" class="b" text-anchor="start">2 · Datos y confirmaciones</text>
+<text x="310.0" y="374" class="b" text-anchor="middle" style="font-size:15px">SEQ = 1001 · ACK = 5001 · 300 bytes</text>
+<path d="M120 386H494" style="fill:none;stroke:var(--h2);stroke-width:2.5" marker-end="url(#t01ctcpd-c)"/>
+<text x="600" y="376" class="s" text-anchor="start" style="fill:var(--color-text)">Envía sus bytes 1001 a 1300.</text>
+<text x="600" y="393" class="s" text-anchor="start">Aún no espera respuesta.</text>
+<text x="310.0" y="418" class="b" text-anchor="middle" style="font-size:15px">SEQ = 1301 · ACK = 5001 · 200 bytes</text>
+<path d="M120 430H494" style="fill:none;stroke:var(--h2);stroke-width:2.5" marker-end="url(#t01ctcpd-c)"/>
+<text x="600" y="420" class="s" text-anchor="start" style="fill:var(--color-text)">Envía sus bytes 1301 a 1500</text>
+<text x="600" y="437" class="s" text-anchor="start">sin esperar al ACK anterior.</text>
+<text x="310.0" y="462" class="b" text-anchor="middle" style="font-size:15px">ACK · SEQ = 5001 · ACK = 1501</text>
+<path d="M500 474H126" style="fill:none;stroke:var(--h6);stroke-width:2.5" marker-end="url(#t01ctcpd-s)"/>
+<text x="600" y="464" class="s" text-anchor="start" style="fill:var(--color-text)">Confirma los 500 bytes de una vez:</text>
+<text x="600" y="481" class="s" text-anchor="start">«he recibido todo hasta el 1500».</text>
+<text x="310.0" y="506" class="b" text-anchor="middle" style="font-size:15px">SEQ = 5001 · ACK = 1501 · 100 bytes</text>
+<path d="M500 518H126" style="fill:none;stroke:var(--h6);stroke-width:2.5" marker-end="url(#t01ctcpd-s)"/>
+<text x="600" y="508" class="s" text-anchor="start" style="fill:var(--color-text)">Envía sus propios datos (la</text>
+<text x="600" y="525" class="s" text-anchor="start">respuesta) y repite ACK = 1501.</text>
+<text x="310.0" y="550" class="b" text-anchor="middle" style="font-size:15px">ACK · SEQ = 1501 · ACK = 5101</text>
+<path d="M120 562H494" style="fill:none;stroke:var(--h2);stroke-width:2.5" marker-end="url(#t01ctcpd-c)"/>
+<text x="600" y="552" class="s" text-anchor="start" style="fill:var(--color-text)">Confirma los 100 bytes del servidor:</text>
+<text x="600" y="569" class="s" text-anchor="start">«espero tu 5101».</text>
+<rect class="tint" x="12" y="592" width="856" height="96" rx="10"/>
+<text x="28" y="618" class="b" text-anchor="start">Las tres reglas para leer los números</text>
+<text x="28" y="642" class="s" text-anchor="start" style="fill:var(--color-text)">• SEQ = número del primer byte que va en este mensaje.   • ACK = siguiente byte que espero recibir.</text>
+<text x="28" y="666" class="s" text-anchor="start" style="fill:var(--color-text)">• Siguiente SEQ = SEQ + bytes enviados (SYN y FIN cuentan 1). Un ACK sin datos no gasta números.</text>
+</svg>

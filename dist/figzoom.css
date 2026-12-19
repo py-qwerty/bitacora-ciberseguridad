@@ -1,0 +1,12 @@
+.tb-figure:not(.tb-photo) .fig-body{position:relative;cursor:zoom-in}
+.tb-figure:not(.tb-photo) .fig-body::after{content:'⤢ Ampliar';position:absolute;top:8px;right:8px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--color-surface);color:var(--color-muted);border:1px solid var(--color-border);opacity:.0;transition:opacity var(--motion,.15s)}
+.tb-figure:not(.tb-photo) .fig-body:hover::after,.tb-figure:not(.tb-photo) .fig-body:focus-visible::after{opacity:1}
+@media (hover:none){.tb-figure:not(.tb-photo) .fig-body::after{opacity:.85}}
+dialog.fig-zoom{max-width:none;width:calc(100vw - 32px);height:calc(100dvh - 32px);max-height:none;display:none;flex-direction:column;padding:0}
+dialog.fig-zoom[open]{display:flex}
+.fig-zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--color-border)}
+.fig-zoom-bar b{font-size:15px}
+.fig-zoom-bar .btn{min-height:36px;padding:6px 12px}
+dialog.fig-zoom .fig-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+dialog.fig-zoom .fig-body svg{width:100%;height:100%;max-height:none}
+dialog.fig-zoom .fig-body img{max-width:100%;max-height:100%;width:auto;height:auto}

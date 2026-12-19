@@ -1147,6 +1147,7 @@
             "Si $h(M') = H$, **acepta** la firma: el documento es íntegro y viene de Alicia. Si no coinciden, **rechaza** la firma."
           ]
         },
+        {"rombo":"Temario p. 24-25 (firma y verificación)","type":"figure","src":"figuras/redes/t06-firma-rsa.svg","title":"Firmar y verificar: los dos lados","caption":"El receptor no «descifra» el mensaje: recalcula su hash y lo compara con el que viene dentro de la firma.","alt":"Dos paneles. Emisor (Alicia): el mensaje M, una orden de pago de 100 €, pasa por la función hash y da H = h(M); con su clave privada d lo firma, S = H elevado a d módulo n; envía juntos M y S. Solo Alicia tiene la clave privada. Receptor (Bernardo): recibe M′ y S y los separa. Del mensaje recibido calcula H′ = h(M′); de la firma, con la clave pública e de Alicia, recupera H = S elevado a e módulo n. Compara: si H′ = H, la firma es válida; si son distintos, se rechaza. Abajo: si alguien cambia 100 € por 1.000 €, H′ sale distinto y la firma se rechaza; crear firmas requiere la privada y verificarlas solo la pública; da integridad, autenticidad y no repudio si la clave pública es de verdad de Alicia (certificados); no da confidencialidad, el mensaje viaja legible."},
         {
           "rombo": "Temario p. 25 (ejemplo numérico)",
           "type": "code",
