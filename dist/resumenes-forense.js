@@ -89,16 +89,16 @@ export const forense = {
     source:'Clases del 05/11 y 17/11 · Practica escribir el esquema completo en orden',
     title:'¿Puedes escribir los seis pasos y luego los cuatro?',
     map:[['stack-2','Preanálisis','6 pasos'],['search','Análisis','4 pasos'],['target','Objetivo','Responder al encargo']],
-    figures:[['Cifrado','t06-cifrado-paralelo'],['Archivos embebidos','t06-docx-zip']],
+    figures:[['Esquema completo','t06-esquema'],['Cifrado','t06-cifrado-paralelo']],
     keys:[
       ['Preanálisis','**1** Recuperar archivos eliminados → **2** buscar archivos y volúmenes cifrados → **3** descomprimir y extraer archivos embebidos → **4** buscar máquinas virtuales → **5** calcular hashes → **6** verificar firmas.'],
       ['Análisis','**1** Buscar palabras clave y archivos de interés → **2** analizar el sistema operativo → **3** analizar las comunicaciones → **4** analizar los archivos relevantes. El esquema termina aquí.'],
-      ['Por qué ese orden','Primero recupera desde el sistema de ficheros y luego en bruto. Extrae las imágenes de los documentos y localiza los discos virtuales antes de filtrar. Así incluyes lo que estaba dentro.'],
+      ['Por qué ese orden','Primero recupera desde el sistema de ficheros y luego en bruto. Extrae las imágenes de los documentos y localiza los discos virtuales antes de filtrar. Repite el esquema para cada máquina virtual desde el paso 1.'],
       ['Dos filtros','El **hash** compara contenido con archivos conocidos. La **firma** contrasta formato y extensión. Una foto bien identificada todavía puede ser clave para el caso.'],
       ['Límites','Si algo sigue cifrado, documenta qué quedó sin examinar. Si el encargo excluye leer correos, deja constancia de su existencia sin abrirlos.']
     ],
     quiz:[
-      ['¿En qué fase buscas máquinas virtuales?','Preanálisis','Análisis',0,'Estás localizando material que debes preparar.'],
+      ['Encuentras un disco virtual. ¿Dónde empiezas dentro de él?','Recuperar borrados','Verificar firmas',0,'Trata cada máquina virtual como un equipo independiente y vuelve al primer paso.'],
       ['¿Qué va justo después del sistema operativo?','Archivos relevantes','Comunicaciones',1,'Los archivos relevantes cierran la segunda fase.']
     ]
   },

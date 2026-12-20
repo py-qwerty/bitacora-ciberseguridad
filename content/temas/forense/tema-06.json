@@ -77,6 +77,9 @@
           ],
           "title": "Las dos fases del esquema"
         },
+        {"type": "figure", "rombo": "Clase del 5 de noviembre · 04:36, 06:15 y 11:05", "src": "figuras/forense/t06-esquema.svg", "title": "El esquema que debes saber dibujar", "caption": "Lee la columna izquierda de arriba abajo y pasa a la derecha. Para practicar, tapa el dibujo y reproduce los seis pasos, las dos decisiones y los cuatro pasos finales.", "alt": "Recuperar, buscar cifrados, extraer, buscar máquinas virtuales, calcular huellas y verificar firmas. Documentar lo que siga cifrado y repetir desde el inicio para cada disco virtual. Después buscar candidatos y analizar sistema, comunicaciones y archivos."},
+        {"type": "table", "title": "Las decisiones que se pierden al memorizar solo la lista", "head": ["Qué encuentras", "Qué haces", "Qué puedes afirmar"], "rows": [["Un archivo protegido dentro de un disco legible", "Si se consigue abrir, incorpora su contenido al estudio. Si sigue cerrado, identifica el archivo, su ubicación y la limitación. Continúa con el resto.", "«No pude examinar el interior». Queda abierta la posibilidad de que contenga material relevante."], ["Un disco virtual dentro del portátil", "Trátalo como otro equipo. Vuelve al paso 1 para ese disco y conserva la relación con el equipo que lo aloja.", "Distingue los rastros del sistema anfitrión de los que pertenecen al sistema invitado."]]},
+        {"type": "p", "text": "**El orden del dibujo y el tiempo de trabajo.** En el examen reproduce el orden de la asignatura. En la práctica puedes verificar firmas de una evidencia mientras recuperas borrados de otra. Mantén separados los resultados para saber de qué copia procede cada hallazgo."},
         {"rombo":"Temario p. 6 (figura 1, pasos del pre-análisis)","type":"diagram","kind":"flow","title":"Fase 1, pre-análisis: preparar la evidencia","caption":"Seis pasos en este orden, casi iguales en todos los casos y muy automatizables.","items":[{"icon":"refresh","title":"1. Recuperar borrados","text":"Primero básica, después en bruto"},{"icon":"lock","title":"2. Cifrados","text":"Localizarlos y descifrarlos si se puede"},{"icon":"archive","title":"3. Descomprimir","text":"ZIP, RAR y elementos embebidos"},{"icon":"box","title":"4. Máquinas virtuales","text":"Software de virtualización y discos virtuales"},{"icon":"hash","title":"5. Hash de todo","text":"Filtrar conocidos y sospechosos"},{"icon":"file-code","title":"6. Firmas y extensiones","text":"Manda la firma, no la extensión"}]},
         {
           "rombo": "Temario p. 6",
@@ -243,7 +246,7 @@
           "type": "list",
           "title": "La fuerza bruta en la práctica (clase)",
           "items": [
-            "Se intenta **siempre**, y se deja corriendo **en paralelo** mientras trabajas o redactas el informe (a veces en sus últimos días). El profesor la llama «pesca de arrastre»: lanzas la red y luego **validas a mano** lo que salga para ver si aporta algo.",
+            "El profesor cuenta que él lo intenta **siempre** y lo deja corriendo **en paralelo** mientras trabajas o redactas el informe (a veces en sus últimos días). El profesor la llama «pesca de arrastre»: lanzas la red y luego **validas a mano** lo que salga para ver si aporta algo.",
             "Una buena **tarjeta gráfica** acelera mucho el cálculo de hashes y la fuerza bruta, porque se pueden aprovechar sus muchos núcleos.",
             "Los archivos ZIP muy antiguos pueden tener vulnerabilidades que permiten ataques rápidos; los documentos ofimáticos con contraseña suelen ser difíciles de romper.",
             "Es **legítimo** porque el caso lo avala: aunque se rompa la privacidad de un archivo, si el encargo lo justifica está permitido.",
@@ -446,7 +449,7 @@
         {
           "type": "term",
           "term": "WSL (Windows Subsystem for Linux)",
-          "text": "Función de Windows 10 y 11 que instala un Linux dentro de Windows; se comprueba escribiendo «wsl» en la consola. En muchas oficinas se bloquea (es un programa que se puede impedir), pero los desarrolladores la usan, y los atacantes también, para ejecutar binarios de Linux (incluso puede haber una Kali dentro). Para el forense, su «disco» es un archivo dentro del Windows (el profesor lo situó en la carpeta AppData del usuario, aunque no confirmó la ruta exacta); se copia y se analiza como un **disco duro adicional**."
+          "text": "Subsistema de Windows para Linux. Permite usar distribuciones de Linux en Windows. En **WSL 2**, cada distribución guarda sus archivos en un disco virtual llamado normalmente **ext4.vhdx**. Localízalo en la copia forense y estudia su contenido por separado. Encontrar la función instalada no demuestra qué distribución se utilizó ni qué hizo una persona."
         },
         {
           "rombo": "Clase 05/11: los hipervisores más comunes",
@@ -580,7 +583,7 @@
           "rombo": "Temario p. 14",
           "type": "term",
           "term": "Hash borroso (fuzzy hashing)",
-          "text": "Técnica que **trocea** el archivo en pequeños fragmentos, calcula el hash de cada trozo y compara cuántos trozos coinciden. El resultado es un **porcentaje de similitud** entre dos archivos, no un sí o un no. Se usa sobre todo con **imágenes, código fuente y muestras de malware**."
+          "text": "Técnica para **estimar semejanza**. En el modelo del tema se comparan huellas de fragmentos. Para imágenes también se pueden comparar rasgos visuales. La puntuación depende del método elegido."
         },
         {
           "rombo": "Temario p. 14",
@@ -599,12 +602,12 @@
             [
               "Resultado",
               "Coincide / no coincide",
-              "Porcentaje de similitud"
+              "Puntuación de similitud"
             ],
             [
               "Si cambia un byte",
               "El hash cambia por completo",
-              "La similitud sigue siendo alta"
+              "Puede conservar una similitud alta"
             ],
             [
               "Uso típico",
@@ -623,10 +626,10 @@
         {
           "type": "example",
           "title": "Caso práctico",
-          "text": "El documento robado «plan_comercial.docx» aparece en el equipo de un sospechoso, pero con el título cambiado y un párrafo añadido. Su SHA-256 ya no coincide. Con hash borroso, la herramienta indica un 92 % de similitud: es una pista fuerte que luego hay que confirmar abriendo y comparando ambos documentos."
+          "text": "El documento robado «plan_comercial.docx» aparece en el equipo de un sospechoso, pero con el título cambiado y un párrafo añadido. Su SHA-256 ya no coincide. Con hash borroso, la herramienta da 92 sobre 100 en este ejemplo. Úsalo para priorizar la revisión. Sería incorrecto afirmar que se copió el 92 % del texto o que existe un 92 % de probabilidad de plagio. Abre ambos documentos y señala los párrafos que coinciden y los cambios."
         },
         {"type":"code","lang":"python","title":"Hash convencional frente a hash borroso (versión de juguete)","text":"import hashlib\n\ndef trozos(texto, n=16):\n    # Simplificación de hash borroso: trocea en bloques fijos de n\n    # bytes y guarda el hash de cada uno (ssdeep corta por contenido)\n    return [hashlib.md5(texto[i:i + n]).hexdigest()\n            for i in range(0, len(texto), n)]\n\ndef similitud(a, b):\n    ta, tb = trozos(a), trozos(b)\n    comunes = sum(x in tb for x in ta)          # trozos que coinciden\n    return 100 * comunes // max(len(ta), len(tb))\n\noriginal = (b'PLAN COMERCIAL 2025. Objetivo: abrir tres tiendas en '\n            b'Valencia y lanzar la gama premium en otono. Margen 32%.')\neditado = original.replace(b'32%', b'35%')     # cambia un solo byte\notro = b'Acta de la reunion de vecinos: arreglar el ascensor. ' * 2\n\nfor nombre, doc in [('editado', editado), ('otro', otro)]:\n    igual = hashlib.sha256(doc).digest() == \\\n        hashlib.sha256(original).digest()\n    print(f'{nombre:8} SHA-256 igual: {igual!s:5}  similitud:',\n          f'{similitud(original, doc)} %')","output":"editado  SHA-256 igual: False  similitud: 85 %\notro     SHA-256 igual: False  similitud: 0 %","note":"Cambiar **un solo byte** (32 % → 35 %) basta para que el SHA-256 ya no coincida, pero troceando el documento y comparando el hash de cada trozo la similitud sigue en el **85 %** (6 de 7 trozos iguales): una pista fuerte que luego se confirma abriendo ambos. Un documento sin relación da **0 %**. Es una simplificación: ssdeep corta los trozos según el contenido, para que insertar texto no descoloque todos los trozos siguientes."},
-        {"rombo":"Clase 17/11: ejemplo del píxel y la marca de agua","type":"p","text":"El ejemplo de la clase: si a una fotografía le cambias **un solo píxel** de tono, o le pones una marca de agua en una esquina, la imagen es prácticamente la misma pero su hash normal cambia por completo. Con el hash borroso, los trozos de la zona intacta siguen coincidiendo y la similitud sale alta. Con el código pasa igual: basta reordenar las importaciones, renombrar variables o añadir un comentario para que el malware tenga otro hash. Por eso el hash normal sirve mal para detectar contenido ilícito o malware retocado."},
+        {"rombo":"Clase 17/11: ejemplo del píxel y la marca de agua","type":"p","text":"El ejemplo de la clase: si a una fotografía le cambias **un solo píxel** de tono, o le pones una marca de agua en una esquina, la imagen es prácticamente la misma pero su hash normal cambia por completo. Si la imagen se vuelve a comprimir, sus bytes pueden cambiar mucho. Una comparación visual puede seguir detectando el parecido. Con el código pasa igual: basta reordenar las importaciones, renombrar variables o añadir un comentario para que el malware tenga otro hash. Por eso el hash normal sirve mal para detectar contenido ilícito o malware retocado."},
         {
           "rombo": "Temario p. 14",
           "type": "exam",
@@ -918,6 +921,8 @@
           "title": "Caso práctico",
           "text": "Caso de clonación de tarjetas: en el sistema aparece instalado un programa de escritura de bandas magnéticas, y el registro muestra que se conectó un lector-grabador USB cuatro veces en mayo. El software y el hardware hacían posible el hecho; los logs dicen cuándo."
         },
+        {"type": "table", "title": "Caso resuelto · ¿Se envió el plano al exterior?", "head": ["Hallazgo en la copia", "Qué permite decir", "Qué falta comprobar"], "rows": [["El plano aparece dentro de un documento del disco virtual. Su huella coincide con la referencia.", "Se encontró una copia del plano en el sistema invitado.", "Qué cuenta tenía acceso y si hay rastros de apertura."], ["A las 18:02 el historial registra una visita a un servicio de almacenamiento.", "El navegador registró esa dirección.", "Si hay una operación de subida completada y qué archivo corresponde a ella."], ["A las 18:03 el portátil pasó a batería.", "Cambió la fuente de alimentación.", "La causa del cambio y quién estaba presente siguen sin determinarse."]]},
+        {"type": "p", "text": "**Respuesta modelo.** Se localizó una copia del plano y consta una visita al servicio de almacenamiento. Con los rastros disponibles no se puede acreditar el envío ni atribuirlo a una persona. Para avanzar, contrastaría los registros de transferencia disponibles con el archivo, la cuenta y la hora, tras comprobar la zona horaria de cada sistema."},
         {
           "rombo": "Clase 05/11: cable de red, modo batería",
           "type": "list",
@@ -1172,7 +1177,7 @@
     "Manda la firma (cabecera), no la extensión; una discrepancia indica posible ocultación y se investiga.",
     "Una expresión regular es un patrón de búsqueda; {n} exige exactamente n repeticiones.",
     "Las comunicaciones incluyen navegación, correo, P2P y la nube, con el límite legal del secreto de las comunicaciones.",
-    "La fuerza bruta se lanza siempre y se deja corriendo en paralelo; WSL y las máquinas virtuales guardan su disco como un archivo que se analiza como disco adicional.",
+    "El profesor explica que trabaja en paralelo. Si algo sigue cifrado, documenta el límite. Repite el esquema para cada disco virtual, incluidos los de WSL 2.",
     "El perito se limita a lo que ve (por ejemplo, «pasó a modo batería»), revisa los registros de las apps de nube por si hubo borrado remoto y deriva lo que no domina (como el audio)."
   ],
   "glossary": [
@@ -1214,7 +1219,7 @@
     },
     {
       "term": "Hash borroso (fuzzy hashing)",
-      "text": "Hash por fragmentos que da un porcentaje de similitud entre archivos."
+      "text": "Huella que permite estimar cuánto se parecen dos archivos según el método elegido."
     },
     {
       "term": "Firma de archivo",
@@ -1636,6 +1641,26 @@
         "b": "Incorrecta. Documentar el contenido es justo lo que no se puede hacer.",
         "c": "Correcta. Se cierra en el acto y no se registra nada de lo visto.",
         "d": "Incorrecta. El consentimiento posterior no es lo que indicó el profesor; basta con cerrarlo y no usarlo."
+      }
+    },
+    "forense-t06-39": {
+      "section": "esquema-general",
+      "reasoning": "El disco virtual tiene su propio sistema de ficheros. Se vuelve al inicio para esa máquina y se mantiene identificada su procedencia.",
+      "options": {
+        "a": "Incorrecta. La firma identifica el formato del contenedor, pero deja sin examinar su interior.",
+        "b": "Incorrecta. La actividad del invitado puede dejar rastros distintos de los del anfitrión.",
+        "c": "Correcta. Se trata cada máquina como independiente y se empieza por recuperar los archivos eliminados.",
+        "d": "Incorrecta. Buscar términos directamente omitiría la preparación de la evidencia del invitado."
+      }
+    },
+    "forense-t06-40": {
+      "section": "sistema-operativo",
+      "reasoning": "El registro acredita el cambio a batería. Hay varias causas compatibles y hace falta otra evidencia para distinguirlas.",
+      "options": {
+        "a": "Correcta. Es el hecho que describe el registro a las 18:03.",
+        "b": "Incorrecta. Se atribuye una acción y una intención a una persona sin datos que lo respalden.",
+        "c": "Incorrecta. Un corte de suministro es una explicación posible entre varias.",
+        "d": "Incorrecta. La alimentación y la conectividad son sucesos distintos."
       }
     },
     "forense-t06-c08": {

@@ -1,6 +1,6 @@
 // Cada ficha se vincula al número dentro de su asignatura. Los dibujos y las siglas
 // pertenecen al tema digital, las preguntas rápidas no escriben en el historial.
-import { forense } from './resumenes-forense.js';
+import { forense } from './resumenes-forense.js?v=2';
 
 export const redes = {
   1: {
