@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 560">
+<defs><marker id="t06mk-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--color-secondary)"/></marker><marker id="t06mk-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="bad" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="dash" x="16" y="364" width="690" height="100" rx="10" style="fill:none"/>
+<text x="361" y="455" class="s" text-anchor="middle">Bloques de datos (las transacciones del bloque)</text>
+<rect class="c3" x="25.0" y="376" width="150" height="56" rx="7"/>
+<text x="100" y="410" class="b" text-anchor="middle">L1</text>
+<rect class="c3" x="195.0" y="376" width="150" height="56" rx="7"/>
+<text x="270" y="410" class="b" text-anchor="middle">L2</text>
+<rect class="c5" x="365.0" y="376" width="150" height="56" rx="7"/>
+<text x="440" y="400" class="b" text-anchor="middle">L3 → L3′</text>
+<text x="440" y="420" class="s" text-anchor="middle" style="fill:var(--color-text)">¡alguien la cambia!</text>
+<rect class="c3" x="535.0" y="376" width="150" height="56" rx="7"/>
+<text x="610" y="410" class="b" text-anchor="middle">L4</text>
+<rect class="box" x="25.0" y="252" width="150" height="60" rx="7"/>
+<text x="100" y="276" class="b" text-anchor="middle">Hash 0-0</text>
+<text x="100" y="298" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(L1)</text>
+<line x1="100" y1="374" x2="100" y2="316" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<rect class="box" x="195.0" y="252" width="150" height="60" rx="7"/>
+<text x="270" y="276" class="b" text-anchor="middle">Hash 0-1</text>
+<text x="270" y="298" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(L2)</text>
+<line x1="270" y1="374" x2="270" y2="316" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<rect class="c5" x="365.0" y="252" width="150" height="60" rx="7"/>
+<text x="440" y="276" class="b" text-anchor="middle">Hash 1-0</text>
+<text x="440" y="298" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(L3)</text>
+<line x1="440" y1="374" x2="440" y2="316" class="path" marker-end="url(#t06mk-r)"/>
+<rect class="box" x="535.0" y="252" width="150" height="60" rx="7"/>
+<text x="610" y="276" class="b" text-anchor="middle">Hash 1-1</text>
+<text x="610" y="298" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(L4)</text>
+<line x1="610" y1="374" x2="610" y2="316" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<rect class="box" x="60.0" y="132" width="250" height="60" rx="7"/>
+<text x="185.0" y="156" class="b" text-anchor="middle">Hash 0</text>
+<text x="185.0" y="178" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(Hash 0-0 + Hash 0-1)</text>
+<line x1="100" y1="250" x2="145.0" y2="196" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<line x1="270" y1="250" x2="225.0" y2="196" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<rect class="c5" x="400.0" y="132" width="250" height="60" rx="7"/>
+<text x="525.0" y="156" class="b" text-anchor="middle">Hash 1</text>
+<text x="525.0" y="178" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(Hash 1-0 + Hash 1-1)</text>
+<line x1="440" y1="250" x2="485.0" y2="196" class="path" marker-end="url(#t06mk-r)"/>
+<line x1="610" y1="250" x2="565.0" y2="196" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<rect class="c5" x="225.0" y="12" width="260" height="60" rx="7"/>
+<text x="355.0" y="36" class="b" text-anchor="middle">Hash raíz</text>
+<text x="355.0" y="58" class="s" text-anchor="middle" style="fill:var(--color-text)">= hash(Hash 0 + Hash 1)</text>
+<line x1="185.0" y1="130" x2="305.0" y2="76" class="ln" marker-end="url(#t06mk-a)" style="stroke-width:2"/>
+<line x1="525.0" y1="130" x2="405.0" y2="76" class="path" marker-end="url(#t06mk-r)"/>
+<rect class="tint" x="16" y="488" width="690" height="64" rx="10"/>
+<line x1="34" y1="508" x2="70" y2="508" class="path" marker-end="url(#t06mk-r)"/>
+<text x="82" y="513" class="b" text-anchor="start" style="font-size:15px">Si cambia L3, cambian Hash 1-0, Hash 1 y la raíz: la manipulación se detecta.</text>
+<text x="82" y="537" class="s" text-anchor="start">Hash 0-0, 0-1, 1-1 y Hash 0 no cambian. Basta comparar la raíz para saber si se ha tocado algo.</text>
+</svg>

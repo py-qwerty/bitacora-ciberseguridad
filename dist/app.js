@@ -170,7 +170,7 @@ function temaBlock(b){
     case 'exam':return examBlock(b,title);
     case 'code':return isTerminal(b)?terminalHTML(b,{dict:COMANDOS,seen:cmdSeen,md:x=>rich(x,'inline'),rich:x=>rich(x)}):b.lang==='python'?labBlock(b):b.lang==='tex'?texBlock(b):`<figure class="tb-code${b.note?' has-note':''}">${b.title?`<figcaption>${rich(b.title)}</figcaption>`:''}<pre><code>${b.lang==='bash'?shHighlight(b.text):esc(b.text)}</code></pre>${b.output?`<p class="lab-out-label">Salida</p><pre class="lab-out"><code>${esc(b.output)}</code></pre>`:''}${b.note?`<p class="lab-note cmd-note"><span>Ojo</span>${rich(b.note,'inline')}</p>`:''}</figure>`;
     case 'diagram':return diagramBlock(b);
-    case 'figure':return `<figure class="tb-diagram tb-figure${b.credit?' tb-photo':''}"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="fig-body"><img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy"${/\.svg$/.test(b.src)?' data-inline-svg':''}></div>${b.credit?`<p class="fig-credit">Foto: <a href="${esc(b.credit.url)}" target="_blank" rel="noopener">${esc(b.credit.author)}, Wikimedia Commons</a> · <a href="${esc(b.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(b.credit.license)}</a></p>`:''}</figure>`;
+    case 'figure':return `<figure class="tb-diagram tb-figure${b.credit?' tb-photo':''}"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="fig-body"><img src="${esc(b.src)}${bank?.version?`?v=${encodeURIComponent(bank.version)}`:''}" alt="${esc(b.alt)}" loading="lazy"${/\.svg$/.test(b.src)?' data-inline-svg':''}></div>${b.credit?`<p class="fig-credit">Foto: <a href="${esc(b.credit.url)}" target="_blank" rel="noopener">${esc(b.credit.author)}, Wikimedia Commons</a> · <a href="${esc(b.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(b.credit.license)}</a></p>`:''}</figure>`;
     case 'widget':return `<figure class="tb-diagram tb-widget"><figcaption><b>${rich(b.title)}</b>${b.caption?`<span>${rich(b.caption)}</span>`:''}</figcaption><div class="lw" data-widget="${esc(b.name)}"><p class="lw-loading">Cargando la animación…</p></div></figure>`;
     case 'timeline':return timelineBlock(b);
     case 'key':return `<aside class="tb tb-key"><span class="tb-label">Idea clave</span><p>${rich(b.text,'inline')}</p></aside>`;
@@ -868,7 +868,7 @@ setupCamino({esc,rich,heading,sectionHref,temaProgress,studiedTotal});
 setupPracticas({get bank(){return bank;},get questionMap(){return questionMap;},read,write,esc,rich,heading,topicTitle,topicInfo,courseTitle,notFound,render,ask,sectionHref});
 async function init() {
   try {
-    const response=await fetch('bank.json?v=24',{signal:AbortSignal.timeout(15000)});
+    const response=await fetch('bank.json?v=26',{signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();
     validateBank(data);
