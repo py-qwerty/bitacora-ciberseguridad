@@ -474,6 +474,58 @@
           "explanation": "En el crawling manual el auditor recorre toda la aplicación rellenando y enviando los formularios; todo queda registrado y ayuda al automático. Es clave porque muchas aplicaciones no se dejan descubrir solo con la araña automática.",
           "difficulty": "media",
           "clase": "Clase del 11 dic"
+        },
+        {
+          "question": "En un banco de pruebas para comparar herramientas SAST, la función good de un caso usa una consulta preparada (PreparedStatement con ?) y la herramienta no da ninguna alerta en ella. ¿Cómo se clasifica ese resultado?",
+          "options": [
+            "Falso negativo, porque la herramienta se ha callado en una función del caso de prueba.",
+            "Verdadero negativo: en esa función no hay vulnerabilidad y la herramienta no avisa.",
+            "Verdadero positivo, porque la herramienta ha acertado al tratar bien la consulta.",
+            "Falso positivo, ya que el caso de prueba sí tiene una vulnerabilidad en otra función."
+          ],
+          "correct": 1,
+          "explanation": "Las funciones good corrigen la vulnerabilidad. Si la herramienta no avisa en ellas, acierta al callar: verdadero negativo. Una alerta en la good sería un falso positivo, y una alerta en la bad, un verdadero positivo.",
+          "difficulty": "media",
+          "clase": "Clase del 18 dic"
+        },
+        {
+          "question": "Al configurar Find Security Bugs se sube la «confianza mínima para informar» de baja a media. ¿Qué efecto tiene, según la clase?",
+          "options": [
+            "Se analiza más a fondo cada camino del código, a cambio de que el análisis tarde más.",
+            "Solo se informan las vulnerabilidades del rango más peligroso y se ocultan todas las demás.",
+            "La herramienta pasa a marcar también la SOURCE de cada alerta, además del SINK.",
+            "Dejan de salir las alertas de confianza baja: menos ruido, pero se pueden perder fallos."
+          ],
+          "correct": 3,
+          "explanation": "La confianza es lo segura que está la herramienta de que la alerta es real. Con «baja» informa de todas; con «media» quita las de confianza baja. Se reduce el ruido, pero alguna de esas alertas podía ser una vulnerabilidad real.",
+          "difficulty": "media",
+          "clase": "Clase del 18 dic"
+        },
+        {
+          "question": "Una SAST da una alerta de inyección SQL en un bloque que está dentro de un if cuya condición es una variable que siempre vale falso. ¿Cómo debe clasificarla el auditor?",
+          "options": [
+            "Como falso positivo: ese código nunca se ejecuta, así que no se puede explotar.",
+            "Como verdadero positivo, porque el código del bloque concatena el dato en la consulta.",
+            "Como falso negativo, porque la herramienta tendría que haber avisado en otra línea.",
+            "Como verdadero negativo, ya que la variable falsa funciona como validación del dato."
+          ],
+          "correct": 0,
+          "explanation": "Es código muerto: la rama nunca se alcanza. Aunque el código parezca vulnerable, nadie puede explotarlo, así que la alerta es un falso positivo. Así lo auditó el profesor en clase con un caso de prueba.",
+          "difficulty": "media",
+          "clase": "Clase del 18 dic"
+        },
+        {
+          "question": "Según la clase, lo normal es que haya una proporción directa entre verdaderos y falsos positivos. ¿Cuál sería entonces la mejor herramienta?",
+          "options": [
+            "La que informa del mayor número de alertas, aunque luego haya que auditar muchas más.",
+            "La que da menos falsos positivos, aunque encuentre menos vulnerabilidades reales.",
+            "La que rompe esa proporción: más verdaderos positivos con menos falsos positivos.",
+            "La que analiza más lenguajes, porque así siempre encuentra más vulnerabilidades reales."
+          ],
+          "correct": 2,
+          "explanation": "Lo normal es que, al subir los aciertos, suban también las falsas alarmas. La mejor herramienta es la que consigue más verdaderos positivos bajando a la vez los falsos positivos. Menos ruido a costa de aciertos es peligroso: deja vulnerabilidades.",
+          "difficulty": "baja",
+          "clase": "Clase del 18 dic"
         }
       ]
     }

@@ -183,6 +183,56 @@
       ],
       "tip": "En clase el profesor recordó que el coste de corregir puede multiplicarse por 60 si se deja para el final, y que las herramientas interactivas se usan en despliegue y las RASP en producción.",
       "sections": ["por-que-analizar", "ssdlc-fases", "funcional", "dast"]
+    },
+    {
+      "id": "sistemas-t07-c2",
+      "title": "Auditar las alertas de una SAST en un caso de prueba",
+      "scenario": [
+        "Un equipo quiere comparar herramientas SAST con un banco de casos de prueba. Cada caso tiene una función **bad**, que contiene la vulnerabilidad, y varias funciones **good**, que no deberían tenerla. Pasan Find Security Bugs sobre este caso de inyección SQL (los números son líneas del código).",
+        "**bad()** · línea 10: data = consola.readLine(); · línea 11: Statement st = conn.createStatement(); · línea 12: st.executeUpdate(\"insert into users (name) values ('\" + data + \"')\"); La herramienta da una alerta de inyección SQL en la línea 12.",
+        "**good1()** · línea 20: data = \"foo\"; · líneas 21-22: la misma consulta concatenada con un Statement. La herramienta también da una alerta en la línea 22.",
+        "**good2()** · línea 30: data = consola.readLine(); · líneas 31-33: PreparedStatement con «values (?)», setString(1, data) y executeUpdate(). La herramienta no da ninguna alerta.",
+        "**good3()** · línea 40: if (siempreFalso) { … la misma consulta concatenada con el valor de una cookie … }. La variable siempreFalso vale siempre falso. La herramienta da una alerta dentro del if."
+      ],
+      "minutes": 15,
+      "points": 3,
+      "questions": [
+        {
+          "prompt": "Clasifica el resultado de cada función (bad, good1, good2 y good3) como verdadero positivo, falso positivo, verdadero negativo o falso negativo, y justifica cada uno.",
+          "keyPoints": [
+            "Clasifica la alerta de bad como verdadero positivo: el dato de la consola llega sin validar a la consulta concatenada",
+            "Clasifica la alerta de good1 como falso positivo porque «foo» es una constante sin peligro",
+            "Clasifica good2 como verdadero negativo porque la consulta preparada separa el dato de la orden",
+            "Clasifica la alerta de good3 como falso positivo porque es código muerto que nunca se ejecuta",
+            "Enuncia la regla: alerta en bad es verdadero positivo, alerta en good es falso positivo, sin alerta en good es verdadero negativo y sin alerta en bad es falso negativo"
+          ],
+          "model": [
+            "**Regla del banco de pruebas:** una alerta en la función bad es un **verdadero positivo** (y no darla sería un **falso negativo**); una alerta en una función good es un **falso positivo**, y no darla es un **verdadero negativo**.",
+            "**bad → verdadero positivo.** El dato se lee de la consola (una fuente de entrada no fiable), no se valida y se concatena en la consulta que ejecuta un Statement. Un atacante puede meter un payload con comillas que cambie la consulta.",
+            "**good1 → falso positivo.** El dato es la constante «foo», que no se puede manipular; aunque la consulta esté mal diseñada (Statement concatenado), no hay vulnerabilidad explotable. La herramienta no se da cuenta de que el valor es inofensivo.",
+            "**good2 → verdadero negativo.** Con PreparedStatement y el marcador ?, el dato viaja separado de la orden SQL y no puede cambiarla; no hay fallo y la herramienta no avisa.",
+            "**good3 → falso positivo.** El bloque depende de una variable que siempre es falsa: es **código muerto**, nunca se ejecuta, así que el fallo no se puede explotar aunque el código parezca vulnerable."
+          ]
+        },
+        {
+          "prompt": "Señala la SOURCE y el SINK de la función bad. ¿Qué te da la herramienta y qué te toca hacer a ti? Si hubiera demasiado ruido, ¿qué cambiarías en la configuración y qué riesgo tendría?",
+          "keyPoints": [
+            "Identifica la SOURCE en la línea 10 (lectura de la consola) y el SINK en la línea 12 (executeUpdate con la consulta concatenada)",
+            "Indica que Find Security Bugs solo marca el SINK y que la SOURCE la busca el auditor siguiendo el dato hacia atrás",
+            "Propone subir la confianza mínima para informar (o el rango mínimo) para reducir el ruido",
+            "Advierte de que así se pueden perder vulnerabilidades reales, es decir, aumentar los falsos negativos",
+            "Recuerda que lo esencial es la auditoría manual y que el falso negativo es lo más peligroso"
+          ],
+          "model": [
+            "**SOURCE:** línea 10, donde entra el dato no fiable desde la consola. **SINK:** línea 12, donde se ejecuta la consulta con el dato concatenado y se materializa la inyección SQL.",
+            "Find Security Bugs **solo marca el SINK** (línea, tipo de fallo y una explicación genérica). El auditor tiene que seguir la variable hacia atrás hasta su SOURCE, comprobar si hay alguna validación por medio y si ese código llega a ejecutarse. Ejecutar la herramienta es un procedimiento; **lo difícil es auditar**.",
+            "Si hubiera demasiado ruido, se podría subir la **confianza mínima para informar** de baja a media (o subir el **rango mínimo** de peligrosidad). Así desaparecen las alertas menos seguras, pero se pueden perder vulnerabilidades reales, que pasarían a ser **falsos negativos**, lo más peligroso porque se quedan en el código. Si hay tiempo para auditar, conviene el objetivo de máximos verdaderos positivos."
+          ]
+        }
+      ],
+      "tip": "En la clase del 18 dic el profesor auditó alertas así (verdadero positivo en bad, falso positivo en una good con constante, verdadero negativo con consulta preparada, código muerto) e insistió en que lo difícil es auditar; anunció más práctica para que en el examen se tenga claro.",
+      "fromClass": true,
+      "sections": ["falsos-positivos", "sast"]
     }
   ],
   "order": [

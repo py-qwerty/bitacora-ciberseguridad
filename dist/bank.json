@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20.3",
+  "version": "2026-12-20.4",
   "title": "Bitácora Ciber",
   "context": "Práctica personal a partir del material docente. Solo la categoría campus-confirmed incorpora corrección observada en el campus; las demás claves están razonadas para estudiar. Las preguntas del test del campus sin corrección observada (campus-reasoned) llevan una clave razonada con el temario. Los simulacros no reproducen reglas oficiales. Las referencias de versiones y normativa pertenecen al material citado.",
   "courses": [
@@ -21443,6 +21443,149 @@
       "source": {
         "kind": "practice",
         "title": "Clase del 11 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      }
+    },
+    {
+      "id": "sistemas-t07-37",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En un banco de pruebas para comparar herramientas SAST, la función good de un caso usa una consulta preparada (PreparedStatement con ?) y la herramienta no da ninguna alerta en ella. ¿Cómo se clasifica ese resultado?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Falso negativo, porque la herramienta se ha callado en una función del caso de prueba."
+        },
+        {
+          "key": "b",
+          "text": "Verdadero negativo: en esa función no hay vulnerabilidad y la herramienta no avisa."
+        },
+        {
+          "key": "c",
+          "text": "Verdadero positivo, porque la herramienta ha acertado al tratar bien la consulta."
+        },
+        {
+          "key": "d",
+          "text": "Falso positivo, ya que el caso de prueba sí tiene una vulnerabilidad en otra función."
+        }
+      ],
+      "correct": "b",
+      "explanation": "Las funciones good corrigen la vulnerabilidad. Si la herramienta no avisa en ellas, acierta al callar: verdadero negativo. Una alerta en la good sería un falso positivo, y una alerta en la bad, un verdadero positivo. Siglas y términos: SAST: Static Application Security Testing, pruebas estáticas de seguridad de aplicaciones.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "SAST": "Static Application Security Testing, pruebas estáticas de seguridad de aplicaciones."
+      }
+    },
+    {
+      "id": "sistemas-t07-38",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 38,
+      "fromClass": true,
+      "text": "Al configurar Find Security Bugs se sube la «confianza mínima para informar» de baja a media. ¿Qué efecto tiene, según la clase?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Se analiza más a fondo cada camino del código, a cambio de que el análisis tarde más."
+        },
+        {
+          "key": "b",
+          "text": "Solo se informan las vulnerabilidades del rango más peligroso y se ocultan todas las demás."
+        },
+        {
+          "key": "c",
+          "text": "La herramienta pasa a marcar también la SOURCE de cada alerta, además del SINK."
+        },
+        {
+          "key": "d",
+          "text": "Dejan de salir las alertas de confianza baja: menos ruido, pero se pueden perder fallos."
+        }
+      ],
+      "correct": "d",
+      "explanation": "La confianza es lo segura que está la herramienta de que la alerta es real. Con «baja» informa de todas; con «media» quita las de confianza baja. Se reduce el ruido, pero alguna de esas alertas podía ser una vulnerabilidad real.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      }
+    },
+    {
+      "id": "sistemas-t07-39",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 39,
+      "fromClass": true,
+      "text": "Una SAST da una alerta de inyección SQL en un bloque que está dentro de un if cuya condición es una variable que siempre vale falso. ¿Cómo debe clasificarla el auditor?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Como falso positivo: ese código nunca se ejecuta, así que no se puede explotar."
+        },
+        {
+          "key": "b",
+          "text": "Como verdadero positivo, porque el código del bloque concatena el dato en la consulta."
+        },
+        {
+          "key": "c",
+          "text": "Como falso negativo, porque la herramienta tendría que haber avisado en otra línea."
+        },
+        {
+          "key": "d",
+          "text": "Como verdadero negativo, ya que la variable falsa funciona como validación del dato."
+        }
+      ],
+      "correct": "a",
+      "explanation": "Es código muerto: la rama nunca se alcanza. Aunque el código parezca vulnerable, nadie puede explotarlo, así que la alerta es un falso positivo. Así lo auditó el profesor en clase con un caso de prueba. Siglas y términos: SAST: Static Application Security Testing, pruebas estáticas de seguridad de aplicaciones. SQL: Structured Query Language, lenguaje de consultas estructurado.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
+      },
+      "glossary": {
+        "SAST": "Static Application Security Testing, pruebas estáticas de seguridad de aplicaciones.",
+        "SQL": "Structured Query Language, lenguaje de consultas estructurado."
+      }
+    },
+    {
+      "id": "sistemas-t07-40",
+      "course": "sistemas",
+      "topic": 7,
+      "test": "Tema 7 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Según la clase, lo normal es que haya una proporción directa entre verdaderos y falsos positivos. ¿Cuál sería entonces la mejor herramienta?",
+      "options": [
+        {
+          "key": "a",
+          "text": "La que informa del mayor número de alertas, aunque luego haya que auditar muchas más."
+        },
+        {
+          "key": "b",
+          "text": "La que da menos falsos positivos, aunque encuentre menos vulnerabilidades reales."
+        },
+        {
+          "key": "c",
+          "text": "La que rompe esa proporción: más verdaderos positivos con menos falsos positivos."
+        },
+        {
+          "key": "d",
+          "text": "La que analiza más lenguajes, porque así siempre encuentra más vulnerabilidades reales."
+        }
+      ],
+      "correct": "c",
+      "explanation": "Lo normal es que, al subir los aciertos, suban también las falsas alarmas. La mejor herramienta es la que consigue más verdaderos positivos bajando a la vez los falsos positivos. Menos ruido a costa de aciertos es peligroso: deja vulnerabilidades.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 7. Análisis de seguridad de las aplicaciones web"
       }
     },
     {
@@ -113311,6 +113454,40 @@
       }
     },
     {
+      "id": "gobierno-t06-36",
+      "course": "gobierno",
+      "topic": 36,
+      "test": "Tema 6 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "Dos analistas igual de expertos analizan la misma organización y obtienen valores algo distintos. ¿Qué hace la profesora para limitar ese sesgo?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Promedia los valores de ambos y descarta el más pesimista"
+        },
+        {
+          "key": "b",
+          "text": "Escribe sus criterios propios y se apoya en evidencias"
+        },
+        {
+          "key": "c",
+          "text": "Hace sola todo el análisis, para que sea más coherente"
+        },
+        {
+          "key": "d",
+          "text": "Usa siempre escalas cuantitativas, que eliminan la subjetividad"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Cada analista tiene su percepción y su experiencia. La profesora deja por escrito cada criterio propio que asume, se apoya en las evidencias y en un buen informe, va con un compañero que revisa sus conclusiones y, si analiza muchos sitios, hace una fase de consolidación.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 16 dic · Tema 6. Seguridad de la información y gestión de riesgos"
+      }
+    },
+    {
       "id": "gobierno-t06-e01",
       "course": "gobierno",
       "topic": 36,
@@ -116474,6 +116651,43 @@
       }
     },
     {
+      "id": "gobierno-t07-40",
+      "course": "gobierno",
+      "topic": 37,
+      "test": "Tema 7 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Se aprueba una directiva europea que será obligatoria dentro de unos años y la organización no puede influir en ella. Según la ISO 31000 y la profesora, ¿qué se hace al identificar riesgos?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Se deja fuera, porque solo se identifican riesgos controlables"
+        },
+        {
+          "key": "b",
+          "text": "Se espera a que entre en vigor para añadirla a la lista"
+        },
+        {
+          "key": "c",
+          "text": "Se identifica igual, aunque no dependa de la organización"
+        },
+        {
+          "key": "d",
+          "text": "Se pasa directamente al plan de tratamiento, sin identificarla"
+        }
+      ],
+      "correct": "c",
+      "explanation": "La norma pide identificar los riesgos estén o no bajo control de la organización, es decir, los del contexto interno y los del externo. Si no se pueden prevenir, al menos se prepara cómo limitar su impacto; aquí, además, hay tiempo para adaptarse. Siglas y términos: ISO: International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 16 dic · Tema 7. UNE-ISO 31000. 2018 Gestión del Riesgo. Directrices"
+      },
+      "glossary": {
+        "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
+      }
+    },
+    {
       "id": "gobierno-t07-e01",
       "course": "gobierno",
       "topic": 37,
@@ -119298,6 +119512,114 @@
         "kind": "practice",
         "title": "Temario UNIR · Tema 8. Metodologías de análisis de riesgos",
         "page": 11
+      }
+    },
+    {
+      "id": "gobierno-t08-31",
+      "course": "gobierno",
+      "topic": 38,
+      "test": "Tema 8 · Clase",
+      "order": 31,
+      "fromClass": true,
+      "text": "Una organización que repite cada año su análisis de riesgos decide cambiar las escalas y el método de cálculo. Según la profesora, ¿qué consecuencia principal tiene?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Que sus resultados ya no serán comparables con los de años anteriores"
+        },
+        {
+          "key": "b",
+          "text": "Que el análisis pierde validez y debe aprobarlo una autoridad externa"
+        },
+        {
+          "key": "c",
+          "text": "Que los riesgos residuales de años anteriores se recalculan solos"
+        },
+        {
+          "key": "d",
+          "text": "Que la organización deja de cumplir la ISO 31000 hasta el año siguiente"
+        }
+      ],
+      "correct": "a",
+      "explanation": "Con otras escalas u otro método de cálculo, los resultados nuevos no se pueden comparar con los anteriores. Por eso la profesora insiste en no cambiar de método «según apetezca»: el análisis debe ser repetible y comparable en el tiempo. Siglas y términos: ISO: International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 16 dic · Tema 8. Metodologías de análisis de riesgos"
+      },
+      "glossary": {
+        "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
+      }
+    },
+    {
+      "id": "gobierno-t08-32",
+      "course": "gobierno",
+      "topic": 38,
+      "test": "Tema 8 · Clase",
+      "order": 32,
+      "fromClass": true,
+      "text": "Según la profesora, ¿qué dicen las leyes sobre el nivel de riesgo que una organización puede aceptar?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Fijan un riesgo residual máximo, igual para todas las empresas"
+        },
+        {
+          "key": "b",
+          "text": "Prohíben aceptar un riesgo para perseguir una oportunidad"
+        },
+        {
+          "key": "c",
+          "text": "Imponen a todas las empresas un método oficial de cálculo"
+        },
+        {
+          "key": "d",
+          "text": "Exigen analizar riesgos, pero no fijan ni nivel ni método"
+        }
+      ],
+      "correct": "d",
+      "explanation": "Ninguna ley exige un nivel de riesgo concreto: obligan a analizar los riesgos, pero no imponen métodos ni valores, porque cada método y cada analista dan resultados distintos. Cuánto riesgo se acepta lo decide la dirección.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 16 dic · Tema 8. Metodologías de análisis de riesgos"
+      }
+    },
+    {
+      "id": "gobierno-t08-33",
+      "course": "gobierno",
+      "topic": 38,
+      "test": "Tema 8 · Clase",
+      "order": 33,
+      "fromClass": true,
+      "text": "Según la profesora, ¿por qué los análisis de riesgos cuantitativos son tan complejos?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Porque solo admiten escalas del tipo alto, medio y bajo"
+        },
+        {
+          "key": "b",
+          "text": "Porque cuesta poner precio a activos como el know-how"
+        },
+        {
+          "key": "c",
+          "text": "Porque la ISO 31000 prohíbe expresar los riesgos en euros"
+        },
+        {
+          "key": "d",
+          "text": "Porque exigen que cada amenaza tenga probabilidad nula"
+        }
+      ],
+      "correct": "b",
+      "explanation": "El análisis cuantitativo suele monetizar el riesgo. Reponer una máquina tiene un precio claro, pero es muy difícil poner precio a la información que es el saber hacer (know-how) de la empresa. Siglas y términos: ISO: International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 16 dic · Tema 8. Metodologías de análisis de riesgos"
+      },
+      "glossary": {
+        "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
       }
     },
     {
@@ -128549,6 +128871,44 @@
       }
     },
     {
+      "id": "ciberdelitos-t01-40",
+      "course": "ciberdelitos",
+      "topic": 41,
+      "test": "Tema 1 · Clase",
+      "order": 40,
+      "fromClass": true,
+      "text": "Al hacer una EIPD, un equipo presenta como «análisis de necesidad y proporcionalidad» una lista de los requisitos del RGPD que el tratamiento ya cumple. Según la clase, ¿qué es correcto?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Es válido, porque cumplir todos los requisitos del RGPD ya demuestra por sí solo que el tratamiento es necesario y proporcional."
+        },
+        {
+          "key": "b",
+          "text": "Es válido si lo redacta y lo firma el delegado de protección de datos, que es quien debe realizar la EIPD."
+        },
+        {
+          "key": "c",
+          "text": "Eso es cumplimiento normativo; hay que justificar que la medida es adecuada, que no hay otra menos lesiva y que compensa."
+        },
+        {
+          "key": "d",
+          "text": "Sobra: la necesidad y la proporcionalidad solo se valoran si el riesgo residual sigue alto tras aplicar las medidas."
+        }
+      ],
+      "correct": "c",
+      "explanation": "La profesora lo señaló como error frecuente en la actividad: cumplir los requisitos del RGPD es cumplimiento normativo, no un análisis de necesidad y proporcionalidad. Hay que justificar, con los criterios del Tribunal Constitucional, que la medida es adecuada, que no hay alternativa menos lesiva y que no menoscaba de forma desproporcionada otros derechos. Es lo primero que se hace y, si no se supera, la EIPD se detiene. Siglas y términos: EIPD: Evaluación de Impacto relativa a la Protección de Datos: análisis previo de un tratamiento de alto riesgo. RGPD: Reglamento General de Protección de Datos.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 1. Protección de datos personales"
+      },
+      "glossary": {
+        "EIPD": "Evaluación de Impacto relativa a la Protección de Datos: análisis previo de un tratamiento de alto riesgo.",
+        "RGPD": "Reglamento General de Protección de Datos."
+      }
+    },
+    {
       "id": "ciberdelitos-t01-c02",
       "course": "ciberdelitos",
       "topic": 41,
@@ -131731,6 +132091,43 @@
         "ENS": "Esquema Nacional de Seguridad.",
         "IEC": "International Electrotechnical Commission, Comisión Electrotécnica Internacional.",
         "ISO": "International Organization for Standardization, Organización Internacional de Normalización; ISO es su nombre corto internacional."
+      }
+    },
+    {
+      "id": "ciberdelitos-t02-36",
+      "course": "ciberdelitos",
+      "topic": 42,
+      "test": "Tema 2 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "En el caso práctico de la clase, una empresa privada con sede en Madrid presta servicios de transporte al Ministerio de Defensa y a hospitales públicos. ¿Qué justificación sobre el ENS daría la profesora por buena?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Debe cumplirlo porque tiene su sede en España y el ENS obliga a todas las empresas establecidas en el territorio."
+        },
+        {
+          "key": "b",
+          "text": "No debe cumplirlo, porque el ENS solo obliga a las Administraciones públicas y ella es una sociedad privada."
+        },
+        {
+          "key": "c",
+          "text": "Solo debe cumplirlo si maneja información clasificada del ministerio; el resto de sus servicios queda fuera."
+        },
+        {
+          "key": "d",
+          "text": "Debe cumplirlo porque, aunque es privada, presta servicios a entidades del sector público."
+        }
+      ],
+      "correct": "d",
+      "explanation": "El ENS alcanza a las entidades del sector privado que prestan servicios o proveen soluciones al sector público. La profesora insistió en que un «sí» no basta: hay que justificarlo por ese motivo. «Porque está en España» es incorrecto, porque entonces todas las empresas españolas tendrían que cumplirlo. Siglas y términos: ENS: Esquema Nacional de Seguridad.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 2. Esquema Nacional de Seguridad"
+      },
+      "glossary": {
+        "ENS": "Esquema Nacional de Seguridad."
       }
     },
     {
@@ -134944,6 +135341,83 @@
         "title": "Clase del 19 oct · Tema 3. Normativa en materia de ciberseguridad"
       },
       "glossary": {
+        "NIS": "Network and Information Systems, redes y sistemas de información."
+      }
+    },
+    {
+      "id": "ciberdelitos-t03-36",
+      "course": "ciberdelitos",
+      "topic": 43,
+      "test": "Tema 3 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "Según el caso práctico de la clase del 18 de diciembre, bajo NIS 2, ¿quiénes son los responsables últimos del incumplimiento de las obligaciones de ciberseguridad de una entidad?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Los órganos de dirección de la entidad, y no solo la empresa como persona jurídica."
+        },
+        {
+          "key": "b",
+          "text": "Únicamente la empresa como persona jurídica, que es la que paga las multas impuestas."
+        },
+        {
+          "key": "c",
+          "text": "El responsable de seguridad de la información, igual que ocurre en el ENS."
+        },
+        {
+          "key": "d",
+          "text": "El CSIRT de referencia, por no haber detectado a tiempo el incidente sufrido."
+        }
+      ],
+      "correct": "a",
+      "explanation": "La respuesta «natural» sería la empresa, pero la concreta es los órganos de dirección: NIS 2 lleva la responsabilidad más allá de la persona jurídica para que la dirección no se desentienda. La profesora pidió usar esas palabras exactas. Siglas y términos: CSIRT: Computer Security Incident Response Team, equipo de respuesta a incidentes de seguridad informática. ENS: Esquema Nacional de Seguridad. NIS: Network and Information Systems, redes y sistemas de información.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 3. Normativa en materia de ciberseguridad"
+      },
+      "glossary": {
+        "CSIRT": "Computer Security Incident Response Team, equipo de respuesta a incidentes de seguridad informática.",
+        "ENS": "Esquema Nacional de Seguridad.",
+        "NIS": "Network and Information Systems, redes y sistemas de información."
+      }
+    },
+    {
+      "id": "ciberdelitos-t03-37",
+      "course": "ciberdelitos",
+      "topic": 43,
+      "test": "Tema 3 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En el caso de la clase, una gran empresa presta servicios de transporte y gestión de suministros de alta criticidad para el Ministerio de Defensa. ¿Qué respuesta sobre NIS 2 calificó la profesora de ideal?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Le aplica por estar establecida en España, sin necesidad de analizar qué tipo de servicio presta."
+        },
+        {
+          "key": "b",
+          "text": "Le aplica como entidad esencial, porque el transporte es un sector de alta criticidad."
+        },
+        {
+          "key": "c",
+          "text": "Le aplica como entidad importante, porque el transporte figura entre los otros sectores críticos."
+        },
+        {
+          "key": "d",
+          "text": "No le aplica, porque NIS 2 solo afecta a los proveedores de servicios digitales y de DNS."
+        }
+      ],
+      "correct": "b",
+      "explanation": "Hay que mirar qué servicios presta: el transporte está en el anexo I (sectores de alta criticidad) y una empresa grande de ese anexo es entidad esencial. La profesora dijo que mencionar la palabra «esencial» era la respuesta «de 10» y pidió saberse bien qué sectores dan entidades esenciales e importantes. Siglas y términos: DNS: Domain Name System, sistema de nombres de dominio. NIS: Network and Information Systems, redes y sistemas de información.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 3. Normativa en materia de ciberseguridad"
+      },
+      "glossary": {
+        "DNS": "Domain Name System, sistema de nombres de dominio.",
         "NIS": "Network and Information Systems, redes y sistemas de información."
       }
     },
@@ -138211,6 +138685,77 @@
       }
     },
     {
+      "id": "ciberdelitos-t04-36",
+      "course": "ciberdelitos",
+      "topic": 44,
+      "test": "Tema 4 · Clase",
+      "order": 36,
+      "fromClass": true,
+      "text": "Una empresa de transporte envía publicidad de sus nuevos seguros a todos los que alguna vez le contrataron un envío, alegando un consentimiento tácito obtenido hace cinco años. Según la clase, ¿qué es correcto?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Es lícito: haber sido cliente permite enviarle cualquier publicidad de la empresa mientras no se dé de baja."
+        },
+        {
+          "key": "b",
+          "text": "Es lícito, porque el consentimiento tácito vale si se obtuvo hace menos de diez años y no se ha revocado."
+        },
+        {
+          "key": "c",
+          "text": "No es lícito: el consentimiento tácito no vale y la excepción del cliente exige productos similares a lo contratado."
+        },
+        {
+          "key": "d",
+          "text": "No es lícito solo porque los seguros los regula otra ley; con productos de transporte bastaría el consentimiento tácito."
+        }
+      ],
+      "correct": "c",
+      "explanation": "En protección de datos el consentimiento tácito no existe. Un boletín es una comunicación comercial electrónica: la regla es el opt-in, y la excepción del cliente solo cubre productos o servicios propios similares a los contratados. Además, un cliente de hace cinco años no es reciente. Lo que buscaba la profesora: ser cliente no permite enviar cualquier publicidad.",
+      "difficulty": "media",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 4. Sociedad de la información y del comercio electrónico"
+      }
+    },
+    {
+      "id": "ciberdelitos-t04-37",
+      "course": "ciberdelitos",
+      "topic": 44,
+      "test": "Tema 4 · Clase",
+      "order": 37,
+      "fromClass": true,
+      "text": "En el caso de la clase, la web de una empresa instala cookies de publicidad comportamental. ¿Qué requisitos pidió la profesora en la respuesta?",
+      "options": [
+        {
+          "key": "a",
+          "text": "Consentimiento previo, información en la política de cookies y posibilidad real de rechazarlas."
+        },
+        {
+          "key": "b",
+          "text": "Basta con informar en la política de cookies, porque la información es obligatoria y suficiente."
+        },
+        {
+          "key": "c",
+          "text": "Consentimiento previo, aunque puede condicionarse el seguimiento del pedido a aceptarlas todas."
+        },
+        {
+          "key": "d",
+          "text": "Autorización previa de la AEPD y un aviso de que seguir navegando supone aceptarlas."
+        }
+      ],
+      "correct": "a",
+      "explanation": "Para estas cookies no exentas hay que recabar el consentimiento; para que sea válido, informar (política de cookies); y dar la posibilidad de aceptar o rechazar de forma granular. No son necesarias para contratar o seguir un pedido, así que hay que poder rechazarlas: si no, sería un muro de cookies. Siglas y términos: AEPD: Agencia Española de Protección de Datos, la autoridad que vigila en España que se cumpla la protección de datos.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 4. Sociedad de la información y del comercio electrónico"
+      },
+      "glossary": {
+        "AEPD": "Agencia Española de Protección de Datos, la autoridad que vigila en España que se cumpla la protección de datos."
+      }
+    },
+    {
       "id": "ciberdelitos-t04-c01",
       "course": "ciberdelitos",
       "topic": 44,
@@ -141377,6 +141922,40 @@
       },
       "glossary": {
         "eIDAS": "Reglamento europeo de identificación electrónica y servicios de confianza (firma electrónica, sellos, certificados…)."
+      }
+    },
+    {
+      "id": "ciberdelitos-t05-35",
+      "course": "ciberdelitos",
+      "topic": 45,
+      "test": "Tema 5 · Clase",
+      "order": 35,
+      "fromClass": true,
+      "text": "En el caso de la clase, un perito debe firmar el informe pericial que la empresa enviará al Ministerio de Defensa. ¿Qué firma garantiza la equivalencia funcional con la firma manuscrita?",
+      "options": [
+        {
+          "key": "a",
+          "text": "El sello electrónico cualificado de la empresa, porque el informe se envía en nombre de la persona jurídica."
+        },
+        {
+          "key": "b",
+          "text": "La firma electrónica avanzada, siempre que el perito conserve el certificado bajo su control exclusivo."
+        },
+        {
+          "key": "c",
+          "text": "Cualquier firma electrónica simple, porque todas son válidas y todas equivalen a la manuscrita."
+        },
+        {
+          "key": "d",
+          "text": "La firma cualificada, basada en un certificado cualificado y creada con un dispositivo cualificado."
+        }
+      ],
+      "correct": "d",
+      "explanation": "Como el informe lo firma una persona (el perito), se habla de firma, no de sello. Todas las firmas son válidas, pero solo la cualificada equivale a la manuscrita, y para ello se basa en un certificado cualificado y se crea con un dispositivo cualificado de creación de firma.",
+      "difficulty": "baja",
+      "source": {
+        "kind": "practice",
+        "title": "Clase del 18 dic · Tema 5. Firma electrónica. Marco legal y normativo"
       }
     },
     {
