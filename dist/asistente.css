@@ -141,3 +141,22 @@ body.in-exam>.ai-panel,body.in-exam .ai-ask-sel{display:none!important}
 @keyframes ai-pin-in{from{opacity:0;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.ai-pin-note{animation:none}}
 @media(forced-colors:active){.ai-pin,.ai-pin-num{border:1px solid CanvasText}.ai-pin-note{border:2px solid CanvasText}}
+
+/* Esquemas dibujados por Claude (esquemas.js) */
+ai-fig{display:block;position:relative;margin:10px 0;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);overflow:hidden}
+ai-fig>img{display:block;max-width:100%;height:auto;margin:auto;padding:12px;cursor:zoom-in}
+ai-fig>iframe{display:block;width:100%;border:0}
+ai-fig>pre{margin:0 10px 10px}
+.ai-fig-wait{padding:10px 12px;font-size:calc(12px*var(--fs,1));color:var(--color-muted)}
+.ai-fig-zoom{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:var(--color-surface);color:var(--color-muted);opacity:.85}
+.ai-fig-zoom:hover{background:var(--color-tint);color:var(--color-primary);opacity:1}
+.ai-fig-zoom svg,.ai-fig-big>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ai-fig-worker{position:fixed;left:-9999px;top:0;width:1200px;height:800px;border:0;visibility:hidden}
+.ai-fig-big{width:min(1200px,94vw);height:88dvh;max-width:none;max-height:none;margin:auto;padding:16px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);color:var(--color-text)}
+.ai-fig-big::backdrop{background:rgba(0,0,0,.5)}
+.ai-fig-big>img{display:block;width:100%;height:100%;object-fit:contain}
+.ai-fig-big>iframe{display:block;width:100%;height:100%;border:0}
+.ai-fig-big>button{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:9px;background:var(--color-surface);color:var(--color-text)}
+.ai-fig-big>button:hover{background:var(--color-tint)}
+ai-fig[kind=html]:has(>iframe){padding-top:30px}
+ai-fig[kind=html]>.ai-fig-zoom{top:4px}

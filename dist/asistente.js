@@ -12,7 +12,8 @@ export function setupTutor(provider){
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
 // habla directamente con la API de Anthropic, sin servidor intermedio.
 import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client } from './corrector.js?v=3';
-import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar, autoFocusPin } from './senalar.js?v=3';
+import { outsideCode, SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar, autoFocusPin } from './senalar.js?v=4';
+import { ESQUEMAS_PROMPT } from './esquemas.js?v=1';
 
 const CHAT = 'bitacora-ciber:v1:ai:chat';
 const OPEN = 'bitacora-ciber:v1:ai:open';
@@ -36,7 +37,9 @@ Cómo responder:
 - Si te pasa un fragmento subrayado, céntrate en explicar ese fragmento y relaciónalo con lo que pregunta.
 - Si la duda es de examen (tipo test o pregunta de desarrollo), explica por qué la opción correcta lo es y por qué las demás no.
 - Si algo depende de la versión (por ejemplo de Windows Server) o no estás seguro, dilo.
-- Formato: párrafos cortos, listas cuando enumeres, **negrita** para las ideas clave y \`código\` para comandos o nombres exactos. Sin tablas ni encabezados grandes.`;
+- Formato: párrafos cortos, listas cuando enumeres, **negrita** para las ideas clave y \`código\` para comandos o nombres exactos. Sin tablas de Markdown ni encabezados grandes.
+
+${ESQUEMAS_PROMPT}`;
 
 let msgs = load();
 let quote = null;           // { text, origin }
@@ -51,10 +54,19 @@ export const chatModel = () => CHAT_MODELS.some(m => m.id === safeGet(CHAT_MODEL
 const save = () => safeSet(CHAT, msgs.length ? JSON.stringify(msgs.slice(-MAX_SAVED)) : '');
 
 // Markdown mínimo y seguro (se escapa todo antes de dar formato).
-export function md(src) {
-  const parts = String(src).split(/```[a-zA-Z0-9-]*\n?/);
+// Los bloques ```mermaid y ```html-vivo se convierten en <ai-fig>, que se dibuja solo (esquemas.js).
+const FIGS = { mermaid: 'mermaid', 'html-vivo': 'html' };
+export function md(src, streaming = false) {
+  if (streaming) src = String(src).replace(/(^|\n)`{1,3}[\w-]*$/, '$1');   // la línea ```lenguaje aún se está escribiendo
+  const split = String(src).split(/```([a-zA-Z0-9-]*)\n?/);   // texto, lenguaje, código, '', texto…
+  const parts = split.filter((_, i) => i % 2 === 0);
   return parts.map((chunk, i) => {
-    if (i % 2) return `<pre><code>${esc(chunk.replace(/\n$/, ''))}</code></pre>`;
+    if (i % 2) {
+      const code = `<pre><code>${esc(chunk.replace(/\n$/, ''))}</code></pre>`, fig = FIGS[split[2 * i - 1].toLowerCase()];
+      if (!fig) return code;
+      if (i < parts.length - 1) return `<ai-fig kind="${fig}">${code}</ai-fig>`;
+      return streaming ? '<p class="ai-fig-wait">Preparando el esquema…</p>' : code;   // bloque sin cerrar
+    }
     const inline = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
     const out = []; let list = null;
     const close = () => { if (list) { out.push(`<${list.tag}>${list.items.map(x => `<li>${x}</li>`).join('')}</${list.tag}>`); list = null; } };
@@ -74,7 +86,7 @@ export function md(src) {
 
 const TYPING = '<span class="ai-typing" aria-label="Claude está escribiendo"><i></i><i></i><i></i></span>';
 function botHTML(m, streaming = false) {
-  const html = withPins(m.text, md, streaming);
+  const html = withPins(m.text, t => md(t, streaming), streaming);
   const wait = m.acting ? '<span class="ai-pin-wait">Señalando en el texto…</span>' : '';
   return (html || (wait ? '' : TYPING)) + wait;
 }
@@ -227,7 +239,7 @@ function reading() {
 
 function apiMessages(skip) {
   return msgs.filter(m => m !== skip && (m.role === 'user' || (!m.error && m.text))).map(m => {
-    if (m.role === 'assistant') return { role: 'assistant', content: m.text.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, '(señalado en el texto: «$1»)') };
+    if (m.role === 'assistant') return { role: 'assistant', content: outsideCode(m.text, t => t.replace(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, '(señalado en el texto: «$1»)')) };
     const bits = [];
     if (m.page) bits.push(`<pagina>${m.page}</pagina>`);
     if (m.ctx) bits.push(`<parrafo_que_estoy_leyendo apartado="${esc(m.ctx.heading)}">\n${m.ctx.text}\n</parrafo_que_estoy_leyendo>`);
@@ -279,7 +291,7 @@ async function send(text) {
     const system = systemBlocks();
     const tools = system.length > 1 ? [SENALAR_TOOL] : undefined;   // solo si hay un tema/página que señalar
     for (let step = 0; step < MAX_STEPS; step++) {
-      busy = await c.api.messages.create({ model: chatModel(), max_tokens: 4000, system, messages: history, stream: true, ...(tools ? { tools, tool_choice: { type: 'auto' } } : {}) });
+      busy = await c.api.messages.create({ model: chatModel(), max_tokens: 8000, system, messages: history, stream: true, ...(tools ? { tools, tool_choice: { type: 'auto' } } : {}) });
       const content = [];            // bloques de esta vuelta, para devolverlos a la API
       let stop = null;
       for await (const ev of busy) {

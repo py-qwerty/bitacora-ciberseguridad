@@ -3,7 +3,7 @@
 // casos prácticos y «detecta el error». Las de tipo test se corrigen al momento sin gastar saldo;
 // las abiertas las corrige Claude con nota de 0 a 10. Todo se guarda solo en este navegador.
 import { client, hasKey } from './corrector.js?v=3';
-import { md, chatModel, friendly, CHAT_MODELS } from './asistente.js?v=18';
+import { md, chatModel, friendly, CHAT_MODELS } from './asistente.js?v=19';
 
 export const FORMATS = [
   { id: 'test', label: 'Tipo test', hint: '4 opciones, corrección al instante' },

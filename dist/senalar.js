@@ -56,16 +56,18 @@ export function initSenalar(h) {
 
 // Convierte el texto de Claude en HTML con botones. `render` es el markdown del chat.
 // Mientras se escribe la respuesta (streaming) se oculta una marca que aún no se ha cerrado.
+// Aplica fn solo fuera de los bloques de código: en Mermaid, [[texto]] es sintaxis, no una señal.
+export const outsideCode = (text, fn) => String(text).split(/(```[\s\S]*?(?:```|$))/).map((t, i) => i % 2 ? t : fn(t)).join('');
 export function withPins(text, render, streaming = false) {
   let src = String(text ?? '');
   if (streaming) src = src.replace(/\[\[[^\]]*\]?$/, '');
   const found = [];
-  src = src.replace(PIN_RE, (_, quote, note) => {
+  src = outsideCode(src, part => part.replace(PIN_RE, (_, quote, note) => {
     const id = 'p' + (++seq);
     found.push(id);
     pins.set(id, { quote: quote.trim().replace(/^["«“]|["»”]$/g, ''), note: (note || '').trim(), n: found.length });
     return `\u0001${found.length - 1}\u0001`;
-  });
+  }));
   const html = render(src);
   return html.replace(/\u0001(\d+)\u0001/g, (_, i) => {
     const p = pins.get(found[i]);
