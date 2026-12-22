@@ -5,7 +5,8 @@ export function setupTutor(provider){
   document.dispatchEvent(new Event('tutor-ready'));
 }
 // Chat «Pregunta a Claude»: dudas de estudio desde cualquier página.
-// - En escritorio vive en la parte de abajo del menú izquierdo (se puede ampliar).
+// - En escritorio vive en la parte de abajo del menú izquierdo (se abre como columna derecha: su borde
+//   se arrastra para ensancharla y el botón de ampliar la lleva a todo el espacio de contenido).
 // - En móvil es un botón más del menú inferior que abre una hoja a pantalla casi completa.
 // - Al subrayar texto de la página aparece «Preguntar a Claude», que lo adjunta como cita.
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
@@ -15,6 +16,7 @@ import { SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn,
 
 const CHAT = 'bitacora-ciber:v1:ai:chat';
 const OPEN = 'bitacora-ciber:v1:ai:open';
+const WIDTH = 'bitacora-ciber:v1:ai:width';
 const MAX_SAVED = 40;
 // El chat tiene su propio modelo (independiente del corrector). Haiku por defecto: rápido y barato para dudas.
 const CHAT_MODEL = 'bitacora-ciber:v1:ai:chat-model';
@@ -126,17 +128,67 @@ function renderQuote() {
 
 // Abierto: en escritorio ocupa la columna derecha (en lugar de las preguntas); en móvil, una hoja.
 function setOpen(open) {
-  // Mantener a la vista lo que se estaba leyendo: al quitar/poner la columna cambia el alto de la página.
+  if (!open) setMax(false);
+  keepPlace(() => {
+    dock.dataset.open = open ? 'true' : 'false';
+    document.querySelectorAll('.ai-launch,.ai-edge').forEach(b => b.setAttribute('aria-expanded', String(open)));
+    document.body.classList.toggle('ai-open', open);
+  });
+  if (isDesktop()) safeSet(OPEN, open ? '1' : '');
+  if (open) { log.scrollTop = log.scrollHeight; }
+}
+// Mantener a la vista lo que se estaba leyendo: al cambiar la columna cambia el alto de la página.
+function keepPlace(change) {
   const main = document.querySelector('main');
   const mr = main?.getBoundingClientRect();
   const anchor = isDesktop() && mr ? document.elementFromPoint(mr.left + Math.min(mr.width / 2, 360), innerHeight * 0.35) : null;
   const before = anchor?.closest('main') ? anchor.getBoundingClientRect().top : null;
-  dock.dataset.open = open ? 'true' : 'false';
-  document.querySelectorAll('.ai-launch,.ai-edge').forEach(b => b.setAttribute('aria-expanded', String(open)));
-  document.body.classList.toggle('ai-open', open);
-  if (isDesktop()) safeSet(OPEN, open ? '1' : '');
+  change();
   if (before !== null && anchor.isConnected) scrollBy(0, anchor.getBoundingClientRect().top - before);
-  if (open) { log.scrollTop = log.scrollHeight; }
+}
+// Ampliado: el chat ocupa todo el espacio de contenido (en móvil, la pantalla entera). No se guarda.
+const isMax = () => document.body.classList.contains('ai-max');
+function setMax(max) {
+  document.body.classList.toggle('ai-max', max);
+  const b = document.querySelector('[data-ai="max"]');
+  if (!b) return;
+  const label = max ? 'Reducir el chat' : 'Ampliar el chat';
+  b.setAttribute('aria-pressed', String(max)); b.title = label; b.setAttribute('aria-label', label);
+}
+// Ancho de la columna en escritorio (px). El CSS lo limita para que el tema siempre quepa; null = el de siempre.
+function setWidth(px) {
+  keepPlace(() => {
+    if (px) document.body.style.setProperty('--ai-w', `${Math.round(px)}px`);
+    else document.body.style.removeProperty('--ai-w');
+  });
+  dispatchEvent(new Event('resize'));   // recoloca las asas del ancho del texto (layout.js)
+}
+function initGrip(panel) {
+  const grip = panel.querySelector('.ai-grip');
+  const width = () => panel.getBoundingClientRect().width;
+  const store = () => safeSet(WIDTH, String(Math.round(width())));
+  const saved = Number(safeGet(WIDTH));
+  if (saved > 0) setWidth(saved);
+  grip.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    document.body.classList.add('lay-dragging');
+    const right = panel.getBoundingClientRect().right, offset = e.clientX - panel.getBoundingClientRect().left;
+    let moved = false;
+    const move = ev => { moved = true; setWidth(Math.max(1, right - ev.clientX + offset)); };
+    const end = () => {
+      grip.removeEventListener('pointermove', move); grip.removeEventListener('lostpointercapture', end);
+      document.body.classList.remove('lay-dragging');
+      if (moved) store();
+    };
+    grip.addEventListener('pointermove', move); grip.addEventListener('lostpointercapture', end);
+  });
+  grip.addEventListener('dblclick', () => { setWidth(null); safeSet(WIDTH, ''); });
+  grip.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); setWidth(width() + (e.key === 'ArrowLeft' ? 40 : -40)); store();
+  });
 }
 const isDesktop = () => matchMedia('(min-width:1024px)').matches;
 
@@ -256,7 +308,7 @@ async function send(text) {
       });
       history.push({ role: 'user', content: results });
       reply.acting = false; paint();
-      requestAnimationFrame(() => { markLast(); const el = [...log.querySelectorAll('.ai-msg.is-bot')].pop(); const ids = el ? pinIdsIn(el) : []; if (results.some(r => !r.is_error) && ids.length) autoFocusPin(ids[ids.length - 1]); });
+      requestAnimationFrame(() => { markLast(); const el = [...log.querySelectorAll('.ai-msg.is-bot')].pop(); const ids = el ? pinIdsIn(el) : []; if (results.some(r => !r.is_error) && ids.length && !isMax()) autoFocusPin(ids[ids.length - 1]); });
     }
   } catch (e) {
     const msg = Anthropic ? friendly(Anthropic, e) : (e?.message || 'No se ha podido cargar Claude.');
@@ -327,9 +379,10 @@ export function initAsistente() {
   dock.dataset.open = 'false';
   dock.innerHTML = `<button type="button" class="ai-launch" aria-expanded="false" aria-controls="ai-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg><span>Claude</span></button>
 <div class="ai-panel" id="ai-panel">
+  <div class="ai-grip" role="separator" aria-orientation="vertical" aria-label="Ancho del chat" tabindex="0" title="Arrastra para cambiar el ancho del chat · doble clic: ancho normal"></div>
   <header class="ai-head"><h2>Claude</h2>
     <div class="tu-modes"><button type="button" data-ai="ask" aria-pressed="true">Ask</button><button type="button" data-ai="test" aria-pressed="false" title="Test infinito del tema" hidden>Test ∞</button></div>
-    <div class="ai-tools"><button type="button" data-ai="new" title="Nueva conversación" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-ai="settings" title="API key y modelo" aria-label="API key y modelo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-ai="close" title="Replegar el chat" aria-label="Replegar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-desk" d="M9 6l6 6-6 6"/><path class="ai-ico-mob" d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
+    <div class="ai-tools"><button type="button" data-ai="new" title="Nueva conversación" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-ai="settings" title="API key y modelo" aria-label="API key y modelo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-ai="max" aria-pressed="false" title="Ampliar el chat" aria-label="Ampliar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-grow" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="ai-ico-shrink" d="M19 11h-6V5M13 11l7-7M5 13h6v6M11 13l-7 7"/></svg></button><button type="button" data-ai="close" title="Replegar el chat" aria-label="Replegar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-desk" d="M9 6l6 6-6 6"/><path class="ai-ico-mob" d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
   <div class="ai-log" aria-live="polite"></div>
   <div class="ai-setup" hidden></div>
   <form class="ai-form"><div class="ai-quote" hidden></div><label class="sr-only" for="ai-input">Tu pregunta</label><div class="ai-opts"><label class="ai-reading"><input type="checkbox" checked><span>Incluir lo que estoy leyendo</span></label><label class="ai-model-pick" title="Modelo del chat"><span class="sr-only">Modelo del chat</span><select></select></label></div><div class="ai-input-row"><textarea id="ai-input" rows="2" placeholder="Escribe tu duda…"></textarea><button type="submit" class="ai-send">Enviar</button></div></form>
@@ -416,6 +469,7 @@ export function initAsistente() {
   panel.addEventListener('click', e => {
     const a = e.target.closest('[data-ai]')?.dataset.ai;
     if (a === 'close') setOpen(false);
+    else if (a === 'max') setMax(!isMax());
     else if (a==='ask'||a==='test'){showMode(a==='test');renderSetup(false);focusMode();}
     else if (a==='new'&&isTest())tutor.reset();
     else if (a === 'new') { if (busy) busy.controller.abort(); msgs = []; save(); renderLog(); softMark([]); input.focus(); }
@@ -424,6 +478,10 @@ export function initAsistente() {
     else if (a === 'drop-quote') { quote = null; renderQuote(); input.focus(); }
     else if (a === 'forget') { clearKey(); renderSetup(true); }
   });
+  initGrip(panel);
+  // Ampliado tapa la página: se reduce al ir a una señal del texto o al cambiar de página.
+  panel.addEventListener('click', e => { if (isMax() && e.target.closest('.ai-pin')) setMax(false); }, true);
+  addEventListener('hashchange', () => setMax(false));
   panel.addEventListener('submit', async e => {
     e.preventDefault();
     if (e.target === form) {
@@ -441,7 +499,7 @@ export function initAsistente() {
   const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
   input.addEventListener('input', autosize);
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.dataset.open === 'true' && !isDesktop()) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || dock.dataset.open !== 'true') return; if (isMax()) setMax(false); else if (!isDesktop()) setOpen(false); });
 
   const pick = panel.querySelector('.ai-model-pick select');
   const fillPick = () => { pick.innerHTML = CHAT_MODELS.map(m => `<option value="${m.id}"${m.id === chatModel() ? ' selected' : ''}>${esc(m.label.split(' · ')[0].replace('Claude ', ''))}</option>`).join(''); };
