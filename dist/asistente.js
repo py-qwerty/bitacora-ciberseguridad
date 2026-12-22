@@ -1,4 +1,4 @@
-import { mountTutor } from './tutor.js?v=4';
+import { mountTutor } from './tutor.js?v=5';
 let topicContext;
 export function setupTutor(provider){
   topicContext=provider;
@@ -322,7 +322,7 @@ async function send(text) {
 }
 
 function setBusy(on) {
-  sendBtn.textContent = on ? 'Parar' : 'Enviar';
+  sendBtn.title = on ? 'Parar' : 'Enviar';
   sendBtn.classList.toggle('is-stop', on);
   sendBtn.setAttribute('aria-label', on ? 'Parar la respuesta' : 'Enviar la pregunta');
 }
@@ -385,7 +385,7 @@ export function initAsistente() {
     <div class="ai-tools"><button type="button" data-ai="new" title="Nueva conversación" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-ai="settings" title="API key y modelo" aria-label="API key y modelo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button type="button" data-ai="max" aria-pressed="false" title="Ampliar el chat" aria-label="Ampliar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-grow" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="ai-ico-shrink" d="M19 11h-6V5M13 11l7-7M5 13h6v6M11 13l-7 7"/></svg></button><button type="button" data-ai="close" title="Replegar el chat" aria-label="Replegar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-desk" d="M9 6l6 6-6 6"/><path class="ai-ico-mob" d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
   <div class="ai-log" aria-live="polite"></div>
   <div class="ai-setup" hidden></div>
-  <form class="ai-form"><div class="ai-quote" hidden></div><label class="sr-only" for="ai-input">Tu pregunta</label><div class="ai-opts"><label class="ai-reading"><input type="checkbox" checked><span>Incluir lo que estoy leyendo</span></label><label class="ai-model-pick" title="Modelo del chat"><span class="sr-only">Modelo del chat</span><select></select></label></div><div class="ai-input-row"><textarea id="ai-input" rows="2" placeholder="Escribe tu duda…"></textarea><button type="submit" class="ai-send">Enviar</button></div></form>
+  <form class="ai-form"><div class="ai-quote" hidden></div><label class="sr-only" for="ai-input">Tu pregunta</label><div class="ai-box"><textarea id="ai-input" rows="2" placeholder="Escribe tu duda…"></textarea><div class="ai-box-bar"><button type="submit" class="ai-send" aria-label="Enviar la pregunta" title="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ai-ico-send" d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/><rect class="ai-ico-stop" x="7" y="7" width="10" height="10" rx="2"/></svg></button></div></div><div class="ai-opts"><label class="ai-reading"><input type="checkbox" class="sr-only" checked aria-label="Incluir lo que estoy leyendo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg><span class="ai-reading-on">Lo que estoy leyendo</span><span class="ai-reading-off">Añadir lo que leo</span><svg class="ai-reading-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></label><label class="ai-model-pick" title="Modelo del chat"><span class="sr-only">Modelo del chat</span><select></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label></div></form>
 </div>`;
   nav.append(dock);
   // El panel vive en <body> (el menú inferior usa transform, que atraparía un panel fijo).
@@ -397,7 +397,7 @@ export function initAsistente() {
   edge.title = 'Abrir el chat con Claude';
   document.body.append(edge);
   log = panel.querySelector('.ai-log'); form = panel.querySelector('.ai-form'); input = panel.querySelector('textarea');
-  quoteBox = panel.querySelector('.ai-quote'); useReading = panel.querySelector('.ai-reading input'); readingLabel = panel.querySelector('.ai-reading span'); setupBox = panel.querySelector('.ai-setup'); sendBtn = panel.querySelector('.ai-send');
+  quoteBox = panel.querySelector('.ai-quote'); useReading = panel.querySelector('.ai-reading input'); readingLabel = panel.querySelector('.ai-reading-on'); setupBox = panel.querySelector('.ai-setup'); sendBtn = panel.querySelector('.ai-send');
 
   selBtn = document.createElement('button');
   selBtn.type = 'button'; selBtn.className = 'ai-ask-sel'; selBtn.hidden = true;
@@ -407,7 +407,7 @@ export function initAsistente() {
   document.body.append(selBtn);
   document.addEventListener('selectionchange', onSelection);
   let rTimer;
-  const updateReading = () => { clearTimeout(rTimer); rTimer = setTimeout(() => { const r = reading(); readingLabel.textContent = r ? `Incluir lo que estoy leyendo: ${r.heading || pageTitle()}` : 'Incluir lo que estoy leyendo'; readingLabel.title = r ? r.text.slice(0, 300) : ''; }, 250); };
+  const updateReading = () => { clearTimeout(rTimer); rTimer = setTimeout(() => { const r = reading(); readingLabel.textContent = (r && (r.heading || pageTitle())) || 'Lo que estoy leyendo'; readingLabel.parentElement.title = 'Incluir en la pregunta lo que estoy leyendo' + (r ? `: ${r.text.slice(0, 300)}` : ''); }, 250); };
   addEventListener('scroll', () => { if (!selBtn.hidden) onSelection(); updateReading(); }, { passive: true });
   new MutationObserver(updateReading).observe(document.querySelector('main') || document.body, { childList: true });
   addEventListener('hashchange', () => { selBtn.hidden = true; });
@@ -498,6 +498,7 @@ export function initAsistente() {
   });
   const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
   input.addEventListener('input', autosize);
+  panel.addEventListener('click', e => { if (e.target.matches('.ai-box,.ai-box-bar')) e.target.closest('.ai-box').querySelector('textarea').focus(); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape' || dock.dataset.open !== 'true') return; if (isMax()) setMax(false); else if (!isDesktop()) setOpen(false); });
 

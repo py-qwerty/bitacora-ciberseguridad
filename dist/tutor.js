@@ -136,15 +136,15 @@ export function mountTutor(root,{topic:startTopic,course,courseId,topics=[startT
     <div class="ai-log tu-chat" role="log" aria-label="Test con Claude"></div>
     <p class="tu-status" role="status"></p>
     <form class="ai-form tu-form">
+      <div class="ai-box">
+        <label class="sr-only" for="tu-text">Tu respuesta o duda</label>
+        <textarea id="tu-text" rows="1" maxlength="2500" placeholder="Responde o pregunta…"></textarea>
+        <div class="ai-box-bar"><button class="ai-send" type="submit" title="Enviar" aria-label="Enviar la respuesta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button></div>
+      </div>
       <div class="tu-actions">
         <button type="button" data-mode="hint">Dame una pista</button>
         <button type="button" data-mode="pass">No lo sé</button>
         <button type="button" data-stop hidden>Detener</button>
-      </div>
-      <div class="ai-input-row">
-        <label class="sr-only" for="tu-text">Tu respuesta o duda</label>
-        <textarea id="tu-text" rows="1" maxlength="2500" placeholder="Responde o pregunta…"></textarea>
-        <button class="ai-send" type="submit">Enviar</button>
       </div>
     </form>`;
   const pickBox=root.querySelector('.tu-pick'), selLabel=root.querySelector('.tu-sel');
