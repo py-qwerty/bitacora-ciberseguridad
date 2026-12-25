@@ -26,6 +26,18 @@ const INTRO = 'Analiza este código. Indica la **fuente**, las **variables conta
 export const FIXED = [
   { sections: ['sqli', 'inyeccion-sql'], q: {
     tipo: 'codigo', opciones: [], correcta: -1,
+    enunciado: `Un buscador de productos en Java. ${INTRO}\n\n\`\`\`java\n1  String term = request.getParameter("search");\n2  String query = "SELECT * FROM products WHERE name = '" + term + "'";\n3  Statement st = connection.createStatement();\n4  ResultSet rs = st.executeQuery(query);\n\`\`\``,
+    explicacion: 'La línea **SOURCE** es la 1, `request.getParameter("search")`. Están **contaminadas** `term` y `query`. La línea **SINK** es la 4, `st.executeQuery(query)`. Es una **inyección SQL (CWE-89)**. Se arregla con `PreparedStatement`:\n\n```java\nPreparedStatement ps = connection.prepareStatement("SELECT * FROM products WHERE name = ?");\nps.setString(1, term);\nResultSet rs = ps.executeQuery();\n```',
+    puntosClave: CODE_POINTS('línea 1, request.getParameter("search")', 'term y query', 'línea 4, st.executeQuery(query)', 'inyección SQL (CWE-89)', 'PreparedStatement con ? y setString')
+  } },
+  { sections: ['xss'], q: {
+    tipo: 'codigo', opciones: [], correcta: -1,
+    enunciado: `Un blog en Java que deja publicar comentarios. ${INTRO}\n\n\`\`\`java\n1  String comment = request.getParameter("comment");\n2  database.save(comment);\n\n   // más tarde, cuando alguien abre la página\n3  for (String text : database.loadComments()) {\n4      String html = "<p>" + text + "</p>";\n5      response.getWriter().println(html);\n6  }\n\`\`\``,
+    explicacion: 'La línea **SOURCE** es la 1, `request.getParameter("comment")`. Están **contaminadas** `comment`, `text` y `html`. La línea **SINK** es la 5, `response.getWriter().println(html)`. Es un **XSS almacenado (CWE-79)**. Se arregla codificando la salida con OWASP Java Encoder:\n\n```java\nString html = "<p>" + Encode.forHtml(text) + "</p>";\n```',
+    puntosClave: CODE_POINTS('línea 1, request.getParameter("comment")', 'comment, text y html', 'línea 5, response.getWriter().println(html)', 'XSS almacenado (CWE-79)', 'codificar la salida con Encode.forHtml')
+  } },
+  { sections: ['sqli', 'inyeccion-sql'], q: {
+    tipo: 'codigo', opciones: [], correcta: -1,
     enunciado: `Un buscador de productos. ${INTRO}\n\n\`\`\`python\n1  term = request.args.get("search")\n2  query = "SELECT * FROM products WHERE name = '" + term + "'"\n3  database.execute(query)\n\`\`\``,
     explicacion: 'La **fuente** es `request.args.get("search")` (línea 1): lo que escribe el usuario. Están **contaminadas** `term` y `query`, porque `query` se construye concatenando `term`. El **sumidero** es `database.execute(query)` (línea 3). No hay ningún saneamiento, así que es una **inyección SQL (CWE-89)**. Se arregla con una consulta parametrizada: `database.execute("SELECT * FROM products WHERE name = ?", (term,))`. Además, validar la entrada y dar a la cuenta de la base de datos los mínimos privilegios.',
     puntosClave: CODE_POINTS('request.args.get("search")', 'term y query', 'database.execute(query)', 'inyección SQL (CWE-89)', 'consulta parametrizada (no basta con filtrar palabras)')
