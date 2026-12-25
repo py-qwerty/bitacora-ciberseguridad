@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,isCodeSource,FIXED,FORMATS} from '../dist/infinito.js';
+import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,isCodeSource,gradedPoints,FIXED,FORMATS} from '../dist/infinito.js';
 
 const bank=JSON.parse(readFileSync(new URL('../dist/bank.json',import.meta.url)));
 const tema=n=>JSON.parse(readFileSync(new URL(`../dist/temas/${n}.json`,import.meta.url)));
@@ -69,4 +69,10 @@ test('«Analiza el código» solo sale de apartados de inyecciones y los ejercic
   for(let i=0;i<40;i++){const r=pickNext(s,pool);s={...r.state,current:{src:r.pick.src}};if(r.pick.format==='codigo')assert.ok(isCodeSource(r.pick.src));}
   assert.equal(pickNext({...emptyState(),formats:['codigo']},pool.filter(p=>!isCodeSource(p))).pick,null);
   for(const f of FIXED){assert.ok(validQuestion(f.q,'codigo'));for(const id of f.sections)assert.ok(pool.some(p=>p.section===id&&isCodeSource(p)),id);}
+});
+
+test('La corrección distingue bien, en parte y falta, y sigue leyendo las antiguas',()=>{
+  const keys=['a','b','c'];
+  assert.deepEqual(gradedPoints(keys,[{estado:'bien',detalle:''},{estado:'parcial',detalle:'Falta x'},{estado:'raro'}]).map(p=>p.estado),['bien','parcial','falta']);
+  assert.deepEqual(gradedPoints(keys,undefined,[true,false,true]).map(p=>p.estado),['bien','falta','bien']);
 });
