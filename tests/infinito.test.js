@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,FORMATS} from '../dist/infinito.js';
+import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,isCodeSource,FIXED,FORMATS} from '../dist/infinito.js';
 
 const bank=JSON.parse(readFileSync(new URL('../dist/bank.json',import.meta.url)));
 const tema=n=>JSON.parse(readFileSync(new URL(`../dist/temas/${n}.json`,import.meta.url)));
@@ -56,7 +56,17 @@ test('El texto del apartado sale limpio y la validación exige 4 opciones o punt
   assert.ok(validQuestion({enunciado:'¿?',opciones:['a','b','c','d'],correcta:2,explicacion:'x',puntosClave:[]},'test'));
   assert.ok(!validQuestion({enunciado:'¿?',opciones:['a','b','c'],correcta:2,explicacion:'x',puntosClave:[]},'test'));
   assert.ok(!validQuestion({enunciado:'¿?',opciones:[],correcta:-1,explicacion:'x',puntosClave:[]},'caso'));
-  assert.equal(FORMATS.length,4);
+  assert.equal(FORMATS.length,5);
   const s=sanitize({topics:[1,999],formats:['nada'],onlyStudied:true},[1,2]);
-  assert.deepEqual(s.topics,[1]);assert.equal(s.formats.length,4);assert.equal(s.onlyStudied,true);
+  assert.deepEqual(s.topics,[1]);assert.equal(s.formats.length,5);assert.equal(s.onlyStudied,true);
+});
+
+test('«Analiza el código» solo sale de apartados de inyecciones y los ejercicios fijos apuntan a apartados que existen',()=>{
+  const topics=courseTopics('sistemas');
+  const temas=new Map(topics.map(t=>[t,tema(t)]));
+  const pool=buildPool({topics,onlyStudied:false,questions:bank.questions.filter(q=>q.course==='sistemas'),temas,studied:()=>({})});
+  let s={...emptyState(),topics,formats:['codigo','redactar']};
+  for(let i=0;i<40;i++){const r=pickNext(s,pool);s={...r.state,current:{src:r.pick.src}};if(r.pick.format==='codigo')assert.ok(isCodeSource(r.pick.src));}
+  assert.equal(pickNext({...emptyState(),formats:['codigo']},pool.filter(p=>!isCodeSource(p))).pick,null);
+  for(const f of FIXED){assert.ok(validQuestion(f.q,'codigo'));for(const id of f.sections)assert.ok(pool.some(p=>p.section===id&&isCodeSource(p)),id);}
 });
