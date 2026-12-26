@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,isCodeSource,gradedPoints,FIXED,FORMATS} from '../dist/infinito.js';
+import {emptyState,buildPool,pickNext,record,sectionText,sanitize,validQuestion,isCodeSource,gradedPoints,validCode,FIXED,FORMATS} from '../dist/infinito.js';
 
 const bank=JSON.parse(readFileSync(new URL('../dist/bank.json',import.meta.url)));
 const tema=n=>JSON.parse(readFileSync(new URL(`../dist/temas/${n}.json`,import.meta.url)));
@@ -75,4 +75,12 @@ test('La corrección distingue bien, en parte y falta, y sigue leyendo las antig
   const keys=['a','b','c'];
   assert.deepEqual(gradedPoints(keys,[{estado:'bien',detalle:''},{estado:'parcial',detalle:'Falta x'},{estado:'raro'}]).map(p=>p.estado),['bien','parcial','falta']);
   assert.deepEqual(gradedPoints(keys,undefined,[true,false,true]).map(p=>p.estado),['bien','falta','bien']);
+});
+
+test('El código de «Analiza el código» es Java de 10 a 15 líneas numeradas',()=>{
+  const code=(lang,n)=>'x\n\n```'+lang+'\n'+Array.from({length:n},(_,i)=>`${i+1}  a();`).join('\n')+'\n```';
+  assert.ok(validCode(code('java',10))&&validCode(code('java',15)));
+  assert.ok(!validCode(code('java',9))&&!validCode(code('java',16))&&!validCode(code('python',12)));
+  assert.equal(FIXED.length,4);
+  for(const f of FIXED)assert.ok(validCode(f.q.enunciado));
 });
