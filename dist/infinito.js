@@ -2,8 +2,8 @@
 // preguntas NUEVAS a partir de las del banco y del texto del apartado: tipo test, de redactar,
 // casos prácticos, «detecta el error» y, en Sistemas, «analiza el código». Las de tipo test se corrigen al momento sin gastar saldo;
 // las abiertas las corrige Claude con nota de 0 a 10. Todo se guarda solo en este navegador.
-import { client, hasKey } from './corrector.js?v=3';
-import { md, chatModel, friendly, CHAT_MODELS } from './asistente.js?v=19';
+import { client, hasKey } from './corrector.js?v=4';
+import { md, chatModel, friendly, CHAT_MODELS } from './asistente.js?v=20';
 
 export const FORMATS = [
   { id: 'test', label: 'Tipo test', hint: '4 opciones, corrección al instante' },
@@ -200,7 +200,7 @@ async function ask(system, data, schema, maxTokens, signal, model) {
     r = await api.messages.create({ model, max_tokens: maxTokens, system, output_config: { format: { type: 'json_schema', schema } }, messages: [{ role: 'user', content: JSON.stringify(data) }] }, { signal, maxRetries: 1, timeout: 90000 });
   } catch (e) { throw Error(friendly(Anthropic, e) || 'Petición detenida.'); }
   if (r.stop_reason === 'refusal') throw Error('Claude no ha querido generar esta pregunta. Pulsa «Otra pregunta».');
-  try { if (r.stop_reason === 'max_tokens') throw Error(); return JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join('')); }
+  try { if (r.stop_reason === 'max_tokens' || r.stop_reason === 'schema_enforcement_failed') throw Error(); return JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join('')); }
   catch { throw Error('Claude no ha completado la respuesta. Vuelve a intentarlo.'); }
 }
 
@@ -274,7 +274,7 @@ export function mountInfinito(root, ctx) {
   }
   async function generate(pick, signal) {
     const fixed = fixedFor(pick);
-    const q = fixed ? { ...fixed } : await ask(SYS_GEN, sourceData(pick), GEN_SCHEMA, 1800, signal, chatModel());
+    const q = fixed ? { ...fixed } : await ask(SYS_GEN, sourceData(pick), GEN_SCHEMA, 8000, signal, chatModel());
     q.tipo = pick.format;
     if (!validQuestion(q, pick.format)) throw Error('La pregunta llegó incompleta. Pulsa «Otra pregunta».');
     const section = temas.get(pick.src.topic)?.sections.find(s => s.id === pick.src.section);
@@ -361,7 +361,7 @@ export function mountInfinito(root, ctx) {
     if (gaveUp) { finish(0, { answer: '', feedback: 'Sin responder. Lee la respuesta modelo y volverá en unas preguntas con otro ejemplo.', puntos: c.q.puntosClave.map(() => ({ estado: 'falta', detalle: '' })) }); return; }
     const controller = new AbortController(); pending = controller; busy = 'fix'; err = ''; c.draft = text; paintMain();
     try {
-      const r = await ask(SYS_FIX, { pregunta: c.q.enunciado, tipo: c.q.tipo, respuestaModelo: c.q.explicacion, puntosClave: c.q.puntosClave, respuestaAlumno: text.slice(0, 4000) }, FIX_SCHEMA, 1600, controller.signal, chatModel());
+      const r = await ask(SYS_FIX, { pregunta: c.q.enunciado, tipo: c.q.tipo, respuestaModelo: c.q.explicacion, puntosClave: c.q.puntosClave, respuestaAlumno: text.slice(0, 4000) }, FIX_SCHEMA, 8000, controller.signal, chatModel());
       if (!root.isConnected || controller.signal.aborted) return;
       const n = Math.max(0, Math.min(10, Number(r.nota) || 0));
       pending = null; busy = '';

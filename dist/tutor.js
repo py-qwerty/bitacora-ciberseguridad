@@ -1,5 +1,5 @@
 // Test conversacional por tema. La nota solo se pide tras diez respuestas.
-import { client, hasKey } from './corrector.js?v=3';
+import { client, hasKey } from './corrector.js?v=4';
 
 
 const formats = ['Explica la idea','Compara conceptos','Caso práctico','Detecta el error','Haz de profesor'];
@@ -75,7 +75,7 @@ async function request(data,signal,chatModel,friendly) {
   let response;
   try {
     response=await api.messages.create({
-      model:chatModel(),max_tokens:1400,system,
+      model:chatModel(),max_tokens:8000,system,
       output_config:{format:{type:'json_schema',schema:turnSchema(!!data.tanda)}},
       messages:[{role:'user',content:JSON.stringify(data)}]
     },{signal,maxRetries:0,timeout:60000});
@@ -84,7 +84,7 @@ async function request(data,signal,chatModel,friendly) {
   }
   if(response.stop_reason==='refusal') throw Error('Claude no ha podido responder. Reformula tu respuesta.');
   try {
-    if(response.stop_reason==='max_tokens') throw Error();
+    if(response.stop_reason==='max_tokens'||response.stop_reason==='schema_enforcement_failed') throw Error();
     return JSON.parse(response.content.filter(b=>b.type==='text').map(b=>b.text).join(''));
   } catch {throw Error('Claude no ha completado el turno. Vuelve a intentarlo sin perder tu respuesta.');}
 }

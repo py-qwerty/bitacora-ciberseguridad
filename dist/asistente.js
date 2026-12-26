@@ -1,4 +1,4 @@
-import { mountTutor } from './tutor.js?v=5';
+import { mountTutor } from './tutor.js?v=6';
 let topicContext;
 export function setupTutor(provider){
   topicContext=provider;
@@ -11,7 +11,7 @@ export function setupTutor(provider){
 // - Al subrayar texto de la página aparece «Preguntar a Claude», que lo adjunta como cita.
 // Usa la misma API key de Console que el corrector (guardada solo en este navegador) y
 // habla directamente con la API de Anthropic, sin servidor intermedio.
-import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client } from './corrector.js?v=3';
+import { hasKey, maskedKey, saveSettings, clearKey, verifyKey, client, upgradeModel } from './corrector.js?v=4';
 import { outsideCode, SENALAR_TOOL, SENALAR_PROMPT, runSenalar, withPins, softMark, pinIdsIn, initSenalar, autoFocusPin } from './senalar.js?v=4';
 import { ESQUEMAS_PROMPT } from './esquemas.js?v=1';
 
@@ -23,8 +23,8 @@ const MAX_SAVED = 40;
 const CHAT_MODEL = 'bitacora-ciber:v1:ai:chat-model';
 export const CHAT_MODELS = [
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 · rápido y el más barato' },
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · equilibrado' },
-  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · el más preciso y caro' }
+  { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 · equilibrado' },
+  { id: 'claude-opus-5-6', label: 'Claude Opus 5.6 · el más preciso y caro' }
 ];
 const safeGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const safeSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* sin almacenamiento */ } };
@@ -50,7 +50,7 @@ function load() {
   try { const v = JSON.parse(safeGet(CHAT) || '[]'); return Array.isArray(v) ? v.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string') : []; }
   catch { return []; }
 }
-export const chatModel = () => CHAT_MODELS.some(m => m.id === safeGet(CHAT_MODEL)) ? safeGet(CHAT_MODEL) : CHAT_MODELS[0].id;
+export const chatModel = () => CHAT_MODELS.some(m => m.id === upgradeModel(safeGet(CHAT_MODEL))) ? upgradeModel(safeGet(CHAT_MODEL)) : CHAT_MODELS[0].id;
 const save = () => safeSet(CHAT, msgs.length ? JSON.stringify(msgs.slice(-MAX_SAVED)) : '');
 
 // Markdown mínimo y seguro (se escapa todo antes de dar formato).

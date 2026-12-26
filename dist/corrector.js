@@ -5,13 +5,15 @@
 const KEY = 'bitacora-ciber:v1:ai:key';
 const MODEL = 'bitacora-ciber:v1:ai:model';
 export const MODELS = [
-  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 · el más preciso (unos 3 céntimos por corrección)' },
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 · más barato (unos 1,5 céntimos por corrección)' }
+  { id: 'claude-opus-5-6', label: 'Claude Opus 5.6 · el más preciso (unos 3 céntimos por corrección)' },
+  { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 · más barato (unos 1,5 céntimos por corrección)' }
 ];
 const safeGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+// Lo elegido antes de pasar a 5.6 se conserva.
+export const upgradeModel = id => id.replace(/^claude-(opus|sonnet)-5-5$/, 'claude-$1-5-6');
 const safeSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
 export const hasKey = () => /^sk-ant-/.test(safeGet(KEY));
-export const currentModel = () => MODELS.some(m => m.id === safeGet(MODEL)) ? safeGet(MODEL) : MODELS[0].id;
+export const currentModel = () => { const id = upgradeModel(safeGet(MODEL)); return MODELS.some(m => m.id === id) ? id : MODELS[0].id; };
 export const maskedKey = () => { const k = safeGet(KEY); return k ? `${k.slice(0, 10)}…${k.slice(-4)}` : ''; };
 export function saveSettings(key, model) {
   key = String(key || '').trim();
@@ -107,7 +109,7 @@ export async function gradeWithClaude({ item, texts, course }) {
     throw e;
   }
   if (res.stop_reason === 'refusal') throw Error('Claude no ha querido corregir esta respuesta. Prueba a reformularla.');
-  if (res.stop_reason === 'max_tokens') throw Error('La corrección se ha cortado. Vuelve a intentarlo.');
+  if (res.stop_reason === 'max_tokens' || res.stop_reason === 'schema_enforcement_failed') throw Error('La corrección se ha cortado. Vuelve a intentarlo.');
   const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
   let out;
   try { out = JSON.parse(text); } catch { throw Error('La respuesta de Claude no tenía el formato esperado. Vuelve a intentarlo.'); }
