@@ -2,7 +2,7 @@
   "course": "redes",
   "number": 9,
   "title": "Redes VPN y comunicaciones anónimas",
-  "minutes": 45,
+  "minutes": 60,
   "intro": {
     "why": "Desde 2020 millones de personas teletrabajan conectándose a la red de su empresa desde casa, y lo hacen a través de una VPN: un túnel cifrado que cruza Internet. A la vez, periodistas y activistas en países con censura usan redes como Tor para publicar sin que se sepa quiénes son. Este tema explica las dos ideas, que se parecen pero no son lo mismo: la VPN protege **lo que** envías; las redes de anonimato ocultan **quién** lo envía.",
     "before": [
@@ -13,6 +13,7 @@
       "Una **dirección IP** es el «número de teléfono» de un equipo en la red: quien la ve puede saber, aproximadamente, quién y desde dónde se conecta."
     ],
     "goals": [
+      "Sabrás dibujar un paquete dentro de una VPN: qué es la trama, qué son la IP exterior y la interior, qué va cifrado y dónde se quita la envoltura.",
       "Al terminar sabrás explicar qué es una VPN, qué servicios de seguridad aporta y por qué no da anonimato.",
       "Sabrás distinguir las tres arquitecturas de VPN (sitio a sitio, acceso remoto y equipo a equipo) y qué tramo protege cada una.",
       "Sabrás elegir la tecnología VPN según la capa: PPTP, L2F y L2TP (enlace), IPsec (red), SSL/TLS (transporte) y SSH (aplicación).",
@@ -93,6 +94,121 @@
       ]
     },
     {
+      "id": "vpn-paquete-por-dentro",
+      "title": "El paquete por dentro: qué le hace una VPN a lo que envías",
+      "pages": [
+        4,
+        6
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Este apartado **no está así en el temario**, que lo da por sabido. Si entiendes estas cuatro piezas (trama, encapsular, tarjeta virtual y las dos IP), el resto del tema se lee solo."
+        },
+        {
+          "type": "analogy",
+          "text": "Una carta viaja en camión, luego en avión y luego en moto. La carta es siempre la misma; el vehículo cambia en cada tramo. La carta es el **paquete IP** y cada vehículo es una **trama**."
+        },
+        {
+          "type": "term",
+          "term": "Trama",
+          "text": "El «sobre» de la capa de enlace. Lleva dentro el paquete IP y solo sirve para llegar **hasta el siguiente aparato** (de tu PC al router, de un router al siguiente). Por eso sus direcciones son MAC, que solo valen dentro de cada tramo."
+        },
+        {
+          "type": "term",
+          "term": "Enlace",
+          "text": "Un tramo directo entre dos aparatos vecinos: el cable o la Wi-Fi entre tu PC y tu router, o la fibra entre dos edificios. Un viaje por Internet son muchos enlaces seguidos."
+        },
+        {
+          "type": "p",
+          "title": "Sin VPN: la trama cambia, el paquete sigue",
+          "text": "Un paquete IP nunca viaja suelto. En cada tramo, el router **abre la trama**, saca el paquete, mira la IP de destino para saber por dónde seguir y lo mete en una **trama nueva**."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t09-pkt-trama.svg",
+          "title": "La trama cambia en cada tramo; el paquete, no",
+          "caption": "Simplificado: en Internet hay muchos más routers por medio.",
+          "alt": "Cuatro aparatos en fila: tu PC, el router de casa, un router de Internet y un servidor web. Debajo de cada uno de los tres tramos hay una trama distinta, en naranja: de tu PC al router de casa, del router de casa al de Internet y del de Internet al servidor. Las tres llevan dentro el mismo paquete IP, en morado, dirigido a 203.0.113.80."
+        },
+        {
+          "type": "p",
+          "text": "Dos matices para ser exactos: cada router resta 1 al TTL (el contador de saltos del paquete), y el de tu casa cambia además la IP de origen por la pública (**NAT**, tema 1). El destino y los datos no se tocan."
+        },
+        {
+          "type": "term",
+          "term": "Encapsular",
+          "text": "Meter una cosa entera dentro de otra. Una VPN encapsula tu paquete dentro de otro paquete para que cruce Internet. **Encapsular no es cifrar**: es meter un sobre dentro de otro. Si nadie lo cifra, quien abra el de fuera puede leer el de dentro."
+        },
+        {
+          "type": "term",
+          "term": "Tarjeta de red virtual",
+          "text": "Una tarjeta de red hecha con software que crea el cliente VPN al conectarse. Para tus programas es una tarjeta más, con su propia IP, que asigna la empresa. Todo lo que sale por ella pasa por el cliente VPN, que lo cifra y lo encapsula."
+        },
+        {
+          "type": "p",
+          "title": "Con VPN: un paquete dentro de otro",
+          "text": "Ahora con VPN. Marta teletrabaja y abre la intranet de su empresa (10.0.0.5). Esto es lo que ocurre dentro de su portátil **antes** de que salga nada por la Wi-Fi:"
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t09-pkt-encapsular.svg",
+          "title": "Cómo se envuelve un paquete, paso a paso",
+          "caption": "Los colores significan lo mismo en todas las figuras de paquetes de este tema.",
+          "alt": "Cuatro filas en las que el paquete va creciendo por la izquierda. Uno: el programa crea el paquete interior, de 10.0.0.50 a 10.0.0.5, con TCP y datos. Dos: el cliente VPN lo cifra entero y le pone su cabecera. Tres: se añade una IP exterior, de 192.168.1.20 a 203.0.113.1, que es el concentrador. Cuatro: todo sale por la Wi-Fi dentro de una trama. En morado, el paquete original; en verde, la cabecera de la VPN; en azul, la IP que se ve; en naranja, la trama; el borde verde discontinuo marca lo cifrado."
+        },
+        {
+          "type": "table",
+          "title": "¿Por qué hay dos direcciones de origen y dos de destino?",
+          "head": [
+            "Aspecto",
+            "IP exterior",
+            "IP interior"
+          ],
+          "rows": [
+            [
+              "Pregunta que responde",
+              "¿Cómo llego por Internet hasta la empresa?",
+              "¿Quién soy y adónde voy dentro de la empresa?"
+            ],
+            [
+              "Origen",
+              "192.168.1.20 (tarjeta real de Marta)",
+              "10.0.0.50 (tarjeta virtual, la asigna la empresa)"
+            ],
+            [
+              "Destino",
+              "203.0.113.1 (concentrador)",
+              "10.0.0.5 (servidor de la intranet)"
+            ],
+            [
+              "¿Quién la usa?",
+              "Los routers de Internet",
+              "La red de la empresa, al salir del túnel"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "No es redundante: 10.0.0.5 es una IP **privada** y los routers de Internet no saben llevar nada hasta ella. Por eso hace falta el paquete de fuera. El precio es que las cabeceras extra ocupan sitio y en cada paquete caben algo menos de datos."
+        },
+        {
+          "type": "steps",
+          "title": "Qué hace el concentrador cuando le llega",
+          "items": [
+            "Recibe el paquete exterior, porque va dirigido a **su** IP.",
+            "Quita la IP exterior y la cabecera de la VPN, **descifra** y comprueba que nadie lo ha modificado.",
+            "Obtiene el paquete interior, idéntico al que creó el programa de Marta.",
+            "Lo mete en una **trama nueva** de la red de la empresa y lo envía a 10.0.0.5. Desde aquí ya no lleva la protección de la VPN."
+          ]
+        },
+        {
+          "type": "key",
+          "text": "La trama dura un tramo; el paquete IP, todo el viaje. La VPN mete tu paquete (IP interior) dentro de otro (IP exterior) que sabe llegar al concentrador. Encapsular lo transporta; cifrar lo protege."
+        }
+      ]
+    },
+    {
       "id": "vpn-y-anonimato",
       "title": "Privacidad no es anonimato: por qué una VPN no basta",
       "pages": [4, 5],
@@ -160,6 +276,9 @@
           "text": "En una **VPN de sitio a sitio** se establece el túnel entre los **concentradores VPN de cada sede**. El enrutamiento de cada red se configura para que el tráfico dirigido a la otra sede pase automáticamente por el túnel. Así, todas las sedes trabajan **como si fueran la misma red interna**, con el mismo nivel de conectividad y seguridad."
         },
         {"rombo":"Temario p. 7 (figura 1)","type":"figure","src":"figuras/redes/t09-sitio-a-sitio.svg","title":"VPN de sitio a sitio","caption":"Redibujado de la figura del tema: arquitectura de VPN de sitio a sitio.","alt":"A la izquierda, la sede A con tres ordenadores conectados por su red interna a un concentrador VPN, colocado en el borde de la sede; a la derecha, la sede B con dos ordenadores y su propio concentrador, también en el borde. Entre los dos concentradores, un túnel cifrado con un candado que cruza la nube de Internet. Al pie: el túnel une los concentradores y protege el tráfico mientras cruza Internet; los equipos no instalan nada, y dentro de cada sede no hay protección VPN."},
+        {"type":"p","title":"El mismo viaje, paquete a paquete","text":"Sigue un paquete: un PC de Lisboa (10.2.0.15) abre una carpeta del servidor de Madrid (10.1.0.20). Aquí no hay tarjeta virtual ni cliente VPN en el PC: quien envuelve y desenvuelve son **los dos concentradores**."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-sitio.svg","title":"Un paquete de Lisboa a Madrid: antes, durante y después del túnel","caption":"Con IPsec en modo túnel, lo habitual entre sedes.","alt":"Tres filas. Antes, en la LAN de Lisboa: trama Ethernet y paquete interior de 10.2.0.15 a 10.1.0.20, sin VPN y legible. Durante, por Internet: trama distinta en cada salto, IP exterior de 198.51.100.2 a 203.0.113.1, cabecera ESP y el paquete interior cifrado. Después, en la LAN de Madrid: trama Ethernet nueva y el mismo paquete interior, otra vez legible."},
+        {"type":"p","text":"De aquí salen las dos ideas del tema. Es **transparente**, porque el PC envía un paquete normal y el servidor recibe ese mismo paquete. Y **no protege dentro de las sedes**, porque la envoltura solo existe entre los dos concentradores."},
         {
           "rombo": "Temario p. 7-8",
           "type": "list",
@@ -210,6 +329,9 @@
           "term": "Split tunnel (túnel dividido)",
           "text": "Configuración en la que el cliente VPN **separa** el tráfico: lo que va dirigido a la organización entra en el túnel, y el tráfico general (buscar en Google, ver un vídeo) sale directamente por la conexión a Internet del trabajador. Lo decide la política de rutas: lo que no se enruta hacia la organización sale por el proveedor local."
         },
+        {"type":"p","title":"Cómo decide el portátil","text":"¿Quién decide qué entra en el túnel? La **tabla de rutas** del portátil: una lista que dice por qué tarjeta de red sale cada destino. Al conectarse, el cliente VPN añade una línea: «lo que vaya a 10.x.x.x, por la tarjeta virtual». Con **túnel completo** la línea dice «todo, por la tarjeta virtual»."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-rutas.svg","title":"Túnel dividido: decide la IP de destino","caption":"10.x.x.x es la red de la empresa en este ejemplo.","alt":"Dentro del portátil de Marta, la tabla de rutas mira a qué IP va cada paquete. Si va a 10.x.x.x, sale por la tarjeta virtual 10.0.0.50, pasa al cliente VPN, que lo cifra y añade la IP exterior, y sale por la tarjeta real 192.168.1.20 hacia el concentrador, por el túnel. Si va a cualquier otro sitio, sale directamente por la tarjeta real hacia la web pública."},
+        {"type":"table","title":"Los dos paquetes de Marta, vistos desde su Wi-Fi","head":["Marta abre…","IP que se ven fuera","¿Lleva otro paquete dentro?"],"rows":[["La intranet","192.168.1.20 → 203.0.113.1 (concentrador)","Sí, cifrado: 10.0.0.50 → 10.0.0.5"],["La web del tiempo","192.168.1.20 → la IP de esa web","No: es un paquete normal, sin VPN"]]},
         {
           "rombo": "Temario p. 8-9 · test del tema",
           "type": "table",
@@ -260,6 +382,9 @@
           "text": "En la **VPN de equipo a equipo** el túnel se establece directamente entre **dos equipos finales**: el equipo remoto y el servidor. El propio servidor ejecuta el software VPN y termina el túnel, así que **no hace falta concentrador**. Como el túnel abarca el origen y el destino reales, **sí protege toda la comunicación de extremo a extremo**."
         },
         {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/redes/t09-equipo-a-equipo.svg","title":"VPN de equipo a equipo","caption":"Redibujado de la figura del tema: arquitectura de VPN de equipo a equipo.","alt":"El mismo escenario que en el acceso remoto, pero sin concentrador: el túnel cifrado sale del equipo remoto con cliente VPN, cruza Internet, entra en la sede y llega hasta el propio servidor interno, que termina el túnel. Al pie: sin concentrador, el túnel llega hasta el servidor y la comunicación va protegida de extremo a extremo."},
+        {"type":"p","title":"Por qué aquí no queda ningún tramo al descubierto","text":"Compáralo con el acceso remoto justo en el tramo que importa, el último: del borde de la empresa al servidor."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-extremo.svg","title":"El último tramo marca la diferencia","caption":"Simplificado: sin NAT. Acceso remoto con IPsec en modo túnel; equipo a equipo con IPsec en modo transporte.","alt":"Cuatro filas. Acceso remoto por Internet: IP exterior de 198.51.100.7 a 203.0.113.1, ESP y dentro, cifrado, el paquete interior de 10.0.0.50 a 10.0.0.5. Acceso remoto dentro de la empresa: el túnel ya terminó y el paquete interior se puede leer. Equipo a equipo por Internet: una sola IP, de 198.51.100.7 a 203.0.113.50, ESP y TCP con datos cifrados. Equipo a equipo dentro de la empresa: exactamente igual, sigue cifrado hasta el servidor."},
+        {"type":"p","text":"En equipo a equipo basta **una sola cabecera IP**, porque el destino del paquete y el final de la protección son la misma máquina: el servidor. No hay un intermediario que tenga que abrirlo. A cambio, quien mire desde fuera ve qué dos equipos hablan, aunque no lo que se dicen."},
         {
           "rombo": "Temario p. 9 (administración remota)",
           "type": "list",
@@ -329,9 +454,14 @@
         {
           "rombo": "Temario p. 11-12 · test del tema",
           "type": "p",
-          "text": "Las VPN de enlace protegen **enlaces físicos concretos** (por ejemplo, entre dos departamentos en edificios distintos). Protegen la capa de enlace y las superiores, pero **solo en el enlace donde se implementan**, no de extremo a extremo. Al estar por **debajo de IP**, sirven para cualquier protocolo de red; las VPN de capas superiores dependen siempre de IP."
+          "text": "Las VPN de enlace protegen **enlaces físicos concretos** (por ejemplo, entre dos departamentos en edificios distintos). Protegen **la trama**, es decir, la capa de enlace y las superiores, pero **solo en el enlace donde se implementan**, no de extremo a extremo. Al estar por **debajo de IP**, sirven para cualquier protocolo de red; las VPN de capas superiores dependen siempre de IP."
         },
+        {"type":"list","title":"Esa frase, pieza a pieza","items":["**«Protege la capa de enlace y las superiores»**: se cifra lo que va **dentro de la trama**, es decir, el paquete IP entero, con sus direcciones y sus datos.","**«Solo en el enlace donde se implementa»**: la trama se abre en el siguiente aparato, así que la protección acaba ahí. En el tramo siguiente el paquete va en una trama nueva, sin proteger.","**«Sirve para cualquier protocolo de red»**: la trama puede llevar IP u otra cosa, igual que un camión lleva cualquier carga. IPsec, en cambio, solo sabe proteger paquetes IP."]},
         {"rombo":"Temario p. 11 (figura 4)","type":"figure","src":"figuras/redes/t09-vpn-pila.svg","title":"Cada VPN en su capa y lo que protege","caption":"Cada tecnología trabaja en una capa y protege esa capa y las de encima.","alt":"A la izquierda, cuatro capas OSI de arriba abajo: aplicación (7), transporte (4), red (3, IP) y enlace (2). A la derecha, cuatro columnas con una caja oscura a la altura de la capa donde trabaja cada VPN y una franja verde encima que dice protege lo de encima. PPTP, L2F y L2TP en enlace, con franja hasta aplicación: protegen solo el enlace donde se ponen. IPsec (AH, ESP, IKE) en red, con franja sobre transporte y aplicación: entre equipos o entre redes, marcada como la recomendada. SSL/TLS en transporte, con franja sobre aplicación: una conexión con el navegador, portal web. SSH en aplicación, sin franja: un puerto, túnel puntual con ssh -L. Al pie: cuanto más abajo trabaja, más capas protege; pero la de enlace solo cubre un cable y las de capas superiores dependen siempre de IP."},
+        {"type":"p","title":"¿Y si el «enlace» cruza Internet?","text":"PPTP y L2TP se usan a través de Internet, y ahí no hay un cable único que blindar. El truco es **fabricarlo**: meten una trama (de tipo **PPP**, que explicamos más abajo) dentro de un paquete IP. Para esa trama, todo Internet es **un solo cable** entre tu PC y el concentrador, aunque por debajo pase por muchos routers."},
+        {"type":"steps","title":"La muñeca rusa, de fuera adentro","items":["**Trama exterior**: la de tu Wi-Fi o Ethernet. Cambia en cada router.","**Paquete IP exterior**: lleva todo el conjunto hasta el concentrador.","**Cabecera del túnel**: L2TP o, en PPTP, GRE. Si se usa IPsec, delante va además ESP.","**Trama interior (PPP)**: viaja cerrada hasta el concentrador.","**Paquete IP interior**: el que va al servidor de la empresa, con tus datos."]},
+        {"type":"figure","src":"figuras/redes/t09-pkt-enlace.svg","title":"L2TP con IPsec, tramo a tramo","caption":"Simplificado: L2TP viaja sobre UDP, y con NAT de por medio ESP también suele ir dentro de UDP.","alt":"Tres filas. Tramo 1, de tu PC al router de casa: trama Wi-Fi, IP exterior de 192.168.1.20 a 203.0.113.1, ESP y, cifrados, L2TP, PPP, IP interior de 10.0.0.50 a 10.0.0.5 y datos. Tramo 2, por Internet: trama distinta en cada salto y la IP exterior de origen pasa a ser la pública, 198.51.100.7; lo cifrado no cambia. Tramo 3, dentro de la empresa: ya no hay envoltura ni cifrado de la VPN; una trama Ethernet nueva lleva el paquete interior al servidor."},
+        {"type":"table","title":"Dudas que surgen siempre aquí","head":["Duda","Respuesta"],"rows":[["¿Hay una trama dentro de otra?","Sí, pero no directamente: la trama PPP va dentro de un paquete IP, y ese paquete va dentro de la trama de tu Wi-Fi."],["Si todo sale de mi PC, ¿no son iguales las dos?","No. La exterior usa tu tarjeta real y tu IP de casa; la interior usa la tarjeta virtual y la IP que te da la empresa."],["¿Los routers del camino abren la trama interior?","No. Solo miran la IP exterior y cambian la trama exterior."],["¿La trama PPP sigue hasta el servidor?","No. El concentrador la abre, saca el paquete interior y lo mete en una trama nueva de la red de la empresa."],["¿Hay siempre dos concentradores?","No. Si te conectas tú, el otro extremo es tu propio PC. Hay dos cuando se unen dos sedes."],["Si va dentro de un túnel, ¿ya va cifrado?","No. El túnel solo encapsula. En L2TP, el cifrado robusto lo pone IPsec."]]},
         {
           "rombo": "Temario p. 12 (PPP)",
           "type": "term",
@@ -367,6 +497,9 @@
             ["L2TP", "Cliente ↔ concentrador", "El mejor de los tres; cifrado robusto si se combina con IPsec"]
           ]
         },
+        {"type":"p","title":"Los tres protocolos, abiertos","text":"La diferencia entre los tres se ve en dos sitios: **quién** pone la envoltura (la IP exterior de origen) y **si algo va cifrado**."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-protocolos.svg","title":"PPTP, L2F y L2TP por dentro","caption":"No se dibuja la trama exterior, que es igual en todos.","alt":"Cuatro filas. PPTP: IP exterior de tu PC al concentrador, GRE, PPP y, con el cifrado MPPE, IP interior y datos; hoy se considera inseguro. L2F: la IP exterior va del ISP al concentrador, L2F, PPP, IP interior y datos sin cifrar; de tu PC al ISP ni siquiera hay túnel. L2TP solo: IP exterior de tu PC al concentrador, L2TP, PPP, IP interior y datos, sin cifrar. L2TP con IPsec: tras la IP exterior va ESP, y L2TP, PPP, IP interior y datos quedan cifrados."},
+        {"type":"code","lang":"python","title":"La muñeca rusa de L2TP, byte a byte","text":"from scapy.all import Ether, IP, UDP, TCP, Raw, L2TP, PPP\n\n# De dentro afuera: tu paquete, la trama PPP y la envoltura\ninterior = (IP(src=\"10.0.0.50\", dst=\"10.0.0.5\")\n            / TCP(sport=51000, dport=80) / Raw(b\"abre la intranet\"))\ntunel = L2TP(tunnel_id=7, session_id=1) / PPP(proto=0x21) / interior\nfuera = IP(src=\"192.168.1.20\", dst=\"203.0.113.1\", ttl=64)\ntrama = (Ether(src=\"02:00:00:00:00:01\", dst=\"02:00:00:00:00:02\")\n         / fuera / UDP(sport=1701, dport=1701) / tunel)\n\ncapa = Ether(bytes(trama))  # como lo leería un analizador de red\nwhile capa:\n    cab = len(capa) - len(capa.payload)\n    ips = f\"{capa.src} -> {capa.dst}\" if capa.name == \"IP\" else \"\"\n    print(f\"{type(capa).__name__:<9}{cab:>3} bytes  {ips}\".rstrip())\n    capa = capa.payload\n\n# El router de casa: trama nueva, TTL menos 1 e IP pública (NAT)\np = Ether(bytes(trama))[IP].copy()\np.src, p.ttl = \"198.51.100.7\", p.ttl - 1\ndel p.chksum, p[UDP].chksum  # se recalculan al enviar\nsalto = (Ether(src=\"02:00:00:00:00:03\", dst=\"02:00:00:00:00:04\") / p)\nantes, despues = bytes(trama), bytes(salto)\nprint(\"¿Cambia la trama?    \", antes[:14] != despues[:14])\nprint(\"¿Cambia el interior? \", bytes(interior) not in despues)\nprint(\"¿Se leen los datos?  \", b\"abre la intranet\" in despues)","output":"Ether     14 bytes\nIP        20 bytes  192.168.1.20 -> 203.0.113.1\nUDP        8 bytes\nL2TP       6 bytes\nPPP        2 bytes\nIP        20 bytes  10.0.0.50 -> 10.0.0.5\nTCP       20 bytes\nRaw       16 bytes\n¿Cambia la trama?     True\n¿Cambia el interior?  False\n¿Se leen los datos?   True","note":"Cada línea es una capa, **de fuera adentro**: hay dos cabeceras `IP`, la exterior y la interior. Entre IP exterior, UDP, L2TP y PPP, el túnel añade 36 bytes a cada paquete. El router de casa cambia la trama y la IP exterior, pero **no toca lo de dentro**. Y los datos se leen sin problema, porque L2TP solo encapsula: por eso se combina con IPsec."},
         {
           "rombo": "Temario p. 13",
           "type": "exam",
@@ -414,6 +547,8 @@
             ["Modo transporte", "VPN de equipo a equipo"]
           ]
         },
+        {"type":"table","title":"Qué queda a la vista en cada modo (con ESP)","head":["Modo","Orden dentro del paquete","Se ve por el camino","Va cifrado"],"rows":[["Túnel","IP exterior · ESP · **IP interior · TCP · datos**","Las IP de los dos extremos del túnel","El paquete original entero"],["Transporte","IP original · ESP · **TCP · datos**","Las IP reales de los dos equipos","Solo lo que hay dentro de la IP"]]},
+        {"type":"p","text":"Aquí se entiende por qué cada modo va con su arquitectura. Para unir redes privadas hace falta una IP exterior que sepa cruzar Internet, y eso solo lo da el **modo túnel** (la figura de Lisboa a Madrid). Entre dos equipos que ya se alcanzan directamente, la IP original basta y sobra: **modo transporte** (la figura de equipo a equipo). A diferencia de L2TP, aquí dentro va un **paquete IP**, no una trama. Tienes los dos modos dibujados al detalle en el tema 8."},
         {
           "rombo": "Temario p. 14 (recomendación número uno)",
           "type": "p",
@@ -475,6 +610,9 @@
           ]
         },
         {"rombo":"Temario p. 15-16 (figura 5)","type":"figure","src":"figuras/redes/t09-vpn-tls-portal.svg","title":"Una VPN SSL/TLS: el portal web como puerta de entrada","caption":"Simplificado: los nombres de las aplicaciones internas son de ejemplo.","alt":"A la izquierda, el equipo del usuario remoto, que solo tiene navegador. Un tubo verde con un candado cruza Internet: HTTPS (TLS). Llega al portal web VPN (el concentrador) dentro de la red de la organización. Del portal sale una flecha a un proxy, y del proxy, tres líneas a tres servidores: las aplicaciones web internas. Debajo, cuatro pasos numerados: abre el portal en el navegador; se identifica con usuario y contraseña; elige la aplicación interna; el proxy se conecta por HTTPS al servidor en su nombre. Nota: TLS casi siempre autentica solo al servidor; al usuario lo identifica después el portal."},
+        {"type":"p","title":"Qué viaja en una VPN SSL/TLS","text":"TLS va **encima de TCP**, así que solo cifra lo que TCP lleva dentro: los datos. Las IP y el puerto 443 quedan a la vista, como en cualquier web con candado. Con el portal web no hay paquete dentro de paquete, sino **dos conexiones seguidas**: la tuya termina en el portal y el proxy abre otra hacia la aplicación."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-tls.svg","title":"SSL/TLS por dentro: con portal y con cliente","caption":"Direcciones de ejemplo.","alt":"Tres filas. Del navegador al portal: trama, IP de 198.51.100.7 a 203.0.113.1, TCP puerto 443, TLS y la petición web cifrada; el portal la descifra. Del proxy a la aplicación: otra conexión, IP de 10.0.0.2 a 10.0.0.30, TCP 443, otra sesión TLS y la misma petición cifrada. Con un pequeño cliente, para programas que no son web: IP exterior, TCP 443, TLS y, cifrado dentro, un paquete completo con IP interior de 10.0.0.50 a 10.0.0.30, TCP y datos."},
+        {"type":"p","text":"La consecuencia: el portal **ve tus datos en claro** un instante, entre una conexión y la otra. Es otra forma de decir que no protege de extremo a extremo hasta la aplicación."},
         {
           "rombo": "Temario p. 15 y 17",
           "type": "exam",
@@ -528,6 +666,9 @@
           "lang": "bash",
           "text": "ssh -L 15432:bd.interna.empresa.es:5432 admin@bastion.empresa.es\npsql -h localhost -p 15432 -U informes"
         },
+        {"type":"p","title":"Qué viaja de verdad por el túnel SSH","text":"En IPsec viaja tu paquete entero dentro de otro. En `ssh -L` **no**: el cliente SSH recibe la conexión en tu propio portátil, saca los datos, los manda cifrados y bastion los vuelve a enviar en una conexión nueva."},
+        {"type":"figure","src":"figuras/redes/t09-pkt-ssh.svg","title":"ssh -L por dentro: tres conexiones y un solo dato","caption":"Es el mismo ejemplo de la base de datos.","alt":"Tres filas. Dentro del portátil: psql se conecta a localhost, puerto 15432, y la consulta SQL no sale a la red. Por Internet: trama, IP del portátil a bastion, TCP puerto 22, SSH y la consulta SQL cifrada. En la empresa: trama, IP de bastion a bd.interna, TCP puerto 5432 y la consulta SQL sin SSH. Son tres conexiones distintas y lo único que pasa de una a otra es la consulta."},
+        {"type":"p","text":"Por eso la base de datos ve que la conexión viene **de bastion**, no de tu portátil, y por eso solo se protege **esa** conexión: el resto del tráfico del portátil sigue saliendo como siempre."},
         {"rombo":"Temario p. 11-17","type":"diagram","kind":"tree","title":"¿Qué tecnología VPN uso?","caption":"Cada tecnología trabaja en una capa: enlace, red, transporte o aplicación.","question":{"icon":"help-circle","title":"¿Qué necesitas?"},"branches":[{"label":"Proteger un enlace físico","result":{"icon":"plug","title":"L2TP + IPsec","text":"Capa de enlace; PPTP es inseguro"}},{"label":"Unir redes o equipos","result":{"icon":"shield-lock","title":"IPsec","text":"Capa de red: la recomendación número uno","tone":"good"}},{"label":"Apps web con el navegador","result":{"icon":"browser","title":"SSL/TLS","text":"Capa de transporte: portal web"}},{"label":"Túnel puntual de administrador","result":{"icon":"terminal-2","title":"SSH","text":"Capa de aplicación: ssh -L"}}]},
         {
           "rombo": "Temario p. 17 · test del tema",
@@ -538,6 +679,83 @@
           "rombo": "Temario p. 17",
           "type": "key",
           "text": "En la capa de aplicación la VPN típica es un túnel SSH; con ssh -L se redirige un puerto local hacia un servicio remoto a través del canal cifrado."
+        }
+      ]
+    },
+    {
+      "id": "vpn-capas-comparadas",
+      "title": "Las cuatro capas con el mismo paquete: quién ve qué",
+      "pages": [
+        11,
+        17
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ya has visto las cuatro tecnologías por separado. Ahora, juntas y con el mismo envío. La pregunta es siempre la misma: **¿dónde empieza el cifrado?** Todo lo que queda a la izquierda se ve; todo lo que queda dentro del borde verde, no."
+        },
+        {
+          "type": "figure",
+          "src": "figuras/redes/t09-pkt-capas.svg",
+          "title": "El mismo envío protegido en cada capa",
+          "caption": "La fila de enlace muestra el caso básico: cifrar un cable. L2TP con IPsec se dibuja en su apartado.",
+          "alt": "Cuatro filas. Enlace: trama a la vista y cifrados IP, TCP y datos; oculta el paquete entero, pero solo en ese cable. Red, IPsec en modo túnel: trama, IP exterior y ESP a la vista; cifrados IP interior, TCP y datos, en todo el camino entre los extremos del túnel. Transporte, SSL/TLS: trama, IP, TCP puerto 443 y TLS a la vista; cifrados solo los datos. Aplicación, SSH: trama, IP, TCP puerto 22 y SSH a la vista; cifrados solo los datos de la conexión redirigida."
+        },
+        {
+          "type": "table",
+          "title": "Qué ve quien espía el tráfico por el camino",
+          "head": [
+            "VPN",
+            "Lo que ve",
+            "Lo que no ve",
+            "Dónde acaba la protección"
+          ],
+          "rows": [
+            [
+              "Enlace: un cable cifrado",
+              "Que pasan tramas entre los dos aparatos",
+              "El paquete IP entero",
+              "Al otro extremo de ese cable"
+            ],
+            [
+              "Enlace: L2TP con IPsec",
+              "IP de tu casa y del concentrador",
+              "La trama PPP y el paquete que lleva",
+              "En el concentrador"
+            ],
+            [
+              "Red: IPsec en modo túnel",
+              "IP de los dos extremos del túnel",
+              "El paquete interior entero, con sus IP",
+              "En el concentrador"
+            ],
+            [
+              "Red: IPsec en modo transporte",
+              "IP reales de los dos equipos",
+              "TCP o UDP y los datos",
+              "En el equipo final"
+            ],
+            [
+              "Transporte: portal SSL/TLS",
+              "IP de tu casa y del portal, puerto 443",
+              "Los datos (qué aplicación abres y qué haces)",
+              "En el portal"
+            ],
+            [
+              "Aplicación: ssh -L",
+              "IP de tu casa y del servidor SSH, puerto 22",
+              "Los datos de esa conexión y su destino final",
+              "En el servidor SSH"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Fíjate en el patrón. **Cuanto más abajo se cifra, más partes del paquete quedan ocultas**: en enlace y en IPsec túnel, hasta las direcciones interiores; en TLS y SSH, solo los datos. Pero ocultar más no significa llegar más lejos: eso depende de **dónde está el otro extremo**, y casi siempre es un concentrador, no el servidor final."
+        },
+        {
+          "type": "key",
+          "text": "Enlace e IPsec túnel ocultan el paquete entero; IPsec transporte, desde TCP hacia dentro; TLS y SSH, solo los datos. La protección termina donde se quita el cifrado, sea cual sea la capa."
         }
       ]
     },
@@ -763,6 +981,8 @@
     }
   ],
   "summary": [
+    "La trama solo dura un tramo; el paquete IP hace todo el viaje. Una VPN mete tu paquete (IP interior) en otro (IP exterior) que llega al concentrador. Encapsular no es cifrar.",
+    "Enlace e IPsec en modo túnel ocultan el paquete entero; IPsec en modo transporte, desde TCP hacia dentro; SSL/TLS y SSH, solo los datos.",
     "Una VPN es una red virtual sobre una red existente que aporta autenticación, integridad, confidencialidad y no repudio, pero no anonimato.",
     "Sitio a sitio une concentradores de sedes y es transparente para los equipos; acceso remoto une el cliente VPN del trabajador con el concentrador; equipo a equipo une origen y servidor sin concentrador.",
     "Solo la VPN de equipo a equipo protege de extremo a extremo: en las otras, el tráfico sale del túnel en el concentrador.",
@@ -775,6 +995,10 @@
     "Tor usa un directorio centralizado, tres nodos (entrada, intermedio y salida) y una clave simétrica por nodo para cifrar en capas; sus servicios terminan en .onion."
   ],
   "glossary": [
+    { "term": "Trama", "text": "Sobre de la capa de enlace que lleva el paquete IP hasta el siguiente aparato. Cambia en cada tramo." },
+    { "term": "Encapsular", "text": "Meter un paquete o una trama entera dentro de otro paquete. No implica cifrar." },
+    { "term": "IP exterior e IP interior", "text": "La exterior lleva el paquete por Internet hasta el concentrador; la interior indica origen y destino dentro de la empresa." },
+    { "term": "Tarjeta de red virtual", "text": "Tarjeta creada por el cliente VPN, con una IP de la empresa. Lo que sale por ella se cifra y se encapsula." },
     { "term": "VPN (Virtual Private Network)", "text": "Red privada virtual: red construida sobre otra existente para proteger las comunicaciones." },
     { "term": "Concentrador VPN", "text": "Pasarela que termina los túneles VPN en el lado de la organización." },
     { "term": "Túnel", "text": "Canal lógico que encapsula y protege el tráfico entre dos puntos." },
