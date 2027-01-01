@@ -872,6 +872,7 @@
             ]
           ]
         },
+        {"rombo": "Temario p. 20 (tabla 1)", "type": "table", "title": "Dónde te encontrarás MVVM: plataformas y frameworks", "head": ["Plataforma", "Framework", "Relación con MVVM"], "rows": [[".NET / C#", "WPF", "Aplicaciones de escritorio de Microsoft: MVVM es el patrón recomendado."], [".NET / C#", "Xamarin.Forms y .NET MAUI", "Aplicaciones móviles multiplataforma: MVVM es el patrón estándar."], ["JavaScript / TypeScript", "Knockout.js", "Librería ligera que enlaza datos y vista de forma declarativa."], ["JavaScript / TypeScript", "Vue.js", "Se basa en MVVM, pero admite otros patrones, como MVC."], ["JavaScript / TypeScript", "Angular", "Patrón parecido: el ViewModel se refleja en los componentes."], ["iOS / Swift", "SwiftUI", "La lógica de la interfaz se separa en ViewModels."], ["Android / Kotlin", "Architecture Components", "ViewModel y LiveData de Jetpack."], ["C++ / Qt", "Qt Quick", "QML hace de vista y C++ de modelo y ViewModel."], ["Python", "Kivy", "Interfaces gráficas y móviles: se puede adaptar a MVVM."]]},
         {
           "rombo": "Temario p. 21",
           "type": "term",
@@ -1368,6 +1369,8 @@
           ]
         },
         {"rombo":"Temario p. 29 (figuras 11-13)","type":"diagram","kind":"flow","title":"El ataque CSRF paso a paso","items":[{"icon":"user","title":"Administrador","text":"Tiene la sesión abierta"},{"icon":"bug","title":"Web del atacante","text":"Formulario oculto","tone":"bad"},{"icon":"cookie","title":"Petición con su cookie","text":"El navegador la envía solo","tone":"warn"},{"icon":"server","title":"La aplicación","text":"Crea el usuario del atacante","tone":"bad"}],"links":["visita","se envía","se fía de la cookie"]},
+        {"rombo": "Temario p. 29-30 (figuras 11-13)", "type": "code", "title": "CSRF en código: el formulario, la trampa y la defensa", "text": "<!-- 1. VULNERABLE: la aplicación solo mira la cookie -->\n<form method=\"POST\" action=\"/new_user\">\n  <input type=\"text\" name=\"username\">\n  <input type=\"password\" name=\"user_passwd\">\n  <input type=\"submit\" value=\"Create User\">\n</form>\n\n<!-- 2. TRAMPA: en la web del atacante, se envía sola -->\n<form name=\"usr_form\" method=\"POST\"\n      action=\"http://www.example.com/new_user\">\n  <input type=\"hidden\" name=\"username\" value=\"hacker\">\n  <input type=\"hidden\" name=\"user_passwd\" value=\"hacked\">\n</form>\n<script> document.usr_form.submit(); </script>\n\n<!-- 3. DEFENSA: un campo oculto que el atacante no conoce -->\n<input type=\"hidden\" name=\"req_id\" value=\"87ae34d92ba7a1\">"},
+        {"rombo": "Temario p. 30 (figura 13)", "type": "p", "text": "El campo **req_id** es un token anti-CSRF: el servidor genera un valor distinto e impredecible, lo mete en el formulario y, al recibirlo, comprueba que coincide. La web del atacante puede copiar todos los demás campos, pero **no puede adivinar ese**."},
         {
           "type": "analogy",
           "text": "El CSRF es como si alguien te pasara un papel para firmar entre otros muchos y tú, con tu firma auténtica, autorizaras sin darte cuenta una transferencia. El banco ve tu firma válida y la ejecuta. La defensa es pedir además un código que solo tú tienes en ese momento."
@@ -1383,6 +1386,7 @@
             "Defensa: rechazar los caracteres de control (\\r, \\n) en cualquier valor que acabe en una cabecera."
           ]
         },
+        {"rombo": "Temario p. 30 (figuras 14 y 15)", "type": "code", "title": "Response splitting en código (Java)", "text": "// VULNERABLE: el dato del usuario acaba en una cabecera\nString author = request.getParameter(\"author\");      // SOURCE\nCookie cookie = new Cookie(\"author\", author);\ncookie.setMaxAge(cookieExpiration);\nresponse.addCookie(cookie);                          // SINK\n\nCon author = Jane Smith, una respuesta normal:\nHTTP/1.1 200 OK\nSet-Cookie: author=Jane Smith\n\nCon author = Wiley Hacker\\r\\n\\r\\nHTTP/1.1 200 OK\\r\\n...\nHTTP/1.1 200 OK\nSet-Cookie: author=Wiley Hacker\n\nHTTP/1.1 200 OK        <- segunda respuesta, del atacante\n..."},
         {
           "rombo": "Temario p. 26-30",
           "type": "table",
@@ -2077,36 +2081,8 @@
           "type": "p",
           "text": "El autor representa con círculos de distinto tamaño la importancia de cada actividad; el profesor dijo no estar del todo de acuerdo con esa valoración. Lo importante es que **el ciclo no termina nunca**: mientras la aplicación esté en producción, ya se están analizando y diseñando los requisitos de la versión siguiente."
         },
-        {
-          "type": "table",
-          "title": "OWASP SAMM: cinco funciones (según la clase)",
-          "head": [
-            "Función",
-            "Qué incluye"
-          ],
-          "rows": [
-            [
-              "Gobernanza",
-              "Estrategia y métricas, políticas, educación y formación."
-            ],
-            [
-              "Diseño",
-              "Modelado de amenazas, requisitos de seguridad, arquitectura segura."
-            ],
-            [
-              "Implementación",
-              "Construcción segura, gestión de las dependencias (software de terceros), despliegue seguro."
-            ],
-            [
-              "Verificación",
-              "Análisis de la arquitectura, tests de requisitos y tests de seguridad (estático, dinámico e interactivo)."
-            ],
-            [
-              "Operaciones",
-              "Gestión de incidentes, del entorno (parches, configuraciones seguras) y de operaciones (protección de datos)."
-            ]
-          ]
-        },
+        {"rombo": "Temario p. 33 (figura 16) · clase", "type": "table", "title": "OWASP SAMM: cinco funciones y quince prácticas", "head": ["Función", "Sus tres prácticas"], "rows": [["**Gobernanza**", "Estrategia y métricas · Políticas y cumplimiento · Educación y orientación"], ["**Diseño**", "Evaluación de amenazas (incluye el modelado) · Requisitos de seguridad (también a proveedores) · Arquitectura segura"], ["**Implementación**", "Construcción segura (incluye las dependencias de terceros) · Despliegue seguro (incluye la gestión de secretos) · Gestión de defectos"], ["**Verificación**", "Evaluación de la arquitectura · Pruebas basadas en los requisitos · Pruebas de seguridad (estáticas, dinámicas e interactivas)"], ["**Operaciones**", "Gestión de incidentes · Gestión del entorno (parches y configuración segura) · Gestión operativa (protección de datos y sistemas antiguos)"]]},
+        {"rombo": "Temario p. 33 (figura 16)", "type": "p", "text": "Para recordarlo: **5 × 3 = 15**. Las funciones siguen la vida del software (dirigir, diseñar, construir, comprobar y operar), y cada práctica se divide a su vez en **dos líneas de trabajo** (A y B) que avanzan en paralelo."},
         {
           "rombo": "Temario p. 33 (SAMMY)",
           "type": "p",
