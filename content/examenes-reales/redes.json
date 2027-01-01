@@ -1,0 +1,362 @@
+{
+ "course": "redes",
+ "note": "Los tres modelos encontrados (2022 A, 2023 B y marzo de 2024 D) son el mismo examen: mismas preguntas de test y mismo desarrollo.",
+ "test": {
+  "serverhello": {
+   "topic": 8,
+   "text": "En el saludo inicial (handshake) de SSL, ¿qué mensaje deja fijados los algoritmos de cifrado que se van a usar?",
+   "options": [
+    "ServerHello",
+    "ServerKeyExchange",
+    "ServerHelloDone",
+    "Ninguno de los otros tres"
+   ],
+   "correct": 0,
+   "why": "El cliente propone una lista de algoritmos en ClientHello y el servidor contesta con ServerHello, donde indica el conjunto elegido. ServerKeyExchange lleva datos para acordar la clave y ServerHelloDone solo avisa de que el servidor ha terminado su parte."
+  },
+  "restrictiva": {
+   "topic": 2,
+   "text": "Un cortafuegos de filtrado de paquetes sigue una política restrictiva. ¿Qué significa?",
+   "options": [
+    "Que prohíbe de forma explícita todo el tráfico que intenta pasar",
+    "Que permite de forma explícita todo el tráfico que pasa",
+    "Que se indica de forma explícita qué comunicaciones se permiten y las demás quedan prohibidas",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 2,
+   "why": "Restrictiva equivale a «denegar por defecto»: se escriben reglas solo para lo que se permite. La permisiva es la contraria: se escribe lo prohibido y el resto pasa. La primera opción confunde porque una política restrictiva no lo prohíbe todo, solo lo que no está autorizado."
+  },
+  "record": {
+   "topic": 8,
+   "text": "¿Qué subprotocolo de SSL cifra los mensajes?",
+   "options": [
+    "Record Protocol",
+    "Alert Protocol",
+    "Handshake Protocol",
+    "ChangeCipherSpec"
+   ],
+   "correct": 0,
+   "why": "Record toma los datos de la aplicación, los divide, les añade el código de integridad y los cifra. Handshake negocia algoritmos y claves, ChangeCipherSpec avisa de que se empieza a usar lo negociado y Alert comunica errores."
+  },
+  "ipv6": {
+   "topic": 8,
+   "text": "Señala la afirmación correcta sobre IPv6.",
+   "options": [
+    "Sus direcciones ocupan 32 bits",
+    "Usa el mismo formato de paquete que IPv4",
+    "La carga útil de un paquete nunca puede pasar de 64 KB",
+    "Permite el envío multicast"
+   ],
+   "correct": 3,
+   "why": "IPv6 permite multicast (un envío a un grupo de equipos) y elimina el broadcast. Sus direcciones son de 128 bits, la cabecera es distinta de la de IPv4 y, con la opción de jumbogramas, la carga puede superar los 64 KB."
+  },
+  "repeticion": {
+   "topic": 1,
+   "text": "¿En qué consiste un ataque de repetición?",
+   "options": [
+    "Una entidad se hace pasar por otra",
+    "Se capturan uno o varios mensajes de la red y se retransmiten más tarde para causar un efecto no deseado",
+    "Solo se captura tráfico para analizarlo, así que es pasivo",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 1,
+   "why": "Hay dos pasos: capturar y volver a enviar. Por el segundo es un ataque activo. Hacerse pasar por otro es suplantación, y limitarse a escuchar es un ataque pasivo."
+  },
+  "activo": {
+   "topic": 1,
+   "text": "¿Qué persigue un ataque activo?",
+   "options": [
+    "Analizar el tráfico o entrar en el sistema sin afectar a sus recursos",
+    "Alterar los recursos del sistema sin que cambie su funcionamiento",
+    "Las dos anteriores son correctas",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 3,
+   "why": "Un ataque activo intenta alterar los recursos del sistema o afectar a su funcionamiento. La primera opción describe un ataque pasivo y la segunda falla al decir que el funcionamiento no cambia."
+  },
+  "cortafuegos": {
+   "topic": 2,
+   "text": "En seguridad de redes, ¿qué define a un cortafuegos?",
+   "options": [
+    "Es un equipo muy protegido y con grandes medidas de seguridad",
+    "Es aconsejable cuando un atacante puede vigilar las comunicaciones por Internet",
+    "Permite conectar dos o más segmentos de red que tienen políticas de seguridad distintas",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 2,
+   "why": "El cortafuegos se coloca entre redes con distinto nivel de confianza y controla lo que pasa de una a otra. La primera opción define un equipo bastión. La segunda describe un problema que se resuelve cifrando, por ejemplo con una VPN."
+  },
+  "bastion": {
+   "topic": 3,
+   "text": "¿Cuál de estas afirmaciones sobre un equipo bastión es verdadera?",
+   "options": [
+    "Está muy protegido porque va a estar expuesto a ataques",
+    "Atrae los ataques porque su protección es débil",
+    "Tiene que estar siempre desconectado de la red",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 0,
+   "why": "El bastión es el equipo que da la cara ante Internet, así que se refuerza al máximo: solo los servicios necesarios, parches al día y registros. El que atrae ataques a propósito es el honeypot."
+  },
+  "honeypot": {
+   "topic": 4,
+   "text": "¿Cuál de estas afirmaciones sobre los honeypot es verdadera?",
+   "options": [
+    "Es un sistema que analiza vulnerabilidades",
+    "Impide los accesos no autorizados a un equipo o a una red",
+    "Busca atraer al atacante en lugar de evitarlo",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 2,
+   "why": "Un honeypot es un sistema trampa: parece un objetivo real para que el atacante entre y se pueda estudiar lo que hace. Impedir accesos es función del cortafuegos."
+  },
+  "ip": {
+   "topic": 8,
+   "text": "¿Qué característica tiene el protocolo IP?",
+   "options": [
+    "Pertenece a la capa de transporte",
+    "No es fiable",
+    "Las dos anteriores son correctas",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 1,
+   "why": "IP envía los paquetes sin garantizar que lleguen, ni que lleguen en orden o sin duplicados. De eso se encarga TCP. IP está en la capa de red, no en la de transporte.",
+   "doubt": "Las dos últimas opciones no se leen en la copia encontrada; están completadas."
+  }
+ },
+ "open": {
+  "wifi": {
+   "topics": [
+    7
+   ],
+   "title": "Redes inalámbricas: objetivos y errores de WEP, mejoras de WPA y WPA2",
+   "minutes": 25,
+   "prompt": "Seguridad en redes inalámbricas. Responde a los tres apartados.",
+   "parts": [
+    {
+     "prompt": "¿Qué objetivos de seguridad tenía WEP (Wired Equivalent Privacy)?",
+     "keyPoints": [
+      "Nombra confidencialidad, control de acceso o autenticación e integridad",
+      "Explica que pretendía dar una seguridad equivalente a la de una red con cable",
+      "Indica que usa RC4 para cifrar y CRC-32 para la integridad",
+      "Cita algún requisito de diseño: autosincronizable, eficiente, exportable u opcional"
+     ],
+     "blocks": [
+      "WEP fue el primer mecanismo de seguridad de las redes wifi (norma IEEE 802.11). Su propósito era dar una **seguridad equivalente a la de una red con cable**, donde para escuchar hay que conectarse físicamente. Perseguía tres objetivos:",
+      {
+       "type": "list",
+       "items": [
+        "**Confidencialidad**: que nadie lea lo que viaja por el aire. Cifraba con RC4.",
+        "**Control de acceso**: que solo entren quienes conocen la clave compartida.",
+        "**Integridad**: que se detecte si alguien modifica un mensaje. Usaba una suma de comprobación, CRC-32."
+       ]
+      },
+      "Además, el diseño debía ser razonablemente seguro, **autosincronizable** (cada paquete se descifra sin depender de los anteriores, porque en el aire se pierden paquetes), eficiente en hardware y software, exportable fuera de Estados Unidos y opcional."
+     ]
+    },
+    {
+     "prompt": "¿Cuáles fueron sus principales errores de diseño?",
+     "keyPoints": [
+      "Gestión de claves: una sola clave, manual y compartida por todos",
+      "La misma clave sirve para cifrar y para autenticar",
+      "Vector de inicialización corto (24 bits) que se repite",
+      "CRC-32 no es un código de integridad criptográfico",
+      "No hay protección contra la repetición de mensajes",
+      "RC4 tiene claves débiles que permiten recuperar la clave"
+     ],
+     "blocks": [
+      {
+       "type": "list",
+       "items": [
+        "**Gestión de claves**: una única clave que se configura a mano y comparten todos los equipos. No se derivan claves de sesión y casi nunca se cambia.",
+        "**Una clave para todo**: la misma cifra y autentica. La autenticación por desafío entrega a quien escucha un texto en claro y su cifrado.",
+        "**Vector de inicialización (IV) de 24 bits**: es tan corto que se repite en poco tiempo. Dos paquetes cifrados con el mismo IV y la misma clave permiten deducir su contenido.",
+        "**Integridad falsa**: CRC-32 detecta errores de transmisión, no ataques. Se puede cambiar el mensaje y recalcular la suma.",
+        "**Sin protección contra repetición**: un paquete capturado se puede reenviar y se acepta.",
+        "**Claves débiles de RC4**: con suficientes paquetes se recupera la clave en minutos."
+       ]
+      }
+     ]
+    },
+    {
+     "prompt": "¿Qué mejoras introdujeron WPA y WPA2?",
+     "keyPoints": [
+      "WPA fue una solución transitoria compatible con el hardware de WEP",
+      "TKIP: clave por paquete, IV de 48 bits y contador contra la repetición",
+      "MIC Michael como código de integridad",
+      "Jerarquía de claves: claves de sesión derivadas de una clave maestra",
+      "Autenticación 802.1X/EAP con servidor en modo empresarial",
+      "WPA2 cambia RC4 por AES con CCMP"
+     ],
+     "blocks": [
+      "**WPA** fue un arreglo provisional que funcionaba en los mismos equipos que WEP, y por eso mantuvo RC4:",
+      {
+       "type": "list",
+       "items": [
+        "**TKIP** genera una clave distinta para cada paquete, amplía el IV a 48 bits y lo usa como contador para rechazar repeticiones.",
+        "**Michael**, un código de integridad de mensajes (MIC), sustituye la función del CRC.",
+        "**Jerarquía de claves**: de una clave maestra se derivan claves de sesión distintas para cada equipo, mediante el saludo de cuatro mensajes.",
+        "**Autenticación**: clave precompartida en casa (modo personal) o **802.1X con EAP** y un servidor RADIUS en la empresa."
+       ]
+      },
+      "**WPA2** es la solución definitiva de la norma 802.11i. Mantiene la jerarquía de claves y la autenticación, pero sustituye RC4 y TKIP por **AES con CCMP**, que da confidencialidad e integridad con un algoritmo robusto. Necesita hardware nuevo."
+     ]
+    }
+   ]
+  },
+  "vpn-ids-dmz": {
+   "topics": [
+    9,
+    4,
+    3
+   ],
+   "title": "VPN, IDS e IPS, y red con dos cortafuegos y DMZ",
+   "minutes": 25,
+   "prompt": "VPN, detección de intrusiones y diseño de una red. Responde a los tres apartados.",
+   "parts": [
+    {
+     "prompt": "Explica qué es una VPN (red privada virtual).",
+     "keyPoints": [
+      "Conexión segura sobre una red pública como Internet",
+      "Túnel: un paquete viaja encapsulado dentro de otro",
+      "Aporta confidencialidad, integridad y autenticación",
+      "Distingue acceso remoto y sitio a sitio",
+      "Cita algún protocolo: IPsec, TLS, WireGuard"
+     ],
+     "blocks": [
+      "Una VPN conecta equipos o redes a través de una red pública, como Internet, **como si estuvieran en la misma red privada**. Crea un **túnel**: cada paquete original se cifra y se mete dentro de otro paquete que sí puede circular por Internet.",
+      "Aporta **confidencialidad** (nadie en el camino lee el contenido), **integridad** (se detectan los cambios) y **autenticación** de los extremos.",
+      {
+       "type": "list",
+       "items": [
+        "**Acceso remoto**: un empleado se conecta desde casa a la red de la empresa.",
+        "**Sitio a sitio**: se unen dos sedes y los usuarios no tienen que hacer nada."
+       ]
+      },
+      "Protocolos habituales: IPsec en modo túnel, TLS (por ejemplo, OpenVPN) y WireGuard. La VPN protege el trayecto, pero no impide que un equipo infectado entre por ella."
+     ]
+    },
+    {
+     "prompt": "Describe en detalle qué es un IDS, qué tipos hay y en qué se diferencia de un IPS.",
+     "keyPoints": [
+      "IDS: sistema que detecta intrusiones y avisa",
+      "Según dónde vigila: de red (NIDS) y de equipo (HIDS)",
+      "Según cómo detecta: por firmas o reglas y por anomalías",
+      "Por firmas no ve ataques nuevos; por anomalías da más falsos positivos",
+      "El IPS está en línea y bloquea",
+      "Riesgo del IPS: un falso positivo corta tráfico legítimo"
+     ],
+     "blocks": [
+      "Un **IDS** (sistema de detección de intrusiones) vigila la actividad, reconoce indicios de ataque y **avisa**. No corta nada.",
+      {
+       "type": "table",
+       "head": [
+        "Clasificación",
+        "Tipo",
+        "Cómo es"
+       ],
+       "rows": [
+        [
+         "Según dónde vigila",
+         "NIDS, de red",
+         "Analiza una copia del tráfico de un segmento"
+        ],
+        [
+         "",
+         "HIDS, de equipo",
+         "Mira registros, procesos y cambios en archivos de un equipo"
+        ],
+        [
+         "Según cómo detecta",
+         "Por firmas o reglas",
+         "Compara con patrones conocidos. Es preciso, pero no ve ataques nuevos"
+        ],
+        [
+         "",
+         "Por anomalías",
+         "Aprende el comportamiento normal y avisa de las desviaciones. Puede ver ataques desconocidos, con más falsos positivos"
+        ]
+       ]
+      },
+      "Un **IPS** (sistema de prevención) detecta igual, pero está colocado **en línea**: el tráfico pasa por él y puede **bloquearlo** en el momento. A cambio, un falso positivo corta tráfico legítimo y, si falla o se satura, afecta a la red. El IDS recibe una copia, así que no estorba, pero cuando avisa el ataque ya ha pasado."
+     ]
+    },
+    {
+     "prompt": "Dibuja una red con dos cortafuegos, una DMZ y una red interna. Coloca un servidor web accesible desde Internet y justifica su sitio. ¿Conviene que los dos cortafuegos sean del mismo fabricante?",
+     "keyPoints": [
+      "Dibujo: Internet, cortafuegos externo, DMZ, cortafuegos interno, red interna",
+      "El servidor web va en la DMZ",
+      "Justificación: si lo comprometen, queda otro cortafuegos antes de la red interna",
+      "Reglas: de Internet a la web solo 80/443; la DMZ no inicia conexiones a la red interna salvo las imprescindibles",
+      "Mismo fabricante: gestión más sencilla, pero una vulnerabilidad afecta a los dos",
+      "Distinto fabricante: más seguridad, con más coste y complejidad"
+     ],
+     "blocks": [
+      {
+       "type": "code",
+       "text": "Internet ---[ Cortafuegos 1 ]--- DMZ ---[ Cortafuegos 2 ]--- Red interna\n            (externo)          |        (interno)           |\n                          Servidor web              Usuarios, base de datos"
+      },
+      "El servidor web va en la **DMZ**, la zona intermedia entre los dos cortafuegos. Tiene que recibir conexiones de cualquiera, así que es el equipo con más riesgo. Si estuviera en la red interna, quien lo comprometiera ya estaría dentro. En la DMZ todavía tiene que superar el segundo cortafuegos.",
+      {
+       "type": "list",
+       "items": [
+        "Cortafuegos 1: permite de Internet al servidor web solo los puertos 80 y 443.",
+        "Cortafuegos 2: impide que la DMZ inicie conexiones hacia dentro, salvo la imprescindible, por ejemplo del servidor web a la base de datos por un puerto concreto."
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "",
+        "Ventajas",
+        "Inconvenientes"
+       ],
+       "rows": [
+        [
+         "Mismo fabricante",
+         "Una sola consola, menos formación, mejor integración y soporte",
+         "Una misma vulnerabilidad o un mismo error abre los dos"
+        ],
+        [
+         "Distinto fabricante",
+         "El atacante necesita dos fallos diferentes: defensa en profundidad",
+         "Más coste, más formación y más riesgo de configurar mal"
+        ]
+       ]
+      },
+      "Si la prioridad es la seguridad, elegiría fabricantes distintos. En una organización con poco personal, dos equipos iguales bien configurados pueden ser mejor opción que dos distintos mal gestionados."
+     ]
+    }
+   ]
+  }
+ },
+ "exams": [
+  {
+   "id": "redes-modelo-unico",
+   "title": "Examen de Redes (2022 A, 2023 B y marzo de 2024 D)",
+   "date": "2024-03",
+   "test": [
+    "serverhello",
+    "restrictiva",
+    "record",
+    "ipv6",
+    "repeticion",
+    "activo",
+    "cortafuegos",
+    "bastion",
+    "honeypot",
+    "ip"
+   ],
+   "open": [
+    "wifi",
+    "vpn-ids-dmz"
+   ],
+   "testPoints": 0.4,
+   "openPoints": 3,
+   "missingTest": 0,
+   "missingOpen": 0,
+   "minutes": 120,
+   "note": "Salió igual en tres convocatorias. Cada pregunta de desarrollo tiene tres apartados de 1 punto."
+  }
+ ]
+}

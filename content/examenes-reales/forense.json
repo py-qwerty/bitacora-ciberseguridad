@@ -1,0 +1,1085 @@
+{
+ "course": "forense",
+ "note": "Cinco modelos encontrados y cuatro exámenes distintos. El de julio de 2022 se repitió entero en marzo de 2023 (modelo D).",
+ "test": {
+  "fases": {
+   "topic": 6,
+   "text": "¿Qué fases tiene el análisis de evidencias digitales?",
+   "options": [
+    "Pre-análisis y post-análisis",
+    "Análisis y post-análisis",
+    "Pre-análisis y análisis",
+    "Pre-análisis, análisis y post-análisis"
+   ],
+   "correct": 2,
+   "why": "Son dos: en el pre-análisis se prepara la evidencia (recuperar borrados, descartar archivos conocidos, localizar cifrados) y en el análisis se responde a las preguntas del caso. El post-análisis no existe."
+  },
+  "menor-volatil": {
+   "topic": 2,
+   "text": "¿Cuál de estas evidencias es la MENOS volátil?",
+   "options": [
+    "La memoria RAM",
+    "La tabla ARP",
+    "La caché del procesador",
+    "El espacio de intercambio (swap)"
+   ],
+   "correct": 3,
+   "why": "El espacio de intercambio está en el disco, así que no desaparece al apagar. Las otras tres se pierden en cuanto falta la corriente."
+  },
+  "mayor-volatil": {
+   "topic": 2,
+   "text": "¿Cuál de estas evidencias es la MÁS volátil?",
+   "options": [
+    "Los archivos y carpetas",
+    "La caché ARP",
+    "El espacio de intercambio (swap)",
+    "Las cookies del navegador"
+   ],
+   "correct": 1,
+   "why": "La caché ARP está en memoria y sus entradas caducan en minutos. Las otras tres se guardan en el disco."
+  },
+  "informe-procedimiento": {
+   "topic": 10,
+   "text": "Que un informe pericial detalle los procedimientos y los resultados:",
+   "options": [
+    "Solo hace falta si se trata de un archivo borrado",
+    "Permite que otro profesional repita el análisis y llegue a las mismas conclusiones",
+    "Solo es obligatorio si se buscan indicadores de intrusión",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 1,
+   "why": "La prueba tiene que ser reproducible. Si otro perito sigue los mismos pasos sobre la misma copia, debe llegar al mismo resultado."
+  },
+  "no-objetivo": {
+   "topic": 1,
+   "text": "¿Cuál de estos NO es un objetivo del análisis forense informático?",
+   "options": [
+    "Qué se ha alterado",
+    "Por qué se ha alterado",
+    "Cómo se ha alterado",
+    "Quién lo ha alterado"
+   ],
+   "correct": 1,
+   "why": "El perito contesta qué, cómo, cuándo, dónde y quién. La intención (el porqué) no se ve en un disco y corresponde valorarla al juez."
+  },
+  "custodia": {
+   "topic": 2,
+   "text": "Una cadena de custodia debe garantizar de la evidencia:",
+   "options": [
+    "La integridad, la localización, la trazabilidad y la preservación",
+    "La integridad, la autenticidad, la localización y la preservación",
+    "La autenticidad, la localización, la trazabilidad y la preservación",
+    "La integridad, la autenticidad, la localización, la trazabilidad y la preservación"
+   ],
+   "correct": 3,
+   "why": "Son cinco y solo una opción las trae completas. A las otras les falta siempre una."
+  },
+  "custodia-2": {
+   "topic": 2,
+   "text": "La cadena de custodia de una evidencia debe garantizar:",
+   "options": [
+    "La autenticidad, la localización, la trazabilidad y la escalabilidad",
+    "La integridad, la autenticidad, la localización, la trazabilidad y la preservación",
+    "La integridad, la localización, la escalabilidad y la preservación",
+    "La integridad, la autenticidad, la escalabilidad y la preservación"
+   ],
+   "correct": 1,
+   "why": "La palabra que delata las falsas es «escalabilidad»: no tiene nada que ver con una evidencia."
+  },
+  "archivos-interes": {
+   "topic": 7,
+   "text": "¿Qué archivos de un sistema Windows tienen interés para el análisis?",
+   "options": [
+    "Los del registro de Windows",
+    "Los de eventos",
+    "Los de paginación e hibernación",
+    "Todos los anteriores"
+   ],
+   "correct": 3,
+   "why": "El registro guarda configuración y actividad, los eventos guardan lo que ha ocurrido y los de paginación e hibernación contienen partes de la RAM."
+  },
+  "android-windows": {
+   "topic": 8,
+   "text": "El sistema operativo Android está basado en una distribución de Windows.",
+   "options": [
+    "Verdadero",
+    "Falso"
+   ],
+   "correct": 1,
+   "why": "Android se basa en Linux."
+  },
+  "android-linux": {
+   "topic": 8,
+   "text": "El sistema operativo Android está basado en Linux.",
+   "options": [
+    "Verdadero",
+    "Falso"
+   ],
+   "correct": 0,
+   "why": "Usa el núcleo de Linux. Por eso sirven comandos como dd para copiar sus particiones."
+  },
+  "particiones-ios": {
+   "topic": 8,
+   "text": "La forma en que se organizan las particiones de un terminal Android y las de uno iOS es diferente.",
+   "options": [
+    "Verdadero",
+    "Falso"
+   ],
+   "correct": 0,
+   "why": "Android separa boot, system, recovery, cache y data. iOS tiene una partición de sistema y otra de usuario, cifradas."
+  },
+  "magnet": {
+   "topic": 8,
+   "text": "¿En qué terminales sirve la adquisición de la memoria interna con Magnet ACQUIRE?",
+   "options": [
+    "En los que usan iOS 9 o superior",
+    "En los que tienen iOS",
+    "En los que tienen Android",
+    "En terminales con Android y con iOS"
+   ],
+   "correct": 3,
+   "why": "Magnet ACQUIRE trabaja con los dos sistemas. En los dos hace falta que el teléfono esté desbloqueado."
+  },
+  "solo-android": {
+   "topic": 8,
+   "text": "¿Qué procedimientos sirven solo para terminales Android?",
+   "options": [
+    "ADB, Custom Recovery y JTAG",
+    "ADB y Custom Recovery",
+    "Magnet ACQUIRE, ADB y Custom Recovery",
+    "Todos los anteriores"
+   ],
+   "correct": 1,
+   "why": "ADB y Custom Recovery dependen de Android. JTAG actúa sobre el chip, con cualquier sistema, y Magnet ACQUIRE también admite iOS."
+  },
+  "root-juez": {
+   "topic": 8,
+   "text": "En un procedimiento judicial, ¿qué hace falta para rootear un teléfono?",
+   "options": [
+    "El permiso del juez",
+    "El permiso del juez y el código de desbloqueo",
+    "Solo el código de desbloqueo",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 0,
+   "why": "Rootear altera la evidencia y puede dejar el teléfono inservible, así que lo autoriza el juez. El código facilita el trabajo, pero no da permiso."
+  },
+  "sin-codigo": {
+   "topic": 8,
+   "text": "El fabricante permite desbloquear el bootloader, pero no conocemos el código de desbloqueo del terminal. ¿Cómo podemos adquirir la memoria?",
+   "options": [
+    "Solo mediante ADB",
+    "Mediante un Custom Recovery",
+    "Con técnicas avanzadas como JTAG o Direct eMMC",
+    "Son correctas la segunda y la tercera"
+   ],
+   "correct": 3,
+   "why": "ADB necesita el teléfono desbloqueado y la depuración activada. El Custom Recovery arranca antes que Android y las técnicas avanzadas leen el chip directamente."
+  },
+  "adb": {
+   "topic": 8,
+   "text": "¿Qué requisitos necesita el procedimiento de adquisición mediante ADB?",
+   "options": [
+    "Instalar los drivers del dispositivo y activar la depuración USB",
+    "Tener permiso de root",
+    "Tener instalado BusyBox",
+    "Todas las anteriores"
+   ],
+   "correct": 3,
+   "why": "Hacen falta todos: los drivers para que el ordenador reconozca el teléfono, la depuración para conectar, root para leer toda la memoria y BusyBox para disponer de dd."
+  },
+  "sim": {
+   "topic": 8,
+   "text": "La tarjeta SIM NO suele guardar información sobre:",
+   "options": [
+    "Las llamadas",
+    "Los mensajes SMS",
+    "Los archivos multimedia",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 2,
+   "why": "La SIM tiene muy poca capacidad. Las fotos y los vídeos están en la memoria del terminal o en la tarjeta microSD."
+  },
+  "cuerpo-informe": {
+   "topic": 10,
+   "text": "El cuerpo de un informe o dictamen pericial se compone de:",
+   "options": [
+    "Resumen ejecutivo, fuentes de información, procedimiento y fundamentación, y análisis",
+    "Resumen ejecutivo, objeto, fuentes de información, procedimiento y fundamentación, y análisis",
+    "Resumen ejecutivo, objeto, antecedentes, fuentes de información, procedimiento y fundamentación, y análisis",
+    "Resumen ejecutivo, objeto, procedimiento y fundamentación, y análisis"
+   ],
+   "correct": 2,
+   "why": "Es la lista completa. En las otras tres falta el objeto, los antecedentes o las fuentes."
+  },
+  "une-197010": {
+   "topic": 10,
+   "text": "Entre las partes que recoge la norma UNE 197010, ¿cuál NO figura en un informe o dictamen pericial?",
+   "options": [
+    "La portada",
+    "El juramento o promesa",
+    "El reverso",
+    "Las conclusiones"
+   ],
+   "correct": 2,
+   "why": "No hay ninguna parte llamada reverso. Un informe tiene portada, índice, juramento o promesa, cuerpo, conclusiones, firma y anexos."
+  },
+  "conclusiones": {
+   "topic": 10,
+   "text": "Las conclusiones de un informe pericial:",
+   "options": [
+    "Son la parte más importante, porque es lo que se lee primero",
+    "Responden a las preguntas planteadas, siempre basándose en evidencias",
+    "Resaltan las evidencias más importantes encontradas",
+    "Todas las anteriores"
+   ],
+   "correct": 3,
+   "why": "El juez suele ir directo a ellas. Por eso contestan a lo que se preguntó y solo afirman lo que las evidencias permiten."
+  },
+  "recolectar": {
+   "topic": 1,
+   "text": "El procedimiento para recolectar, preservar, analizar y presentar una evidencia:",
+   "options": [
+    "Solo es importante si se trata de un archivo borrado",
+    "No es importante",
+    "Es importante siempre, sea cual sea la evidencia",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 2,
+   "why": "Un fallo en el procedimiento permite a la otra parte discutir la prueba, aunque el contenido sea cierto."
+  },
+  "recoleccion-primero": {
+   "topic": 1,
+   "text": "En el análisis forense, la recolección de evidencias:",
+   "options": [
+    "Es el primer paso",
+    "Es el segundo paso",
+    "Puede ir antes o después de la preservación, según la evidencia",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 0,
+   "why": "Las etapas van en este orden: recolectar, preservar, analizar y presentar. No se puede preservar lo que todavía no se ha recogido."
+  },
+  "no-etapa": {
+   "topic": 1,
+   "text": "¿Cuál de estas NO es una etapa del análisis forense?",
+   "options": [
+    "La recolección",
+    "La preservación",
+    "La destrucción",
+    "La presentación de las evidencias"
+   ],
+   "correct": 2,
+   "why": "Las evidencias se conservan hasta que lo decide la autoridad judicial. Destruirlas no forma parte del análisis."
+  },
+  "papelera-vaciada": {
+   "topic": 5,
+   "text": "Tras vaciar la papelera de reciclaje, ¿qué podemos recuperar?",
+   "options": [
+    "Solo el archivo, sin sus datos asociados, cuando se pierde la entrada del índice del sistema de ficheros",
+    "Solo los datos asociados, sin el archivo",
+    "Solo la definición del archivo",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 0,
+   "why": "Mientras se conserve la entrada del índice se recupera todo. Si la entrada se ha perdido, queda el contenido y se busca por su firma (carving), pero sin nombre, ruta ni fechas.",
+   "doubt": "El enunciado original está redactado de forma confusa. Se da por buena la única opción que describe un caso real."
+  },
+  "red": {
+   "topic": 7,
+   "text": "El análisis del tráfico de red durante un análisis forense informático:",
+   "options": [
+    "No se realiza",
+    "Comprueba los programas instalados en el equipo",
+    "Comprueba los dispositivos USB conectados al equipo",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 3,
+   "why": "Sí se hace, y sirve para ver conexiones, destinos y datos enviados. Los programas y los USB se miran en el registro de Windows."
+  },
+  "no-volatiles": {
+   "topic": 2,
+   "text": "¿Cuáles de estas evidencias son TODAS no volátiles?",
+   "options": [
+    "Archivos temporales, caché ARP, carpetas y swap",
+    "Registro de eventos, metadatos, tabla de rutas y cookies",
+    "Archivos cifrados, memoria RAM, historial del navegador y espacio libre",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 3,
+   "why": "En cada lista hay una volátil escondida: la caché ARP, la tabla de rutas y la memoria RAM."
+  },
+  "responsabilidad": {
+   "topic": 1,
+   "text": "¿Cuándo tiene un perito responsabilidad penal?",
+   "options": [
+    "Cuando actúa de mala fe con dolo o con imprudencia, pero no si actúa por ignorancia",
+    "Solo cuando actúa de mala fe con dolo",
+    "Nunca tiene responsabilidad penal",
+    "Ninguna de las otras tres"
+   ],
+   "correct": 3,
+   "why": "Responde si falta a la verdad a propósito y también en supuestos de imprudencia. No saber no exime: quien acepta un peritaje debe tener los conocimientos.",
+   "doubt": "Las tres primeras opciones limitan la responsabilidad de forma incorrecta, por eso se marca la última. No se conoce la plantilla oficial."
+  }
+ },
+ "open": {
+  "portatil-apagado": {
+   "topics": [
+    3
+   ],
+   "title": "Portátil apagado en un domicilio",
+   "minutes": 25,
+   "prompt": "En el domicilio de una persona investigada hay un ordenador portátil apagado. ¿Qué tipo de adquisición harías, por qué y qué pasos seguirías? Da todos los detalles que puedas.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Dice si es en frío o en caliente y lo justifica con un dato del enunciado",
+      "Acota y fotografía la escena; fedatario público o testigos",
+      "Describe los pasos en orden",
+      "Hashes: cuáles, cuándo y para qué",
+      "Bloqueo de escritura o, en caliente, herramientas propias y mínima alteración",
+      "Cadena de custodia y documentación"
+     ],
+     "blocks": [
+      "**Tipo: adquisición en frío (post mortem).** El portátil está apagado, así que los datos volátiles ya se han perdido. Encenderlo solo modificaría el disco: el sistema operativo escribe al arrancar y cambia fechas, registros y archivos. **No se enciende en ningún momento.** Haría una adquisición **física**, del disco completo, para conservar también los archivos borrados y el espacio libre.",
+      "**En el domicilio**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Comprobar la autorización judicial y su alcance. Actuar ante el letrado de la Administración de Justicia, que da fe.",
+        "Acotar la escena: nadie más toca los equipos. Fotografiar el portátil, sus conexiones y su entorno.",
+        "Comprobar que está apagado de verdad y no suspendido. Si tiene batería extraíble, retirarla. Desconectar la alimentación y los demás cables, etiquetados.",
+        "Anotar marca, modelo y número de serie. Buscar otros soportes: USB, tarjetas, discos, notas con contraseñas.",
+        "Embalar, precintar y abrir la **cadena de custodia**: quién lo recoge, cuándo, dónde y a quién se entrega."
+       ]
+      },
+      "**En el laboratorio**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Desprecintar ante testigos y documentar. Extraer el disco y fotografiar su etiqueta.",
+        "Preparar el disco de destino con **borrado seguro** y tamaño suficiente.",
+        "Conectar el original a través de un **bloqueador de escritura** por hardware.",
+        "Calcular el hash del original (HA1), con SHA-256 y, si se quiere, un segundo algoritmo.",
+        "Crear la imagen forense, en formato E01 o RAW, con FTK Imager, Guymager o una clonadora.",
+        "Calcular otra vez el hash del original (HA2) y el de la copia (HB). Si **HA1 = HA2 = HB**, el original no ha cambiado y la copia es idéntica.",
+        "Hacer una segunda copia de trabajo. El original se precinta y no se vuelve a tocar: el análisis se hace sobre la copia."
+       ]
+      },
+      "**Si el disco está cifrado**, la imagen se hace igual y se pide la clave o la clave de recuperación. Si el disco va soldado a la placa, se arranca con un Linux forense desde USB, sin montar los discos, y se justifica en el acta."
+     ]
+    }
+   ]
+  },
+  "terminales-tontos": {
+   "topics": [
+    3
+   ],
+   "title": "Diez terminales sin datos y un servidor que no se apaga",
+   "minutes": 25,
+   "prompt": "En una oficina de contabilidad hay diez terminales «tontos», sin datos propios, conectados a un servidor remoto al que hay acceso físico pero que no se puede apagar. ¿Qué tipo de adquisición harías, por qué y qué pasos seguirías? Da todos los detalles que puedas.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Dice si es en frío o en caliente y lo justifica con un dato del enunciado",
+      "Acota y fotografía la escena; fedatario público o testigos",
+      "Describe los pasos en orden",
+      "Hashes: cuáles, cuándo y para qué",
+      "Bloqueo de escritura o, en caliente, herramientas propias y mínima alteración",
+      "Cadena de custodia y documentación",
+      "Explica qué se hace con los terminales y por qué el foco es el servidor"
+     ],
+     "blocks": [
+      "**Tipo: adquisición en caliente del servidor.** Los terminales solo muestran lo que ejecuta el servidor, así que la información está en él. Como no se puede apagar, hay que trabajar con el equipo encendido. Además, así se obtienen los **datos volátiles**: memoria, sesiones de los diez usuarios, conexiones y procesos.",
+      "**Preparación**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Comprobar la autorización y su alcance. Contar con un fedatario público o testigos, porque en caliente no se puede demostrar con un hash que el original no cambió.",
+        "Acotar: qué servidor es, qué otros equipos dependen de él y dónde guarda los datos (discos propios, cabina, copias). Confirmarlo con el administrador y el inventario.",
+        "Fotografiar y etiquetar servidor, cableado y terminales. Anotar qué usuario tiene sesión abierta en cada terminal y fotografiar las pantallas.",
+        "Limitar los accesos mientras dure la adquisición, sin cortar el servicio."
+       ]
+      },
+      "**Adquisición del servidor, de más a menos volátil**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Usar **herramientas propias y portables** desde un soporte externo, nunca las del servidor, que podrían estar alteradas.",
+        "Anotar la hora del sistema y su diferencia con la real.",
+        "Volcar la **memoria RAM** y calcular el hash del archivo obtenido.",
+        "Recoger procesos, conexiones, usuarios conectados, tabla ARP y tabla de rutas.",
+        "Comprobar si hay volúmenes cifrados abiertos: se copian ahora, porque al cerrarlos no se podrían leer.",
+        "Hacer la **imagen del disco en caliente**, completa si es posible. Si es demasiado grande, copia lógica de la base de datos de contabilidad, los perfiles de usuario y los registros.",
+        "Calcular el hash de cada imagen al terminar y guardarlas en soportes con borrado seguro previo."
+       ]
+      },
+      "**Terminales.** Se comprueba que de verdad no tienen almacenamiento. Si alguno tiene memoria interna o un USB conectado, se adquiere aparte.",
+      "**Cierre.** Registrar cada comando, herramienta, versión y hora; firmar el acta; precintar las copias y empezar la cadena de custodia. Hay que decir en el informe que el disco estaba en uso: la imagen refleja un intervalo de tiempo y el hash demuestra que la **copia** no ha cambiado desde entonces."
+     ]
+    }
+   ]
+  },
+  "encendido-sin-disco": {
+   "topics": [
+    3
+   ],
+   "title": "Ordenador encendido y sin disco que accede a un servidor remoto",
+   "minutes": 25,
+   "prompt": "Durante un registro encuentras un ordenador encendido que parece no tener disco duro y que accede a un servidor remoto al que no tienes acceso físico. ¿Qué tipo de adquisición harías, por qué y qué pasos seguirías? Da todos los detalles que puedas.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Dice si es en frío o en caliente y lo justifica con un dato del enunciado",
+      "Acota y fotografía la escena; fedatario público o testigos",
+      "Describe los pasos en orden",
+      "Hashes: cuáles, cuándo y para qué",
+      "Bloqueo de escritura o, en caliente, herramientas propias y mínima alteración",
+      "Cadena de custodia y documentación",
+      "Explica que sin disco todo está en la RAM",
+      "Conserva lo accesible del servidor remoto, con autorización"
+     ],
+     "blocks": [
+      "**Tipo: adquisición en caliente, en el mismo lugar.** Si no hay disco, todo lo que el equipo sabe está en la **memoria RAM** y en la conexión abierta. Al apagarlo se pierden los dos. No tendría sentido llevárselo para copiarlo en frío.",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Comprobar la autorización. Preguntar si cubre los datos del **servidor remoto**; si no, pedir la ampliación al juez de inmediato, porque el acceso puede perderse.",
+        "Acotar la escena, apartar a las personas del equipo y evitar que se bloquee o se suspenda. Mantener la alimentación y la red mientras se decide.",
+        "Fotografiar la pantalla, las ventanas abiertas, las conexiones y los USB. Buscar si arranca desde un USB, un CD o la red.",
+        "Con herramientas propias desde un soporte externo, volcar la **memoria RAM** y calcular el hash del volcado.",
+        "Recoger procesos, conexiones activas, **IP y nombre del servidor remoto**, usuario conectado, tabla ARP, rutas y hora del sistema.",
+        "Con autorización, **copiar a través de la sesión abierta** los datos del servidor relacionados con el caso. Es una adquisición lógica. Se graba la pantalla y se calculan los hashes de lo copiado.",
+        "Pedir al juez que el proveedor del servidor **conserve y entregue** los datos y los registros.",
+        "Solo entonces, apagar. Comprobar que no hay disco: abrir el equipo y fotografiarlo. Si aparece uno o un USB de arranque, se adquiere en frío, con bloqueador y tres hashes."
+       ]
+      },
+      "**Preservación.** En caliente no hay hash del origen, porque la memoria cambia a cada instante. La garantía la dan el **fedatario público**, la documentación de cada paso con su hora y el hash del resultado. Todo entra en la cadena de custodia.",
+      "**Error que hay que evitar:** desconectar el cable de red o apagar «para que no se borre nada». En este caso, eso destruye la única evidencia."
+     ]
+    }
+   ]
+  },
+  "servidor-nube": {
+   "topics": [
+    3,
+    9
+   ],
+   "title": "Servidor de inventario en la nube que no se apaga",
+   "minutes": 25,
+   "prompt": "Un almacén de medicamentos guarda su inventario en un servidor virtualizado en la nube que no se puede apagar. ¿Qué tipo de adquisición harías, por qué y qué pasos seguirías? Da todos los detalles que puedas.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Dice si es en frío o en caliente y lo justifica con un dato del enunciado",
+      "Acota y fotografía la escena; fedatario público o testigos",
+      "Describe los pasos en orden",
+      "Hashes: cuáles, cuándo y para qué",
+      "Bloqueo de escritura o, en caliente, herramientas propias y mínima alteración",
+      "Cadena de custodia y documentación",
+      "Propone una instantánea de la máquina virtual con memoria",
+      "Implica al proveedor: contrato, ubicación de los datos y registros"
+     ],
+     "blocks": [
+      "**Tipo: adquisición en caliente, mediante una instantánea (snapshot) de la máquina virtual.** No se puede apagar, porque se pararía el suministro de medicamentos, y no hay disco físico que llevarse. La instantánea guarda el estado de la máquina en un momento concreto, incluida la memoria si la plataforma lo permite, casi sin interrumpir el servicio.",
+      "**Antes de empezar**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Autorización del cliente o del juez. Revisar el contrato con el proveedor.",
+        "Averiguar en qué país están los datos y qué leyes se aplican. Aquí puede haber datos personales.",
+        "Acotar: qué máquina es, qué discos usa, qué copias automáticas existen y quién tiene acceso. Comprobarlo con el inventario.",
+        "Pedir al proveedor que **conserve los registros**, que suelen borrarse a los pocos días."
+       ]
+      },
+      "**Adquisición**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Entrar con una cuenta creada para la investigación, con permisos mínimos y registro de actividad. Grabar la sesión ante un fedatario público.",
+        "Anotar fecha, hora, región, identificador de la máquina y de sus discos.",
+        "Crear la **instantánea de la máquina con memoria**. Si la plataforma no la incluye, volcar antes la RAM desde dentro con una herramienta propia.",
+        "Crear la instantánea de **todos los discos**.",
+        "Exportar las instantáneas a un almacenamiento separado, de solo lectura, y descargar una copia. Calcular el hash al exportar y comprobarlo al descargar.",
+        "Exportar los **registros** de la plataforma: accesos, cambios de configuración, red y uso de la API.",
+        "Si solo interesa el inventario, añadir una copia lógica de la base de datos."
+       ]
+      },
+      "**Después.** Documentar cada paso, qué hizo el proveedor y con qué herramienta. Guardar los archivos con sus hashes en la cadena de custodia y analizar siempre una copia, montada en un entorno aislado.",
+      "**Límite que se dice en el informe:** no se ha tenido acceso al hardware. La autenticidad se apoya en los registros del proveedor, el fedatario y los hashes de la exportación."
+     ]
+    }
+   ]
+  },
+  "chip-off": {
+   "topics": [
+    8
+   ],
+   "title": "¿En qué consiste la técnica Chip Off para adquirir la memoria interna de un móvil? Explica también cuándo se usa y qué riesgos tiene.",
+   "minutes": 20,
+   "prompt": "¿En qué consiste la técnica Chip Off para adquirir la memoria interna de un móvil? Explica también cuándo se usa y qué riesgos tiene.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Consiste en desoldar el chip de memoria y leerlo con un lector externo",
+      "Obtiene una imagen física completa",
+      "Se usa como último recurso: terminal dañado o sin código y sin otra vía",
+      "Es destructiva e irreversible; necesita autorización del juez",
+      "Si la memoria está cifrada, el volcado sale cifrado",
+      "La compara con JTAG y Direct eMMC"
+     ],
+     "blocks": [
+      "**Chip Off** consiste en **separar físicamente el chip de memoria de la placa** del teléfono y leerlo con un equipo externo. Da una adquisición física: una copia bit a bit de toda la memoria, con el espacio libre y los restos de archivos borrados.",
+      "**Pasos**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Obtener la autorización, con mención expresa del riesgo de destruir el terminal.",
+        "Documentar y fotografiar el teléfono. Extraer SIM y microSD y adquirirlas aparte.",
+        "Desmontarlo e identificar el chip de memoria (eMMC o UFS).",
+        "Desoldarlo con calor controlado, en un laboratorio con equipo de microsoldadura.",
+        "Limpiar los contactos y colocarlo en un lector compatible, en modo de solo lectura.",
+        "Volcar la memoria a una imagen, calcular su hash y documentarlo todo."
+       ]
+      },
+      "**Cuándo se usa.** Es el **último recurso**: el teléfono está roto, quemado o mojado, o no se conoce el código y no funcionan ni el backup, ni Magnet ACQUIRE, ni ADB, ni un Custom Recovery.",
+      {
+       "type": "table",
+       "head": [
+        "Técnica",
+        "Cómo accede",
+        "Daño al terminal"
+       ],
+       "rows": [
+        [
+         "JTAG",
+         "Conecta con los puntos de prueba de la placa",
+         "Menor; el teléfono suele seguir funcionando"
+        ],
+        [
+         "Direct eMMC",
+         "Suelda cables a las líneas del chip, sin retirarlo",
+         "Medio; puede ser reversible"
+        ],
+        [
+         "Chip Off",
+         "Retira el chip de la placa",
+         "El teléfono queda inservible"
+        ]
+       ]
+      },
+      "**Riesgos y límites**",
+      {
+       "type": "list",
+       "items": [
+        "Es **irreversible**. Un exceso de calor puede destruir el chip y perder toda la información.",
+        "Si la memoria está **cifrada**, como en los móviles actuales, se obtiene un volcado cifrado. La clave suele depender del procesador, que se ha quedado en la placa.",
+        "Necesita personal y equipo muy especializados, y no hay lector para todos los modelos."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "direct-emmc": {
+   "topics": [
+    8
+   ],
+   "title": "¿En qué consiste la técnica Direct eMMC para adquirir la memoria interna de un móvil? Explica también cuándo se usa y qué límites tiene.",
+   "minutes": 20,
+   "prompt": "¿En qué consiste la técnica Direct eMMC para adquirir la memoria interna de un móvil? Explica también cuándo se usa y qué límites tiene.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Conecta cables a las líneas del chip eMMC sin retirarlo de la placa",
+      "Lee el chip con un lector, como si fuera una tarjeta de memoria",
+      "Da una imagen física completa",
+      "Requiere microsoldadura y autorización judicial",
+      "Menos destructiva que Chip Off; intermedia respecto a JTAG",
+      "Límites: cifrado, modelos sin eMMC (UFS), riesgo de dañar la placa"
+     ],
+     "blocks": [
+      "**Direct eMMC** (también llamada ISP, In-System Programming) consiste en **leer el chip de memoria directamente, sin separarlo de la placa**. Se sueldan cables muy finos a las líneas por las que el chip se comunica y se conectan a un lector, que lo ve como si fuera una tarjeta de memoria.",
+      "El chip eMMC tiene pocas líneas que interesan: reloj (CLK), órdenes (CMD), datos (DAT0), alimentación (VCC y VCCQ) y masa (GND). No interviene el sistema operativo del teléfono, así que **no hace falta el código de desbloqueo**.",
+      "**Pasos**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "Conseguir la autorización del juez, que debe mencionar el riesgo.",
+        "Documentar el terminal, extraer SIM y microSD, y desmontarlo.",
+        "Localizar en el esquema de la placa los puntos de conexión de ese modelo.",
+        "Soldar los cables y conectarlos al lector, en modo de solo lectura.",
+        "Volcar la memoria completa a una imagen y calcular su hash.",
+        "Retirar los cables, documentar y continuar la cadena de custodia."
+       ]
+      },
+      "**Resultado:** una adquisición física, con espacio libre y restos de borrados.",
+      "**Cuándo se usa.** Cuando no se conoce el código, o el teléfono no arranca, y las vías sencillas no sirven. Se prefiere a **Chip Off** porque no retira el chip y el teléfono puede volver a funcionar. Es más rápida que **JTAG**, que se comunica a través del procesador.",
+      "**Límites**",
+      {
+       "type": "list",
+       "items": [
+        "Si la memoria está **cifrada**, el volcado también lo está.",
+        "Solo sirve con chips **eMMC**; muchos móviles recientes usan UFS.",
+        "Hay que conocer los puntos de conexión del modelo.",
+        "Exige microsoldadura: un error puede dañar la placa."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "opciones-movil": {
+   "topics": [
+    8
+   ],
+   "title": "¿Qué opciones hay para adquirir la memoria interna de un teléfono móvil? Indica las diferencias según sea iOS o Android y cuándo elegirías cada una.",
+   "minutes": 20,
+   "prompt": "¿Qué opciones hay para adquirir la memoria interna de un teléfono móvil? Indica las diferencias según sea iOS o Android y cuándo elegirías cada una.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Orden previo: SIM, tarjeta de memoria y memoria del terminal",
+      "Nombra las vías: backup, Magnet ACQUIRE, lógica de iOS, ADB, Custom Recovery, avanzadas",
+      "Distingue cuáles valen para iOS, para Android o para los dos",
+      "Indica qué necesita cada una: código, root, depuración USB",
+      "Criterio de elección: de menos a más invasiva",
+      "Autorización judicial para root y métodos avanzados"
+     ],
+     "blocks": [
+      "Antes de la memoria interna se adquieren la **tarjeta SIM** y la **microSD**. El teléfono se pone en modo avión y con cargador. Ninguna vía deja el terminal intacto: se elige la que menos lo altere y se documenta.",
+      {
+       "type": "table",
+       "head": [
+        "Vía",
+        "iOS",
+        "Android",
+        "Qué necesita",
+        "Qué obtiene"
+       ],
+       "rows": [
+        [
+         "Backup del fabricante",
+         "Sí, mejor cifrado",
+         "Sí",
+         "Teléfono desbloqueado",
+         "Datos accesibles al usuario, sin borrados"
+        ],
+        [
+         "Magnet ACQUIRE",
+         "Sí",
+         "Sí",
+         "Desbloqueado; en Android, depuración USB",
+         "Copia rápida; completa si hay root"
+        ],
+        [
+         "Lógica de iOS (Dr. Fone)",
+         "Sí",
+         "No",
+         "Desbloqueado y «Confiar en este ordenador»",
+         "Parecido al backup"
+        ],
+        [
+         "ADB",
+         "No",
+         "Sí",
+         "Desbloqueado, depuración USB, root y BusyBox",
+         "Toda la memoria con dd; sin root, copia lógica"
+        ],
+        [
+         "Custom Recovery",
+         "No",
+         "Sí",
+         "Bootloader desbloqueable y autorización",
+         "Volcado, cifrado si el terminal lo está"
+        ],
+        [
+         "JTAG, Direct eMMC, Chip Off",
+         "Depende del modelo",
+         "Depende del modelo",
+         "Laboratorio y auto judicial",
+         "Volcado directo del chip"
+        ]
+       ]
+      },
+      "**iOS.** Las particiones están cifradas y cada aplicación vive aislada (sandbox). Casi siempre se trabaja con un **backup cifrado**, que incluye más datos que el normal. Los métodos avanzados apenas ayudan, porque lo que se lee está cifrado.",
+      "**Android.** Hay más variedad. Con **root** se puede copiar la memoria entera. Si no lo tiene, rootear exige permiso del juez o del propietario, porque altera el terminal y puede estropearlo.",
+      "**Cómo elegir**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "**Conozco el código:** backup o Magnet ACQUIRE. En Android con root, ADB.",
+        "**No lo conozco y es Android** con bootloader desbloqueable: Custom Recovery, con autorización. Cuidado: desbloquear el bootloader suele borrar los datos.",
+        "**Nada de lo anterior, o está roto:** JTAG, Direct eMMC y, al final, Chip Off."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "plan-tareas": {
+   "topics": [
+    9
+   ],
+   "title": "Explica qué es un plan de contingencia y las dos tareas que lo componen.",
+   "minutes": 20,
+   "prompt": "Explica qué es un plan de contingencia y las dos tareas que lo componen.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Documento con la estrategia de actuación acordada de antemano",
+      "Lo acuerda toda la organización, con apoyo de la dirección",
+      "Tarea 1, táctica: defensa ante el ataque (posición, contención, erradicación)",
+      "Tarea 2, estratégica: refuerzo de la seguridad (arquitectura, políticas, controles)",
+      "Distingue el plazo de cada una",
+      "Pone un ejemplo"
+     ],
+     "blocks": [
+      "Un **plan de contingencia** es el documento que recoge **cómo actuará la organización ante un incidente**. Se acuerda antes de que ocurra, entre todas las áreas y con el respaldo de la dirección, para no improvisar en plena crisis. Dice quién decide, quién actúa, en qué orden y con qué medios.",
+      {
+       "type": "table",
+       "head": [
+        "",
+        "1. Defensa ante el ataque",
+        "2. Refuerzo de la seguridad"
+       ],
+       "rows": [
+        [
+         "Carácter",
+         "Táctico: resolver lo que ocurre ahora",
+         "Estratégico: que no vuelva a ocurrir"
+        ],
+        [
+         "Plazo",
+         "Horas o días",
+         "Semanas o meses"
+        ],
+        [
+         "Contenido",
+         "**Toma de posición**: ver el alcance y prepararse. **Contención**: impedir que se extienda. **Erradicación**: expulsar al atacante y eliminar lo que dejó",
+         "Cambios en la **arquitectura**, en las **políticas** y en los **controles**"
+        ],
+        [
+         "Ejemplo",
+         "Aislar equipos, bloquear cuentas, eliminar el malware",
+         "Segmentar la red, exigir doble factor, centralizar los registros"
+        ]
+       ]
+      },
+      "Las dos tareas se necesitan. Si solo se hace la primera, el atacante vuelve por el mismo sitio. Si solo se hace la segunda, no hay respuesta cuando llega el ataque.",
+      "El plan se prepara con la **matriz estado-acción**, que dice qué hacer según el estado en que esté la amenaza, y debe ensayarse. También prevé **guardar las evidencias antes de limpiar**, porque reinstalar un equipo borra los rastros.",
+      "**Ejemplo.** Ransomware en una gestoría. Defensa: se desconectan los tres equipos afectados, se copia su memoria y su disco, se cambian las contraseñas y se restauran las copias. Refuerzo: copias desconectadas de la red, doble factor en el acceso remoto y una red aparte para las copias."
+     ]
+    }
+   ]
+  },
+  "plan-etapas": {
+   "topics": [
+    9
+   ],
+   "title": "Explica las etapas de un plan de contingencia.",
+   "minutes": 20,
+   "prompt": "Explica las etapas de un plan de contingencia.",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Define el plan de contingencia",
+      "Etapas en orden: preparación, toma de posición, contención, erradicación, mejora tras la recuperación y documentación",
+      "Explica qué se hace en cada una",
+      "Dice cuándo contener y cuándo erradicar",
+      "Conserva evidencias antes de limpiar",
+      "Lecciones aprendidas"
+     ],
+     "blocks": [
+      "El plan de contingencia es la **estrategia de actuación ante un incidente, acordada de antemano** con toda la organización. Se divide en dos tareas: la defensa ante el ataque y el refuerzo de la seguridad. Tiene seis etapas:",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "**Preparación.** Antes del incidente: crear el equipo de respuesta, acordar los tiempos entre negocio y tecnología, y decidir si se actuará de inmediato o de forma retardada.",
+        "**Toma de posición.** Con el incidente en curso, se vigilan las alertas, se refuerza lo más crítico y se preparan medidas masivas, como un cambio general de contraseñas.",
+        "**Contención.** Acciones breves y contundentes para que no se extienda: desconectar equipos, cerrar puertos, bloquear cuentas. Se hace cuando ya se sabe bien qué está pasando, pero antes de que avance demasiado.",
+        "**Erradicación.** Se eliminan los accesos del atacante: malware, cuentas, puertas traseras. Se limpia o se reinstala. Se hace con la investigación casi terminada, rápido y en todos los equipos a la vez, porque si queda uno, el atacante vuelve.",
+        "**Mejora tras la recuperación.** Se restauran los sistemas y se aplican las recomendaciones. Volver al estado anterior dejaría las mismas vulnerabilidades.",
+        "**Documentación.** Se archiva lo ocurrido y se recogen las lecciones aprendidas para actualizar el plan."
+       ]
+      },
+      "**Ejemplo.** Un empleado abre un adjunto y un troyano llega a dos servidores. Posición: los registros muestran tres equipos conectados a la misma dirección externa. Contención: esos equipos pasan a una red aislada y se copia su memoria. Erradicación: se borra el troyano, se parchea y se cambian las contraseñas. Mejora: se restaura la copia de la víspera, se bloquean las macros y se separa la red de servidores. Documentación: informe con la cronología y cambios en el plan.",
+      "El orden importa. Limpiar antes de contener permite que el equipo se vuelva a infectar, y limpiar antes de copiar destruye las pruebas."
+     ]
+    }
+   ],
+   "note": "Los nombres de las etapas cambian de un manual a otro. Lo que se valora es el orden y que se entienda para qué sirve cada una."
+  },
+  "anillos": {
+   "topics": [
+    9
+   ],
+   "title": "¿Qué son los anillos de seguridad y cómo se crean?",
+   "minutes": 20,
+   "prompt": "¿Qué son los anillos de seguridad y cómo se crean?",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Agrupan recursos relacionados y con un perfil de seguridad similar",
+      "Permiten aislar una parte de la red con rapidez",
+      "Pasos: inventario, clasificación, agrupación, separación con cortafuegos o VLAN, reglas, prueba",
+      "Ejemplo con niveles: bajo, medio, alto y crítico",
+      "Son preventivos y también sirven para contener",
+      "Dependen de un inventario actualizado"
+     ],
+     "blocks": [
+      "Los **anillos de seguridad** son grupos de recursos de la red que están **relacionados entre sí y tienen un perfil de seguridad parecido**. Entre un anillo y otro hay un control de paso. Cuanto más hacia dentro, más valioso es lo que contiene y más difícil llegar.",
+      "**Para qué sirven.** Se diseñan como prevención: quien entra por un equipo de poca importancia no alcanza directamente lo crítico. Y durante un incidente permiten **contener**: se aísla un anillo entero con rapidez sin parar toda la empresa.",
+      {
+       "type": "table",
+       "head": [
+        "Anillo",
+        "Ejemplos",
+        "Paso permitido"
+       ],
+       "rows": [
+        [
+         "1. Bajo (exterior)",
+         "Wifi de invitados, web pública",
+         "Internet; nunca hacia dentro"
+        ],
+        [
+         "2. Medio",
+         "Ordenadores de oficina",
+         "A las aplicaciones internas que necesiten"
+        ],
+        [
+         "3. Alto",
+         "Servidores de aplicaciones internas",
+         "Solo desde el anillo 2, por puertos concretos"
+        ],
+        [
+         "4. Crítico (interior)",
+         "Controlador de dominio, datos de clientes, copias",
+         "Solo desde servidores autorizados y administradores con doble factor"
+        ]
+       ]
+      },
+      "**Cómo se crean**",
+      {
+       "type": "list",
+       "ordered": true,
+       "items": [
+        "**Inventario** completo de equipos, servicios y datos. Lo que no se conoce no se puede proteger.",
+        "**Clasificar** cada recurso por su importancia y su exposición.",
+        "**Agrupar** los que se relacionan y necesitan el mismo nivel de protección.",
+        "**Separar** los grupos en subredes o VLAN, con un cortafuegos entre ellas.",
+        "**Definir las reglas**: denegar por defecto y permitir solo las comunicaciones necesarias.",
+        "**Vigilar** los pasos de un anillo a otro con un IDS y registros centralizados.",
+        "**Preparar y ensayar el aislamiento**: quién lo ordena, cómo se corta y qué deja de funcionar.",
+        "**Revisar** los anillos cuando cambie la red."
+       ]
+      },
+      "**Límites.** No eliminan el incidente ni sustituyen al inventario. Si las reglas entre anillos son demasiado permisivas, la separación solo existe en el plano."
+     ]
+    }
+   ]
+  },
+  "ccn-cert": {
+   "topics": [
+    9
+   ],
+   "title": "¿Quién debe notificar un incidente de seguridad al CCN-CERT?",
+   "minutes": 20,
+   "prompt": "¿Quién debe notificar un incidente de seguridad al CCN-CERT?",
+   "parts": [
+    {
+     "prompt": null,
+     "keyPoints": [
+      "Explica qué es el CCN-CERT",
+      "Entidades del sector público sujetas al ENS, si el impacto es significativo",
+      "Las empresas privadas que les prestan servicios, al INCIBE-CERT, que lo pone en conocimiento del CCN-CERT",
+      "Empresas y ciudadanos sin relación con el sector público: INCIBE-CERT",
+      "Distingue la notificación a la AEPD por datos personales"
+     ],
+     "blocks": [
+      "El **CCN-CERT** es el equipo de respuesta a incidentes del Centro Criptológico Nacional, que depende del CNI. Coordina la respuesta técnica a los incidentes del **sector público**.",
+      "Según el Esquema Nacional de Seguridad (Real Decreto 311/2022):",
+      {
+       "type": "list",
+       "items": [
+        "**Las entidades del sector público** notifican al CCN los incidentes que tengan un **impacto significativo** en la seguridad de sus sistemas. Entran la Administración del Estado, las comunidades autónomas, los ayuntamientos y los organismos vinculados a ellos.",
+        "**Las empresas privadas que prestan servicios a esas entidades** notifican al **INCIBE-CERT**, que lo pone de inmediato en conocimiento del CCN-CERT."
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Quién sufre el incidente",
+        "A quién acude"
+       ],
+       "rows": [
+        [
+         "Ayuntamiento, ministerio, universidad pública",
+         "CCN-CERT"
+        ],
+        [
+         "Empresa que presta un servicio a una Administración",
+         "INCIBE-CERT, que avisa al CCN-CERT"
+        ],
+        [
+         "Empresa privada o ciudadano, sin relación con el sector público",
+         "INCIBE-CERT"
+        ],
+        [
+         "Sistemas de la Defensa Nacional",
+         "ESPDEF-CERT, del Mando Conjunto del Ciberespacio"
+        ]
+       ]
+      },
+      "**Otras obligaciones, que son independientes**",
+      {
+       "type": "list",
+       "items": [
+        "Si hay **datos personales** afectados, el responsable notifica a la autoridad de protección de datos en 72 horas, salvo que el riesgo sea improbable.",
+        "Si hay indicios de **delito**, se denuncia."
+       ]
+      },
+      "**Ejemplo.** El padrón de un ayuntamiento queda cifrado por ransomware. El ayuntamiento notifica al CCN-CERT por el incidente y a la autoridad de protección de datos por los datos de los vecinos. Después presenta una denuncia."
+     ]
+    }
+   ]
+  }
+ },
+ "exams": [
+  {
+   "id": "forense-2022-07",
+   "title": "Julio de 2022 (repetido en marzo de 2023, modelo D)",
+   "date": "2022-07",
+   "test": [
+    "fases",
+    "menor-volatil",
+    "informe-procedimiento",
+    "no-objetivo",
+    "custodia",
+    "archivos-interes",
+    "android-windows",
+    "magnet",
+    "root-juez",
+    "cuerpo-informe"
+   ],
+   "open": [
+    "portatil-apagado",
+    "chip-off",
+    "plan-etapas"
+   ],
+   "testPoints": 0.25,
+   "openPoints": 2.5,
+   "missingTest": 0,
+   "missingOpen": 0,
+   "minutes": 120,
+   "note": "El mismo examen salió en dos convocatorias."
+  },
+  {
+   "id": "forense-2023-03-a",
+   "title": "Marzo de 2023, modelo A",
+   "date": "2023-03",
+   "test": [
+    "no-objetivo",
+    "recolectar",
+    "papelera-vaciada",
+    "red",
+    "mayor-volatil",
+    "informe-procedimiento",
+    "android-linux",
+    "solo-android",
+    "sin-codigo",
+    "une-197010"
+   ],
+   "open": [
+    "terminales-tontos",
+    "direct-emmc",
+    "plan-tareas"
+   ],
+   "testPoints": 0.25,
+   "openPoints": 2.5,
+   "missingTest": 0,
+   "missingOpen": 0,
+   "minutes": 120,
+   "note": ""
+  },
+  {
+   "id": "forense-2023-03-c",
+   "title": "Marzo de 2023, modelo C",
+   "date": "2023-03",
+   "test": [
+    "recoleccion-primero",
+    "no-etapa",
+    "custodia-2",
+    "no-volatiles",
+    "responsabilidad",
+    "archivos-interes",
+    "particiones-ios",
+    "adb",
+    "sim",
+    "conclusiones"
+   ],
+   "open": [
+    "encendido-sin-disco",
+    "opciones-movil",
+    "anillos"
+   ],
+   "testPoints": 0.25,
+   "openPoints": 2.5,
+   "missingTest": 0,
+   "missingOpen": 0,
+   "minutes": 120,
+   "note": ""
+  },
+  {
+   "id": "forense-2024-07-d",
+   "title": "Julio de 2024, modelo D",
+   "date": "2024-07",
+   "test": [
+    "recoleccion-primero",
+    "no-etapa",
+    "custodia-2",
+    "no-volatiles",
+    "responsabilidad",
+    "archivos-interes",
+    "particiones-ios",
+    "adb",
+    "sim",
+    "conclusiones"
+   ],
+   "open": [
+    "servidor-nube",
+    "opciones-movil",
+    "ccn-cert"
+   ],
+   "testPoints": 0.25,
+   "openPoints": 2.5,
+   "missingTest": 0,
+   "missingOpen": 0,
+   "minutes": 120,
+   "note": "El test es el mismo que el de marzo de 2023, modelo C."
+  }
+ ]
+}

@@ -36,7 +36,7 @@ export async function validatePracticas(p, file = 'practicas') {
     if (!textList(x.keyPoints, 3, 8, 8)) fail(`${where}: «keyPoints» debe tener de 3 a 8 frases`);
     if (!textList(x.model, 1, 8, 20)) fail(`${where}: «model» debe ser una lista de 1 a 8 párrafos`);
   };
-  if (!Array.isArray(p.open) || p.open.length < 1 || p.open.length > 8) fail('«open» debe tener de 1 a 8 preguntas');
+  if (!Array.isArray(p.open) || p.open.length < 1 || p.open.length > 12) fail("«open» debe tener de 1 a 12 preguntas");
   for (const [i, q] of p.open.entries()) {
     const where = `open[${i}]`;
     checkId(q.id, 'd');

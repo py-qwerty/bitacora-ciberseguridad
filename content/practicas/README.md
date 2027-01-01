@@ -84,3 +84,8 @@ Reglas (las comprueba el validador):
 - `fromClass: true` si la pregunta sale de algo que el profesor remarcó en clase (ver transcripciones).
 
 Contenido por tema: de 3 a 5 preguntas abiertas (mezcla de cortas y largas) y de 1 a 2 casos prácticos. En Ciberdelitos y Forense el caso práctico es lo central: 2 casos por tema cuando el tema lo permita. Todo debe salir del tema digital y de las clases: no inventes datos técnicos, cifras ni normas que no estén allí.
+
+## Simulacros y exámenes reales
+
+- Los simulacros los sortea `pickWriting` (`dist/practicas.js`). `examBlocks` dice qué entra en cada pregunta y cuáles se parecen a las de los exámenes reales: salen 3 de cada 4 veces. Las preguntas de código Java de Sistemas son `sistemas-t06-d8` a `d11`.
+- Los exámenes reales de otros años están en `content/examenes-reales/<asignatura>.json` (enunciados escritos con otras palabras, sin datos personales) y `patrones.json`. Se validan y publican con `npm run reales`; la interfaz es `dist/reales.js`, rutas `#/examenes-reales` y `#/examenes-reales/<id>`.

@@ -29,12 +29,16 @@ test('real exam writing part adds up to 6 points and follows each subject struct
   for (const c of bank.courses.map(x => x.id)) {
     const data = byCourse(c); if (data.length < 4) continue;
     assert.ok(EXAM_RULES[c]);
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 60; i++) {
       const picked = pickWriting(c, data);
       const items = picked.map(w => data.flatMap(d => [...d.open, ...d.cases]).find(x => x.id === w.id));
-      assert.equal(items.reduce((s, x) => s + x.points, 0), 6, c);
-      if (c === 'ciberdelitos') assert.ok(items.every(x => x.questions), 'ciberdelitos: casos prácticos');
-      if (c === 'gobierno') { const nums = picked.map(w => data.find(d => d.topic === w.topic).number).sort((a, b) => a - b); assert.ok(nums[0] <= 4 && nums[1] >= 6, 'gobierno: una de cada parte'); }
+      assert.equal(picked.reduce((s, x) => s + x.points, 0), 6, c);
+      assert.equal(new Set(picked.map(w => w.topic)).size, picked.length, `${c}: temas distintos`);
+      const nums = picked.map(w => data.find(d => d.topic === w.topic).number);
+      if (c === 'ciberdelitos') assert.ok(nums[0] <= 5 && nums[1] >= 6, 'ciberdelitos: regulación y delitos');
+      if (c === 'gobierno') assert.ok(nums[0] <= 4 && nums[1] >= 6, 'gobierno: una de cada parte');
+      if (c === 'sistemas') assert.match(items[0].prompt, /SOURCE[\s\S]*HttpServletRequest/, 'sistemas: la primera es de código');
+      if (c === 'forense') assert.deepEqual([items[0].questions?.length > 0, nums[1], nums[2]], [true, 8, 9], 'forense: adquisición, móviles e incidentes');
     }
   }
 });

@@ -207,7 +207,7 @@ function courseCard(e, now) {
     <h3>Cómo es el examen</h3><ul class="ev-list">${x.exam.map(l => `<li>${rich(l)}</li>`).join('')}</ul>
     <h3>Consejos del profesor</h3><ul class="ev-list ev-tips">${x.tips.map(l => `<li>${rich(l)}</li>`).join('')}</ul>
     <h3>Evaluación continua</h3><ul class="ev-acts">${acts}<li class="ev-acts-extra"><span class="ev-act-name">Test de cada tema (10) y asistencia a 2 clases en directo</span><span class="ev-act-pts">1 + 0,5 p.</span><span class="ev-act-due">7 feb <small>cierre de los test</small></span></li></ul>
-    <p class="ev-links"><a href="#/examen-real?asignatura=${e.course}">Simulacro de examen real →</a></p>
+    <p class="ev-links"><a href="#/examenes-reales?asignatura=${e.course}">Exámenes reales de otros años →</a><a href="#/examen-real?asignatura=${e.course}">Simulacro generado con IA →</a></p>
   </article>`;
 }
 

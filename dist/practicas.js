@@ -1,8 +1,10 @@
 // Prácticas de redacción: preguntas de desarrollo, casos prácticos, ejercicios de ordenar y emparejar,
 // y el simulacro con la estructura real del examen (10 de test + redacción).
+// El mismo motor sirve para los exámenes reales de otros años (datos en reales.js).
 // app.js llama a setupPracticas(ctx) y delega en practicasRoute / practicasClick / practicasInput.
 import { shuffle, formatTime } from './core.js?v=15';
 import { hasKey, MODELS, currentModel, maskedKey, saveSettings, clearKey, gradeWithClaude, verifyKey } from './corrector.js?v=4';
+import { TAG_REAL, TAG_IA, realInfo, realCourse, realExam, forgetReal, isRight, codeHtml, blocksHtml } from './reales.js?v=1';
 
 let ctx, index = new Map(), cache = new Map(), temaData = new Map(), ticker = null;
 const VERSION = () => encodeURIComponent(ctx.bank.version);
@@ -12,7 +14,7 @@ export const EXAM_RULES = {
   redes: { known: true, text: '10 preguntas tipo test (4 puntos, los fallos no restan) y 6 puntos de preguntas abiertas: 3 cortas de 2 puntos o 2 más largas de 3 puntos. Entran los temas y lo explicado en clase.' },
   gobierno: { known: true, text: 'Hora y media. 10 preguntas tipo test con una única respuesta correcta (4 puntos; según el repaso oficial del profesor, los fallos no restan) y 2 preguntas de desarrollo o supuestos prácticos de 3 puntos: una de gobierno (temas 1 a 4) y otra de análisis de riesgos (temas 6 a 10). El tema 5 solo cae en el test. En el desarrollo quiere profundidad y contexto: no basta una definición.' },
   ciberdelitos: { known: true, text: '10 preguntas tipo test de los 10 temas (4 puntos, los fallos no restan) y 2 preguntas de desarrollo o casos prácticos pequeños, una de regulación (temas 1 a 5) y otra de ciberdelitos (temas 6 a 10); ejemplos del profesor (15 dic): «¿Qué es el romancescam?», «¿Qué es el phishing?». Según la profesora de regulación (18 dic), cada caso trae varias preguntas cortas de temas distintos y se parecerá mucho al resuelto en clase. Hay que razonar y fundamentar con concreción (ni «sí» a secas ni medio folio) y usar los términos exactos; nunca piden números de artículo.' },
-  forense: { known: false, text: 'Test y un ejercicio teórico-práctico de desarrollo sin una única respuesta correcta. El esquema general del proceso forense hay que saber escribirlo. Aquí se simula con 10 de test, un caso y una pregunta de desarrollo.' },
+  forense: { known: false, text: 'Test y un ejercicio teórico-práctico de desarrollo sin una única respuesta correcta. El esquema general del proceso forense hay que saber escribirlo. No se ha dicho cuánto vale cada parte. Aquí se simula con 10 preguntas de test (4 puntos) y las tres preguntas que se repiten en los exámenes de otros años, de 2 puntos cada una: una adquisición, una de móviles y una de respuesta a incidentes.' },
   sistemas: { known: true, text: 'Según el examen de ejemplo del profesor: 10 preguntas tipo test de 4 opciones (0,4 puntos cada una, los fallos no restan) y 2 preguntas abiertas de 3 puntos, a una cara. La primera es siempre un fragmento de código Java vulnerable de los ejemplos del tema 6: nombrar y explicar la vulnerabilidad, señalar la línea SOURCE y la SINK y completar el código que falta. La segunda puede ser cómo harías el análisis de seguridad de una aplicación web, requisitos de control de acceso, WAF, RASP o las GPO del CCN. Entra solo «Ideas clave».' }
 };
 const EXAM_MINUTES = 90;
@@ -62,7 +64,7 @@ const pts = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
 const roundQuarter = x => Math.round(x * 4) / 4;
 const words = t => (String(t || '').trim().match(/\S+/g) || []).length;
 const loading = msg => `<div class="loading"><span class="spinner" aria-hidden="true"></span><p>${msg}</p></div>`;
-const kindLabel = q => q.kind === 'corta' ? 'Pregunta corta' : 'Pregunta de desarrollo';
+const kindLabel = q => q.kind === 'corta' && q.points < 3 ? 'Pregunta corta' : 'Pregunta de desarrollo';
 const allKeyPoints = item => item.questions ? item.questions.map(q => q.keyPoints) : [item.keyPoints];
 
 // Nota autoevaluada: puntos × (puntos clave marcados / puntos clave totales), redondeada a 0,25.
@@ -95,11 +97,11 @@ export function practicasCard(topic) {
 }
 export function courseExamLink(course) {
   if (![...index.values()].some(p => p.course === course)) return '';
-  return `<a class="btn full course-sim rd-exam-link" href="#/examen-real?asignatura=${esc(course)}">Examen real: test + redacción →</a>`;
+  return `<a class="btn full course-sim rd-exam-link" href="#/examen-real?asignatura=${esc(course)}">Simulacro generado con IA: test + redacción →</a>`;
 }
 export function simulacroExamLink() {
   if (!index.size) return '';
-  return `<a class="resume-link rd-exam-banner" href="#/examen-real"><span><b>Nuevo · Examen con la estructura real</b><small>10 de test (4 puntos) + preguntas de desarrollo o casos (6 puntos), como en el examen de cada asignatura</small></span><span aria-hidden="true">→</span></a>`;
+  return `<a class="resume-link rd-exam-banner" href="#/examen-real"><span>${TAG_IA}<b>Simulacro con la estructura del examen</b><small>10 de test (4 puntos) + desarrollo o casos (6 puntos). Las preguntas siguen lo que más se repite en los exámenes reales</small></span><span aria-hidden="true">→</span></a>`;
 }
 
 // ---------- Rutas ----------
@@ -239,44 +241,60 @@ function examSetup(course) {
   if (!courses.length) return ctx.notFound();
   if (!courses.some(c => c.id === course)) course = courses[0].id;
   const active = activeExam(); const past = (ctx.read('realExam:list', []) || []).filter(x => x && x.id).slice(-8).reverse();
-  const rule = EXAM_RULES[course];
-  return `<a class="back-link" href="#/simulacro">← Simulacro</a>${ctx.heading('Examen con la estructura real', 'Test y redacción, como el examen final de cada asignatura.')}
-${active ? `<aside class="resume-panel"><strong>Examen en curso: ${esc(ctx.courseTitle(active.course))}</strong><p>El reloj sigue corriendo.</p><a class="btn" href="#/examen-real/en-curso">Continuar →</a></aside>` : ''}
+  const rule = EXAM_RULES[course]; const real = realCourse(course); if (real.status === 'loading') whenReady(real);
+  return `<a class="back-link" href="#/simulacro">← Simulacro</a>${ctx.heading('Simulacro generado por la app', 'Test y redacción, con la estructura del examen de cada asignatura.')}
+<p class="xr-intro">${TAG_IA} La app sortea las preguntas. La mayoría se han creado con IA y algunas son del test del temario. Para ver lo que ha caído de verdad están los <a href="#/examenes-reales?asignatura=${esc(course)}">exámenes reales de otros años</a>.</p>
+${active ? `<aside class="resume-panel"><strong>${active.real ? 'Examen real en curso' : 'Simulacro en curso'}: ${esc(ctx.courseTitle(active.course))}${active.real ? ` · ${esc(realInfo(active.real)?.title || '')}` : ''}</strong><p>El reloj sigue corriendo.</p><a class="btn" href="#/examen-real/en-curso">Continuar →</a></aside>` : ''}
 <section class="exam-brief"><label class="field-label" for="real-exam-course">Asignatura</label><select id="real-exam-course" class="rd-select">${courses.map(c => `<option value="${esc(c.id)}" ${c.id === course ? 'selected' : ''}>${esc(c.shortTitle || c.title)}</option>`).join('')}</select>
 <div class="exam-numbers"><div><b>10</b><span>preguntas de test · 4 puntos</span></div><div><b>6</b><span>puntos de redacción</span></div><div><b>${EXAM_MINUTES}</b><span>minutos (orientativo)</span></div></div>
 <aside class="rd-rule"><b>${rule.known ? 'Lo que dijo el profesorado' : 'Estructura supuesta'}</b><p>${esc(rule.text)}</p></aside>
+${real.data ? `<aside class="rd-rule"><b>Qué se repite en los exámenes reales</b><ul>${real.data.pattern.map(p => `<li>${rich(p)}</li>`).join('')}</ul><p>El sorteo da prioridad a estas preguntas, pero a veces elige otras, porque el examen puede cambiar.</p></aside>` : ''}
 <p class="small">Una pregunta de test de cada tema, 0,4 puntos cada una. ${rule.penalty ? 'En esta asignatura los fallos restan; el profesor no dijo cuánto, así que se resta un tercio de pregunta por fallo (0,13 puntos). Deja en blanco lo que no sepas.' : 'Los fallos no restan: responde todas.'} La redacción la corriges tú al entregar, con la rúbrica y la respuesta modelo. El intento se guarda en este navegador aunque recargues.</p>
-<button class="btn full start-exam" data-action="rd-exam-start" data-course="${esc(course)}">${active ? 'Abandonar el actual y empezar otro' : 'Empezar examen'} →</button></section>
-${past.length ? `<h2 class="rd-h2">Tus exámenes</h2><div class="history-list">${past.map(x => `<a class="history-row" href="#/examen-real/resultado/${esc(x.id)}"><div><h2>${esc(ctx.courseTitle(x.course))}</h2><p>${new Date(x.startedAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</p></div><strong>${x.score !== undefined ? pts(x.score) : '—'}<small>/10</small></strong></a>`).join('')}</div>` : ''}`;
+<button class="btn full start-exam" data-action="rd-exam-start" data-course="${esc(course)}">${active ? 'Abandonar el actual y empezar otro' : 'Empezar simulacro'} →</button></section>
+${past.length ? `<h2 class="rd-h2">Tus exámenes</h2><div class="history-list">${past.map(x => `<a class="history-row" href="#/examen-real/resultado/${esc(x.id)}"><div><h2>${esc(ctx.courseTitle(x.course))}</h2><p>${x.real ? TAG_REAL + ' ' + esc(realInfo(x.real)?.title || '') : TAG_IA} · ${new Date(x.startedAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</p></div><strong>${x.score !== undefined ? pts(x.score) : '—'}<small>/${pts(x.max || 10)}</small></strong></a>`).join('')}</div>` : ''}`;
 }
 
+// Qué cae en la redacción. Cada bloque dice qué preguntas valen («from») y cuáles se parecen a las de los
+// exámenes reales («likely»): se elige entre estas últimas 3 de cada 4 veces. «points» cambia lo que vale.
+const LIKELY = .75;
+const larga = x => x.kind === 'larga', corta = x => x.kind === 'corta', isCase = x => !!x.questions;
+const inTopics = (...n) => x => n.includes(x.number);
+const ids = (course, ...list) => { const set = new Set(list.map(i => `${course}-${i}`)); return x => set.has(x.id); };
+export function examBlocks(course, random = Math.random) {
+  if (course === 'redes') return random() < .5
+    ? [{ from: x => larga(x) || (isCase(x) && x.number === 7), likely: inTopics(7) }, { from: larga, likely: inTopics(3, 4, 9) }]
+    : [{ from: corta, likely: inTopics(7) }, { from: corta, likely: inTopics(3, 4, 9) }, { from: corta, likely: inTopics(3, 4, 9) }];
+  if (course === 'sistemas') return [
+    { from: ids('sistemas', 't06-d8', 't06-d9', 't06-d10', 't06-d11'), likely: () => true },
+    { from: x => x.number !== 6 && (larga(x) || ids('sistemas', 't04-d2', 't04-d7')(x)), likely: ids('sistemas', 't01-d1', 't02-d3', 't03-d2', 't04-d1', 't04-d2', 't04-d3', 't04-d7', 't05-d4', 't07-d3', 't08-d1', 't08-d2'), points: 3 }];
+  if (course === 'gobierno') return [
+    { from: x => larga(x) && x.number <= 4, likely: ids('gobierno', 't01-d2', 't02-d3', 't03-d2', 't03-d4', 't04-d2', 't04-d3') },
+    { from: x => larga(x) && x.number >= 6, likely: x => x.number === 7 || ids('gobierno', 't08-d3', 't09-d1')(x) }];
+  if (course === 'ciberdelitos') return [
+    random() < .6 ? { from: x => isCase(x) && x.number <= 5, likely: inTopics(1, 2, 4) } : { from: x => !isCase(x) && x.number <= 5, likely: ids('ciberdelitos', 't01-d5', 't01-d7', 't02-d2', 't02-d3', 't04-d3'), points: 3 },
+    random() < .4 ? { from: x => isCase(x) && x.number >= 6, likely: inTopics(6, 7, 9, 10) } : { from: x => !isCase(x) && x.number >= 6, likely: ids('ciberdelitos', 't06-d3', 't07-d1', 't07-d2', 't08-d6', 't09-d2', 't09-d8', 't10-d1'), points: 3 }];
+  return [
+    { from: x => isCase(x) && x.number <= 7, likely: ids('forense', 't02-c1', 't03-c1', 't03-c2', 't07-c1', 't07-c2'), points: 2 },
+    { from: inTopics(8), likely: ids('forense', 't08-d1', 't08-d3', 't08-d4', 't08-c2'), points: 2 },
+    { from: inTopics(9), likely: ids('forense', 't09-d1', 't09-d2', 't09-d3', 't09-c1'), points: 2 }];
+}
 export function pickWriting(course, data, random = Math.random) {
-  const open = data.flatMap(d => d.open.map(q => ({ ...q, topic: d.topic, number: d.number })));
-  const cases = data.flatMap(d => d.cases.map(c => ({ ...c, topic: d.topic, number: d.number })));
-  const pick = (list, filter, used) => shuffle(list.filter(x => filter(x) && !used.has(x.topic)), random)[0];
+  const all = data.flatMap(d => [...d.open, ...d.cases].map(q => ({ ...q, topic: d.topic, number: d.number })));
   const used = new Set(); const out = [];
-  const add = x => { if (x) { used.add(x.topic); out.push({ id: x.id, topic: x.topic }); } };
-  const larga = x => x.kind === 'larga';
-  if (course === 'redes') {
-    if (random() < .5) for (let i = 0; i < 3; i++) add(pick(open, x => x.kind === 'corta', used));
-    else for (let i = 0; i < 2; i++) add(pick(open, larga, used));
-  } else if (course === 'gobierno') {
-    add(pick(open, x => larga(x) && x.number <= 4, used)); add(pick(open, x => larga(x) && x.number >= 6, used));
-  } else if (course === 'ciberdelitos') {
-    add(pick(cases, x => x.number <= 5, used)); add(pick(cases, x => x.number >= 6, used));
-  } else if (course === 'forense') {
-    add(pick(cases, () => true, used)); add(pick(open, larga, used));
-  } else { add(pick(open, larga, used)); add(pick(open, larga, used)); }
+  const add = (x, points) => { if (x) { used.add(x.topic); out.push({ id: x.id, topic: x.topic, points: points || x.points }); } };
+  for (const b of examBlocks(course, random)) {
+    const pool = all.filter(x => b.from(x) && !used.has(x.topic)); const likely = pool.filter(b.likely);
+    add(shuffle(likely.length && random() < LIKELY ? likely : pool, random)[0], b.points);
+  }
   // Si faltara material, se completa hasta 6 puntos con lo que haya.
-  const pointsOf = x => (findIn(data, x.id)?.points || 0);
-  while (out.reduce((s, x) => s + pointsOf(x), 0) < 6) {
-    const rest = [...cases, ...open].filter(x => !out.some(o => o.id === x.id));
+  const sum = () => out.reduce((s, x) => s + x.points, 0);
+  while (sum() < 6) {
+    const rest = all.filter(x => !out.some(o => o.id === x.id));
     const x = shuffle(rest.filter(r => !used.has(r.topic)), random)[0] || shuffle(rest, random)[0];
-    if (!x) break; add(x);
+    if (!x) break; add(x, Math.min(x.points, 6 - sum()));
   }
   return out;
 }
-function findIn(data, id) { for (const d of data) { const x = findItem(d, id); if (x) return x; } return null; }
 
 async function startExam(course) {
   const topics = topicsOf(course).filter(t => index.has(t.id));
@@ -288,52 +306,78 @@ async function startExam(course) {
   ctx.write(examKey, exam); ctx.write('realExamCourse', course);
   location.hash = '/examen-real/en-curso';
 }
+async function startReal(id) {
+  const info = realInfo(id); if (!info) return;
+  let entry = realCourse(info.course); if (entry.status === 'error') { forgetReal(info.course); entry = realCourse(info.course); } await entry.promise;
+  const e = realExam(entry.data, id);
+  if (!e) { alert('No se ha podido cargar el examen. Revisa la conexión.'); return; }
+  ctx.write(examKey, { id: Date.now().toString(36), real: id, course: info.course, startedAt: Date.now(), deadline: Date.now() + e.minutes * 60000, testIds: e.test, answers: {}, writing: [], texts: {}, checks: {}, finishedAt: null });
+  location.hash = '/examen-real/en-curso';
+}
+// Preguntas y puntos de un examen guardado, sea real o sorteado. null mientras carga; { error } si no se pudo cargar.
+function examData(exam) {
+  let real = null, items, qs;
+  if (exam.real) {
+    const entry = realCourse(exam.course); if (entry.status === 'loading') { whenReady(entry); return null; }
+    real = realExam(entry.data, exam.real); if (!real) return { error: true };
+    ({ items, qs } = real);
+  } else { items = examItems(exam); if (!items) return null; qs = exam.testIds.map(id => ctx.questionMap.get(id)).filter(Boolean); }
+  const testPoints = real ? real.testPoints : TEST_POINTS; const round = x => Math.round(x * 100) / 100;
+  const testMax = round(qs.length * testPoints), openMax = items.reduce((s, x) => s + x.points, 0);
+  return { real, items, qs, testPoints, testMax, openMax, max: round(testMax + openMax) };
+}
+const examError = exam => `<div class="empty-state"><h1>No se ha podido cargar el examen.</h1><p>Tus respuestas están guardadas. Comprueba tu conexión y vuelve a intentarlo.</p><button class="btn" data-action="rd-real-retry" data-course="${esc(exam.course)}">Volver a cargar</button></div>`;
+const modelHtml = q => q.blocks ? `<div class="xr-blocks">${blocksHtml(q.blocks)}</div>` : paras(q.model);
+// El enunciado general y el código van aparte de los apartados: la corrección con IA también los necesita.
+const forAi = item => { const extra = [item.questions && item.prompt, item.code].filter(Boolean); return item.topics && extra.length ? { ...item, scenario: extra } : item; };
 function examItems(exam) {
-  const out = []; for (const w of exam.writing) { const e = loadPrac(w.topic); if (e.status === 'loading') { whenReady(e); return null; } const x = e.data && findItem(e.data, w.id); if (x) out.push({ ...x, topic: w.topic }); }
+  const out = []; for (const w of exam.writing) { const e = loadPrac(w.topic); if (e.status === 'loading') { whenReady(e); return null; } const x = e.data && findItem(e.data, w.id); if (x) out.push({ ...x, topic: w.topic, points: w.points || x.points }); }
   return out;
 }
+const itemPrompt = (item, real) => `${promptHtml(real ? item.prompt : item.questions ? item.title : item.prompt, 'h3')}${item.code ? codeHtml(item.code) : ''}`;
 function examRun() {
   const exam = activeExam();
   if (!exam) return `${ctx.heading('No hay un examen en marcha.', 'Puedes empezar uno nuevo o revisar los que ya entregaste.')}<a class="btn" href="#/examen-real">Preparar examen →</a>`;
-  const items = examItems(exam); if (!items) return loading('Preparando el examen…');
-  const qs = exam.testIds.map(id => ctx.questionMap.get(id)).filter(Boolean);
+  const d = examData(exam); if (!d) return loading('Preparando el examen…'); if (d.error) return examError(exam);
+  const { items, qs, real } = d;
   const answered = qs.filter(q => exam.answers[q.id]).length;
   let k = 0;
-  const writing = items.map((item, wi) => { const parts = item.questions || [item]; return `<article class="rd-exam-w"><p class="eyebrow">PREGUNTA ${11 + wi} · ${item.questions ? 'CASO PRÁCTICO' : kindLabel(item).toUpperCase()} · ${item.points} PUNTOS · TEMA ${ctx.topicInfo(item.topic).number}</p>${promptHtml(item.questions ? item.title : item.prompt, 'h3')}${item.scenario ? `<div class="rd-scenario">${paras(item.scenario)}</div>` : ''}${parts.map((q, i) => { const key = `${item.id}:${i}`; k++; return `${item.questions ? `<label class="rd-label" for="rx-${k}"><span class="rd-qn">${i + 1}</span>${rich(q.prompt)}</label>` : `<label class="sr-only" for="rx-${k}">Tu respuesta</label>`}<textarea id="rx-${k}" class="rd-textarea" data-rx-key="${esc(key)}" rows="${item.questions ? 6 : 10}">${esc(exam.texts[key] || '')}</textarea>`; }).join('')}</article>`; }).join('');
+  const writing = items.map((item, wi) => { const parts = item.questions || [item]; return `<article class="rd-exam-w"><p class="eyebrow">${real ? `DESARROLLO ${wi + 1}` : `PREGUNTA ${11 + wi} · ${item.questions ? 'CASO PRÁCTICO' : kindLabel(item).toUpperCase()}`} · ${pts(item.points)} PUNTOS${real ? '' : ` · TEMA ${ctx.topicInfo(item.topic).number}`}</p>${itemPrompt(item, real)}${item.scenario ? `<div class="rd-scenario">${paras(item.scenario)}</div>` : ''}${parts.map((q, i) => { const key = `${item.id}:${i}`; k++; return `${item.questions ? `<label class="rd-label" for="rx-${k}"><span class="rd-qn">${real ? 'abcdef'[i] : i + 1}</span>${rich(q.prompt)}</label>` : `<label class="sr-only" for="rx-${k}">Tu respuesta</label>`}<textarea id="rx-${k}" class="rd-textarea" data-rx-key="${esc(key)}" rows="${item.questions ? 6 : 10}">${esc(exam.texts[key] || '')}</textarea>`; }).join('')}</article>`; }).join('');
   startTicker(exam.deadline, true);
-  return `<div class="exam-top"><div><p class="eyebrow">EXAMEN CON ESTRUCTURA REAL · ${esc(ctx.courseTitle(exam.course).toUpperCase())}</p><p class="exam-position"><b>${answered}</b>/10 de test respondidas</p></div><div class="clock-box"><span>Tiempo restante</span><strong id="rd-exam-clock" role="timer">${formatTime(Math.max(0, exam.deadline - Date.now()))}</strong></div><button class="btn secondary" data-action="rd-exam-submit">Entregar</button></div>
-<section class="rd-exam-part"><h2 class="rd-h2">Parte 1 · Test (4 puntos)</h2><p class="small">10 preguntas, 0,4 puntos cada una. ${EXAM_RULES[exam.course]?.penalty ? 'Los fallos restan: deja en blanco lo que no sepas.' : 'Los fallos no restan: responde todas.'}</p>${qs.map((q, i) => `<fieldset class="rd-exam-q"><legend><span class="rd-qn">${i + 1}</span>${esc(q.text)}</legend>${q.options.map(o => `<label class="answer-option ${exam.answers[q.id] === o.key ? 'selected' : ''}"><input type="radio" name="rx-${esc(q.id)}" data-rx-q="${esc(q.id)}" value="${o.key}" ${exam.answers[q.id] === o.key ? 'checked' : ''}><span class="option-letter">${o.key.toUpperCase()}</span><span>${esc(o.text)}</span></label>`).join('')}</fieldset>`).join('')}</section>
-<section class="rd-exam-part"><h2 class="rd-h2">Parte 2 · Redacción (6 puntos)</h2><p class="small">Responde con frases completas y fundamenta. Se guarda mientras escribes.</p>${writing}</section>
+  return `<div class="exam-top"><div><p class="eyebrow">${real ? 'EXAMEN REAL' : 'SIMULACRO GENERADO CON IA'} · ${esc(ctx.courseTitle(exam.course).toUpperCase())}${real ? ' · ' + esc(real.title.toUpperCase()) : ''}</p><p class="exam-position"><b>${answered}</b>/${qs.length} de test respondidas</p></div><div class="clock-box"><span>Tiempo restante</span><strong id="rd-exam-clock" role="timer">${formatTime(Math.max(0, exam.deadline - Date.now()))}</strong></div><button class="btn secondary" data-action="rd-exam-submit">Entregar</button></div>
+<section class="rd-exam-part"><h2 class="rd-h2">${items.length ? 'Parte 1 · ' : ''}Test (${pts(d.testMax)} puntos)</h2><p class="small">${qs.length} preguntas, ${pts(d.testPoints)} puntos cada una. ${EXAM_RULES[exam.course]?.penalty ? 'Los fallos restan: deja en blanco lo que no sepas.' : 'Los fallos no restan: responde todas.'}</p>${qs.map((q, i) => `<fieldset class="rd-exam-q"><legend><span class="rd-qn">${i + 1}</span>${esc(q.text)}</legend>${q.options.map(o => `<label class="answer-option ${exam.answers[q.id] === o.key ? 'selected' : ''}"><input type="radio" name="rx-${esc(q.id)}" data-rx-q="${esc(q.id)}" value="${o.key}" ${exam.answers[q.id] === o.key ? 'checked' : ''}><span class="option-letter">${o.key.toUpperCase()}</span><span>${esc(o.text)}</span></label>`).join('')}</fieldset>`).join('')}</section>
+${items.length ? `<section class="rd-exam-part"><h2 class="rd-h2">Parte 2 · ${real ? 'Desarrollo' : 'Redacción'} (${pts(d.openMax)} puntos)</h2><p class="small">Responde con frases completas y fundamenta. Se guarda mientras escribes.</p>${writing}</section>` : ''}
 <button class="btn full rd-reveal" data-action="rd-exam-submit">Entregar examen</button>`;
 }
 function finishExam(expired = false) {
   const exam = ctx.read(examKey, null); if (!exam || exam.finishedAt) return;
   exam.finishedAt = Date.now(); exam.expired = expired;
   ctx.write('realExam:' + exam.id, exam); ctx.write(examKey, null);
-  const list = (ctx.read('realExam:list', []) || []).filter(x => x && x.id !== exam.id); list.push({ id: exam.id, course: exam.course, startedAt: exam.startedAt });
+  const list = (ctx.read('realExam:list', []) || []).filter(x => x && x.id !== exam.id); list.push({ id: exam.id, course: exam.course, startedAt: exam.startedAt, ...(exam.real ? { real: exam.real } : {}) });
   ctx.write('realExam:list', list.slice(-30));
   location.hash = '/examen-real/resultado/' + exam.id;
 }
-function examScore(exam, items) {
-  const qs = exam.testIds.map(id => ctx.questionMap.get(id)).filter(Boolean);
-  const right = qs.filter(q => exam.answers[q.id] === q.correct).length;
-  const wrong = qs.filter(q => exam.answers[q.id] && exam.answers[q.id] !== q.correct).length;
-  const penalty = EXAM_RULES[exam.course]?.penalty ? wrong * TEST_POINTS / 3 : 0;
-  const testPts = Math.max(0, right * TEST_POINTS - penalty);
+function examScore(exam, { qs, items, testPoints }) {
+  const right = qs.filter(q => isRight(q, exam.answers[q.id])).length;
+  const wrong = qs.filter(q => exam.answers[q.id] && !isRight(q, exam.answers[q.id])).length;
+  const penalty = !exam.real && EXAM_RULES[exam.course]?.penalty ? wrong * testPoints / 3 : 0;
+  const testPts = Math.max(0, right * testPoints - penalty);
   const writing = items.map(item => { const parts = item.questions || [item]; return selfScore(item, parts.map((_, i) => exam.checks?.[`${item.id}:${i}`] || [])); });
   return { qs, right, wrong, penalty, test: Math.round(testPts * 100) / 100, writing, total: Math.round((testPts + writing.reduce((a, b) => a + b, 0)) * 100) / 100 };
 }
+// De los exámenes incompletos solo se puntúa lo que se ve; se da también la nota equivalente sobre 10.
+const scaled = (total, max) => max < 10 ? `Equivale a un ${pts(Math.round(total / max * 100) / 10)} sobre 10.` : '';
+function saveScore(id, r, max) { const list = ctx.read('realExam:list', []) || []; const row = list.find(x => x.id === id); if (row && (row.score !== r.total || row.max !== max)) { row.score = r.total; row.max = max; ctx.write('realExam:list', list); } }
 function examResult(id) {
   const exam = ctx.read('realExam:' + id, null); if (!exam) return ctx.notFound();
-  const items = examItems(exam); if (!items) return loading('Cargando la corrección…');
-  const r = examScore(exam, items);
-  const list = ctx.read('realExam:list', []) || []; const row = list.find(x => x.id === id); if (row && row.score !== r.total) { row.score = r.total; ctx.write('realExam:list', list); }
-  return `<a class="back-link" href="#/examen-real">← Examen con la estructura real</a>${ctx.heading('Tu corrección', `${esc(ctx.courseTitle(exam.course))}${exam.expired ? ' · Tiempo agotado' : ''}`)}
-<section class="practice-result"><span class="practice-score" id="rd-total">${pts(r.total)}<small>/10</small></span><p>Test: ${r.right}/10 aciertos${r.penalty ? `, ${r.wrong} fallos (restan)` : ''} = ${pts(r.test)} puntos · Redacción: <span id="rd-wtotal">${pts(r.writing.reduce((a, b) => a + b, 0))}</span>/6 (autoevaluada)</p></section>
-<p class="small">Corrige la redacción: en cada pregunta marca los puntos clave que aparecen en lo que escribiste, o pulsa «Corregir con Claude» para que los marque Claude. La nota se actualiza al momento.</p>
-${items.map((item, wi) => { const parts = item.questions || [item]; return `<article class="rd-exam-w rd-exam-fix"><p class="eyebrow">PREGUNTA ${11 + wi} · ${item.points} PUNTOS · <span data-rd-wscore="${wi}">${pts(r.writing[wi])}</span>/${item.points}</p>${promptHtml(item.questions ? item.title : item.prompt, 'h3')}${item.scenario ? `<details class="rd-scenario-d"><summary>Ver el enunciado del caso</summary>${paras(item.scenario)}</details>` : ''}${parts.map((q, i) => { const key = `${item.id}:${i}`; const checks = exam.checks?.[key] || []; return `${item.questions ? `<h4 class="rd-label"><span class="rd-qn">${i + 1}</span>${rich(q.prompt)}</h4>` : ''}<div class="rd-mine"><b>Tu respuesta</b>${(exam.texts[key] || '').trim() ? (exam.texts[key] || '').trim().split(/\n+/).map(t => `<p>${esc(t)}</p>`).join('') : '<p><i>En blanco</i></p>'}</div><ul class="rd-rubric">${q.keyPoints.map((kp, j) => `<li><label><input type="checkbox" data-action="rx-check" data-exam="${esc(id)}" data-key="${esc(key)}" data-j="${j}" ${checks[j] ? 'checked' : ''}><span>${rich(kp)}</span></label></li>`).join('')}</ul><details class="rd-model"><summary>Respuesta modelo</summary><div>${paras(q.model)}</div></details>${aiPart(exam.ai?.[item.id]?.parts?.[i])}`; }).join('')}${aiBlock(exam.ai?.[item.id], { exam: id, w: wi, points: item.points })}<button class="btn text" data-action="rd-copy-exam" data-exam="${esc(id)}" data-w="${wi}">Copiar para corregir con IA</button><p class="rd-copied small" role="status" hidden></p></article>`; }).join('')}
-<details class="result-breakdown"><summary>Revisar el test (${r.right}/10)</summary>${r.qs.map((q, i) => `<article class="study-question"><h2>${i + 1}. ${esc(q.text)}</h2><ul class="read-options">${q.options.map(o => `<li class="${o.key === q.correct ? 'correct' : exam.answers[q.id] === o.key ? 'incorrect' : ''}"><span class="option-letter">${o.key.toUpperCase()}</span><span>${esc(o.text)}${o.key === q.correct ? '<strong class="answer-label">✓ Correcta</strong>' : exam.answers[q.id] === o.key ? '<strong class="answer-label">✕ Tu respuesta</strong>' : ''}</span></li>`).join('')}</ul><p class="small">${esc(q.explanation)}</p></article>`).join('')}</details>
-<div class="actions"><a class="btn" href="#/examen-real?asignatura=${esc(exam.course)}">Otro examen →</a></div>`;
+  const d = examData(exam); if (!d) return loading('Cargando la corrección…'); if (d.error) return examError(exam);
+  const { items, real } = d; const r = examScore(exam, d); saveScore(id, r, d.max);
+  return `${real ? `<a class="back-link" href="#/examenes-reales/${esc(exam.real)}">← ${esc(real.title)}</a>` : '<a class="back-link" href="#/examen-real">← Simulacro generado por la app</a>'}${ctx.heading('Tu corrección', `${esc(ctx.courseTitle(exam.course))}${real ? ` · ${esc(real.title)}` : ''}${exam.expired ? ' · Tiempo agotado' : ''}`)}
+<section class="practice-result"><span class="practice-score" id="rd-total">${pts(r.total)}<small>/${pts(d.max)}</small></span><p>${real ? TAG_REAL : TAG_IA} Test: ${r.right}/${d.qs.length} aciertos${r.penalty ? `, ${r.wrong} fallos (restan)` : ''} = ${pts(r.test)} puntos${items.length ? ` · ${real ? 'Desarrollo' : 'Redacción'}: <span id="rd-wtotal">${pts(r.writing.reduce((a, b) => a + b, 0))}</span>/${pts(d.openMax)} (autoevaluad${real ? 'o' : 'a'})` : ''}. <span id="rd-scaled">${scaled(r.total, d.max)}</span></p></section>
+${items.length ? `<p class="small">Corrige la redacción: en cada pregunta marca los puntos clave que aparecen en lo que escribiste, o pulsa «Corregir con Claude» para que los marque Claude. La nota se actualiza al momento.</p>` : ''}
+${items.map((item, wi) => { const parts = item.questions || [item]; return `<article class="rd-exam-w rd-exam-fix"><p class="eyebrow">${real ? `DESARROLLO ${wi + 1}` : `PREGUNTA ${11 + wi}`} · <span data-rd-wscore="${wi}">${pts(r.writing[wi])}</span>/${pts(item.points)} PUNTOS</p>${itemPrompt(item, real)}${item.scenario ? `<details class="rd-scenario-d"><summary>Ver el enunciado del caso</summary>${paras(item.scenario)}</details>` : ''}${parts.map((q, i) => { const key = `${item.id}:${i}`; const checks = exam.checks?.[key] || []; return `${item.questions ? `<h4 class="rd-label"><span class="rd-qn">${real ? 'abcdef'[i] : i + 1}</span>${rich(q.prompt)}</h4>` : ''}<div class="rd-mine"><b>Tu respuesta</b>${(exam.texts[key] || '').trim() ? (exam.texts[key] || '').trim().split(/\n+/).map(t => `<p>${esc(t)}</p>`).join('') : '<p><i>En blanco</i></p>'}</div><ul class="rd-rubric">${q.keyPoints.map((kp, j) => `<li><label><input type="checkbox" data-action="rx-check" data-exam="${esc(id)}" data-key="${esc(key)}" data-j="${j}" ${checks[j] ? 'checked' : ''}><span>${rich(kp)}</span></label></li>`).join('')}</ul><details class="rd-model"><summary>Respuesta modelo</summary><div>${modelHtml(q)}</div></details>${aiPart(exam.ai?.[item.id]?.parts?.[i])}`; }).join('')}${aiBlock(exam.ai?.[item.id], { exam: id, w: wi, points: item.points })}<button class="btn text" data-action="rd-copy-exam" data-exam="${esc(id)}" data-w="${wi}">Copiar para corregir con IA</button><p class="rd-copied small" role="status" hidden></p></article>`; }).join('')}
+<details class="result-breakdown" ${items.length ? '' : 'open'}><summary>Revisar el test (${r.right}/${d.qs.length})</summary>${r.qs.map((q, i) => `<article class="study-question"><h2>${i + 1}. ${esc(q.text)}</h2><ul class="read-options">${q.options.map(o => `<li class="${isRight(q, o.key) ? 'correct' : exam.answers[q.id] === o.key ? 'incorrect' : ''}"><span class="option-letter">${o.key.toUpperCase()}</span><span>${esc(o.text)}${isRight(q, o.key) ? '<strong class="answer-label">✓ Correcta</strong>' : exam.answers[q.id] === o.key ? '<strong class="answer-label">✕ Tu respuesta</strong>' : ''}</span></li>`).join('')}</ul><p class="small">${rich(q.explanation)}${q.doubt ? ` <b>Nota.</b> ${rich(q.doubt)}` : ''}</p></article>`).join('')}</details>
+<div class="actions">${real ? `<a class="btn" href="#/examenes-reales?asignatura=${esc(exam.course)}">Otros exámenes reales →</a><a class="btn secondary" href="#/examen-real?asignatura=${esc(exam.course)}">Hacer un simulacro generado con IA</a>` : `<a class="btn" href="#/examen-real?asignatura=${esc(exam.course)}">Otro simulacro →</a><a class="btn secondary" href="#/examenes-reales?asignatura=${esc(exam.course)}">Ver los exámenes reales</a>`}</div>`;
 }
 
 // ---------- Reloj ----------
@@ -399,17 +443,18 @@ export function practicasClick(e, button) {
   if (a === 'rd-ai-save') { saveAi(button); }
   if (a === 'rd-ai-clear') { clearKey(); aiSetupOpen = false; ctx.render(false); }
   if (a === 'rd-ai-grade' && !aiBusy) { const id = button.dataset.item; const item = findItem(loadPrac(n).data, id); if (item) runAi(button, () => gradeWithClaude({ item, texts: state(id).texts, course: ctx.courseTitle(ctx.topicInfo(n).course) }), ai => { const s = state(id); s.ai = ai; s.checks = ai.parts.map(p => p.covered); saveState(id, s); }); }
-  if (a === 'rd-ai-grade-exam' && !aiBusy) { const exam = ctx.read('realExam:' + button.dataset.exam, null); const items = exam && examItems(exam); const item = items?.[Number(button.dataset.w)]; if (item) { const parts = item.questions || [item]; runAi(button, () => gradeWithClaude({ item, texts: parts.map((_, i) => exam.texts[`${item.id}:${i}`] || ''), course: ctx.courseTitle(exam.course) }), ai => { const cur = ctx.read('realExam:' + exam.id, null); cur.ai = { ...(cur.ai || {}), [item.id]: ai }; cur.checks = cur.checks || {}; ai.parts.forEach((p, i) => { cur.checks[`${item.id}:${i}`] = p.covered; }); ctx.write('realExam:' + exam.id, cur); }); } }
+  if (a === 'rd-ai-grade-exam' && !aiBusy) { const exam = ctx.read('realExam:' + button.dataset.exam, null); const item = exam && examData(exam)?.items?.[Number(button.dataset.w)]; if (item) { const parts = item.questions || [item]; runAi(button, () => gradeWithClaude({ item: forAi(item), texts: parts.map((_, i) => exam.texts[`${item.id}:${i}`] || ''), course: ctx.courseTitle(exam.course) }), ai => { const cur = ctx.read('realExam:' + exam.id, null); cur.ai = { ...(cur.ai || {}), [item.id]: ai }; cur.checks = cur.checks || {}; ai.parts.forEach((p, i) => { cur.checks[`${item.id}:${i}`] = p.covered; }); ctx.write('realExam:' + exam.id, cur); }); } }
   if (a === 'rd-copy') { const item = findItem(loadPrac(n).data, button.dataset.item); const s = state(button.dataset.item); copy(aiPrompt(item, ctx.topicInfo(n).course, s.texts), button); }
   if (a === 'rd-move') { const st = orderState.get(button.dataset.oid); const i = Number(button.dataset.i), j = i + Number(button.dataset.d); if (st && j >= 0 && j < st.order.length) { [st.order[i], st.order[j]] = [st.order[j], st.order[i]]; ctx.render(false); document.querySelector(`[data-action="rd-move"][data-i="${j}"][data-d="${button.dataset.d}"]:not(:disabled)`)?.focus() || document.querySelector(`[data-action="rd-move"][data-i="${j}"]`)?.focus(); } }
   if (a === 'rd-order-check') { const st = orderState.get(button.dataset.oid); if (st) { st.checked = true; if (st.order.every((x, i) => x === i)) ctx.write('ord:' + button.dataset.oid, { ok: true, at: Date.now() }); ctx.render(false); } }
   if (a === 'rd-order-again') { orderState.delete(button.dataset.oid); ctx.render(); }
   if (a === 'rd-match-check') { const st = matchState.get(Number(button.dataset.topic)); if (st) { st.checked = true; ctx.render(false); } }
   if (a === 'rd-match-again') { matchState.delete(Number(button.dataset.topic)); ctx.render(); }
-  if (a === 'rd-exam-start') { const go = () => { ctx.write(examKey, null); startExam(button.dataset.course); }; if (activeExam()) ctx.ask('¿Empezar otro examen?', 'Se descartará el examen en curso.', 'Descartar y empezar', go, 'Cancelar'); else go(); }
-  if (a === 'rd-exam-submit') { const exam = activeExam(); if (!exam) return true; document.querySelectorAll('textarea[data-rx-key]').forEach(t => { exam.texts[t.dataset.rxKey] = t.value; }); ctx.write(examKey, exam); const blank = 10 - Object.keys(exam.answers).length; ctx.ask('¿Entregar el examen?', `${blank ? `Tienes ${blank} preguntas de test en blanco. ` : ''}Después corregirás la redacción con la rúbrica.`, 'Entregar', () => finishExam(false), 'Seguir con el examen'); }
-  if (a === 'rx-check') { const id = button.dataset.exam; const exam = ctx.read('realExam:' + id, null); if (!exam) return true; exam.checks = exam.checks || {}; const arr = exam.checks[button.dataset.key] || []; arr[Number(button.dataset.j)] = button.checked; exam.checks[button.dataset.key] = arr; ctx.write('realExam:' + id, exam); const items = examItems(exam); if (items) { const r = examScore(exam, items); document.getElementById('rd-total').innerHTML = `${pts(r.total)}<small>/10</small>`; document.getElementById('rd-wtotal').textContent = pts(r.writing.reduce((x, y) => x + y, 0)); r.writing.forEach((w, i) => { const el = document.querySelector(`[data-rd-wscore="${i}"]`); if (el) el.textContent = pts(w); }); const list = ctx.read('realExam:list', []) || []; const row = list.find(x => x.id === id); if (row) { row.score = r.total; ctx.write('realExam:list', list); } } return true; }
-  if (a === 'rd-copy-exam') { const exam = ctx.read('realExam:' + button.dataset.exam, null); const items = exam && examItems(exam); const item = items?.[Number(button.dataset.w)]; if (item) { const parts = item.questions || [item]; copy(aiPrompt(item, exam.course, parts.map((_, i) => exam.texts[`${item.id}:${i}`] || '')), button); } }
+  if (a === 'rd-exam-start') { const go = () => { ctx.write(examKey, null); if (button.dataset.real) startReal(button.dataset.real); else startExam(button.dataset.course); }; if (activeExam()) ctx.ask('¿Empezar otro examen?', 'Se descartará el examen en curso.', 'Descartar y empezar', go, 'Cancelar'); else go(); }
+  if (a === 'rd-exam-submit') { const exam = activeExam(); if (!exam) return true; document.querySelectorAll('textarea[data-rx-key]').forEach(t => { exam.texts[t.dataset.rxKey] = t.value; }); ctx.write(examKey, exam); const blank = exam.testIds.length - Object.keys(exam.answers).length; ctx.ask('¿Entregar el examen?', `${blank ? `Tienes ${blank} ${blank === 1 ? 'pregunta' : 'preguntas'} de test en blanco. ` : ''}Después verás la corrección${document.querySelector('textarea[data-rx-key]') ? ' y puntuarás tus textos con la rúbrica' : ''}.`, 'Entregar', () => finishExam(false), 'Seguir con el examen'); }
+  if (a === 'rx-check') { const id = button.dataset.exam; const exam = ctx.read('realExam:' + id, null); if (!exam) return true; exam.checks = exam.checks || {}; const arr = exam.checks[button.dataset.key] || []; arr[Number(button.dataset.j)] = button.checked; exam.checks[button.dataset.key] = arr; ctx.write('realExam:' + id, exam); const d = examData(exam); if (d?.items) { const r = examScore(exam, d); document.getElementById('rd-total').innerHTML = `${pts(r.total)}<small>/${pts(d.max)}</small>`; document.getElementById('rd-scaled').textContent = scaled(r.total, d.max); document.getElementById('rd-wtotal').textContent = pts(r.writing.reduce((x, y) => x + y, 0)); r.writing.forEach((w, i) => { const el = document.querySelector(`[data-rd-wscore="${i}"]`); if (el) el.textContent = pts(w); }); saveScore(id, r, d.max); } return true; }
+  if (a === 'rd-real-retry') { forgetReal(button.dataset.course); ctx.render(); }
+  if (a === 'rd-copy-exam') { const exam = ctx.read('realExam:' + button.dataset.exam, null); const item = exam && examData(exam)?.items?.[Number(button.dataset.w)]; if (item) { const parts = item.questions || [item]; copy(aiPrompt(forAi(item), exam.course, parts.map((_, i) => exam.texts[`${item.id}:${i}`] || '')), button); } }
   return true;
 }
 async function saveAi(button) {
