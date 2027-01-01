@@ -36,7 +36,7 @@
           "rombo": "Temario p. 5",
           "type": "term",
           "term": "Dispositivo de almacenamiento",
-          "text": "Conjunto de componentes electrónicos capaces de leer o grabar datos en un soporte. El tema se centra en los modernos: discos duros, memorias flash (SSD, tarjetas de memoria, pendrives) y discos ópticos (CD, DVD, Blu-ray)."
+          "text": "Conjunto de componentes electrónicos capaces de leer o grabar datos en un soporte. Aquí interesan los modernos: discos duros, memorias flash (SSD, tarjetas de memoria, pendrives) y discos ópticos (CD, DVD, Blu-ray)."
         },
         {
           "type": "term",
@@ -232,7 +232,7 @@
             ["Tipo de arranque", "BIOS", "UEFI"]
           ]
         },
-        {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/forense/t04-mbr-gpt.svg","title":"Un disco MBR y un disco GPT por dentro","caption":"Redibujado de la figura del tema **Basic MBR Disk / Basic GPT Disk**, con las etiquetas traducidas.","alt":"Dos columnas. Disco MBR: los primeros 512 bytes son el MBR, con código de arranque, cuatro entradas de partición (la tabla, máximo cuatro) y la firma 0x55AA; después, tres particiones primarias (C:, E:, F:) y una extendida que contiene las lógicas G:, H: y n. Disco GPT: primero un MBR de protección para herramientas antiguas, luego la cabecera GPT y las entradas GUID de la 1 a la 128, después las particiones y, al final, una copia de seguridad de las entradas y de la cabecera. Abajo: MBR llega a unos 2 TB y 4 primarias; GPT, a 128 particiones y unos 8 ZB."},
+        {"rombo":"Temario p. 10 (figura 3)","type":"figure","src":"figuras/forense/t04-mbr-gpt.svg","title":"Un disco MBR y un disco GPT por dentro","alt":"Dos columnas. Disco MBR: los primeros 512 bytes son el MBR, con código de arranque, cuatro entradas de partición (la tabla, máximo cuatro) y la firma 0x55AA; después, tres particiones primarias (C:, E:, F:) y una extendida que contiene las lógicas G:, H: y n. Disco GPT: primero un MBR de protección para herramientas antiguas, luego la cabecera GPT y las entradas GUID de la 1 a la 128, después las particiones y, al final, una copia de seguridad de las entradas y de la cabecera. Abajo: MBR llega a unos 2 TB y 4 primarias; GPT, a 128 particiones y unos 8 ZB."},
         {
           "type": "p",
           "text": "La BIOS (el programa de arranque de la placa) también tiene memoria propia. Según la clase, hay pocos casos, pero existen, de malware alojado en ella, con un nivel de persistencia enorme."
@@ -372,7 +372,7 @@
             ["macOS e iOS", "HFS+ y APFS"]
           ]
         },
-        {"rombo":"Diapositivas «Sistemas de ficheros»","type":"p","text":"Las diapositivas amplían esa tabla con tres nombres que conviene reconocer: **exFAT** en Windows (la variante de FAT pensada para memorias USB y tarjetas grandes), **Btrfs** y **ZFS** en Linux. Y avisan de que, sobre todo en Linux, pueden aparecer otros. Para el test, la pareja que más se repite sigue siendo NTFS/FAT (Windows), Ext4 (Linux) y APFS/HFS+ (Apple)."},
+        {"rombo":"Diapositivas «Sistemas de ficheros»","type":"p","text":"Hay tres nombres más que conviene reconocer: **exFAT** en Windows (la variante de FAT pensada para memorias USB y tarjetas grandes), **Btrfs** y **ZFS** en Linux. Y avisan de que, sobre todo en Linux, pueden aparecer otros. Para el test, la pareja que más se repite sigue siendo NTFS/FAT (Windows), Ext4 (Linux) y APFS/HFS+ (Apple)."},
         {
           "rombo": "Temario p. 13-14",
           "type": "exam",
@@ -605,7 +605,7 @@
         {
           "type": "term",
           "term": "Residente y no residente",
-          "text": "Un atributo es **residente** cuando su contenido cabe **dentro del propio registro** de 1024 bytes; es lo que pasa con el $DATA de los archivos pequeños (el tema habla de menos de 512 bytes). Si no cabe, es **no residente**: el registro solo guarda la lista de clústeres del disco donde están los datos, como en el video.mp4 de la figura anterior."
+          "text": "Un atributo es **residente** cuando su contenido cabe **dentro del propio registro** de 1024 bytes; es lo que pasa con el $DATA de los archivos pequeños (orientativamente, menos de 512 bytes). Si no cabe, es **no residente**: el registro solo guarda la lista de clústeres del disco donde están los datos, como en el video.mp4 de la figura anterior."
         },
         {
           "type": "p",
@@ -837,7 +837,7 @@
           "title": "El clon en acción",
           "text": "En un Mac duplicas un vídeo de 2 GB. El duplicado aparece al instante y el espacio libre del disco apenas cambia: ambos archivos **comparten los mismos bloques**. Si recortas el principio del duplicado, APFS escribe aparte solo los bloques modificados. Ojo: no tiene nada que ver con el «clonado forense», que es la copia bit a bit de un disco entero."
         },
-        {"rombo":"Temario p. 23 (figura 11)","type":"figure","src":"figuras/forense/t04-apfs-clon.svg","title":"El clon de APFS frente a una copia clásica","caption":"Redibujado de la figura del tema que compara **HFS+** y **Apple File System**.","alt":"Dos filas de bloques de disco. En HFS+, el original ocupa tres bloques y la copia ocupa otros tres bloques distintos: la copia vuelve a ocupar todo el espacio. En APFS, el original y el clon comparten los mismos tres bloques; cuando se cambia uno, solo ese bloque nuevo se escribe aparte. Conclusión: solo se guardan los cambios; no tiene que ver con el clonado forense."},
+        {"rombo":"Temario p. 23 (figura 11)","type":"figure","src":"figuras/forense/t04-apfs-clon.svg","title":"El clon de APFS frente a una copia clásica","caption":"**HFS+** frente a **Apple File System**.","alt":"Dos filas de bloques de disco. En HFS+, el original ocupa tres bloques y la copia ocupa otros tres bloques distintos: la copia vuelve a ocupar todo el espacio. En APFS, el original y el clon comparten los mismos tres bloques; cuando se cambia uno, solo ese bloque nuevo se escribe aparte. Conclusión: solo se guardan los cambios; no tiene que ver con el clonado forense."},
         {
           "rombo": "Temario p. 23",
           "type": "table",
@@ -888,9 +888,9 @@
         {
           "rombo": "Clase 19/10: «os puede caer como pregunta»",
           "type": "p",
-          "text": "Según el profesor, el copy-on-write no aparece en el temario (lo achacó a una errata) pero **puede caer como pregunta de test**. Quédate con la pareja: Btrfs = copy-on-write + instantáneas. Para el forense, tener versiones anteriores de los datos puede abrir posibilidades de recuperación, pero depende de cada caso."
+          "text": "Según el profesor, el copy-on-write **puede caer como pregunta de test**. Quédate con la pareja: Btrfs = copy-on-write + instantáneas. Para el forense, tener versiones anteriores de los datos puede abrir posibilidades de recuperación, pero depende de cada caso."
         },
-        {"rombo":"Diapositivas «Sistemas de ficheros» (Btrfs)","type":"list","title":"Más rasgos de Btrfs que recogen las diapositivas","items":["**Pensado sobre todo para servidores.**","**Asignación dinámica de inodos**: en Ext4 el número máximo de inodos (fichas de archivo) se fija al crear el sistema de ficheros; si se agotan, ya no caben más archivos aunque quede espacio libre, y eso se ha aprovechado para tumbar servidores. Btrfs los crea según los necesita.","**Gestión avanzada de volúmenes**: un mismo sistema de ficheros puede abarcar varios dispositivos y particiones.","**Subvolumen**: como un volumen nuevo dentro del original, con sus propios inodos y bloques.","**Instantánea (snapshot)**: un subvolumen que parte de otro; tiene toda la información del «padre» y solo registra los cambios posteriores. Puede ser de **solo lectura**, para congelar el estado de un momento concreto."]},
+        {"rombo":"Diapositivas «Sistemas de ficheros» (Btrfs)","type":"list","title":"Más rasgos de Btrfs","items":["**Pensado sobre todo para servidores.**","**Asignación dinámica de inodos**: en Ext4 el número máximo de inodos (fichas de archivo) se fija al crear el sistema de ficheros; si se agotan, ya no caben más archivos aunque quede espacio libre, y eso se ha aprovechado para tumbar servidores. Btrfs los crea según los necesita.","**Gestión avanzada de volúmenes**: un mismo sistema de ficheros puede abarcar varios dispositivos y particiones.","**Subvolumen**: como un volumen nuevo dentro del original, con sus propios inodos y bloques.","**Instantánea (snapshot)**: un subvolumen que parte de otro; tiene toda la información del «padre» y solo registra los cambios posteriores. Puede ser de **solo lectura**, para congelar el estado de un momento concreto."]},
         {
           "rombo": "Temario p. 20-22 · diapositivas (Btrfs)",
           "type": "exam",
@@ -952,7 +952,7 @@
         {
           "rombo": "Temario p. 14-21",
           "type": "exam",
-          "text": "Cuando una opción diga «se sobrescriben inmediatamente todos sus bytes», «siempre está vacío porque no lo muestra el sistema operativo» o «solo tiene interés si aparece como carpeta», desconfía: el tema insiste en que lo invisible puede conservar información."
+          "text": "Cuando una opción diga «se sobrescriben inmediatamente todos sus bytes», «siempre está vacío porque no lo muestra el sistema operativo» o «solo tiene interés si aparece como carpeta», desconfía: recuerda que lo invisible puede conservar información."
         },
         {
           "rombo": "Temario p. 14-21",

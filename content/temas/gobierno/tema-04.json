@@ -41,7 +41,7 @@
         {
           "rombo": "Temario p. 5-6",
           "type": "list",
-          "title": "Rasgos que el temario subraya",
+          "title": "Rasgos principales",
           "items": [
             "**No es una acción concreta** (instalar un cortafuegos, hacer una auditoría puntual), sino un **área de gestión orientada a la mejora continua**: se aplica, se mide, se corrige y se vuelve a aplicar.",
             "**Debe comunicarse de forma entendible a todos los empleados**: si la plantilla no conoce las actividades y requisitos que le tocan, el programa no existe en la práctica.",
@@ -54,7 +54,7 @@
           "rombo": "Temario p. 6",
           "type": "term",
           "term": "Programa de concienciación (o educación)",
-          "text": "Formación y comunicación dirigida a los empleados para que entiendan y apliquen las normas de seguridad. El temario insiste en que es **necesario para hacer efectivas** las políticas, los estándares y los procedimientos: una regla que nadie conoce o entiende no se cumple."
+          "text": "Formación y comunicación dirigida a los empleados para que entiendan y apliquen las normas de seguridad. Es **necesario para hacer efectivas** las políticas, los estándares y los procedimientos: una regla que nadie conoce o entiende no se cumple."
         },
         {
           "type": "example",
@@ -64,7 +64,7 @@
         {
           "rombo": "Diapositiva 6 del tema 4 (Schneier) · diapositiva 8",
           "type": "p",
-          "text": "Las diapositivas abren con una idea muy citada del criptógrafo Bruce Schneier: la seguridad es **un proceso, no un producto**. Comprar una herramienta no te hace seguro; lo que te hace seguro es un ciclo continuo de planificar, definir, implantar y monitorizar. Y en la planificación aparece el «eterno dilema»: o te pasas (controles caros que no hacían falta) o no llegas (riesgos sin cubrir). El análisis de riesgos es lo que ayuda a acertar."
+          "text": "Hay una idea muy citada del criptógrafo Bruce Schneier: la seguridad es **un proceso, no un producto**. Comprar una herramienta no te hace seguro; lo que te hace seguro es un ciclo continuo de planificar, definir, implantar y monitorizar. Y en la planificación aparece el «eterno dilema»: o te pasas (controles caros que no hacían falta) o no llegas (riesgos sin cubrir). El análisis de riesgos es lo que ayuda a acertar."
         },
         {
           "rombo": "Temario p. 21 (test del tema, pregunta 1)",
@@ -131,7 +131,7 @@
         {
           "rombo": "Diapositiva 13 del tema 4 (marco legal, regulatorio y contractual)",
           "type": "table",
-          "title": "El marco legal, regulatorio y contractual que hay que mirar al planificar (diapositivas)",
+          "title": "El marco legal, regulatorio y contractual que hay que mirar al planificar",
           "head": [
             "Tipo",
             "Ejemplos",
@@ -163,7 +163,7 @@
         {
           "rombo": "Diapositivas 19 y 24-25 del tema 4",
           "type": "list",
-          "title": "Definir, implantar y monitorizar: lo que añaden las diapositivas",
+          "title": "Definir, implantar y monitorizar: lo que se añadió en clase",
           "items": [
             "**Evaluar cada control** por su **eficacia** (consigue lo que debe, con información pertinente, oportuna y correcta) y su **eficiencia** (lo hace con el mínimo de recursos). Regla de oro: **el control no debe costar más que asumir el riesgo** que cubre.",
             "**Implantar** apoyándose en catálogos de controles ya existentes: ENS, ISO 27001/27002, los controles CIS (del Center for Internet Security) o el NIST SP 800-53.",
@@ -212,7 +212,7 @@
         {
           "rombo": "Temario p. 14",
           "type": "p",
-          "text": "El temario enumera explícitamente las cuatro primeras piezas y, al definir la política, aclara que **las políticas no son directrices, ni estándares, ni procedimientos**. La directriz se entiende como el escalón **orientativo**: no es de cumplimiento obligatorio, pero quien decide debe considerarla. Fíjate en que en un sentido amplio a veces se llama «política» a todo el conjunto de documentos; en este tema, «política» es solo el nivel general."
+          "text": "Las cuatro primeras piezas son las principales. Ojo con la definición de política: **las políticas no son directrices, ni estándares, ni procedimientos**. La directriz se entiende como el escalón **orientativo**: no es de cumplimiento obligatorio, pero quien decide debe considerarla. Fíjate en que en un sentido amplio a veces se llama «política» a todo el conjunto de documentos; en este tema, «política» es solo el nivel general."
         },
         {"rombo":"Temario p. 5","type":"figure","src":"figuras/gobierno/t04-escalera-documentos.svg","title":"Los documentos de seguridad, escalón a escalón","alt":"Cuatro escalones que bajan de izquierda a derecha, cada uno más concreto que el anterior, todos obligatorios. Política: objetivos de alto nivel, por ejemplo proteger los datos de clientes. Estándar: qué herramienta o tecnología, por ejemplo cifrado de disco completo. Línea base: qué parámetros mínimos, por ejemplo contraseña de 12 caracteres. Procedimiento: paso a paso en el día a día, por ejemplo el alta de un empleado. Aparte, en un recuadro discontinuo, la directriz: recomendación o buena práctica, no obligatoria pero que debe tenerse en cuenta, por ejemplo no repetir la contraseña en servicios personales."},
         {
@@ -220,7 +220,7 @@
           "title": "Caso práctico",
           "text": "La política de una clínica dice: «los datos de salud deben estar protegidos». El estándar exige cifrado; la línea base fija AES de 256 bits; el procedimiento explica cómo activar el cifrado en cada equipo nuevo. Hay una relación coherente entre el requisito general y su implementación, y cada documento tiene su nivel de detalle. Si el procedimiento existe pero no hay política, falta el «para qué»; si la política dice cómo configurar el producto X, se ha mezclado nivel general con implementación."
         },
-        {"type":"code","lang":"python","title":"De la política al portátil: comprobar la línea base","text":"# Cuerpo normativo de juguete con los ejemplos de la tabla del tema\nDOCS = {  # id: (texto, documento del que cuelga, ¿obligatorio?)\n    \"POL-01\": (\"proteger los datos de clientes\", None, True),\n    \"EST-01\": (\"cifrado de disco completo\", \"POL-01\", True),\n    \"LB-01\":  (\"clave >= 12 car.; bloqueo a los 5\", \"POL-01\", True),\n    \"DIR-01\": (\"no reutilizar la clave personal\", \"POL-01\", False),\n}\nREGLAS = [  # (documento, qué falla, comprobación sobre el portátil)\n    (\"EST-01\", \"disco sin cifrar\", lambda p: p[\"cifrado\"]),\n    (\"LB-01\", \"clave corta\", lambda p: p[\"long_clave\"] >= 12),\n    (\"LB-01\", \"bloqueo tardío\", lambda p: p[\"intentos\"] <= 5),\n    (\"DIR-01\", \"clave reutilizada\", lambda p: not p[\"reutiliza\"]),\n]\n\ndef cadena(doc):                  # sube hasta la política\n    pasos = []\n    while doc:\n        pasos.append(doc)\n        doc = DOCS[doc][1]\n    return \" -> \".join(pasos)\n\nportatiles = {  # (cifrado, longitud clave, intentos, reutiliza)\n    \"PT-ana\": (True, 14, 5, False), \"PT-luis\": (False, 12, 5, True),\n    \"PT-eva\": (True, 8, 10, False)}\nfor nombre, valores in portatiles.items():\n    p = dict(zip([\"cifrado\", \"long_clave\", \"intentos\", \"reutiliza\"],\n                 valores))\n    fallos = [(doc, que) for doc, que, ok in REGLAS if not ok(p)]\n    print(nombre + (\": cumple\" if not fallos else \":\"))\n    for doc, que in fallos:\n        tipo = \"INCUMPLE\" if DOCS[doc][2] else \"aviso   \"\n        print(f\"  {tipo} {que:<17} {cadena(doc)}\")","output":"PT-ana: cumple\nPT-luis:\n  INCUMPLE disco sin cifrar  EST-01 -> POL-01\n  aviso    clave reutilizada DIR-01 -> POL-01\nPT-eva:\n  INCUMPLE clave corta       LB-01 -> POL-01\n  INCUMPLE bloqueo tardío    LB-01 -> POL-01","note":"Los documentos son los ejemplos de la tabla del tema y los portátiles, de ejemplo. Cada comprobación sale de un **estándar** («qué tecnología»: cifrado de disco) o de una **línea base** («qué parámetros»: clave de al menos 12 caracteres, bloqueo tras 5 intentos), y cada fallo se **traza hacia arriba** hasta la **política** que le da el «para qué». PT-eva tiene cifrado, pero incumple dos veces la línea base. Fíjate en PT-luis: reutilizar la clave sale solo como **aviso**, porque la **directriz** es una recomendación y no es de cumplimiento obligatorio."},
+        {"type":"code","lang":"python","title":"De la política al portátil: comprobar la línea base","text":"# Cuerpo normativo de juguete con los ejemplos de la tabla anterior\nDOCS = {  # id: (texto, documento del que cuelga, ¿obligatorio?)\n    \"POL-01\": (\"proteger los datos de clientes\", None, True),\n    \"EST-01\": (\"cifrado de disco completo\", \"POL-01\", True),\n    \"LB-01\":  (\"clave >= 12 car.; bloqueo a los 5\", \"POL-01\", True),\n    \"DIR-01\": (\"no reutilizar la clave personal\", \"POL-01\", False),\n}\nREGLAS = [  # (documento, qué falla, comprobación sobre el portátil)\n    (\"EST-01\", \"disco sin cifrar\", lambda p: p[\"cifrado\"]),\n    (\"LB-01\", \"clave corta\", lambda p: p[\"long_clave\"] >= 12),\n    (\"LB-01\", \"bloqueo tardío\", lambda p: p[\"intentos\"] <= 5),\n    (\"DIR-01\", \"clave reutilizada\", lambda p: not p[\"reutiliza\"]),\n]\n\ndef cadena(doc):                  # sube hasta la política\n    pasos = []\n    while doc:\n        pasos.append(doc)\n        doc = DOCS[doc][1]\n    return \" -> \".join(pasos)\n\nportatiles = {  # (cifrado, longitud clave, intentos, reutiliza)\n    \"PT-ana\": (True, 14, 5, False), \"PT-luis\": (False, 12, 5, True),\n    \"PT-eva\": (True, 8, 10, False)}\nfor nombre, valores in portatiles.items():\n    p = dict(zip([\"cifrado\", \"long_clave\", \"intentos\", \"reutiliza\"],\n                 valores))\n    fallos = [(doc, que) for doc, que, ok in REGLAS if not ok(p)]\n    print(nombre + (\": cumple\" if not fallos else \":\"))\n    for doc, que in fallos:\n        tipo = \"INCUMPLE\" if DOCS[doc][2] else \"aviso   \"\n        print(f\"  {tipo} {que:<17} {cadena(doc)}\")","output":"PT-ana: cumple\nPT-luis:\n  INCUMPLE disco sin cifrar  EST-01 -> POL-01\n  aviso    clave reutilizada DIR-01 -> POL-01\nPT-eva:\n  INCUMPLE clave corta       LB-01 -> POL-01\n  INCUMPLE bloqueo tardío    LB-01 -> POL-01","note":"Los documentos son los ejemplos de la tabla anterior y los portátiles, de ejemplo. Cada comprobación sale de un **estándar** («qué tecnología»: cifrado de disco) o de una **línea base** («qué parámetros»: clave de al menos 12 caracteres, bloqueo tras 5 intentos), y cada fallo se **traza hacia arriba** hasta la **política** que le da el «para qué». PT-eva tiene cifrado, pero incumple dos veces la línea base. Fíjate en PT-luis: reutilizar la clave sale solo como **aviso**, porque la **directriz** es una recomendación y no es de cumplimiento obligatorio."},
         {
           "rombo": "Temario p. 22 (test del tema, pregunta 5)",
           "type": "exam",
@@ -235,12 +235,12 @@
     },
     {
       "id": "cuerpo-normativo",
-      "title": "El cuerpo normativo de seguridad según las diapositivas: políticas, normas, procedimientos y guías",
+      "title": "El cuerpo normativo de seguridad: políticas, normas, procedimientos y guías",
       "blocks": [
         {
           "rombo": "Diapositiva 39 del tema 4 · Repaso: pregunta de desarrollo",
           "type": "p",
-          "text": "Las diapositivas del profesor presentan el **cuerpo normativo de seguridad** (el conjunto de documentos que dicen cómo se protege la información) con un vocabulario algo distinto al del temario. Conviene conocer los dos, porque el repaso lo cita como posible **pregunta de desarrollo**."
+          "text": "El **cuerpo normativo de seguridad** es el conjunto de documentos que dicen cómo se protege la información. En clase se explicó con un vocabulario algo distinto al del apartado anterior. Conviene conocer los dos, porque el repaso lo cita como posible **pregunta de desarrollo**."
         },
         {
           "rombo": "Diapositiva 38 del tema 4 (pilares de la seguridad)",
@@ -293,10 +293,10 @@
         {
           "rombo": "Diapositivas 39-42 del tema 4 · temario p. 5",
           "type": "table",
-          "title": "Diapositivas frente a temario: cómo se corresponden",
+          "title": "Los dos vocabularios: cómo se corresponden",
           "head": [
-            "Diapositivas",
-            "Temario (apartado anterior)"
+            "Vocabulario de clase",
+            "Apartado anterior"
           ],
           "rows": [
             [
@@ -317,7 +317,7 @@
             ],
             [
               "Guía (cómo, sobre una parte concreta)",
-              "Se parece a la directriz, pero en las diapositivas es una pieza más del «cómo», no una recomendación opcional"
+              "Se parece a la directriz, pero aquí es una pieza más del «cómo», no una recomendación opcional"
             ]
           ]
         },
@@ -341,7 +341,7 @@
           "rombo": "Diapositiva 49 del tema 4 · clase 10/11 (principios SMART)",
           "type": "term",
           "term": "Principios SMART",
-          "text": "Criterio que las diapositivas recomiendan al redactar normativa. En su formulación habitual, cada requisito debe ser **específico** (Specific), **medible** (Measurable), **alcanzable** (Achievable), **relevante** (Relevant) y **con plazo** definido (Time-bound). «Mejorar la seguridad» no es SMART; «cifrar el 100 % de los portátiles antes de junio» sí."
+          "text": "Criterio recomendado al redactar normativa. En su formulación habitual, cada requisito debe ser **específico** (Specific), **medible** (Measurable), **alcanzable** (Achievable), **relevante** (Relevant) y **con plazo** definido (Time-bound). «Mejorar la seguridad» no es SMART; «cifrar el 100 % de los portátiles antes de junio» sí."
         },
         {
           "rombo": "Diapositivas 40-43 del tema 4",
@@ -414,7 +414,7 @@
         {
           "rombo": "Diapositiva 36 del tema 4 (ciberseguros)",
           "type": "list",
-          "title": "Los problemas de los ciberseguros (diapositivas)",
+          "title": "Los problemas de los ciberseguros",
           "items": [
             "**¿Qué se puede asegurar y qué no?** Muchas pólizas excluyen ciertos ataques o daños.",
             "**¿Cuándo hay responsabilidad?** Si el incidente se debió a una negligencia propia (por ejemplo, no aplicar parches), la aseguradora puede no pagar.",
@@ -424,7 +424,7 @@
         {
           "rombo": "Diapositiva 33 del tema 4",
           "type": "p",
-          "text": "La filosofía que transmiten las diapositivas: tener los riesgos «controlados» ayuda a tener éxito, y **asumir riesgos de forma inteligente** (entenderlos, aceptarlos y gestionarlos) es adecuado. Como dice la frase que recogen, el mayor de los riesgos es no asumir ninguno: una empresa que no arriesga nada tampoco avanza."
+          "text": "La filosofía de fondo: tener los riesgos «controlados» ayuda a tener éxito, y **asumir riesgos de forma inteligente** (entenderlos, aceptarlos y gestionarlos) es adecuado. Como suele decirse, el mayor de los riesgos es no asumir ninguno: una empresa que no arriesga nada tampoco avanza."
         },
         {
           "rombo": "Temario p. 7 · test del tema (pregunta 2)",
@@ -499,7 +499,7 @@
         {
           "rombo": "Temario p. 8",
           "type": "p",
-          "text": "Para no hablar con ambigüedad, la terminología se basa en estándares (el temario cita la ISO 17799, antecesora de la actual ISO/IEC 27002). Cuatro palabras que parecen sinónimas y no lo son:"
+          "text": "Para no hablar con ambigüedad, la terminología se basa en estándares (la ISO 17799, antecesora de la actual ISO/IEC 27002). Cuatro palabras que parecen sinónimas y no lo son:"
         },
         {
           "type": "analogy",
@@ -542,7 +542,7 @@
         {
           "rombo": "Temario p. 6 y 9 · diapositiva 3",
           "type": "p",
-          "text": "Los controles son el resultado de la gestión de riesgos: se eligen **porque** se ha identificado un riesgo. El temario los clasifica de dos maneras: por su **naturaleza** y por su **momento de actuación**."
+          "text": "Los controles son el resultado de la gestión de riesgos: se eligen **porque** se ha identificado un riesgo. Se clasifican de dos maneras: por su **naturaleza** y por su **momento de actuación**."
         },
         {
           "rombo": "Temario p. 9",
@@ -569,7 +569,7 @@
         {
           "rombo": "Temario p. 9 (NIST SP 800-30)",
           "type": "p",
-          "text": "Sobre los procesos, hay distintos modelos. El temario cita el estándar del **NIST** (National Institute of Standards and Technology, el instituto de normalización de EE. UU.) **SP 800-30** (en el PDF aparece como «SP-830», una errata), que agrupa la gestión del riesgo en tres fases:"
+          "text": "Sobre los procesos, hay distintos modelos. Una referencia es el estándar del **NIST** (National Institute of Standards and Technology, el instituto de normalización de EE. UU.) **SP 800-30**, que agrupa la gestión del riesgo en tres fases:"
         },
         {
           "rombo": "Temario p. 9",
@@ -741,7 +741,7 @@
         {
           "rombo": "Temario p. 10 (tabla 1) · test del tema (pregunta 4)",
           "type": "p",
-          "text": "El PDF escribe «ALO», pero la sigla estándar, coherente con su nombre inglés, es **ALE**. Fíjate en que el **FE depende del impacto de la pérdida** (qué parte del recurso se destruye), no del valor del recurso ni de la probabilidad: un incendio puede destruir el 100 % de un servidor y un corte de luz solo el 5 % de su valor, sea cual sea su precio. La probabilidad entra después, en el ARO."
+          "text": "La sigla estándar, por su nombre en inglés, es **ALE**, aunque en el examen puede aparecer como «ALO». Fíjate en que el **FE depende del impacto de la pérdida** (qué parte del recurso se destruye), no del valor del recurso ni de la probabilidad: un incendio puede destruir el 100 % de un servidor y un corte de luz solo el 5 % de su valor, sea cual sea su precio. La probabilidad entra después, en el ARO."
         },
         {
           "type": "code",
@@ -758,7 +758,7 @@
         {
           "rombo": "Diapositivas 31-32 del tema 4 · temario p. 9",
           "type": "table",
-          "title": "Cuantitativo frente a cualitativo (diapositivas)",
+          "title": "Cuantitativo frente a cualitativo",
           "head": [
             "Aspecto",
             "Análisis cuantitativo",
@@ -807,7 +807,7 @@
         {
           "rombo": "Temario p. 10",
           "type": "p",
-          "text": "El gran problema del análisis cuantitativo es **medir el valor de los recursos**. Un portátil tiene factura; la base de datos de clientes, no. El temario propone tres formas de estimarlo, **no excluyentes** (se pueden combinar):"
+          "text": "El gran problema del análisis cuantitativo es **medir el valor de los recursos**. Un portátil tiene factura; la base de datos de clientes, no. Hay tres formas de estimarlo, **no excluyentes** (se pueden combinar):"
         },
         {
           "rombo": "Temario p. 10-11",
@@ -920,7 +920,7 @@
         {
           "rombo": "Temario p. 15",
           "type": "p",
-          "text": "El temario analiza una política real de seguridad de aplicaciones web publicada por **SANS** (SysAdmin, Audit, Network and Security Institute, organización de formación en ciberseguridad que difunde plantillas de políticas). El documento original es externo y no está reproducido en el PDF; el temario resume su estructura."
+          "text": "Para ver cómo es una política por dentro, usaremos una real: la de seguridad de aplicaciones web publicada por **SANS** (SysAdmin, Audit, Network and Security Institute, organización de formación en ciberseguridad que difunde plantillas de políticas). Estas son sus partes."
         },
         {
           "rombo": "Temario p. 16 (figura 1)",
@@ -936,7 +936,7 @@
             ["Control de versiones", "Historial de revisiones y fechas.", "Necesario porque la gestión es un ciclo de mejora continua."]
           ]
         },
-        {"rombo":"Temario p. 16 (figura 1)","type":"figure","src":"figuras/gobierno/t04-anatomia-politica.svg","title":"Las seis partes de una política","caption":"Redibujado de la figura del tema: la estructura de la política de SANS.","alt":"Una hoja con el título Política de seguridad y seis apartados apilados: propósito (por qué existe y qué riesgo mitiga), ámbito (a qué procesos y personas se aplica), descripción (qué se exige, cuándo y cómo), responsabilidades (quién la cumple, expresado en roles), definiciones y referencias (términos y documentos de apoyo) y control de versiones (historial de revisiones y fechas). Al lado, una nota: la política fija el objetivo, no el producto; el detalle va en estándares y procedimientos."},
+        {"rombo":"Temario p. 16 (figura 1)","type":"figure","src":"figuras/gobierno/t04-anatomia-politica.svg","title":"Las seis partes de una política","caption":"La estructura de la política de SANS.","alt":"Una hoja con el título Política de seguridad y seis apartados apilados: propósito (por qué existe y qué riesgo mitiga), ámbito (a qué procesos y personas se aplica), descripción (qué se exige, cuándo y cómo), responsabilidades (quién la cumple, expresado en roles), definiciones y referencias (términos y documentos de apoyo) y control de versiones (historial de revisiones y fechas). Al lado, una nota: la política fija el objetivo, no el producto; el detalle va en estándares y procedimientos."},
         {
           "rombo": "Temario p. 16 (reutiliza definiciones de OWASP)",
           "type": "term",
@@ -1050,7 +1050,7 @@
     { "term": "FE (factor de exposición)", "text": "Porcentaje del valor de un recurso que se pierde si ocurre una amenaza." },
     { "term": "SLE (single loss expectancy)", "text": "Pérdida de un único incidente: valor × FE." },
     { "term": "ARO (annualized rate of occurrence)", "text": "Número de veces al año que se espera la amenaza." },
-    { "term": "ALE (annualized loss expectancy)", "text": "Pérdida anual esperada: SLE × ARO (en el PDF, «ALO»)." },
+    { "term": "ALE (annualized loss expectancy)", "text": "Pérdida anual esperada: SLE × ARO (también «ALO»)." },
     { "term": "NIST SP 800-30", "text": "Guía estadounidense de gestión de riesgos: evaluación, implementación de controles y evaluación continua." },
     { "term": "SANS", "text": "Instituto de formación en ciberseguridad que publica plantillas de políticas." },
     { "term": "OWASP", "text": "Comunidad abierta de estándares y guías de seguridad de aplicaciones web." },

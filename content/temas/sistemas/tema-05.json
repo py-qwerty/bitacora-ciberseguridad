@@ -55,7 +55,7 @@
         {
           "rombo": "Temario p. 6-7",
           "type": "list",
-          "title": "Conceptos clave de la sesión según el tema",
+          "title": "Conceptos clave de la sesión",
           "items": [
             "**Identificación del usuario**: el ID de sesión distingue a cada usuario de forma única.",
             "**Persistencia de datos**: mientras dura la sesión, la aplicación guarda información (preferencias, estado de autenticación, formularios, carrito).",
@@ -157,7 +157,7 @@
         {
           "rombo": "Temario p. 10-11",
           "type": "list",
-          "title": "Recomendaciones del tema para el ID de sesión",
+          "title": "Recomendaciones para el ID de sesión",
           "items": [
             "Programar a mano la gestión de sesiones es difícil: es mejor usar la que ofrece el **contenedor de aplicaciones** (el servidor que ejecuta la aplicación, como Tomcat o WebLogic), aunque eso por sí solo no garantiza la seguridad.",
             "El ID debe contener **al menos 128 bits** de datos aleatorios, generados con un **CSPRNG**.",
@@ -166,11 +166,8 @@
             "Cada vez que el usuario se autentica, el ID actual se **invalida** y se emite **uno nuevo**."
           ]
         },
-        {
-          "rombo": "Temario p. 11",
-          "type": "p",
-          "text": "El tema da una fórmula (en la figura del PDF) para estimar cuánto tarda un atacante en acertar un ID válido por fuerza bruta. Depende de tres cosas: **B**, los bits de entropía del ID; **A**, los intentos por segundo del atacante; y **S**, cuántos ID válidos hay vivos en ese momento. Cuanto mayor es B, más tarda; cuanto mayores son A y S, menos tarda. En la versión de OWASP la fórmula es (2^B + 1) / (2·A·S) segundos."
-        },
+        {"rombo": "Temario p. 11", "type": "p", "text": "Se puede calcular cuánto tardaría un atacante en acertar un ID válido probando al azar. Los segundos esperados son **(2^B + 1) / (2 · A · S)**, donde **B** son los bits de entropía del ID, **A** los intentos por segundo del atacante y **S** los ID válidos que hay vivos en ese momento."},
+        {"type": "example", "title": "La fórmula con números", "text": "Un atacante prueba 10 000 ID por segundo y hay 100 000 sesiones vivas. Con **64 bits** tardaría unos 9 200 millones de segundos: casi **300 años**. Con **32 bits**, unos **2 segundos**. Cada bit que se añade **duplica** el tiempo; en cambio, tener el doble de sesiones vivas lo reduce a la mitad. Por eso importan las dos cosas: ID largos y pocas sesiones abandonadas."},
         {
           "rombo": "Temario p. 11",
           "type": "example",
@@ -181,7 +178,7 @@
           "rombo": "Temario p. 12",
           "type": "example",
           "title": "Cuántos caracteres son 128 bits",
-          "text": "En BEA WebLogic la longitud del ID se configura en caracteres. Cada carácter es una minúscula, una mayúscula o un dígito: 62 valores posibles, unos 5,95 bits por carácter. 128 / 5,95 = 21,5, así que hacen falta **22 caracteres**. Como los experimentos indican que los 3 primeros no son aleatorios, el tema recomienda configurarlo con **25**."
+          "text": "En BEA WebLogic la longitud del ID se configura en caracteres. Cada carácter es una minúscula, una mayúscula o un dígito: 62 valores posibles, unos 5,95 bits por carácter. 128 / 5,95 = 21,5, así que hacen falta **22 caracteres**. Como los experimentos indican que los 3 primeros no son aleatorios, se recomienda configurarlo con **25**."
         },
         {"type":"code","lang":"python","title":"ID secuencial frente a 128 bits de secrets","text":"import math, secrets\n\n# MAL: ID secuencial. El atacante ve el suyo y prueba los vecinos\nsesiones = {1001: \"ana\", 1002: \"luis\", 1003: \"eva\"}\nmio = 1004\nrobadas = [sesiones[i] for i in range(mio - 3, mio) if i in sesiones]\nprint(\"con ID secuencial adivina:\", robadas)\n\n# BIEN: 16 bytes de un CSPRNG (módulo secrets) = 128 bits\nsid = secrets.token_urlsafe(16)\nprint(\"secrets:\", len(sid), \"caracteres con\", 16 * 8, \"bits al azar\")\n\n# Con 62 símbolos (a-z, A-Z, 0-9), ¿cuántos caracteres son 128 bits?\nbits = math.log2(62)\nprint(f\"{bits:.2f} bits/carácter -> {math.ceil(128 / bits)} caracteres\")\n\n# Fórmula de OWASP: (2^B + 1) / (2·A·S) segundos para acertar uno\nA = 10_000    # intentos por segundo del atacante (supuesto)\nS = 100_000   # sesiones válidas vivas (supuesto)\nAÑO = 365.25 * 24 * 3600\nfor B in (32, 64, 128):\n    seg = (2 ** B + 1) / (2 * A * S)\n    print(f\"B={B:3}: {seg:9.3g} s = {seg / AÑO:9.3g} años\")","output":"con ID secuencial adivina: ['ana', 'luis', 'eva']\nsecrets: 22 caracteres con 128 bits al azar\n5.95 bits/carácter -> 22 caracteres\nB= 32:      2.15 s =   6.8e-08 años\nB= 64:  9.22e+09 s =       292 años\nB=128:   1.7e+29 s =  5.39e+21 años","note":"Con IDs correlativos, el atacante que tiene el 1004 prueba los anteriores y entra en las sesiones de **ana, luis y eva**: es la «predicción» del tema. `secrets.token_urlsafe(16)` saca 128 bits de un **CSPRNG** (22 caracteres). La cuenta de WebLogic sale igual: 5,95 bits por carácter, 22 caracteres. Y la fórmula de OWASP lo deja claro: con 32 bits se acierta en unos **2 segundos**; con 64, en 292 años; con 128, en unos 5·10²¹ años. Si S (sesiones vivas) crece, el tiempo baja: por eso conviene un tiempo de inactividad corto."},
         {
@@ -249,13 +246,13 @@
         {
           "rombo": "Temario p. 12 (matiz sobre SameSite)",
           "type": "p",
-          "text": "El PDF describe SameSite como «solo acceso desde scripts del mismo dominio». Es más preciso decir que SameSite decide si el navegador **adjunta la cookie a peticiones que se originan en otro sitio**; quien impide la lectura desde scripts es HttpOnly. Fíjate en esta diferencia porque el test la explota."
+          "text": "SameSite puede aparecer en el examen como «solo acceso desde scripts del mismo dominio». Es más preciso decir que SameSite decide si el navegador **adjunta la cookie a peticiones que se originan en otro sitio**; quien impide la lectura desde scripts es HttpOnly. Fíjate en esta diferencia porque el test la explota."
         },
         {"rombo":"Temario p. 12 (figura 5)","type":"figure","src":"figuras/sistemas/t05-cookie-atributos.svg","title":"Una cookie de sesión blindada, atributo a atributo","caption":"La cookie del ejemplo de este apartado. Fíjate en la diferencia entre **SameSite** y **HttpOnly**: el test la explota.","alt":"Arriba, la cabecera Set-Cookie troceada en fichas: SESSIONID=8f3kq…, Secure, HttpOnly, SameSite=Strict y Max-Age=1800. De cada atributo baja una línea a una tarjeta con qué hace y qué frena. Secure: solo viaja por HTTPS; frena la captura en la red (wifi pública). HttpOnly: JavaScript no puede leerla; frena el robo de la cookie con XSS. SameSite=Strict: no se envía desde otra web; frena el CSRF. Max-Age=1800: caduca a los 30 minutos; frena el uso largo de una cookie robada. Al pie: SameSite decide si la cookie se adjunta a peticiones que vienen de otro sitio; quien impide que un script la lea es HttpOnly."},
         {
           "rombo": "Temario p. 19",
           "type": "list",
-          "title": "Otras medidas de la lista de defensa del tema",
+          "title": "Otras medidas de defensa",
           "items": [
             "**Cookies cifradas**: el contenido no se puede leer aunque se obtenga.",
             "**Integridad con HMAC** (Hash-based Message Authentication Code, una huella calculada con una clave secreta): si alguien modifica la cookie, la huella deja de coincidir y el servidor lo detecta."
@@ -607,11 +604,12 @@
             "Usar **cookies cifradas** y comprobar su **integridad con HMAC**."
           ]
         },
-        {
-          "rombo": "Temario p. 19",
-          "type": "p",
-          "text": "El tema termina con una implementación en **Spring Boot**, un marco de trabajo (framework) de Java para hacer aplicaciones web, con su módulo de seguridad **Spring Security**. El código está en figuras del PDF; lo importante es qué hace cada pieza."
-        },
+        {"rombo": "Temario p. 19", "type": "p", "text": "Todo lo anterior se puede ver junto en una implementación con **Spring Boot**, un marco de trabajo (framework) de Java para hacer aplicaciones web, y su módulo **Spring Security**. Son cuatro piezas de código; la tabla de después resume para qué sirve cada una."},
+        {"rombo": "Temario p. 20 (figura 5)", "type": "code", "title": "1. Cookie segura e inactividad (application.properties)", "text": "# La sesión caduca tras 30 minutos sin actividad\nserver.servlet.session.timeout=30m\n# La cookie solo viaja por HTTPS\nserver.servlet.session.cookie.secure=true\n# JavaScript no puede leerla (frena el robo por XSS)\nserver.servlet.session.cookie.http-only=true\n# No se envía en peticiones desde otros sitios (frena el CSRF)\nserver.servlet.session.cookie.same-site=strict"},
+        {"rombo": "Temario p. 22 (figura 7)", "type": "code", "title": "2. Spring Security: CSRF, sesiones, logout y autorización", "text": "http\n  .csrf(csrf -> csrf\n     .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))\n  .sessionManagement(session -> session\n     .invalidSessionUrl(\"/login?expired\")\n     .sessionFixation().migrateSession()   // ID nuevo al autenticarse\n     .maximumSessions(1)                   // una sesión por usuario\n     .maxSessionsPreventsLogin(true))      // la segunda se rechaza\n  .logout(logout -> logout\n     .logoutUrl(\"/logout\")\n     .invalidateHttpSession(true)          // borra en el servidor\n     .deleteCookies(\"MYSESSIONID\")         // borra en el navegador\n     .logoutSuccessHandler(\n         new HttpStatusReturningLogoutSuccessHandler()))\n  .authorizeHttpRequests(a -> a\n     .anyRequest().authenticated());       // todo exige haber entrado"},
+        {"rombo": "Temario p. 22-23 (figura 8)", "type": "code", "title": "3. El token anti-CSRF dentro del formulario", "text": "<form action=\"/ejemplo\" method=\"post\">\n  <input type=\"hidden\" th:name=\"${_csrf.parameterName}\"\n         th:value=\"${_csrf.token}\" />\n  <label for=\"dato\">Dato:</label>\n  <input type=\"text\" id=\"dato\" name=\"dato\" />\n  <button type=\"submit\">Enviar</button>\n</form>"},
+        {"rombo": "Temario p. 23-24 (figuras 9 y 10)", "type": "code", "title": "4. Tiempo absoluto: un filtro propio", "text": "// Se ejecuta en cada petición\nHttpSession session = httpRequest.getSession(false);\nif (session != null) {\n    long creada = session.getCreationTime();\n    long ahora  = System.currentTimeMillis();\n    if (ahora - creada > absoluteTimeoutMillis) {\n        session.invalidate();   // caducó, aunque siga activo\n    }\n}\nchain.doFilter(request, response);\n\n// Al registrarlo: 240 minutos (4 horas) y para todas las rutas\nregistrationBean.setFilter(new AbsoluteSessionTimeoutFilter(240));\nregistrationBean.addUrlPatterns(\"/*\");"},
+        {"rombo": "Temario p. 22-24", "type": "p", "text": "Dos detalles que confunden. **withHttpOnlyFalse()** parece inseguro, pero es a propósito: la cookie del token **CSRF** tiene que poder leerla JavaScript; la de **sesión** sigue siendo HttpOnly. Y el filtro mira la hora de **creación** de la sesión, no la del último uso: por eso impone un tiempo absoluto y no uno de inactividad."},
         {
           "rombo": "Temario p. 20-24",
           "type": "table",
@@ -750,7 +748,7 @@
             "Con el ID de sesión de la petición se consulta la **ACL** para ver si ese usuario tiene los roles o perfiles necesarios para la operación pedida (leer, actualizar, borrar). Si los tiene, se permite; si no, se deniega."
           ]
         },
-        {"rombo":"Temario p. 28 (figura 8)","type":"figure","src":"figuras/sistemas/t05-flujo-autorizacion.svg","title":"Flujo de control de la autorización y la ACL","caption":"Redibujado de la figura del tema sobre el flujo de control de la autorización; la ACL es un ejemplo.","alt":"Una fila de pasos: 1, petición de un usuario ya autenticado con su ID de sesión; 2, se determina a qué recurso quiere acceder; 3, se consulta la ACL con el ID de sesión; después, un rombo: ¿tiene permiso? Si sí, acceso permitido (verde); si no, acceso denegado (rojo). Debajo, una tabla de ejemplo de ACL con tres columnas (usuario o rol, recurso, operaciones): ana puede leer /nominas/ana.pdf; el rol Editor puede leer y actualizar /articulos/*; el Administrador puede leer, actualizar y borrar /admin/*. Al pie: basada en la necesidad de conocer y en los mínimos privilegios."},
+        {"rombo":"Temario p. 28 (figura 8)","type":"figure","src":"figuras/sistemas/t05-flujo-autorizacion.svg","title":"Flujo de control de la autorización y la ACL","caption":"La ACL es un ejemplo.","alt":"Una fila de pasos: 1, petición de un usuario ya autenticado con su ID de sesión; 2, se determina a qué recurso quiere acceder; 3, se consulta la ACL con el ID de sesión; después, un rombo: ¿tiene permiso? Si sí, acceso permitido (verde); si no, acceso denegado (rojo). Debajo, una tabla de ejemplo de ACL con tres columnas (usuario o rol, recurso, operaciones): ana puede leer /nominas/ana.pdf; el rol Editor puede leer y actualizar /articulos/*; el Administrador puede leer, actualizar y borrar /admin/*. Al pie: basada en la necesidad de conocer y en los mínimos privilegios."},
         {
           "rombo": "Temario p. 27-28",
           "type": "table",
@@ -770,7 +768,7 @@
             ]
           ]
         },
-        {"rombo":"Temario p. 28-29 (figura 9)","type":"figure","src":"figuras/sistemas/t05-autorizacion-capas.svg","title":"Dónde aplicar autorización: las capas horizontales y verticales","caption":"Redibujado de la figura del tema sobre las capas de una aplicación web, con las dos vistas de la tabla.","alt":"Una cuadrícula. Las columnas son las cuatro máquinas que recorre una petición, de izquierda a derecha (vista horizontal, flecha de arriba): navegador, servidor web, servidor de aplicaciones y base de datos (SGBD). Las filas son las capas de cada máquina, de arriba abajo (vista vertical, flecha de la izquierda que empieza en el usuario): aplicación, middleware, sistema operativo y hardware. En la fila de aplicación: navegador, IIS o Apache, Tomcat o .NET, y MySQL u Oracle, cada uno con un candado que marca un punto de control de autorización. En la fila de middleware solo hay casillas en el servidor de aplicaciones (RMI, JVM, RPC) y en la base de datos (ODBC, JDBC). Todas las máquinas tienen sistema operativo y hardware. Al pie: en el servidor, filtrar por subred con lista blanca, exigir autenticación y autorizar por URL; en el SGBD, permisos por objeto."},
+        {"rombo":"Temario p. 28-29 (figura 9)","type":"figure","src":"figuras/sistemas/t05-autorizacion-capas.svg","title":"Dónde aplicar autorización: las capas horizontales y verticales","caption":"Con las dos vistas de la tabla.","alt":"Una cuadrícula. Las columnas son las cuatro máquinas que recorre una petición, de izquierda a derecha (vista horizontal, flecha de arriba): navegador, servidor web, servidor de aplicaciones y base de datos (SGBD). Las filas son las capas de cada máquina, de arriba abajo (vista vertical, flecha de la izquierda que empieza en el usuario): aplicación, middleware, sistema operativo y hardware. En la fila de aplicación: navegador, IIS o Apache, Tomcat o .NET, y MySQL u Oracle, cada uno con un candado que marca un punto de control de autorización. En la fila de middleware solo hay casillas en el servidor de aplicaciones (RMI, JVM, RPC) y en la base de datos (ODBC, JDBC). Todas las máquinas tienen sistema operativo y hardware. Al pie: en el servidor, filtrar por subred con lista blanca, exigir autenticación y autorizar por URL; en el SGBD, permisos por objeto."},
         {
           "rombo": "Temario p. 28",
           "type": "term",
@@ -780,7 +778,7 @@
         {
           "rombo": "Temario p. 29",
           "type": "p",
-          "text": "**En el navegador**: los navegadores con arquitectura modular, como Google Chrome, ejecutan el componente que dibuja las páginas (**HTML Renderer**) dentro de una **sandbox** (caja de arena: un entorno aislado) con un token de seguridad restringido de Windows, mientras el núcleo del navegador (Kernel) usa el token normal del usuario. El renderizador pide al núcleo, mediante su API, las subidas y descargas de ficheros que el usuario autoriza, y no puede abrir direcciones file:///. El tema señala límites: no se comprueba el sistema de ficheros FAT de los USB y ni la sandbox ni el sistema operativo controlan la apertura de conexiones TCP/IP."
+          "text": "**En el navegador**: los navegadores con arquitectura modular, como Google Chrome, ejecutan el componente que dibuja las páginas (**HTML Renderer**) dentro de una **sandbox** (caja de arena: un entorno aislado) con un token de seguridad restringido de Windows, mientras el núcleo del navegador (Kernel) usa el token normal del usuario. El renderizador pide al núcleo, mediante su API, las subidas y descargas de ficheros que el usuario autoriza, y no puede abrir direcciones file:///. Tiene límites: no se comprueba el sistema de ficheros FAT de los USB y ni la sandbox ni el sistema operativo controlan la apertura de conexiones TCP/IP."
         },
         {
           "rombo": "Temario p. 30",
@@ -903,7 +901,7 @@
         {
           "rombo": "Temario p. 33",
           "type": "list",
-          "title": "Cómo se combate según el tema",
+          "title": "Cómo se combate",
           "items": [
             "**Minimizar el tiempo** de ejecución de las transacciones, sobre todo cuando se cambian permisos.",
             "Construir **operaciones atómicas**.",
@@ -1067,14 +1065,14 @@
             "Los tokens no deben poder generarse, modificarse ni adivinarse: probabilidad de acierto **inferior a 2^-128** y recomendablemente **igual o inferior a 2^-160**.",
             "Los códigos deben ser de **validez corta y de un solo uso**. Si se intenta canjear varias veces el mismo código de autorización, el servidor debe **revocar todos los tokens** concedidos con él, porque está comprometido.",
             "Los clientes deben **validar el certificado TLS** del servidor para evitar ataques de intermediario (man-in-the-middle) y phishing.",
-            "Los clientes no deben guardar los tokens en lugares vulnerables, como las cookies, según el temario. Ojo: el tema 4 recomienda guardar el JWT en una cookie **HttpOnly y Secure**; el propio temario se contradice. Si cae, responde según el tema del que venga la pregunta (aquí, OAuth: no en cookies).",
+            "Los clientes no deben guardar los tokens en lugares vulnerables, como las cookies. Ojo: el tema 4 recomienda guardar el JWT en una cookie **HttpOnly y Secure**; son dos criterios distintos. Si cae, responde según el tema del que venga la pregunta (aquí, OAuth: no en cookies).",
             "La **URI de redirección** usada al pedir el código y al canjearlo debe **coincidir**, para que un atacante no la cambie y se lleve el acceso."
           ]
         },
         {
           "rombo": "Temario p. 38-39",
           "type": "p",
-          "text": "Como ejemplos de implementación, el tema cita **Spring Authorization Server** (implementación segura de OAuth2 y OpenID Connect) y un trabajo de 2025 que integra **Keycloak** (un servidor de identidad de código abierto) con Vue.js en el frontend, Spring Boot en el backend y MySQL para los datos."
+          "text": "Ejemplos de implementación: **Spring Authorization Server** (implementación segura de OAuth2 y OpenID Connect) y un trabajo de 2025 que integra **Keycloak** (un servidor de identidad de código abierto) con Vue.js en el frontend, Spring Boot en el backend y MySQL para los datos."
         },
         {
           "rombo": "Temario p. 37",

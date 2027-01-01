@@ -48,7 +48,7 @@
         {
           "rombo": "Temario p. 4",
           "type": "p",
-          "text": "Como cada caso y cada sistema son distintos, el tema no da una receta cerrada, sino un **esquema general**: los pasos que se dan en la mayoría de los análisis. Tanto el esquema como las herramientas que se citan son **orientativos** y pueden cambiar según el caso."
+          "text": "Como cada caso y cada sistema son distintos, no hay una receta cerrada, sino un **esquema general**: los pasos que se dan en la mayoría de los análisis. Tanto el esquema como las herramientas que se citan son **orientativos** y pueden cambiar según el caso."
         },
         {
           "rombo": "Temario p. 5-6",
@@ -110,7 +110,7 @@
         {
           "rombo": "Test del tema (pregunta 1) · Temario p. 5",
           "type": "exam",
-          "text": "Trampa clásica: «pre-análisis, análisis y **post-análisis**». El esquema del tema no tiene fase de post-análisis; son **dos** fases. Tampoco vale «análisis y post-análisis». Cuando una opción ubique un paso en el «post-análisis», descártala sin dudar."
+          "text": "Trampa clásica: «pre-análisis, análisis y **post-análisis**». No hay fase de post-análisis; son **dos** fases. Tampoco vale «análisis y post-análisis». Cuando una opción ubique un paso en el «post-análisis», descártala sin dudar."
         },
         {
           "rombo": "Temario p. 6 · test del tema (preguntas 2-4)",
@@ -154,7 +154,7 @@
         {
           "rombo": "Temario p. 8",
           "type": "p",
-          "text": "El tema propone recuperar en **dos rondas**:"
+          "text": "Conviene recuperar en **dos rondas**:"
         },
         {
           "rombo": "Temario p. 8-9",
@@ -407,7 +407,7 @@
             "**Revisa los registros y la configuración de esas aplicaciones**: indican la ubicación por defecto de las máquinas virtuales y de sus discos.",
             "**Busca los discos duros virtuales** por su extensión o, mejor aún, por su firma de archivo (por si se renombraron)."
           ],
-          "title": "Cómo localizarlas, según el tema"
+          "title": "Cómo localizarlas"
         },
         {
           "rombo": "Temario p. 12",
@@ -800,7 +800,7 @@
         {
           "rombo": "Temario p. 18",
           "type": "p",
-          "text": "El tema muestra también un patrón para **números de tarjeta de crédito** válidos de varias familias (Visa, MasterCard, American Express…). Las herramientas forenses traen regex **precargadas** y permiten añadir las tuyas."
+          "text": "También existe un patrón para **números de tarjeta de crédito** válidos de varias familias (Visa, MasterCard, American Express…). Las herramientas forenses traen regex **precargadas** y permiten añadir las tuyas."
         },
         {
           "rombo": "Temario p. 18-19",
@@ -821,7 +821,7 @@
         {
           "type": "term",
           "term": "Búsqueda ciega",
-          "text": "Otro nombre de la búsqueda por palabras clave: se llama «ciega» porque permite encontrar información relacionada con el caso **sin que el perito tenga que revisar el contenido** de cada archivo (la herramienta busca también en el espacio libre y dentro de los archivos). Así lo definen las diapositivas y la clase del 17/11."
+          "text": "Otro nombre de la búsqueda por palabras clave: se llama «ciega» porque permite encontrar información relacionada con el caso **sin que el perito tenga que revisar el contenido** de cada archivo (la herramienta busca también en el espacio libre y dentro de los archivos)."
         },
         {
           "type": "example",
@@ -829,7 +829,7 @@
           "text": "Imagina que hay que averiguar si una empleada preparaba su salida de la empresa: se miran archivos temporales y marcas de tiempo de un currículum, o cuándo avisó a un compañero. No es «técnica dura», pero aporta datos al caso. Y en investigaciones grandes (ordenadores y móviles de un investigado) hay que leer una cantidad enorme de material."
         },
         {"type":"code","lang":"python","title":"Palabras clave y expresiones regulares sobre texto recuperado","text":"import re\n\n# Texto recuperado de varios archivos y del espacio libre (fabricado)\ntexto = '''Pedido AB-1234 enviado a ana.ruiz@example.com\nref ab-1234 (minusculas) y A-1234 (una letra) y CD-56789\nDOCUMENTO CONFIDENCIAL - no compartir. Copia a j.perez@example.org\ncasamiento del primo; la casa nueva queda en la calle Mayor'''\n\n# El patrón del tema: dos mayúsculas, guion, cuatro dígitos\ncodigos = re.findall(r'\\b[A-Z]{2}-[0-9]{4}\\b', texto)\nprint('Códigos:', codigos)\n\n# Correos: búsqueda por la FORMA, sin conocer las direcciones\ncorreos = re.findall(r'[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', texto)\nprint('Correos:', correos)\n\n# \\b = límite de palabra: «casa» no encaja dentro de «casamiento»\nprint('casa sin \\\\b:', len(re.findall(r'casa', texto)),\n      '| con \\\\b:', len(re.findall(r'\\bcasa\\b', texto)))\n\n# Búsqueda ciega: sinónimos y variantes, sin distinguir mayúsculas\nciega = r'confidencial|confidential|no compartir|uso restringido'\nprint('Búsqueda ciega:', re.findall(ciega, texto, re.IGNORECASE))","output":"Códigos: ['AB-1234']\nCorreos: ['ana.ruiz@example.com', 'j.perez@example.org']\ncasa sin \\b: 2 | con \\b: 1\nBúsqueda ciega: ['CONFIDENCIAL', 'no compartir']","note":"El patrón del tema `\\b[A-Z]{2}-[0-9]{4}\\b` solo encaja con **AB-1234**: descarta `ab-1234` (minúsculas), `A-1234` (una letra) y `CD-56789`, porque tras cuatro dígitos viene otro y `\\b` exige fin de palabra. Los correos se encuentran por su **forma** sin conocerlos. «casa» aparece 2 veces a secas pero **1** con `\\b` (no cuenta «casamiento»). La búsqueda ciega con sinónimos e `IGNORECASE` encuentra **CONFIDENCIAL** y «no compartir»."},
-        {"rombo":"Diapositivas de clase · clase 17/11 (búsqueda ciega)","type":"p","text":"Las diapositivas y la clase del 17 de noviembre dan otro sentido a **búsqueda ciega**: buscar información del caso **sin que el perito tenga que leer el contenido** de los archivos. Al analizar un equipo ajeno siempre existe el riesgo de invadir la **intimidad** de su dueño, que es un derecho fundamental. Si el encargo es relacionar el ordenador con una empresa, se buscan sus términos y solo se revisan los archivos que los contienen; los análisis médicos que haya en el disco no se abren, porque no salen en la búsqueda. Con el correo pasa lo mismo y además está el **secreto de las comunicaciones**: el informe dice, por ejemplo, que hay tres correos que mencionan a esa empresa, sin leerlos. Para ver su contenido hace falta permiso o autorización judicial."},
+        {"rombo":"Diapositivas de clase · clase 17/11 (búsqueda ciega)","type":"p","text":"Hay otra forma de entender la **búsqueda ciega**: buscar información del caso **sin que el perito tenga que leer el contenido** de los archivos. Al analizar un equipo ajeno siempre existe el riesgo de invadir la **intimidad** de su dueño, que es un derecho fundamental. Si el encargo es relacionar el ordenador con una empresa, se buscan sus términos y solo se revisan los archivos que los contienen; los análisis médicos que haya en el disco no se abren, porque no salen en la búsqueda. Con el correo pasa lo mismo y además está el **secreto de las comunicaciones**: el informe dice, por ejemplo, que hay tres correos que mencionan a esa empresa, sin leerlos. Para ver su contenido hace falta permiso o autorización judicial."},
         {"rombo":"Diapositivas de clase · clase 17/11","type":"exam","text":"Las dos acepciones de búsqueda ciega encajan: es una búsqueda **amplia** de términos del caso (con sinónimos y variantes) que permite encontrar archivos **sin que el perito revise su contenido**. ¿Y si por error se abre un archivo que no se debía? Según el profesor, se **cierra** en el acto y **no se deja constancia** de su contenido en ningún sitio; lo que no se puede hacer es usarlo o documentarlo."},
         {
           "rombo": "Test del tema (preguntas 7 y 8)",
@@ -862,7 +862,7 @@
         {
           "rombo": "Temario p. 20",
           "type": "p",
-          "text": "Aquí se estudian los datos que registra el propio sistema: **registros de eventos**, **cuentas de usuario**, **actividad reciente**, programas instalados, hardware… El tema lo organiza como una lista de preguntas:"
+          "text": "Aquí se estudian los datos que registra el propio sistema: **registros de eventos**, **cuentas de usuario**, **actividad reciente**, programas instalados, hardware… Se puede ordenar como una lista de preguntas:"
         },
         {
           "rombo": "Temario p. 20-21",
@@ -913,7 +913,7 @@
         {
           "rombo": "Temario p. 21",
           "type": "p",
-          "text": "Las suites forenses obtienen mucho de esto de forma automática, pero a menudo se recurre a herramientas de terceros: **Windows Registry Recovery** para el registro de Windows y **Event Log Explorer** para los eventos. El tema incluye además dos vídeos sobre la suite **Autopsy** y sus complementos."
+          "text": "Las suites forenses obtienen mucho de esto de forma automática, pero a menudo se recurre a herramientas de terceros: **Windows Registry Recovery** para el registro de Windows y **Event Log Explorer** para los eventos."
         },
         {
           "rombo": "Temario p. 20-21 (ejemplo de clonación de tarjetas)",
@@ -1145,7 +1145,7 @@
           "title": "Más límites del perito digital",
           "text": "Te pasan un audio de WhatsApp y te preguntan si se grabó en casa o en la calle: eso lo responde un perito en **forense de audio** (que reconoce coches, un parque, voces de fondo). Tú puedes decir de dónde procede el archivo y cuándo se creó, no analizar su contenido sonoro. El profesor trazó la raya así: su trabajo acaba en la adquisición y en lo que se hizo en el equipo; si te ves capaz, puedes intentar lo demás, pero lo honesto es derivarlo."
         },
-        {"rombo":"Clase 17/11: se deriva el análisis, no la obtención","type":"p","text":"Una precisión que hizo el profesor sobre la última diapositiva: lo que se deriva a otro departamento es el **análisis** del archivo de interés, no su **obtención**. Localizar, recuperar y preservar el archivo es trabajo del perito informático; lo que puede escaparse de su pericia es valorar lo que dice."},
+        {"rombo":"Clase 17/11: se deriva el análisis, no la obtención","type":"p","text":"Una precisión del profesor: lo que se deriva a otro departamento es el **análisis** del archivo de interés, no su **obtención**. Localizar, recuperar y preservar el archivo es trabajo del perito informático; lo que puede escaparse de su pericia es valorar lo que dice."},
         {
           "rombo": "Temario p. 26",
           "type": "exam",

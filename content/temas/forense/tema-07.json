@@ -36,7 +36,7 @@
         },
         {
           "type": "p",
-          "text": "Este tema es un **mapa de fuentes de información** (sitios donde mirar) en los tres sistemas operativos más usados: Windows, Linux y macOS. Para cada fuente verás dónde está, cómo se obtiene y por qué interesa a un investigador. En Windows el temario se centra en cinco bloques: información volátil, Registro, registro de eventos, actividad reciente y papelera de reciclaje."
+          "text": "Este tema es un **mapa de fuentes de información** (sitios donde mirar) en los tres sistemas operativos más usados: Windows, Linux y macOS. Para cada fuente verás dónde está, cómo se obtiene y por qué interesa a un investigador. En Windows hay cinco bloques: información volátil, Registro, registro de eventos, actividad reciente y papelera de reciclaje."
         },
         {
           "rombo": "Temario p. 5",
@@ -95,7 +95,7 @@
             ],
             [
               "query user /server:$SERVER",
-              "Comando del sistema (el temario lo lanza desde PowerShell) que lista los usuarios con sesión en un servidor"
+              "Comando del sistema (se puede lanzar desde PowerShell) que lista los usuarios con sesión en un servidor"
             ]
           ],
           "title": "Tres formas de ver quién está dentro"
@@ -141,7 +141,7 @@
         {
           "rombo": "Test del tema (pregunta 1) · Temario p. 6-8",
           "type": "exam",
-          "text": "Si preguntan con qué herramientas se ven los usuarios con sesión iniciada y aparecen PsLoggedOn, LogonSessions y query user, la respuesta es «todas las anteriores»: el temario cita las tres. Otra pregunta típica: ¿por qué se anota la hora al empezar? Para contextualizar los eventos y construir una cronología fiable, no para corregir el reloj (eso alteraría la evidencia) ni para suponer que todos los equipos usan la misma zona horaria."
+          "text": "Si preguntan con qué herramientas se ven los usuarios con sesión iniciada y aparecen PsLoggedOn, LogonSessions y query user, la respuesta es «todas las anteriores»: valen las tres. Otra pregunta típica: ¿por qué se anota la hora al empezar? Para contextualizar los eventos y construir una cronología fiable, no para corregir el reloj (eso alteraría la evidencia) ni para suponer que todos los equipos usan la misma zona horaria."
         },
         {
           "rombo": "Temario p. 5-9",
@@ -1230,7 +1230,7 @@
         {
           "rombo": "Temario p. 29",
           "type": "p",
-          "text": "En Linux el temario se centra en tres bloques: información volátil, archivos de log y tareas programadas. Ojo: hay muchas **distribuciones** (versiones de Linux como Ubuntu, Debian o Red Hat) y algún comando puede cambiar de nombre o de opciones entre ellas."
+          "text": "En Linux hay tres bloques: información volátil, archivos de log y tareas programadas. Ojo: hay muchas **distribuciones** (versiones de Linux como Ubuntu, Debian o Red Hat) y algún comando puede cambiar de nombre o de opciones entre ellas."
         },
         {
           "type": "term",
@@ -1262,9 +1262,9 @@
         {
           "rombo": "Temario p. 31 · test del tema (pregunta 6)",
           "type": "p",
-          "text": "Si en el campo de contraseña aparece una **x**, significa que la contraseña está **cifrada («encriptada», dice el temario) y guardada en /etc/shadow**, un archivo de acceso restringido. Técnicamente lo que se guarda en shadow es un **hash** (huella irreversible) de la contraseña, no la contraseña en claro."
+          "text": "Si en el campo de contraseña aparece una **x**, significa que la contraseña está **cifrada y guardada en /etc/shadow**, un archivo de acceso restringido. Técnicamente lo que se guarda en shadow es un **hash** (huella irreversible) de la contraseña, no la contraseña en claro."
         },
-        {"rombo":"Temario p. 31 (figura 7)","type":"figure","src":"figuras/forense/t07-etc-passwd.svg","title":"Los siete campos de /etc/passwd","caption":"Redibujado de la figura del tema, con la línea de ejemplo de Ana.","alt":"La línea ana:x:1001:1001:Ana García:/home/ana:/bin/bash, con los dos puntos en rojo. Cada campo tiene una línea que lo une con su nombre: ana es el nombre, x la contraseña (el hash está en /etc/shadow), 1001 el UID, 1001 el GID, Ana García la descripción, /home/ana la carpeta personal y /bin/bash la shell."},
+        {"rombo":"Temario p. 31 (figura 7)","type":"figure","src":"figuras/forense/t07-etc-passwd.svg","title":"Los siete campos de /etc/passwd","caption":"Con la línea de ejemplo de Ana.","alt":"La línea ana:x:1001:1001:Ana García:/home/ana:/bin/bash, con los dos puntos en rojo. Cada campo tiene una línea que lo une con su nombre: ana es el nombre, x la contraseña (el hash está en /etc/shadow), 1001 el UID, 1001 el GID, Ana García la descripción, /home/ana la carpeta personal y /bin/bash la shell."},
         {
           "type": "term",
           "term": "Hash",
@@ -1449,7 +1449,7 @@
         {
           "rombo": "Temario p. 38",
           "type": "code",
-          "title": "Comandos del temario (en find moderno, -perm +111 se escribe -perm /111)",
+          "title": "Comandos útiles (en find moderno, -perm +111 se escribe -perm /111)",
           "lang": "bash",
           "text": "# Ejecutables de root, ordenados por fecha de modificación (%T)\nfind . -type f -user root -perm /111 -printf '%TY%Tm%Td%TH%TM%TS %h/%f\\n' | sort -nr\n\n# Lo mismo con la fecha de cambio de estado (%C), 30 más recientes\nfind . -type f -perm /111 -printf '%CY%Cm%Cd%CH%CM%CS %h/%f\\n' | sort -nr | head -30"
         },
@@ -1458,7 +1458,7 @@
           "type": "p",
           "text": "Advertencia importante: **todas las fechas pueden alterarse** (hay herramientas para cambiarlas a voluntad), así que cualquier incoherencia merece investigación."
         },
-        {"type":"figure","src":"figuras/forense/t07-linea-temporal.svg","title":"Una línea temporal con fechas de archivos","caption":"Ejemplo ilustrativo que encadena el caso de cron del temario; los comandos find del apartado son los que dan estas fechas.","alt":"Una línea de tiempo con cuatro sucesos. A las 02:11 se crea /var/tmp/xxcrFWrZMH. A las 02:12 se modifica el crontab de root. A las 03:10 hay un acceso: perl ejecuta el script. A las 04:10, otro acceso, cada hora. Abajo se recuerda que find con %T o %C y sort -nr ordena los archivos por fecha y que todas las fechas pueden alterarse."},
+        {"type":"figure","src":"figuras/forense/t07-linea-temporal.svg","title":"Una línea temporal con fechas de archivos","caption":"Ejemplo ilustrativo a partir del caso de cron; los comandos find del apartado son los que dan estas fechas.","alt":"Una línea de tiempo con cuatro sucesos. A las 02:11 se crea /var/tmp/xxcrFWrZMH. A las 02:12 se modifica el crontab de root. A las 03:10 hay un acceso: perl ejecuta el script. A las 04:10, otro acceso, cada hora. Abajo se recuerda que find con %T o %C y sort -nr ordena los archivos por fecha y que todas las fechas pueden alterarse."},
         {"rombo":"Clase 24/11: los procesos zombi","type":"p","text":"Según la clase, un SIGTERM que el proceso no atiende bien puede dejar procesos **zombi** (procesos que ya han terminado pero siguen apareciendo en la tabla de procesos). Por eso, ante un malware, se envía directamente **kill -9** (SIGKILL), que no se puede ignorar."},
         {
           "rombo": "Temario p. 37 · test del tema (pregunta 9)",
@@ -1546,7 +1546,7 @@
           "rombo": "Temario p. 41 (caso real)",
           "type": "example",
           "title": "Caso real",
-          "text": "Caso real del temario: el servidor web de una consultoría fue atacado aprovechando una vulnerabilidad y se robaron cientos de credenciales y datos de clientes. Para reconstruir lo ocurrido hubo que cruzar los logs de Apache, httpd y MySQL."
+          "text": "Caso real: el servidor web de una consultoría fue atacado aprovechando una vulnerabilidad y se robaron cientos de credenciales y datos de clientes. Para reconstruir lo ocurrido hubo que cruzar los logs de Apache, httpd y MySQL."
         },
         {"type":"code","lang":"python","title":"Fuerza bruta en auth.log: fallos, éxito y cuenta nueva","text":"import re\nfrom collections import Counter\n\n# Fragmento de /var/log/auth.log (inventado, IP de documentación)\nfallo = (\"Nov  2 03:14:{:02} web01 sshd[2211]: Failed password\"\n         \" for root from 198.51.100.23 port 52144 ssh2\")\nlog = [fallo.format(s) for s in range(0, 60, 2)] + [\n \"Nov  2 03:16:40 web01 sshd[2290]: Accepted password for root\"\n \" from 198.51.100.23 port 52201 ssh2\",\n \"Nov  2 03:17:05 web01 useradd[2301]: new user: name=soporte,\"\n \" UID=0, GID=0, home=/home/soporte, shell=/bin/bash\",\n \"Nov  2 08:01:13 web01 sshd[3120]: Accepted publickey for ana\"\n \" from 192.168.1.20 port 40112 ssh2\",\n]\nPATRON = re.compile(r\"^(\\w+ +\\d+ [\\d:]+) .*?: (Failed|Accepted) \"\n                    r\"\\w+ for (\\w+) from ([\\d.]+)\")\nfallos = Counter()\nfor linea in log:\n    if m := PATRON.search(linea):\n        hora, resultado, usuario, ip = m.groups()\n        if resultado == \"Failed\":\n            fallos[ip] += 1\n        elif fallos[ip]:  # éxito desde una IP que antes falló\n            print(f\"{hora} ÉXITO tras {fallos[ip]} fallos:\",\n                  usuario, \"desde\", ip)\n    elif \"new user\" in linea:\n        nombre, uid = re.search(r\"name=(\\w+), UID=(\\d+)\",\n                                linea).groups()\n        print(linea[:15], \"Cuenta creada:\", nombre, \"con UID\", uid)","output":"Nov  2 03:16:40 ÉXITO tras 30 fallos: root desde 198.51.100.23\nNov  2 03:17:05 Cuenta creada: soporte con UID 0","note":"La expresión regular saca de cada línea de sshd la hora, el resultado (`Failed`/`Accepted`), el usuario y la IP. Contando fallos por IP aparece el patrón de la fuerza bruta: **30 fallos** desde 198.51.100.23 y, a las 03:16:40, un **Accepted** desde esa misma IP. Veinticinco segundos después `useradd` crea la cuenta **soporte con UID 0**: el mismo número que root, es decir, un superusuario escondido con nombre inocente (persistencia). El acceso de `ana` con clave pública desde la red interna no sale porque esa IP no tenía fallos previos."},
         {
@@ -1571,14 +1571,14 @@
           "rombo": "Temario p. 42 (figura 10)",
           "type": "code",
           "text": "# ┌ minuto (0-59)\n# │  ┌ hora (0-23)\n# │  │ ┌ día del mes (1-31)\n# │  │ │ ┌ mes (1-12)\n# │  │ │ │ ┌ día de la semana (0-7)\n  10 * * * *  perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1",
-          "title": "Estructura de crontab con el ejemplo del temario"
+          "title": "Estructura de crontab con un ejemplo"
         },
         {
           "rombo": "Temario p. 42",
           "type": "p",
           "text": "Lectura: **en el minuto 10 de cada hora** (00:10, 01:10, 02:10…), de cualquier día y mes, ejecuta un script Perl de nombre aleatorio en /var/tmp, y manda toda su salida a /dev/null (el «agujero negro» de Linux) para que no quede rastro. Todo huele a malware."
         },
-        {"rombo":"Temario p. 42 (figura 10)","type":"figure","src":"figuras/forense/t07-crontab.svg","title":"Los cinco campos de una línea de crontab","caption":"Redibujado de la figura del tema con el ejemplo sospechoso del temario.","alt":"Cinco casillas: 10, asterisco, asterisco, asterisco, asterisco, seguidas de la orden perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1. Debajo de cada casilla aparece su significado: minuto (0-59), hora (0-23), día del mes (1-31), mes (1-12) y día de la semana (0-7). Abajo: 10 * * * * significa en el minuto 10 de cada hora; un script de nombre aleatorio en /var/tmp con la salida tirada a /dev/null huele a malware."},
+        {"rombo":"Temario p. 42 (figura 10)","type":"figure","src":"figuras/forense/t07-crontab.svg","title":"Los cinco campos de una línea de crontab","alt":"Cinco casillas: 10, asterisco, asterisco, asterisco, asterisco, seguidas de la orden perl /var/tmp/xxcrFWrZMH >/dev/null 2>&1. Debajo de cada casilla aparece su significado: minuto (0-59), hora (0-23), día del mes (1-31), mes (1-12) y día de la semana (0-7). Abajo: 10 * * * * significa en el minuto 10 de cada hora; un script de nombre aleatorio en /var/tmp con la salida tirada a /dev/null huele a malware."},
         {
           "type": "table",
           "head": [

@@ -220,7 +220,7 @@
             "Ha de ser **consistente y estar bien argumentada** para que el juez la valore positivamente."
           ]
         },
-        {"rombo":"Diapositivas «La evidencia digital» (razonamiento de la prueba)","type":"table","title":"Para tener valor probatorio, la prueba debe ser razonada y valorada (diapositivas)","head":["Requisito","Perspectiva","Qué significa"],"rows":[["Razonada","Por su **contenido**","Debe demostrar un hecho concreto. Si demostrarlo es técnicamente complejo, se recurre a **peritos**"],["Razonada","Por su **naturaleza**","Debe haberse obtenido por **medios legales** y no debe haber ninguna duda sobre qué es y de dónde sale"],["Valorada","Por el juez","Es el **juez** quien decide al final si el hecho queda demostrado con esa prueba"]]},
+        {"rombo":"Diapositivas «La evidencia digital» (razonamiento de la prueba)","type":"table","title":"Para tener valor probatorio, la prueba debe ser razonada y valorada","head":["Requisito","Perspectiva","Qué significa"],"rows":[["Razonada","Por su **contenido**","Debe demostrar un hecho concreto. Si demostrarlo es técnicamente complejo, se recurre a **peritos**"],["Razonada","Por su **naturaleza**","Debe haberse obtenido por **medios legales** y no debe haber ninguna duda sobre qué es y de dónde sale"],["Valorada","Por el juez","Es el **juez** quien decide al final si el hecho queda demostrado con esa prueba"]]},
         {
           "rombo": "Temario p. 6-7",
           "type": "exam",
@@ -386,7 +386,7 @@
             ["Auténtica", "Es real: es lo que dice ser", "Confianza"],
             ["Completa", "Por sí sola es un indicio, y varias juntas corroboran las acciones que se quieren probar", "Suficiencia"],
             ["Confiable", "No hay ninguna duda sobre su autenticidad ni su veracidad", "Confianza"],
-            ["Creíble", "Es clara y comprensible para cualquier juez", "Suficiencia (la diapositiva 11 agrupa «creíble y completa»)"]
+            ["Creíble", "Es clara y comprensible para cualquier juez", "Suficiencia (se agrupan como «creíble y completa»)"]
           ]
         },
         {"rombo":"Temario p. 8-9","type":"diagram","kind":"tree","title":"¿Este dato sirve como evidencia? (ISO/IEC 27037)","caption":"Tiene que cumplir las tres características: relevancia, confianza y suficiencia.","question":{"icon":"target","title":"¿Tiene relación con el hecho?","text":"Relevancia"},"branches":[{"label":"No","result":{"icon":"x","title":"No es evidencia del caso","tone":"bad"}},{"label":"Sí","tree":{"question":{"icon":"shield-check","title":"¿Es auténtica y sin alteraciones?","text":"Confianza: origen contrastable"},"branches":[{"label":"No","result":{"icon":"alert-circle","title":"Falla la confianza","text":"Ej.: correo impreso de origen dudoso","tone":"bad"}},{"label":"Sí","tree":{"question":{"icon":"list-check","title":"¿Basta para constatar el hecho?","text":"Suficiencia"},"branches":[{"label":"No","result":{"icon":"search","title":"Insuficiente","text":"Recoge también el contexto (registros del sistema)","tone":"warn"}},{"label":"Sí","result":{"icon":"check","title":"Cumple los tres requisitos","text":"Relevante, confiable y suficiente","tone":"good"}}]}}]}}]},
@@ -418,7 +418,7 @@
         {
           "rombo": "Temario p. 9 (ejemplo del tema)",
           "type": "p",
-          "text": "Este ejemplo del temario enseña por qué la suficiencia es delicada: se puede hacer todo bien técnicamente y, aun así, quedarse corto."
+          "text": "Este ejemplo enseña por qué la suficiencia es delicada: se puede hacer todo bien técnicamente y, aun así, quedarse corto."
         },
         {
           "rombo": "Temario p. 9-10",
@@ -620,7 +620,7 @@
         {"type":"code","lang":"python","title":"Un solo bit cambiado delata la copia","text":"import hashlib\n\n# «Evidencia» fabricada en memoria: un contrato de juguete\noriginal = b\"Contrato: importe 1000 euros. Firma: A. Ruiz\\n\" * 50\ncopia = bytes(original)                   # copia exacta\n\nh_orig = hashlib.sha256(original).hexdigest()\nprint(\"Original:\", h_orig[:40])\nprint(\"Copia   :\", hashlib.sha256(copia).hexdigest()[:40])\n\n# Alteramos UN solo bit de la copia: '1' (0x31) pasa a '0' (0x30)\nmala = bytearray(copia)\npos = mala.index(b\"1\")\nmala[pos] ^= 0b00000001                   # XOR invierte el último bit\nh_mala = hashlib.sha256(mala).hexdigest()\nprint(\"Alterada:\", h_mala[:40])\nprint(\"Texto alterado:\", bytes(mala[pos - 9:pos + 10]))\n\nbytes_mal = sum(a != b for a, b in zip(original, mala))\nhex_mal = sum(a != b for a, b in zip(h_orig, h_mala))\nprint(f\"Bytes distintos en la evidencia: {bytes_mal} de {len(mala)}\")\nprint(f\"Caracteres distintos en el hash: {hex_mal} de 64\")","output":"Original: ac3c57da18b0d921cc2e0b83db8435cec60f53e4\nCopia   : ac3c57da18b0d921cc2e0b83db8435cec60f53e4\nAlterada: bfc78c46d065f933c5325bd3118ce38f6c21449a\nTexto alterado: b' importe 0000 euros'\nBytes distintos en la evidencia: 1 de 2250\nCaracteres distintos en el hash: 57 de 64","note":"Copia y original dan **el mismo hash**: la copia es exacta. Al invertir un único bit, «1000 euros» pasa a «0000 euros»: cambia **1 byte de 2250**, pero el hash cambia en **57 de sus 64 caracteres**. Por eso comparar hashes demuestra la **integridad** de la copia y refuerza la **confianza** en la evidencia."},
         {"rombo":"Temario p. 15 · diapositivas «La evidencia digital»","type":"diagram","kind":"flow","title":"Adquirir sin gastar el original","caption":"Lo digital se duplica con exactitud: se analiza la copia y el original queda preservado.","items":[{"icon":"database","title":"Original","text":"Alterar la escena lo menos posible"},{"icon":"replace","title":"Copia exacta","text":"Idéntica bit a bit"},{"icon":"hash","title":"Comparar hash","text":"Mismo hash: copia íntegra","tone":"good"},{"icon":"microscope","title":"Analizar la copia","text":"El original queda guardado","tone":"good"}],"links":["copiar","calcular","trabajar"]},
         {"rombo":"Diapositivas «La evidencia digital» (procedimiento de adquisición)","type":"steps","title":"Procedimiento de adquisición que resume el profesor","items":["**Acotar la escena del crimen**: decidir qué entra en la investigación y qué no.","**Fotografiar** pantallas, la escena y cómo está conectado todo, antes de tocar nada.","**Adquirir las evidencias volátiles** (RAM, procesos…) mientras el equipo sigue encendido.","**Adquirir las no volátiles** en el sitio, o recolectarlas (llevarse el contenedor) y adquirirlas después en el laboratorio.","**Iniciar la cadena de custodia**: documentar quién tiene cada evidencia y con qué hash."]},
-        {"rombo":"Diapositivas «La evidencia digital» (precauciones)","type":"table","title":"Cuatro precauciones al adquirir (diapositivas)","head":["Precaución","Por qué"],"rows":[["No alterar la evidencia original, o alterarla lo menos posible","Cualquier cambio da a la otra parte un argumento para impugnar la prueba"],["Limitar la adquisición al hecho que se investiga","Llevarse de más vulnera la intimidad y multiplica el trabajo"],["No dejarse nada","Lo que no se adquiere hoy puede no estar mañana"],["Tener en cuenta el tiempo disponible","A veces solo hay unas horas: hay que priorizar"]]},
+        {"rombo":"Diapositivas «La evidencia digital» (precauciones)","type":"table","title":"Cuatro precauciones al adquirir","head":["Precaución","Por qué"],"rows":[["No alterar la evidencia original, o alterarla lo menos posible","Cualquier cambio da a la otra parte un argumento para impugnar la prueba"],["Limitar la adquisición al hecho que se investiga","Llevarse de más vulnera la intimidad y multiplica el trabajo"],["No dejarse nada","Lo que no se adquiere hoy puede no estar mañana"],["Tener en cuenta el tiempo disponible","A veces solo hay unas horas: hay que priorizar"]]},
         {"rombo":"Diapositivas «La evidencia digital» (la experiencia es un grado)","type":"p","text":"Las dos precauciones del medio tiran en sentidos contrarios, y el profesor lo reconoce: **la experiencia es un grado**. Al principio se tiende a adquirir de más «para no dejarse nada», pero solo se adquiere bien cuando se sabe **qué se busca**. Además, no todo lo adquirido tiene que analizarse después: elegir qué se mira primero (y qué no se mira) es el **triaje**, que se verá en los temas siguientes."},
         {"rombo":"Clase 09/11: «la nota máxima se reserva a quien mencione todos los pasos»","type":"exam","text":"Pista de examen de la clase del 9 de noviembre: en el ejercicio teórico-práctico, la nota máxima se reserva a quien **menciona todos los pasos** del procedimiento: acotar (acordonar) la escena, fotografiar, bloquear contra escritura (trabajar en modo solo lectura), comprobar los hashes e iniciar la cadena de custodia. El profesor recomendó **memorizar esa secuencia**. Se desarrolla en el tema 3."},
         {
@@ -742,12 +742,12 @@
         {
           "rombo": "Temario p. 18",
           "type": "p",
-          "text": "La regla de oro: **la adquisición se hace de mayor a menor volatilidad**. El temario lo dibuja como una pirámide: abajo lo más estable, arriba lo más efímero."
+          "text": "La regla de oro: **la adquisición se hace de mayor a menor volatilidad**. Se puede dibujar como una pirámide: abajo lo más estable, arriba lo más efímero."
         },
         {
           "rombo": "Temario p. 18-19",
           "type": "table",
-          "title": "De más volátil (arriba) a menos volátil (abajo), según el temario",
+          "title": "De más volátil (arriba) a menos volátil (abajo)",
           "head": [
             "Nivel",
             "Evidencia",
@@ -791,7 +791,7 @@
             ]
           ]
         },
-        {"rombo":"Temario p. 18 (figura 4) · diapositivas","type":"figure","src":"figuras/forense/t02-piramide-volatilidad.svg","title":"La pirámide del orden de volatilidad","caption":"Redibujado de la figura del tema. Arriba lo más efímero, abajo lo más estable.","alt":"Una pirámide con siete franjas de arriba abajo: registros y caché del procesador; RAM con rutas, procesos y archivos abiertos; archivos temporales; disco duro; datos almacenados en remoto; configuración física y de red; dispositivos extraíbles. Unas llaves a la derecha agrupan la primera como no adquirible (cambia con cualquier acción), las dos siguientes como volátiles (se pierden al apagar) y las cuatro últimas como no volátiles (sobreviven al apagado). Se recoge de arriba abajo."},
+        {"rombo":"Temario p. 18 (figura 4) · diapositivas","type":"figure","src":"figuras/forense/t02-piramide-volatilidad.svg","title":"La pirámide del orden de volatilidad","caption":"Arriba lo más efímero, abajo lo más estable.","alt":"Una pirámide con siete franjas de arriba abajo: registros y caché del procesador; RAM con rutas, procesos y archivos abiertos; archivos temporales; disco duro; datos almacenados en remoto; configuración física y de red; dispositivos extraíbles. Unas llaves a la derecha agrupan la primera como no adquirible (cambia con cualquier acción), las dos siguientes como volátiles (se pierden al apagar) y las cuatro últimas como no volátiles (sobreviven al apagado). Se recoge de arriba abajo."},
         {
           "rombo": "Temario p. 19",
           "type": "term",

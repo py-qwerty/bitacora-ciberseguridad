@@ -67,7 +67,7 @@
           "rombo": "Temario p. 6-7 (el temario llama «patrón» a cualquier código)",
           "type": "term",
           "term": "PIN (Personal Identification Number) y patrón de desbloqueo",
-          "text": "El PIN es un código numérico; el patrón es el dibujo que se traza sobre una cuadrícula de puntos. El temario llama «patrón» de forma genérica a cualquier secreto de desbloqueo (PIN, contraseña, dibujo)."
+          "text": "El PIN es un código numérico; el patrón es el dibujo que se traza sobre una cuadrícula de puntos. Se llama «patrón» de forma genérica a cualquier secreto de desbloqueo (PIN, contraseña, dibujo)."
         },
         {
           "rombo": "Temario p. 5",
@@ -141,7 +141,7 @@
           "rombo": "Temario p. 7",
           "type": "term",
           "term": "SIM (Subscriber Identity Module, módulo de identidad del abonado)",
-          "text": "La pequeña tarjeta con chip que da el operador (Movistar, Vodafone…). Identifica la línea ante la red de telefonía. El temario la llama también «tarjeta del operador»."
+          "text": "La pequeña tarjeta con chip que da el operador (Movistar, Vodafone…). Identifica la línea ante la red de telefonía. También se la llama «tarjeta del operador»."
         },
         {
           "rombo": "Temario p. 7 · test del tema (pregunta 2)",
@@ -175,7 +175,7 @@
           "type": "p",
           "text": "Por dentro, la SIM se organiza de forma parecida a un disco con carpetas y archivos. La raíz es el **MF** (Master File, archivo maestro), como el directorio raíz de un sistema FAT. De ella cuelgan los **DF** (Dedicated File, archivos dedicados), que son como subcarpetas especializadas, y dentro están los **EF** (Elementary File, archivos elementales), que guardan los datos."
         },
-        {"rombo":"Temario p. 8 (figura 1)","type":"figure","src":"figuras/forense/t08-sim-ficheros.svg","title":"El sistema de ficheros de una SIM","caption":"Redibujado de la figura del tema **Typical SIM Card File System**.","alt":"Un árbol. En la raíz, MF, el archivo maestro. De él cuelgan DF (GSM), DF (Telecom), DF (DCS 1800) y EF (ICCID). Bajo DF (GSM) están EF (IMSI) y EF (LOCI). Bajo DF (Telecom) están EF (ADN), la agenda, EF (SMS), EF (MSISDN) y EF (LND). Una leyenda recuerda: ICCID identifica la tarjeta, IMSI la línea, ADN es la agenda y LND los últimos números marcados."},
+        {"rombo":"Temario p. 8 (figura 1)","type":"figure","src":"figuras/forense/t08-sim-ficheros.svg","title":"El sistema de ficheros de una SIM","alt":"Un árbol. En la raíz, MF, el archivo maestro. De él cuelgan DF (GSM), DF (Telecom), DF (DCS 1800) y EF (ICCID). Bajo DF (GSM) están EF (IMSI) y EF (LOCI). Bajo DF (Telecom) están EF (ADN), la agenda, EF (SMS), EF (MSISDN) y EF (LND). Una leyenda recuerda: ICCID identifica la tarjeta, IMSI la línea, ADN es la agenda y LND los últimos números marcados."},
         {
           "rombo": "Temario p. 8-9",
           "type": "table",
@@ -576,7 +576,7 @@
         {
           "rombo": "Temario p. 17-18",
           "type": "p",
-          "text": "Hay que saber dónde buscar: las memorias aparecen en la carpeta **/dev**. Los **bloques** (la memoria completa) se llaman mmcblk0, mmcblk1… y cada bloque engloba varias **particiones** (sus divisiones), que se llaman como el bloque con «p» y un número (mmcblk0p1, mmcblk0p2…; el PDF lo escribe «mmcmlkp0», una errata)."
+          "text": "Hay que saber dónde buscar: las memorias aparecen en la carpeta **/dev**. Los **bloques** (la memoria completa) se llaman mmcblk0, mmcblk1… y cada bloque engloba varias **particiones** (sus divisiones), que se llaman como el bloque con «p» y un número (mmcblk0p1, mmcblk0p2…)."
         },
         {
           "type": "analogy",
@@ -587,7 +587,7 @@
           "type": "code",
           "title": "Secuencia de adquisición por ADB",
           "lang": "bash",
-          "text": "adb devices                 # 1. lista los dispositivos conectados\nadb shell                   # 2. abre una shell en el teléfono\nsu                          #    y se eleva a superusuario (el PDF lo resume como «adb shell /su»)\ncat /proc/partitions        # 3. lista bloques y particiones\ndd if=/dev/block/mmcblk0 of=/storage/307D-X/imagen.dd   # 4. copia el bloque 0 a la microSD"
+          "text": "adb devices                 # 1. lista los dispositivos conectados\nadb shell                   # 2. abre una shell en el teléfono\nsu                          #    y se eleva a superusuario (en el examen: «adb shell /su»)\ncat /proc/partitions        # 3. lista bloques y particiones\ndd if=/dev/block/mmcblk0 of=/storage/307D-X/imagen.dd   # 4. copia el bloque 0 a la microSD"
         },
         {
           "rombo": "Clase 11/12: copia lógica con adb backup y sus opciones",
@@ -892,7 +892,7 @@
           "type": "analogy",
           "text": "Es como un hotel: cada huésped (app) tiene la llave de su habitación y no puede entrar en la de al lado. Si quieres ver todas las habitaciones, no te sirve la llave de un huésped: necesitas que recepción (el propio iPhone, mediante su copia de seguridad) te dé lo que guarda."
         },
-        {"rombo":"Temario p. 30 (figura 7)","type":"figure","src":"figuras/forense/t08-ios-capas.svg","title":"Las capas de protección de un iPhone","caption":"Redibujado de la figura del tema sobre la arquitectura de seguridad de iOS.","alt":"Una pila de capas de arriba abajo: App Sandbox y clase de protección de datos (cada app en su cajón), partición de usuario cifrada, partición del sistema cifrada, sistema de ficheros cifrado y kernel, agrupadas como software; debajo, motor criptográfico y las claves del dispositivo, de grupo y el certificado raíz de Apple, agrupados como hardware y firmware. Por eso la vía viable es la copia de seguridad o la adquisición lógica."},
+        {"rombo":"Temario p. 30 (figura 7)","type":"figure","src":"figuras/forense/t08-ios-capas.svg","title":"Las capas de protección de un iPhone","alt":"Una pila de capas de arriba abajo: App Sandbox y clase de protección de datos (cada app en su cajón), partición de usuario cifrada, partición del sistema cifrada, sistema de ficheros cifrado y kernel, agrupadas como software; debajo, motor criptográfico y las claves del dispositivo, de grupo y el certificado raíz de Apple, agrupados como hardware y firmware. Por eso la vía viable es la copia de seguridad o la adquisición lógica."},
         {
           "rombo": "Temario p. 31",
           "type": "p",
@@ -934,7 +934,7 @@
           "title": "Aspecto de un Plist en XML",
           "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\">\n<dict>\n  <key>RecentSearches</key>\n  <array>\n    <string>vuelos a Lisboa</string>\n  </array>\n</dict>\n</plist>"
         },
-        {"type":"code","lang":"python","title":"Plist en XML y en binario: el mismo contenido","text":"import plistlib\n\n# El RecentSearches.plist de Safari del ejemplo de arriba (en XML)\nxml = b\"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\n  <key>RecentSearches</key>\n  <array><string>vuelos a Lisboa</string></array>\n</dict></plist>\"\"\"\ndatos = plistlib.loads(xml)          # XML → diccionario de Python\nprint(\"Desde XML:\", datos)\n\n# El mismo contenido guardado como Plist binario (BPlist)\nbinario = plistlib.dumps(datos, fmt=plistlib.FMT_BINARY)\nprint(\"Tamaño: XML\", len(xml), \"bytes / binario\", len(binario))\nprint(\"Cabecera del binario:\", binario[:8])\n# En un editor de texto se ve a trozos, mezclado con bytes de control\nprint(\"Bytes 8-29:\", binario[8:30])\n# ...pero NO está cifrado: un lector compatible lo entiende igual\nprint(\"Desde BPlist:\", plistlib.loads(binario))\nprint(\"¿Mismo contenido?\", plistlib.loads(binario) == datos)","output":"Desde XML: {'RecentSearches': ['vuelos a Lisboa']}\nTamaño: XML 160 bytes / binario 82\nCabecera del binario: b'bplist00'\nBytes 8-29: b'\\xd1\\x01\\x02^RecentSearches\\xa1\\x03_\\x10'\nDesde BPlist: {'RecentSearches': ['vuelos a Lisboa']}\n¿Mismo contenido? True","note":"Es el Plist de Safari del bloque de arriba. Pasado a **binario** ocupa menos (82 frente a 160 bytes) y empieza por la firma `bplist00`; abierto como texto se ve a trozos, con bytes de control entre medias. Pero **binario no es cifrado**: el nombre de la clave `RecentSearches` se lee entre los bytes y un lector compatible (aquí `plistlib`; en el temario, Plist Explorer o PlistEdit Pro) recupera exactamente lo mismo, como recuerda «Así cae en el test» justo debajo."},
+        {"type":"code","lang":"python","title":"Plist en XML y en binario: el mismo contenido","text":"import plistlib\n\n# El RecentSearches.plist de Safari del ejemplo de arriba (en XML)\nxml = b\"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\n  <key>RecentSearches</key>\n  <array><string>vuelos a Lisboa</string></array>\n</dict></plist>\"\"\"\ndatos = plistlib.loads(xml)          # XML → diccionario de Python\nprint(\"Desde XML:\", datos)\n\n# El mismo contenido guardado como Plist binario (BPlist)\nbinario = plistlib.dumps(datos, fmt=plistlib.FMT_BINARY)\nprint(\"Tamaño: XML\", len(xml), \"bytes / binario\", len(binario))\nprint(\"Cabecera del binario:\", binario[:8])\n# En un editor de texto se ve a trozos, mezclado con bytes de control\nprint(\"Bytes 8-29:\", binario[8:30])\n# ...pero NO está cifrado: un lector compatible lo entiende igual\nprint(\"Desde BPlist:\", plistlib.loads(binario))\nprint(\"¿Mismo contenido?\", plistlib.loads(binario) == datos)","output":"Desde XML: {'RecentSearches': ['vuelos a Lisboa']}\nTamaño: XML 160 bytes / binario 82\nCabecera del binario: b'bplist00'\nBytes 8-29: b'\\xd1\\x01\\x02^RecentSearches\\xa1\\x03_\\x10'\nDesde BPlist: {'RecentSearches': ['vuelos a Lisboa']}\n¿Mismo contenido? True","note":"Es el Plist de Safari del bloque de arriba. Pasado a **binario** ocupa menos (82 frente a 160 bytes) y empieza por la firma `bplist00`; abierto como texto se ve a trozos, con bytes de control entre medias. Pero **binario no es cifrado**: el nombre de la clave `RecentSearches` se lee entre los bytes y un lector compatible (aquí `plistlib`; con ventana, Plist Explorer o PlistEdit Pro) recupera exactamente lo mismo, como recuerda «Así cae en el test» justo debajo."},
         {
           "rombo": "Test del tema (pregunta 10)",
           "type": "exam",

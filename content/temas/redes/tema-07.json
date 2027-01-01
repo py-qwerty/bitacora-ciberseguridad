@@ -62,9 +62,9 @@
         {
           "rombo": "Temario p. 4 (802.11 en la capa física)",
           "type": "p",
-          "text": "El temario sitúa el 802.11 en la capa física de la pila TCP/IP, igual que Ethernet: es decir, en la parte que se ocupa de cómo viajan los bits por el medio (aquí, por ondas de radio). Como la wifi está en universidades, aeropuertos, cafeterías y hogares, y por ella pasa todo tipo de información, han ido apareciendo mecanismos para impedir accesos no deseados y proteger los datos."
+          "text": "El 802.11 se sitúa en la capa física de la pila TCP/IP, igual que Ethernet: es decir, en la parte que se ocupa de cómo viajan los bits por el medio (aquí, por ondas de radio). Como la wifi está en universidades, aeropuertos, cafeterías y hogares, y por ella pasa todo tipo de información, han ido apareciendo mecanismos para impedir accesos no deseados y proteger los datos."
         },
-        {"rombo":"Temario p. 4","type":"figure","src":"figuras/redes/t07-wifi-capas.svg","title":"La wifi en la pila TCP/IP: solo la capa de abajo","caption":"Simplificado: el tema sitúa 802.11 en la capa más baja de TCP/IP (acceso a la red), igual que Ethernet. WEP/WPA protegen el tramo de radio entre el equipo y el punto de acceso.","alt":"A la izquierda, la pila TCP/IP de arriba abajo: aplicación (HTTP, DNS), transporte (TCP, UDP), Internet (IP) y acceso a la red (física más enlace, MAC). A la derecha de las tres capas de arriba, un recuadro discontinuo: IP, TCP y las aplicaciones no cambian, no saben si debajo hay wifi o cable. A la derecha de acceso a la red, dos cajas: 802.11 (wifi), por ondas de radio, igual que 802.3 Ethernet por cable; y una caja oscura WEP, WPA, WPA2, WPA3, que cifran las tramas de datos de la wifi en la capa de enlace, y antes de WPA3 no las de gestión. Debajo, el recorrido: portátil, ondas de radio, punto de acceso, Internet y servidor. Un corchete verde bajo el tramo portátil-punto de acceso dice protegido por WEP/WPA, solo el tramo de radio; otro corchete naranja desde el punto de acceso hasta el servidor dice que desde el AP ya no hay cifrado wifi y viaja como por cable."},
+        {"rombo":"Temario p. 4","type":"figure","src":"figuras/redes/t07-wifi-capas.svg","title":"La wifi en la pila TCP/IP: solo la capa de abajo","caption":"El tema sitúa 802.11 en la capa más baja de TCP/IP (acceso a la red), igual que Ethernet. WEP/WPA protegen el tramo de radio entre el equipo y el punto de acceso.","alt":"A la izquierda, la pila TCP/IP de arriba abajo: aplicación (HTTP, DNS), transporte (TCP, UDP), Internet (IP) y acceso a la red (física más enlace, MAC). A la derecha de las tres capas de arriba, un recuadro discontinuo: IP, TCP y las aplicaciones no cambian, no saben si debajo hay wifi o cable. A la derecha de acceso a la red, dos cajas: 802.11 (wifi), por ondas de radio, igual que 802.3 Ethernet por cable; y una caja oscura WEP, WPA, WPA2, WPA3, que cifran las tramas de datos de la wifi en la capa de enlace, y antes de WPA3 no las de gestión. Debajo, el recorrido: portátil, ondas de radio, punto de acceso, Internet y servidor. Un corchete verde bajo el tramo portátil-punto de acceso dice protegido por WEP/WPA, solo el tramo de radio; otro corchete naranja desde el punto de acceso hasta el servidor dice que desde el AP ya no hay cifrado wifi y viaja como por cable."},
         {
           "rombo": "Temario p. 6-24 · clase 02/12 (evolución WEP → WPA3)",
           "type": "table",
@@ -80,7 +80,7 @@
         {"rombo":"Clase 02/12: cada versión corrige la anterior","type":"diagram","kind":"flow","title":"Cuatro generaciones de seguridad wifi","caption":"Cada generación corrige los fallos de la anterior.","items":[{"icon":"lock-open","title":"WEP (1999)","text":"RC4 + CRC-32 con clave fija. Roto","tone":"bad"},{"icon":"tool","title":"WPA (2003-2004)","text":"Parche: TKIP + Michael","tone":"warn"},{"icon":"lock","title":"WPA2 (2004)","text":"AES-CCMP"},{"icon":"shield-lock","title":"WPA3 (2018)","text":"SAE, AES-GCM, PMF obligatorio, OWE","tone":"good"}],"links":["mismo hardware de WEP","hardware nuevo","respuesta a KRACK"]},
         {
           "type": "p",
-          "text": "**Aviso del profesor (clase del 2 dic).** En este tema, más que en ningún otro, hay que **leer el temario**: es largo y lleno de detalles de protocolos que no caben en una sesión, pero que **son interesantes de cara al examen**. La clase dio la visión de conjunto: cada versión (WEP → WPA → WPA2 → WPA3) nació para corregir los fallos de la anterior, igual que ha pasado con los algoritmos criptográficos."
+          "text": "**Aviso del profesor (clase del 2 dic).** En este tema, más que en ningún otro, hay que **leerlo entero**: es largo y lleno de detalles de protocolos que no caben en una sesión, pero que **son interesantes de cara al examen**. La clase dio la visión de conjunto: cada versión (WEP → WPA → WPA2 → WPA3) nació para corregir los fallos de la anterior, igual que ha pasado con los algoritmos criptográficos."
         },
         {
           "rombo": "Temario p. 4-25",
@@ -307,7 +307,7 @@
             "Añade delante una cabecera de **4 bytes**: 3 bytes del IV y 1 byte para elegir clave (que en la práctica no se usa)."
           ]
         },
-        {"rombo":"Temario p. 8-9 (figuras 2 y 3)","type":"figure","src":"figuras/redes/t07-wep-cifrado.svg","title":"Cómo cifra WEP un paquete","caption":"Redibujado de las figuras del tema sobre el cifrado y la trama WEP.","alt":"El IV de 24 bits y la clave compartida de 40 o 104 bits se juntan como clave de RC4, que produce la secuencia cifrante. A los datos (MPDU) se les calcula el ICV con CRC-32 y se pegan al final. Datos e ICV se combinan con XOR con la secuencia cifrante. El paquete que viaja lleva la cabecera, el IV (3 bytes) y el KeyID (1 byte) en claro, y después los datos y el ICV cifrados con RC4. Un recuadro explica por qué falla: el IV viaja en claro y solo mide 24 bits, y el CRC-32 solo detecta errores accidentales."},
+        {"rombo":"Temario p. 8-9 (figuras 2 y 3)","type":"figure","src":"figuras/redes/t07-wep-cifrado.svg","title":"Cómo cifra WEP un paquete","alt":"El IV de 24 bits y la clave compartida de 40 o 104 bits se juntan como clave de RC4, que produce la secuencia cifrante. A los datos (MPDU) se les calcula el ICV con CRC-32 y se pegan al final. Datos e ICV se combinan con XOR con la secuencia cifrante. El paquete que viaja lleva la cabecera, el IV (3 bytes) y el KeyID (1 byte) en claro, y después los datos y el ICV cifrados con RC4. Un recuadro explica por qué falla: el IV viaja en claro y solo mide 24 bits, y el CRC-32 solo detecta errores accidentales."},
         {
           "rombo": "Temario p. 9 (figura 3, paquete WEP)",
           "type": "code",
@@ -408,7 +408,7 @@
         {
           "rombo": "Temario p. 11",
           "type": "p",
-          "text": "Conclusión del temario: **WEP se considera inseguro**. Solo se tolera si es la única opción disponible, y debe sustituirse por **WPA3** o, si no es posible, por **WPA2**. Trucos como ocultar el nombre de la red o alargarlo no arreglan nada: el problema está en el cifrado."
+          "text": "Conclusión: **WEP se considera inseguro**. Solo se tolera si es la única opción disponible, y debe sustituirse por **WPA3** o, si no es posible, por **WPA2**. Trucos como ocultar el nombre de la red o alargarlo no arreglan nada: el problema está en el cifrado."
         },
         {
           "rombo": "Temario p. 11",
@@ -472,7 +472,7 @@
           "term": "EAP (Extensible Authentication Protocol)",
           "text": "Protocolo de autenticación «extensible»: un marco que permite usar distintos métodos de autenticación. Crea un **túnel EAP** para que quien intercepte la comunicación por el aire no vea la información sensible."
         },
-        {"rombo":"Temario p. 13 (figura 5)","type":"figure","src":"figuras/redes/t07-8021x.svg","title":"Los tres papeles de 802.1X","caption":"Redibujado de la figura del tema: suplicante, autenticador y servidor RADIUS.","alt":"Un portátil (suplicante), un AP (autenticador) y un servidor RADIUS que comprueba la identidad. Entre portátil y AP, los mensajes EAP viajan por la wifi; entre AP y RADIUS viajan por la red dentro de RADIUS. Hasta que RADIUS no responde aceptado, el AP solo deja pasar mensajes EAP. Cuando llega el aceptado, el portátil obtiene acceso a la red de la empresa. EAP viaja como en un túnel, así que quien escucha por el aire no ve las credenciales."},
+        {"rombo":"Temario p. 13 (figura 5)","type":"figure","src":"figuras/redes/t07-8021x.svg","title":"Los tres papeles de 802.1X","caption":"Suplicante, autenticador y servidor RADIUS.","alt":"Un portátil (suplicante), un AP (autenticador) y un servidor RADIUS que comprueba la identidad. Entre portátil y AP, los mensajes EAP viajan por la wifi; entre AP y RADIUS viajan por la red dentro de RADIUS. Hasta que RADIUS no responde aceptado, el AP solo deja pasar mensajes EAP. Cuando llega el aceptado, el portátil obtiene acceso a la red de la empresa. EAP viaja como en un túnel, así que quien escucha por el aire no ve las credenciales."},
         {
           "rombo": "Temario p. 13 (métodos EAP)",
           "type": "table",
@@ -561,7 +561,7 @@
         {
           "rombo": "Temario p. 14 (cálculo de la PTK)",
           "type": "code",
-          "title": "Cómo se calcula la PTK (fórmula del temario, simplificada)",
+          "title": "Cómo se calcula la PTK (fórmula simplificada)",
           "text": "PTK = f( PMK + ANonce + SNonce + MAC(AP) + MAC(Estación) )\n\nPMK      -> igual en todas las sesiones (secreto de partida)\nANonce   -> aleatorio, lo pone el AP, distinto cada vez\nSNonce   -> aleatorio, lo pone la estación, distinto cada vez\nMAC(...) -> identifican a los dos extremos"
         },
         {
@@ -597,7 +597,7 @@
           "type": "p",
           "text": "**¿Por qué una función de mezcla?** El hardware de WEP solo sabía hacer «IV de 24 bits pegado a la clave → RC4». Alargar el IV y pegarlo sin más habría exigido hardware nuevo. Por eso TKIP usa una **función de mezcla de clave** (key mixing) que combina la PTK con el IV de 48 bits y produce, para cada paquete, una clave diferente con el formato que el hardware antiguo entiende."
         },
-        {"rombo":"Temario p. 16 (figura 7) · clase 02/12","type":"figure","src":"figuras/redes/t07-tkip-mezcla.svg","title":"TKIP: una clave por paquete sobre el motor de WEP","caption":"Redibujado simplificado de la figura del tema sobre el cifrado TKIP.","alt":"Arriba, la PTK, la dirección MAC propia y el IV de 48 bits pasan por dos fases de mezcla que dan una clave distinta para cada paquete, que entra en RC4. Abajo, a los datos se les añade el MIC de Michael, se trocean en paquetes y a cada uno se le añade el ICV con CRC-32; después se combina con XOR con la secuencia de RC4 y sale el paquete cifrado precedido del IV. Un recuadro marca que RC4 y CRC-32 son el mismo motor que WEP, por compatibilidad con el hardware antiguo."},
+        {"rombo":"Temario p. 16 (figura 7) · clase 02/12","type":"figure","src":"figuras/redes/t07-tkip-mezcla.svg","title":"TKIP: una clave por paquete sobre el motor de WEP","alt":"Arriba, la PTK, la dirección MAC propia y el IV de 48 bits pasan por dos fases de mezcla que dan una clave distinta para cada paquete, que entra en RC4. Abajo, a los datos se les añade el MIC de Michael, se trocean en paquetes y a cada uno se le añade el ICV con CRC-32; después se combina con XOR con la secuencia de RC4 y sale el paquete cifrado precedido del IV. Un recuadro marca que RC4 y CRC-32 son el mismo motor que WEP, por compatibilidad con el hardware antiguo."},
         {"type":"code","lang":"python","title":"De la contraseña a la PTK: mismos secretos, nonces distintos","text":"import hashlib, hmac\n\ndef prf(clave, etiqueta, datos, nbytes):\n    \"\"\"PRF de 802.11i: HMAC-SHA1 repetido con un contador.\"\"\"\n    sal = b\"\"\n    for i in range((nbytes + 19) // 20):\n        bloque = etiqueta + b\"\\x00\" + datos + bytes([i])\n        sal += hmac.new(clave, bloque, hashlib.sha1).digest()\n    return sal[:nbytes]\n\n# Modo Personal: la PMK sale de la contraseña y del nombre de la red\npmk = hashlib.pbkdf2_hmac(\"sha1\", \"contraseña-del-bar\".encode(),\n                          b\"Cafeteria_WiFi\", 4096, 32)\nprint(\"PMK      :\", pmk.hex()[:24], \"... (la misma siempre)\")\n\nap = bytes.fromhex(\"020000aabb01\")       # MAC del AP\nsta = bytes.fromhex(\"020000ccdd02\")      # MAC de la estación\n# Nonces fijos para que sea reproducible; en realidad, aleatorios\nsesiones = [(b\"A\" * 32, b\"S\" * 32), (b\"B\" * 32, b\"T\" * 32)]\nfor n, (anonce, snonce) in enumerate(sesiones, 1):\n    datos = (min(ap, sta) + max(ap, sta)\n             + min(anonce, snonce) + max(anonce, snonce))\n    ptk = prf(pmk, b\"Pairwise key expansion\", datos, 64)  # TKIP\n    # La PTK se trocea en claves de 128 bits: KCK (calcula el MIC\n    # del handshake), KEK (cifra la GTK), TK (cifra los datos)...\n    print(f\"Sesión {n} : KCK={ptk[:16].hex()[:12]}... \"\n          f\"TK={ptk[32:48].hex()[:12]}...\")","output":"PMK      : 518c181fc7192009aa5af802 ... (la misma siempre)\nSesión 1 : KCK=4122f3271fc1... TK=1fc069e8e19e...\nSesión 2 : KCK=1c35ffcf8ea6... TK=9e11e5fc7768...","note":"En modo Personal la **PMK** sale de la contraseña y del nombre de la red (PBKDF2 con 4096 vueltas de HMAC-SHA1), así que es **la misma en todas las sesiones**. La PTK se obtiene mezclando PMK, las dos **MAC** y los dos **nonces**: al cambiar ANonce y SNonce en la sesión 2, todas sus claves (la KCK del MIC, la TK que cifra) salen distintas. Ojo: como la PMK solo depende de contraseña y SSID, quien capture el handshake puede probar contraseñas en su casa; eso es lo que corrige SAE en WPA3."},
         {
           "rombo": "Temario p. 14 (los nonces)",
@@ -636,7 +636,7 @@
         {
           "type": "term",
           "term": "PRF (función pseudoaleatoria)",
-          "text": "Receta para fabricar tantos bytes de clave como hagan falta a partir de una clave y unos datos: se calcula HMAC-SHA1 con un contador (0, 1, 2…) y se pegan los resultados. Es la «f» de la fórmula de la PTK del temario. La etiqueta de texto «Pairwise key expansion» que entra en el cálculo solo sirve para que esta PRF no dé lo mismo que otros usos."
+          "text": "Receta para fabricar tantos bytes de clave como hagan falta a partir de una clave y unos datos: se calcula HMAC-SHA1 con un contador (0, 1, 2…) y se pegan los resultados. Es la «f» de la fórmula de la PTK. La etiqueta de texto «Pairwise key expansion» que entra en el cálculo solo sirve para que esta PRF no dé lo mismo que otros usos."
         },
         {
           "type": "term",
@@ -746,7 +746,7 @@
         {
           "rombo": "Temario p. 15 · clase 02/12 («menos de 60 s»)",
           "type": "p",
-          "text": "**Un dato que no cuadra entre fuentes.** El temario describe la contramedida como **dos fallos del MIC en un segundo**; en clase el profesor habló de **dos fallos en menos de 60 segundos**, que es lo que fija el estándar de TKIP (y luego la desconexión dura un minuto). Para el test, si las opciones reproducen el temario, ve con el temario; lo importante es la idea: **dos fallos seguidos → desconexión y regeneración de claves → posible denegación de servicio**. El profesor comparó la robustez de Michael con la de SHA-1, que ya se considera roto."
+          "text": "**Un dato con dos versiones.** La contramedida se describe a veces como **dos fallos del MIC en un segundo**; en clase el profesor habló de **dos fallos en menos de 60 segundos**, que es lo que fija el estándar de TKIP (y luego la desconexión dura un minuto). Para el test, si aparece «en un segundo», es la respuesta esperada; lo importante es la idea: **dos fallos seguidos → desconexión y regeneración de claves → posible denegación de servicio**. El profesor comparó la robustez de Michael con la de SHA-1, que ya se considera roto."
         },
         {
           "rombo": "Temario p. 15",
@@ -792,7 +792,7 @@
           "type": "analogy",
           "text": "AES-CCMP es como enviar un documento en un sobre opaco (CTR: nadie ve el contenido) y, además, firmado y lacrado con un sello que solo tú y el destinatario sabéis hacer (CBC-MAC: si alguien abre o cambia algo, el sello no cuadra)."
         },
-        {"rombo":"Temario p. 18 (figura 8)","type":"figure","src":"figuras/redes/t07-ccmp.svg","title":"AES-CCMP: CBC-MAC para la integridad y CTR para el cifrado","caption":"Redibujado simplificado de la figura del tema sobre CCMP.","alt":"Arriba, integridad con CBC-MAC: el bloque inicial B0, con el nonce, se cifra con AES; el resultado se combina con XOR con la cabecera y se cifra con AES; ese resultado se combina con el bloque 1 y se vuelve a cifrar, y así hasta el bloque n; la última salida da el MIC. Abajo, confidencialidad con el modo CTR: los contadores 1, 2 hasta n se cifran con AES y cada resultado se combina con XOR con su bloque de datos para dar los bloques cifrados. Resultado: cabecera, datos cifrados y MIC, todo con AES."},
+        {"rombo":"Temario p. 18 (figura 8)","type":"figure","src":"figuras/redes/t07-ccmp.svg","title":"AES-CCMP: CBC-MAC para la integridad y CTR para el cifrado","alt":"Arriba, integridad con CBC-MAC: el bloque inicial B0, con el nonce, se cifra con AES; el resultado se combina con XOR con la cabecera y se cifra con AES; ese resultado se combina con el bloque 1 y se vuelve a cifrar, y así hasta el bloque n; la última salida da el MIC. Abajo, confidencialidad con el modo CTR: los contadores 1, 2 hasta n se cifran con AES y cada resultado se combina con XOR con su bloque de datos para dar los bloques cifrados. Resultado: cabecera, datos cifrados y MIC, todo con AES."},
         {
           "rombo": "Temario p. 12-18 (WPA frente a WPA2)",
           "type": "table",
@@ -912,7 +912,7 @@
           "type": "list",
           "title": "Lo que gana WPA3 con SAE",
           "items": [
-            "**Resistencia a diccionario offline.** Comprobar si una PMK es la correcta exige resolver el logaritmo discreto (o el problema equivalente en curva elíptica): no es computacionalmente tratable. Lo que el temario destaca es la protección **offline**.",
+            "**Resistencia a diccionario offline.** Comprobar si una PMK es la correcta exige resolver el logaritmo discreto (o el problema equivalente en curva elíptica): no es computacionalmente tratable. Lo que más importa es la protección **offline**.",
             "**Secreto hacia adelante (forward secrecy).** Si un atacante descubre una clave de sesión, eso no le da información sobre las claves de sesión anteriores ni siguientes, ni sobre la PMK. En WPA2, en cambio, quien conocía la contraseña podía descifrar tráfico capturado de otras sesiones.",
             "**Autenticación mutua entre iguales**: ambos extremos demuestran conocer la contraseña."
           ]
@@ -920,7 +920,7 @@
         {
           "rombo": "Temario p. 20-22",
           "type": "exam",
-          "text": "«WPA3 SAE…» → se basa en **Diffie-Hellman añadiendo autenticación**. Descarta: «sustituye el 4-way handshake» (se sigue usando después), «no puede usar curva elíptica» (sí puede) y «protege frente a diccionario online» (el temario habla de **offline**). Si comparan la autenticación de WPA3-Personal con la de WPA2, el elemento clave es **SAE**. Y secreto hacia adelante = descubrir una clave **no revela** las de otras sesiones."
+          "text": "«WPA3 SAE…» → se basa en **Diffie-Hellman añadiendo autenticación**. Descarta: «sustituye el 4-way handshake» (se sigue usando después), «no puede usar curva elíptica» (sí puede) y «protege frente a diccionario online» (la respuesta es **offline**). Si comparan la autenticación de WPA3-Personal con la de WPA2, el elemento clave es **SAE**. Y secreto hacia adelante = descubrir una clave **no revela** las de otras sesiones."
         },
         {
           "rombo": "Temario p. 20-22",
@@ -955,7 +955,7 @@
           "rombo": "Temario p. 23 (AES-GCM)",
           "type": "term",
           "term": "AES-GCM (Galois/Counter Mode)",
-          "text": "El modo de cifrado que el temario asocia a WPA3: AES en modo Galois/contador, que da **confidencialidad e integridad** a la vez. Según el temario, se usa con clave de **128 bits en modo Personal** y de **192 bits en modo Enterprise**, y sigue siendo compatible con los dispositivos WPA2, lo que facilita la migración."
+          "text": "El modo de cifrado asociado a WPA3: AES en modo Galois/contador, que da **confidencialidad e integridad** a la vez. Se usa con clave de **128 bits en modo Personal** y de **192 bits en modo Enterprise**, y sigue siendo compatible con los dispositivos WPA2, lo que facilita la migración."
         },
         {
           "rombo": "Temario p. 20 y 23",
@@ -964,7 +964,7 @@
           "head": ["Aspecto", "Personal", "Enterprise"],
           "rows": [
             ["Autenticación", "Clave precompartida con SAE", "802.1X con servidor RADIUS"],
-            ["Tamaño de clave AES-GCM (según el temario)", "128 bits", "192 bits"]
+            ["Tamaño de clave AES-GCM", "128 bits", "192 bits"]
           ]
         },
         {
@@ -1007,7 +1007,7 @@
         {
           "rombo": "Temario p. 22-24",
           "type": "key",
-          "text": "WPA3 suma Wi-Fi Easy Connect (DPP) para IoT, AES-GCM (128 bits Personal, 192 Enterprise según el temario), PMF obligatorio contra desconexiones y gemelos malvados, y OWE para cifrar redes abiertas, que sin embargo no autentica al AP."
+          "text": "WPA3 suma Wi-Fi Easy Connect (DPP) para IoT, AES-GCM (128 bits Personal, 192 Enterprise), PMF obligatorio contra desconexiones y gemelos malvados, y OWE para cifrar redes abiertas, que sin embargo no autentica al AP."
         }
       ]
     },
@@ -1173,7 +1173,7 @@
         {
           "rombo": "Temario p. 24-25 · clase 02/12",
           "type": "steps",
-          "title": "Orden de preferencia que da el temario",
+          "title": "Orden de preferencia",
           "items": [
             "**WPA3-Enterprise**, siempre que sea posible.",
             "**WPA3-Personal** con una clave compartida segura, si no se puede montar la infraestructura 802.1X.",
@@ -1182,7 +1182,7 @@
             "**WEP**: evitarlo siempre que sea posible."
           ]
         },
-        {"rombo":"Temario p. 24-25","type":"diagram","kind":"tree","title":"¿Qué seguridad wifi elijo?","caption":"Orden de preferencia del temario. WEP: evitarlo siempre que sea posible.","question":{"icon":"wifi","title":"¿Está disponible WPA3?"},"branches":[{"label":"Sí","tree":{"question":{"icon":"server","title":"¿Puedes montar 802.1X con RADIUS?"},"branches":[{"label":"Sí","result":{"icon":"shield-check","title":"WPA3-Enterprise","text":"La mejor opción","tone":"good"}},{"label":"No","result":{"icon":"key","title":"WPA3-Personal","text":"Con una clave compartida segura","tone":"good"}}]}},{"label":"No","tree":{"question":{"icon":"wifi","title":"¿Está disponible WPA2?"},"branches":[{"label":"Sí","result":{"icon":"lock","title":"WPA2","text":"Aceptable si no hay WPA3","tone":"warn"}},{"label":"No","result":{"icon":"alert-triangle","title":"WPA","text":"Desaconsejado; solo si no admiten WPA2","tone":"bad"}}]}}]},
+        {"rombo":"Temario p. 24-25","type":"diagram","kind":"tree","title":"¿Qué seguridad wifi elijo?","caption":"De más a menos recomendable. WEP: evitarlo siempre que sea posible.","question":{"icon":"wifi","title":"¿Está disponible WPA3?"},"branches":[{"label":"Sí","tree":{"question":{"icon":"server","title":"¿Puedes montar 802.1X con RADIUS?"},"branches":[{"label":"Sí","result":{"icon":"shield-check","title":"WPA3-Enterprise","text":"La mejor opción","tone":"good"}},{"label":"No","result":{"icon":"key","title":"WPA3-Personal","text":"Con una clave compartida segura","tone":"good"}}]}},{"label":"No","tree":{"question":{"icon":"wifi","title":"¿Está disponible WPA2?"},"branches":[{"label":"Sí","result":{"icon":"lock","title":"WPA2","text":"Aceptable si no hay WPA3","tone":"warn"}},{"label":"No","result":{"icon":"alert-triangle","title":"WPA","text":"Desaconsejado; solo si no admiten WPA2","tone":"bad"}}]}}]},
         {
           "rombo": "Temario p. 25",
           "type": "p",
@@ -1207,7 +1207,7 @@
         {
           "rombo": "Clase 02/12: la «chuleta» final del profesor",
           "type": "exam",
-          "text": "La «chuleta» final del profesor coincide con el temario: **WEP** = RC4, IV de 24 bits, CRC-32, obsoleto. **WPA** = RC4 con TKIP, IV de 48 bits, Michael, transitorio y obsoleto. **WPA2** = AES-CCMP (bloque de 128 bits), estándar hasta la llegada de WPA3. **WPA3** = AES-GCM con claves de 128 o 192 bits, más SAE, PMF y OWE. Orden de preferencia: **WPA3-Enterprise > WPA3-Personal > WPA2**, y evitar **WPA y sobre todo WEP**. En las preguntas sobre WPA-Personal recuerda su fallo de fondo: la clave es **compartida por todos**, como en WEP."
+          "text": "La «chuleta» final del profesor es la misma: **WEP** = RC4, IV de 24 bits, CRC-32, obsoleto. **WPA** = RC4 con TKIP, IV de 48 bits, Michael, transitorio y obsoleto. **WPA2** = AES-CCMP (bloque de 128 bits), estándar hasta la llegada de WPA3. **WPA3** = AES-GCM con claves de 128 o 192 bits, más SAE, PMF y OWE. Orden de preferencia: **WPA3-Enterprise > WPA3-Personal > WPA2**, y evitar **WPA y sobre todo WEP**. En las preguntas sobre WPA-Personal recuerda su fallo de fondo: la clave es **compartida por todos**, como en WEP."
         },
         {
           "rombo": "Temario p. 25",
@@ -1262,13 +1262,13 @@
     "La PTK se deriva de la PMK, los nonces ANonce y SNonce y las MAC en el 4-way handshake; los nonces hacen que cada sesión tenga claves distintas.",
     "WPA2 mantiene la autenticación y gestión de claves de WPA, pero cifra con AES-CCMP (CTR para confidencialidad y CBC-MAC para integridad).",
     "WPA3 nace tras KRACK: SAE (Diffie-Hellman autenticado, Dragonfly) resiste diccionario offline y ofrece secreto hacia adelante; luego sigue el 4-way handshake.",
-    "WPA3 añade AES-GCM (128 bits Personal, 192 Enterprise según el temario), PMF obligatorio, OWE para redes abiertas (sin autenticar al AP) y Wi-Fi Easy Connect para IoT.",
+    "WPA3 añade AES-GCM (128 bits Personal, 192 Enterprise), PMF obligatorio, OWE para redes abiertas (sin autenticar al AP) y Wi-Fi Easy Connect para IoT.",
     "Recomendación: WPA3-Enterprise, luego WPA3-Personal, luego WPA2; evitar WPA y WEP. Dragonblood y FragAttacks muestran que hay que seguir parcheando."
   ],
   "glossary": [
     { "term": "AES (Advanced Encryption Standard)", "text": "Algoritmo de cifrado simétrico en bloque, el más usado hoy. Lo usan WPA2 y WPA3." },
     { "term": "AES-CCMP", "text": "AES en modo CCMP (CTR + CBC-MAC): confidencialidad e integridad. Es el cifrado de WPA2." },
-    { "term": "AES-GCM", "text": "AES en modo Galois/Counter: confidencialidad e integridad. El temario lo asocia a WPA3." },
+    { "term": "AES-GCM", "text": "AES en modo Galois/Counter: confidencialidad e integridad. Se asocia a WPA3." },
     { "term": "AP (Access Point)", "text": "Punto de acceso: el aparato que emite la wifi." },
     { "term": "CRC-32", "text": "Comprobación de redundancia cíclica de 32 bits: detecta errores accidentales, pero es lineal y no protege frente a un atacante." },
     { "term": "Diffie-Hellman", "text": "Método para acordar una clave secreta por un canal público; base de SAE y de OWE." },

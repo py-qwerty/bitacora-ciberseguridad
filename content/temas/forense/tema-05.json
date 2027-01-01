@@ -67,7 +67,7 @@
             ["Tabla de particiones", "En el MBR (o en la GPT en discos modernos)"]
           ]
         },
-        {"rombo":"Diapositivas «Recuperación de archivos» (espacio slack) · clase 26/10","type":"term","term":"Espacio slack (holgura)","text":"Escribir bit a bit sería lentísimo, así que el disco agrupa los bytes en **sectores** (normalmente de 512 bytes) y el sistema operativo agrupa sectores en **clústeres**, la unidad mínima que se lee o escribe. Un archivo de 1.238 bytes ocupa igualmente un clúster entero (por ejemplo, 4.096 bytes). El hueco que sobra es el **slack**, y las diapositivas lo dividen en dos: el **RAM slack**, lo que queda hasta el final del último sector que usa el archivo (el nombre viene de que antiguamente se rellenaba con restos de la memoria), y el **file slack**, los sectores siguientes del clúster que el archivo no ha tocado. En el file slack pueden quedar **restos de archivos borrados** que ocupaban antes ese clúster: oro para el forense."},
+        {"rombo":"Diapositivas «Recuperación de archivos» (espacio slack) · clase 26/10","type":"term","term":"Espacio slack (holgura)","text":"Escribir bit a bit sería lentísimo, así que el disco agrupa los bytes en **sectores** (normalmente de 512 bytes) y el sistema operativo agrupa sectores en **clústeres**, la unidad mínima que se lee o escribe. Un archivo de 1.238 bytes ocupa igualmente un clúster entero (por ejemplo, 4.096 bytes). El hueco que sobra es el **slack**, y se divide en dos: el **RAM slack**, lo que queda hasta el final del último sector que usa el archivo (el nombre viene de que antiguamente se rellenaba con restos de la memoria), y el **file slack**, los sectores siguientes del clúster que el archivo no ha tocado. En el file slack pueden quedar **restos de archivos borrados** que ocupaban antes ese clúster: oro para el forense."},
         {"type":"figure","src":"figuras/forense/t05-espacio-slack.svg","title":"¿Dónde quedan los bytes de holgura?","caption":"Ejemplo a escala. El archivo termina 214 bytes después del comienzo del tercer sector. El **RAM slack** completa ese sector y el **file slack** ocupa los cinco sectores siguientes. B = bytes.","alt":"Clúster de 4096 bytes con ocho sectores de 512 bytes. En verde, el archivo de 1238 bytes (512 + 512 + 214); en naranja, RAM slack de 298 bytes hasta el final del tercer sector; en violeta, file slack de 2560 bytes en los sectores 4 a 8, donde pueden permanecer restos de archivos borrados. Holgura total: 2858 bytes."},
         {
           "rombo": "Temario p. 5",
@@ -114,7 +114,7 @@
         {
           "rombo": "Temario p. 8 (figura 4)",
           "type": "table",
-          "title": "Firmas típicas (figura 4 del temario)",
+          "title": "Firmas típicas",
           "head": ["Hexadecimal", "Como texto ASCII", "Tipo de archivo"],
           "rows": [
             ["FF D8 FF E0 / E1 / E8", "ÿØÿà", "Imagen JPG"],
@@ -130,7 +130,7 @@
           "type": "p",
           "text": "Curiosidad que ayuda a razonar: un DOCX y un ZIP comparten firma porque un documento de Office moderno **es** un ZIP con ficheros XML dentro. La firma dice el formato del contenedor."
         },
-        {"rombo":"Temario p. 8 · clase 26/10 (PDF renombrado a .txt)","type":"figure","src":"figuras/forense/t05-firma-extension.svg","title":"La firma manda, no la extensión","caption":"El caso práctico de **lista_compra.txt**, visto en el editor hexadecimal. Las firmas de abajo son las de la figura 4 del temario.","alt":"Un archivo llamado lista_compra.txt se abre en un editor hexadecimal. Sus primeros bytes son 25 50 44 46, resaltados, seguidos de 2D 31 2E 36 y otros. Como texto ASCII se lee %PDF-1.6. Conclusión: 25 50 44 46 es la firma %PDF, así que es un PDF. Debajo, seis firmas del temario: FF D8 FF E0 JPG, 89 50 4E 47 PNG, 47 49 46 38 GIF, 50 4B 03 04 ZIP o DOCX, 4D 5A EXE y 49 44 33 MP3. Cambiar la extensión no cambia ni un byte."},
+        {"rombo":"Temario p. 8 · clase 26/10 (PDF renombrado a .txt)","type":"figure","src":"figuras/forense/t05-firma-extension.svg","title":"La firma manda, no la extensión","caption":"El caso práctico de **lista_compra.txt**, visto en el editor hexadecimal. Abajo, las firmas más típicas.","alt":"Un archivo llamado lista_compra.txt se abre en un editor hexadecimal. Sus primeros bytes son 25 50 44 46, resaltados, seguidos de 2D 31 2E 36 y otros. Como texto ASCII se lee %PDF-1.6. Conclusión: 25 50 44 46 es la firma %PDF, así que es un PDF. Debajo, seis firmas típicas: FF D8 FF E0 JPG, 89 50 4E 47 PNG, 47 49 46 38 GIF, 50 4B 03 04 ZIP o DOCX, 4D 5A EXE y 49 44 33 MP3. Cambiar la extensión no cambia ni un byte."},
         {
           "rombo": "Temario p. 7",
           "type": "list",
@@ -169,7 +169,7 @@
           "term": "Firma ELF",
           "text": "Firma de los ejecutables de **Linux**, igual que «MZ» lo es de los de Windows. Importa cuando alguien sube binarios a un servidor (por ejemplo, tras explotar una vulnerabilidad en una web): se comprueba la firma para saber qué tipo de ejecutable es. Si una protección solo mira la firma, un atacante podría cambiar esos primeros bytes para engañarla; por eso el forense también compara el hash del archivo con el original."
         },
-        {"type":"code","lang":"python","title":"Identificar el tipo real por la firma, no por la extensión","text":"# Firmas (magic numbers) de la tabla del tema: primeros bytes\nFIRMAS = {b'\\xFF\\xD8\\xFF': 'JPG', b'\\x89PNG': 'PNG', b'GIF8': 'GIF',\n          b'PK\\x03\\x04': 'ZIP/DOCX/XLSX', b'MZ': 'EXE',\n          b'%PDF': 'PDF', b'ID3': 'MP3'}\n\ndef tipo_real(contenido):\n    for firma, tipo in FIRMAS.items():\n        if contenido.startswith(firma):   # ¿empieza por la firma?\n            return tipo\n    return 'sin firma (¿texto plano?)'\n\n# Contenidos fabricados: nombre con el que se guardó -> bytes\npendrive = {\n    'lista_compra.txt': b'%PDF-1.6\\n...planos de la fabrica...',\n    'notas.txt': b'\\xFF\\xD8\\xFF\\xE0\\x00\\x10JFIF\\x00...',\n    'informe.docx': b'PK\\x03\\x04\\x14\\x00\\x06\\x00...',\n    'leeme.txt': b'Recordar comprar pan',\n}\nfor nombre, datos in pendrive.items():\n    print(f'{nombre:17} {datos[:4].hex(\" \").upper():12}',\n          '->', tipo_real(datos))","output":"lista_compra.txt  25 50 44 46  -> PDF\nnotas.txt         FF D8 FF E0  -> JPG\ninforme.docx      50 4B 03 04  -> ZIP/DOCX/XLSX\nleeme.txt         52 65 63 6F  -> sin firma (¿texto plano?)","note":"El programa ni mira la extensión: compara los **primeros bytes** con la tabla de firmas del tema. «lista_compra.txt» empieza por `25 50 44 46` (**%PDF**): es el PDF de los planos del caso práctico; «notas.txt» empieza por `FF D8 FF E0`: es una foto JPG; el DOCX lleva la firma **PK** de ZIP porque por dentro es un ZIP. «leeme.txt» no casa con ninguna firma: el texto plano no tiene. Es lo mismo que hace el comando `file`."},
+        {"type":"code","lang":"python","title":"Identificar el tipo real por la firma, no por la extensión","text":"# Firmas (magic numbers) de la tabla anterior: primeros bytes\nFIRMAS = {b'\\xFF\\xD8\\xFF': 'JPG', b'\\x89PNG': 'PNG', b'GIF8': 'GIF',\n          b'PK\\x03\\x04': 'ZIP/DOCX/XLSX', b'MZ': 'EXE',\n          b'%PDF': 'PDF', b'ID3': 'MP3'}\n\ndef tipo_real(contenido):\n    for firma, tipo in FIRMAS.items():\n        if contenido.startswith(firma):   # ¿empieza por la firma?\n            return tipo\n    return 'sin firma (¿texto plano?)'\n\n# Contenidos fabricados: nombre con el que se guardó -> bytes\npendrive = {\n    'lista_compra.txt': b'%PDF-1.6\\n...planos de la fabrica...',\n    'notas.txt': b'\\xFF\\xD8\\xFF\\xE0\\x00\\x10JFIF\\x00...',\n    'informe.docx': b'PK\\x03\\x04\\x14\\x00\\x06\\x00...',\n    'leeme.txt': b'Recordar comprar pan',\n}\nfor nombre, datos in pendrive.items():\n    print(f'{nombre:17} {datos[:4].hex(\" \").upper():12}',\n          '->', tipo_real(datos))","output":"lista_compra.txt  25 50 44 46  -> PDF\nnotas.txt         FF D8 FF E0  -> JPG\ninforme.docx      50 4B 03 04  -> ZIP/DOCX/XLSX\nleeme.txt         52 65 63 6F  -> sin firma (¿texto plano?)","note":"El programa ni mira la extensión: compara los **primeros bytes** con la tabla de firmas del tema. «lista_compra.txt» empieza por `25 50 44 46` (**%PDF**): es el PDF de los planos del caso práctico; «notas.txt» empieza por `FF D8 FF E0`: es una foto JPG; el DOCX lleva la firma **PK** de ZIP porque por dentro es un ZIP. «leeme.txt» no casa con ninguna firma: el texto plano no tiene. Es lo mismo que hace el comando `file`."},
         {
           "rombo": "Temario p. 5-6",
           "type": "exam",
@@ -250,7 +250,7 @@
             "Anécdota que se cuenta: la ubicación de un conocido fundador de antivirus que huía se habría descubierto por los metadatos de una foto que publicó. Tómalo como una leyenda ilustrativa."
           ]
         },
-        {"rombo":"Diapositivas «Recuperación de archivos»","type":"p","text":"Dos detalles de las diapositivas. Primero, además de las fechas de creación, modificación y último acceso, NTFS guarda una cuarta: la fecha en que cambió **la propia entrada del sistema de ficheros** (por ejemplo, al **renombrar** el archivo), que algunas herramientas llaman «Date Changed (MFT)». Segundo, en la práctica los metadatos más jugosos suelen ser el **autor**, los **usuarios que lo han editado**, la **fecha de última impresión**, el **tiempo de edición**, el **modelo de cámara** y las **coordenadas GPS**. Además de ExifTool y FOCA, el profesor cita **MediaInfo** para vídeo y audio."},
+        {"rombo":"Diapositivas «Recuperación de archivos»","type":"p","text":"Dos detalles más. Primero, además de las fechas de creación, modificación y último acceso, NTFS guarda una cuarta: la fecha en que cambió **la propia entrada del sistema de ficheros** (por ejemplo, al **renombrar** el archivo), que algunas herramientas llaman «Date Changed (MFT)». Segundo, en la práctica los metadatos más jugosos suelen ser el **autor**, los **usuarios que lo han editado**, la **fecha de última impresión**, el **tiempo de edición**, el **modelo de cámara** y las **coordenadas GPS**. Además de ExifTool y FOCA, el profesor cita **MediaInfo** para vídeo y audio."},
         {
           "rombo": "Temario p. 8-9",
           "type": "exam",
@@ -341,6 +341,8 @@
             "Que buena parte del texto estaba **plagiado** de trabajos de un investigador estadounidense."
           ]
         },
+        {"rombo": "Temario p. 10 (figura 4)", "type": "table", "title": "Las diez revisiones que guardaba el archivo", "head": ["N.º", "Usuario", "Dónde lo guardó", "Qué cuenta"], "rows": [["1 a 3", "cic22", "Carpeta temporal del perfil «phamill» (AutoRecovery)", "Son copias de autoguardado de Word: el usuario de Windows delata a P. Hamill."], ["4", "JPratt", "C:\\TEMP", "Otra persona abre y edita el documento."], ["5", "JPratt", "**A:**\\", "La unidad A: es la **disquetera**: aquí se ve la copia al disquete."], ["6 y 7", "ablackshaw", "C:\\ABlackshaw", "Lo trabaja en su propia carpeta."], ["8", "ablackshaw", "**A:**\\", "Otra copia a disquete."], ["9", "MKhan", "C:\\TEMP", "Cuarto autor."], ["10", "MKhan", "Escritorio de su perfil", "Última versión guardada."]]},
+        {"rombo": "Temario p. 10 (figura 4)", "type": "p", "text": "Fíjate en cuánto dice una simple **ruta**: quién era el usuario, en qué equipo trabajaba y si el archivo salió en un soporte extraíble. Ordenando las diez líneas se reconstruye por qué manos pasó el documento y en qué orden."},
         {
           "type": "example",
           "title": "Llevado a tu día a día",
@@ -389,7 +391,7 @@
           "term": "Sobrescritura",
           "text": "Cuando una escritura posterior ocupa parte del espacio liberado y reemplaza los bytes antiguos. Puede dejar el archivo inicial **parcial o totalmente irrecuperable**."
         },
-        {"rombo":"Temario p. 12-13 (figuras 6 a 8)","type":"figure","src":"figuras/forense/t05-borrado-sobrescritura.svg","title":"Borrar frente a sobrescribir","caption":"Redibujado de las figuras del tema con **video.mkv** y **video2.avi**.","alt":"Tres filas. En la primera, la entrada video.mkv apunta a sus partes: parte 1, parte 2, parte n y FIN. En la segunda, la entrada está tachada (borrado lógico) pero las partes siguen ahí y el espacio queda marcado como disponible. En la tercera, un nuevo archivo video2.avi ocupa el hueco de la parte 2. Se recupera la parte 1, la n y el FIN, pero la parte 2 se ha perdido; una foto así saldría cortada o con zonas grises."},
+        {"rombo":"Temario p. 12-13 (figuras 6 a 8)","type":"figure","src":"figuras/forense/t05-borrado-sobrescritura.svg","title":"Borrar frente a sobrescribir","caption":"El ejemplo usa **video.mkv** y **video2.avi**.","alt":"Tres filas. En la primera, la entrada video.mkv apunta a sus partes: parte 1, parte 2, parte n y FIN. En la segunda, la entrada está tachada (borrado lógico) pero las partes siguen ahí y el espacio queda marcado como disponible. En la tercera, un nuevo archivo video2.avi ocupa el hueco de la parte 2. Se recupera la parte 1, la n y el FIN, pero la parte 2 se ha perdido; una foto así saldría cortada o con zonas grises."},
         {
           "rombo": "Temario p. 13",
           "type": "p",
@@ -431,12 +433,12 @@
         {
           "rombo": "Temario p. 14",
           "type": "p",
-          "text": "Cuantas más cosas le pasan a un archivo después de borrarlo, más información se pierde. El temario lo resume en dos tablas que conviene entender, no memorizar. Llamaremos **datos asociados** a la información que el sistema de ficheros guarda del archivo: nombre, ruta, fechas, propietario."
+          "text": "Cuantas más cosas le pasan a un archivo después de borrarlo, más información se pierde. Se resume en dos tablas que conviene entender, no memorizar. Llamaremos **datos asociados** a la información que el sistema de ficheros guarda del archivo: nombre, ruta, fechas, propietario."
         },
         {
           "rombo": "Temario p. 14 (tabla 1)",
           "type": "table",
-          "title": "Tabla 1. Qué se pierde y qué se recupera",
+          "title": "Qué se pierde y qué se recupera",
           "head": ["Lo que hace el usuario", "Qué ocurre", "Qué podemos recuperar"],
           "rows": [
             ["Borra el archivo", "Se mueve a la papelera de reciclaje (o carpeta similar)", "**Todo**: contenido y datos asociados"],
@@ -448,7 +450,7 @@
         {
           "rombo": "Temario p. 15 (tabla 2)",
           "type": "table",
-          "title": "Tabla 2. Qué tipo de recuperación hace falta",
+          "title": "Qué tipo de recuperación hace falta",
           "head": ["Situación", "Tipo de recuperación", "Probabilidad"],
           "rows": [
             ["Archivo en la papelera", "**No hace falta**: está en una carpeta especial", "Alta"],
@@ -473,7 +475,7 @@
           "text": "Una administrativa borra «nominas_2024.xlsx» y vacía la papelera. Si el perito llega pronto, la entrada sigue en el índice marcada como borrada: recupera el archivo con su nombre y sus fechas. Si durante semanas se instalaron programas, la entrada pudo reutilizarse: con suerte aparece un «f0012345.xlsx» sin nombre ni fechas originales. Si además se pisaron sus datos, quizá solo salga media hoja o nada."
         },
         {"rombo":"Temario p. 14-15","type":"diagram","kind":"tree","title":"¿Se puede recuperar el archivo borrado?","caption":"Cuantas más cosas le pasan al archivo tras borrarlo, menos se recupera.","question":{"icon":"help-circle","title":"¿Sigue en la papelera?"},"branches":[{"label":"Sí","result":{"icon":"check","title":"Todo","text":"No hace falta recuperación","tone":"good"}},{"label":"No","tree":{"question":{"icon":"list-check","title":"¿El índice conserva su entrada?","text":"Aunque esté marcada como borrada"},"branches":[{"label":"Sí","result":{"icon":"folder","title":"Todo: contenido y datos asociados","text":"Recuperación básica (FTK Imager, Autopsy)","tone":"good"}},{"label":"No","tree":{"question":{"icon":"replace","title":"¿Se han sobrescrito los datos?"},"branches":[{"label":"No","result":{"icon":"file","title":"Solo el contenido","text":"En bruto: sin nombre ni fechas","tone":"warn"}},{"label":"Sí","result":{"icon":"x","title":"Una parte o nada","text":"Según cuánto se haya sobrescrito","tone":"bad"}}]}}]}}]},
-        {"rombo":"Temario p. 14-15 · diapositivas","type":"p","text":"Las notas al pie de las tablas dan una equivalencia útil: que se sobrescriba **la entrada del índice** es parecido a un **formateo rápido** (solo se regeneran los archivos del sistema de ficheros, los datos siguen ahí); que se sobrescriban **los datos** es parecido a un **formateo lento** o a un **borrado seguro**. Y en la recuperación básica las diapositivas citan también **Recuva** junto a FTK Imager y Autopsy."},
+        {"rombo":"Temario p. 14-15 · diapositivas","type":"p","text":"Las notas al pie de las tablas dan una equivalencia útil: que se sobrescriba **la entrada del índice** es parecido a un **formateo rápido** (solo se regeneran los archivos del sistema de ficheros, los datos siguen ahí); que se sobrescriban **los datos** es parecido a un **formateo lento** o a un **borrado seguro**. Y en la recuperación básica se usa también **Recuva**, junto a FTK Imager y Autopsy."},
         {
           "rombo": "Temario p. 14-15",
           "type": "exam",
@@ -568,7 +570,7 @@
         {
           "rombo": "Temario p. 16-17",
           "type": "p",
-          "text": "Para ver qué hace por dentro un programa de recuperación básica, el temario recorre paso a paso una imagen con sistema de ficheros **FAT**. En otros sistemas de ficheros el procedimiento se parece, pero no es igual."
+          "text": "Para ver qué hace por dentro un programa de recuperación básica, recorreremos paso a paso una imagen con sistema de ficheros **FAT**. En otros sistemas de ficheros el procedimiento se parece, pero no es igual."
         },
         {
           "type": "term",
@@ -609,7 +611,7 @@
             ["0x05", "El nombre empieza realmente por el carácter cuyo código es 0xE5 (se guarda como 0x05 para no confundirlo con un borrado)"]
           ]
         },
-        {"rombo":"Temario p. 19-20 (figura 11)","type":"figure","src":"figuras/forense/t05-fat-entrada.svg","title":"La entrada borrada de ?ORMIGA.JPG","caption":"Los datos del ejemplo del temario: primer clúster 2 y 183.857 bytes.","alt":"Una entrada FAT de 32 bytes dividida en campos: primer byte E5, nombre ORMIGA, extensión JPG, atributos, fechas de creación, acceso y modificación, primer clúster 2 y tamaño 183.857 bytes. Un recuadro explica que 0xE5 marca el archivo como eliminado y que solo se pierde la primera letra. Debajo, el cálculo: 183.857 entre 512 da 360 sectores, entre 8 da 45 clústeres, del 2 al 46. Una fila de clústeres verdes del 2 al 46, el último lleno solo en parte, y el 47, donde empieza ?EADOW."},
+        {"rombo":"Temario p. 19-20 (figura 11)","type":"figure","src":"figuras/forense/t05-fat-entrada.svg","title":"La entrada borrada de ?ORMIGA.JPG","caption":"Los datos del ejemplo: primer clúster 2 y 183.857 bytes.","alt":"Una entrada FAT de 32 bytes dividida en campos: primer byte E5, nombre ORMIGA, extensión JPG, atributos, fechas de creación, acceso y modificación, primer clúster 2 y tamaño 183.857 bytes. Un recuadro explica que 0xE5 marca el archivo como eliminado y que solo se pierde la primera letra. Debajo, el cálculo: 183.857 entre 512 da 360 sectores, entre 8 da 45 clústeres, del 2 al 46. Una fila de clústeres verdes del 2 al 46, el último lleno solo en parte, y el 47, donde empieza ?EADOW."},
         {
           "rombo": "Temario p. 18-20",
           "type": "p",
@@ -626,7 +628,7 @@
           "type": "p",
           "text": "La regla general: **clústeres = tamaño ÷ tamaño de clúster, redondeado hacia arriba**, porque no se puede ocupar medio clúster. Ejemplo: 9000 bytes con clústeres de 4096 → 9000 / 4096 = 2,2 → **3 clústeres** (dos solo dan 8192 bytes)."
         },
-        {"type":"code","lang":"python","title":"Leer entradas FAT de 32 bytes y localizar los borrados","text":"import math, struct\n\n# Entrada de directorio FAT de 32 bytes (simplificada: solo los\n# campos que usa el tema; el resto, a cero)\ndef entrada(nombre83, primer_cluster, tamano):\n    return struct.pack('<11sB14sH I', nombre83, 0x20, b'\\0' * 14,\n                       primer_cluster, tamano)\n# 11 bytes de nombre, atributo, fechas..., clúster (2 B), tamaño (4 B)\n\nraiz = bytearray(entrada(b'HORMIGA JPG', 2, 183857)\n                 + entrada(b'MEADOW  JPG', 47, 95000)\n                 + entrada(b'LEEME   TXT', 71, 1200))\nraiz[0] = raiz[32] = 0xE5   # «borrar» = cambiar solo el 1.er byte\n\nSECTOR, SPC = 512, 8    # bytes por sector, sectores por clúster\nfor i in range(0, len(raiz), 32):\n    nom, _, _, clus, tam = struct.unpack('<11sB14sH I', raiz[i:i+32])\n    estado = 'BORRADO' if nom[0] == 0xE5 else 'activo'\n    visible = '?' + nom[1:].decode() if nom[0] == 0xE5 else nom.decode()\n    sectores = math.ceil(tam / SECTOR)          # hacia arriba\n    clusters = math.ceil(sectores / SPC)\n    print(f'{visible} {estado:7} {tam:>6} B -> {sectores} sectores',\n          f'= {clusters} clúst. (del {clus} al {clus + clusters - 1})')","output":"?ORMIGA JPG BORRADO 183857 B -> 360 sectores = 45 clúst. (del 2 al 46)\n?EADOW  JPG BORRADO  95000 B -> 186 sectores = 24 clúst. (del 47 al 70)\nLEEME   TXT activo    1200 B -> 3 sectores = 1 clúst. (del 71 al 71)","note":"Cada entrada mide **32 bytes**: nombre 8.3 (11 bytes), atributo, fechas (aquí a cero), **primer clúster** en el byte 26 y **tamaño** en el 28. «Borrar» solo ha cambiado el primer byte por **0xE5**, por eso se ven «?ORMIGA» y «?EADOW» pero conservan clúster y tamaño. Con ellos sale el mismo cálculo del temario: 183.857 B → **360 sectores** → **45 clústeres**, del 2 al 46, y ?EADOW empieza justo en el 47. Fíjate en LEEME: 1200 B ocupan un clúster entero de 4096."},
+        {"type":"code","lang":"python","title":"Leer entradas FAT de 32 bytes y localizar los borrados","text":"import math, struct\n\n# Entrada de directorio FAT de 32 bytes (simplificada: solo los\n# campos que usa el tema; el resto, a cero)\ndef entrada(nombre83, primer_cluster, tamano):\n    return struct.pack('<11sB14sH I', nombre83, 0x20, b'\\0' * 14,\n                       primer_cluster, tamano)\n# 11 bytes de nombre, atributo, fechas..., clúster (2 B), tamaño (4 B)\n\nraiz = bytearray(entrada(b'HORMIGA JPG', 2, 183857)\n                 + entrada(b'MEADOW  JPG', 47, 95000)\n                 + entrada(b'LEEME   TXT', 71, 1200))\nraiz[0] = raiz[32] = 0xE5   # «borrar» = cambiar solo el 1.er byte\n\nSECTOR, SPC = 512, 8    # bytes por sector, sectores por clúster\nfor i in range(0, len(raiz), 32):\n    nom, _, _, clus, tam = struct.unpack('<11sB14sH I', raiz[i:i+32])\n    estado = 'BORRADO' if nom[0] == 0xE5 else 'activo'\n    visible = '?' + nom[1:].decode() if nom[0] == 0xE5 else nom.decode()\n    sectores = math.ceil(tam / SECTOR)          # hacia arriba\n    clusters = math.ceil(sectores / SPC)\n    print(f'{visible} {estado:7} {tam:>6} B -> {sectores} sectores',\n          f'= {clusters} clúst. (del {clus} al {clus + clusters - 1})')","output":"?ORMIGA JPG BORRADO 183857 B -> 360 sectores = 45 clúst. (del 2 al 46)\n?EADOW  JPG BORRADO  95000 B -> 186 sectores = 24 clúst. (del 47 al 70)\nLEEME   TXT activo    1200 B -> 3 sectores = 1 clúst. (del 71 al 71)","note":"Cada entrada mide **32 bytes**: nombre 8.3 (11 bytes), atributo, fechas (aquí a cero), **primer clúster** en el byte 26 y **tamaño** en el 28. «Borrar» solo ha cambiado el primer byte por **0xE5**, por eso se ven «?ORMIGA» y «?EADOW» pero conservan clúster y tamaño. Con ellos sale el mismo cálculo: 183.857 B → **360 sectores** → **45 clústeres**, del 2 al 46, y ?EADOW empieza justo en el 47. Fíjate en LEEME: 1200 B ocupan un clúster entero de 4096."},
         {
           "rombo": "Temario p. 18-20",
           "type": "exam",
@@ -663,14 +665,14 @@
           "rombo": "Temario p. 21",
           "type": "term",
           "term": "Nivelación del desgaste (wear leveling)",
-          "text": "Cada bloque de memoria flash aguanta un **número máximo de ciclos de escritura** (el temario dice lectura/escritura); pasado ese límite empieza a fallar. La nivelación del desgaste **reparte la información por todos los bloques de forma uniforme** para que todos se usen un número parecido de veces y ninguno falle antes de tiempo."
+          "text": "Cada bloque de memoria flash aguanta un **número máximo de ciclos de escritura** (a veces lo verás como «lectura/escritura»); pasado ese límite empieza a fallar. La nivelación del desgaste **reparte la información por todos los bloques de forma uniforme** para que todos se usen un número parecido de veces y ninguno falle antes de tiempo."
         },
         {
           "rombo": "Temario p. 22",
           "type": "p",
           "text": "Consecuencia forense: esa distribución uniforme provoca una **alta fragmentación**. Los trozos de un archivo quedan dispersos por bloques no contiguos, y la **recuperación en bruto** (que busca una firma y lee a continuación) tiene mucho más difícil reconstruir el archivo."
         },
-        {"rombo":"Temario p. 22 (figura 13)","type":"figure","src":"figuras/forense/t05-wear-leveling.svg","title":"Nivelación del desgaste en un SSD","caption":"Redibujado de la figura del tema **Device without / with Wear Leveling**.","alt":"Dos filas de rejillas de bloques flash. Sin nivelación, las escrituras van siempre a los mismos tres bloques, que acaban gastados (en rojo) y fallan antes de tiempo. Con nivelación, las escrituras se reparten por bloques dispersos de toda la rejilla; por eso los trozos de un archivo quedan en bloques no contiguos y el carving lo tiene mucho más difícil."},
+        {"rombo":"Temario p. 22 (figura 13)","type":"figure","src":"figuras/forense/t05-wear-leveling.svg","title":"Nivelación del desgaste en un SSD","alt":"Dos filas de rejillas de bloques flash. Sin nivelación, las escrituras van siempre a los mismos tres bloques, que acaban gastados (en rojo) y fallan antes de tiempo. Con nivelación, las escrituras se reparten por bloques dispersos de toda la rejilla; por eso los trozos de un archivo quedan en bloques no contiguos y el carving lo tiene mucho más difícil."},
         {
           "rombo": "Temario p. 21-23",
           "type": "table",

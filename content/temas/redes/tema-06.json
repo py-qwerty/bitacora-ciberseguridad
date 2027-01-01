@@ -229,7 +229,7 @@
             "La **misma operación** sirve para cifrar y para descifrar, por el carácter involutivo de XOR."
           ]
         },
-        {"rombo":"Temario p. 6 (figura 1)","type":"figure","src":"figuras/redes/t06-cifra-flujo.svg","title":"Cifra en flujo: cifrar y descifrar con XOR","caption":"Redibujado de la figura del tema: el mismo generador, con la misma clave K, da la misma secuencia en los dos lados.","alt":"A la izquierda, cifrado: la clave K entra en un generador de secuencia cifrante que produce Si; Si se combina con XOR con el texto en claro Mi y sale el texto cifrado Ci, que viaja por la red. A la derecha, descifrado: otro generador con la misma clave K produce la misma Si, que se combina con XOR con Ci y recupera Mi."},
+        {"rombo":"Temario p. 6 (figura 1)","type":"figure","src":"figuras/redes/t06-cifra-flujo.svg","title":"Cifra en flujo: cifrar y descifrar con XOR","caption":"El mismo generador, con la misma clave K, da la misma secuencia en los dos lados.","alt":"A la izquierda, cifrado: la clave K entra en un generador de secuencia cifrante que produce Si; Si se combina con XOR con el texto en claro Mi y sale el texto cifrado Ci, que viaja por la red. A la derecha, descifrado: otro generador con la misma clave K produce la misma Si, que se combina con XOR con Ci y recupera Mi."},
         {
           "rombo": "Temario p. 6-7 (RC4, KSA y PRGA)",
           "type": "term",
@@ -370,7 +370,7 @@
           "term": "Efecto de avalancha",
           "text": "Propiedad buscada con las rondas: **cambiar un solo bit** de la entrada (o de la clave) debe cambiar **aproximadamente el 50 % de los bits de salida**. Cada bit de salida depende de forma compleja de todos los de entrada, así que no quedan patrones visibles."
         },
-        {"rombo":"Temario p. 8 (figuras 3 y 4)","type":"figure","src":"figuras/redes/t06-cifra-bloque.svg","title":"Cifra en bloque: trocear y dar vueltas","caption":"Redibujado de dos figuras del tema: el troceado en bloques y la estructura de rondas con subclaves.","alt":"A la izquierda, el mensaje M más un relleno se divide en bloques 1 a n del mismo tamaño; cada bloque se cifra y da un bloque cifrado, y todos juntos forman el texto cifrado C. A la derecha, un bloque de entrada pasa por una transformación inicial, varias vueltas o rondas y una transformación final hasta la salida; la clave K pasa por la expansión de clave, que da una subclave distinta para cada paso."},
+        {"rombo":"Temario p. 8 (figuras 3 y 4)","type":"figure","src":"figuras/redes/t06-cifra-bloque.svg","title":"Cifra en bloque: trocear y dar vueltas","caption":"El troceado en bloques y la estructura de rondas con subclaves.","alt":"A la izquierda, el mensaje M más un relleno se divide en bloques 1 a n del mismo tamaño; cada bloque se cifra y da un bloque cifrado, y todos juntos forman el texto cifrado C. A la derecha, un bloque de entrada pasa por una transformación inicial, varias vueltas o rondas y una transformación final hasta la salida; la clave K pasa por la expansión de clave, que da una subclave distinta para cada paso."},
         {
           "type": "example",
           "title": "La avalancha en la práctica",
@@ -423,7 +423,7 @@
           "rombo": "Temario p. 9-10 (modo CBC)",
           "type": "term",
           "term": "CBC (Cipher Block Chaining, encadenamiento de bloques cifrados)",
-          "text": "Antes de cifrar, cada bloque de texto en claro se combina con XOR con el **bloque cifrado anterior** (el primero, con el IV). Así cada bloque depende de todos los anteriores. Inconvenientes: un **error de transmisión** se propaga al resto del criptograma según el temario, y **no se puede paralelizar**, lo que penaliza grandes volúmenes."
+          "text": "Antes de cifrar, cada bloque de texto en claro se combina con XOR con el **bloque cifrado anterior** (el primero, con el IV). Así cada bloque depende de todos los anteriores. Inconvenientes: un **error de transmisión** se propaga al resto del criptograma, y **no se puede paralelizar**, lo que penaliza grandes volúmenes."
         },
         {
           "rombo": "Temario p. 10 (modo CTR)",
@@ -439,7 +439,7 @@
           "text": "\\begin{aligned} \\textbf{ECB:}\\quad & C_i = E_K(P_i) \\\\ \\textbf{CBC:}\\quad & C_1 = E_K(P_1 \\oplus \\mathit{IV}) \\\\ & C_i = E_K(P_i \\oplus C_{i-1}) \\\\ \\textbf{CTR:}\\quad & C_i = P_i \\oplus E_K(\\mathit{IV} + i - 1) \\end{aligned}",
           "note": "$E_K$ = cifrar un bloque con la clave $K$; $P_i$ = bloque $i$ del texto en claro; $C_i$ = bloque $i$ cifrado."
         },
-        {"rombo":"Temario p. 10-11 (figuras 5 y 6)","type":"figure","src":"figuras/redes/t06-modos-cbc-ctr.svg","title":"Los modos CBC y CTR dibujados","caption":"Redibujado de las figuras del tema. En CBC cada bloque depende del anterior; en CTR cada bloque usa su propio contador.","alt":"Arriba, CBC: el bloque P1 se combina con XOR con el IV y se cifra con K para dar C1; C1 se combina con XOR con P2 antes de cifrarlo para dar C2, y así hasta Cn. Abajo, CTR: se cifran con K los contadores IV, IV+1 hasta IV+n−1, y cada resultado se combina con XOR con su bloque P para dar su bloque C, sin depender de los demás."},
+        {"rombo":"Temario p. 10-11 (figuras 5 y 6)","type":"figure","src":"figuras/redes/t06-modos-cbc-ctr.svg","title":"Los modos CBC y CTR dibujados","caption":"En CBC cada bloque depende del anterior; en CTR cada bloque usa su propio contador.","alt":"Arriba, CBC: el bloque P1 se combina con XOR con el IV y se cifra con K para dar C1; C1 se combina con XOR con P2 antes de cifrarlo para dar C2, y así hasta Cn. Abajo, CTR: se cifran con K los contadores IV, IV+1 hasta IV+n−1, y cada resultado se combina con XOR con su bloque P para dar su bloque C, sin depender de los demás."},
         {
           "rombo": "Temario p. 9-10 (comparativa de modos)",
           "type": "table",
@@ -447,7 +447,7 @@
           "head": ["Modo", "Bloques iguales → cifrados iguales", "Paralelizable", "Error de transmisión", "Recomendado"],
           "rows": [
             ["ECB", "Sí (revela patrones)", "Sí", "Solo su bloque", "No"],
-            ["CBC", "No", "No (según el temario)", "Se propaga (según el temario)", "Sí, con cuidado"],
+            ["CBC", "No", "No", "Se propaga", "Sí, con cuidado"],
             ["CTR", "No", "Sí", "Solo su bloque", "Sí"]
           ]
         },
@@ -507,11 +507,11 @@
             "**MixColumns**: multiplica cada columna por una matriz polinómica, mezclando los bytes de la columna."
           ]
         },
-        {"rombo":"Temario p. 12 (figura 7) · clase 27/11","type":"figure","src":"figuras/redes/t06-aes-rondas.svg","title":"AES por dentro: rondas y matriz de estado","caption":"Redibujado de la figura del tema. La vuelta final no lleva MixColumns.","alt":"El texto en claro pasa por una transformación inicial (AddRoundKey con la subclave K0), luego por una vuelta regular con SubBytes, ShiftRows, MixColumns y AddRoundKey que se repite Nr−1 veces con las subclaves K1 a K(Nr−1), y por una vuelta final con SubBytes, ShiftRows y AddRoundKey con la subclave Kr, hasta el texto cifrado. A la derecha, la clave pasa por la expansión y da la clave expandida de la que salen las subclaves. Abajo a la derecha, la matriz de estado de 4 por 4 bytes, S0,0 a S3,3, que suma 128 bits."},
+        {"rombo":"Temario p. 12 (figura 7) · clase 27/11","type":"figure","src":"figuras/redes/t06-aes-rondas.svg","title":"AES por dentro: rondas y matriz de estado","caption":"La vuelta final no lleva MixColumns.","alt":"El texto en claro pasa por una transformación inicial (AddRoundKey con la subclave K0), luego por una vuelta regular con SubBytes, ShiftRows, MixColumns y AddRoundKey que se repite Nr−1 veces con las subclaves K1 a K(Nr−1), y por una vuelta final con SubBytes, ShiftRows y AddRoundKey con la subclave Kr, hasta el texto cifrado. A la derecha, la clave pasa por la expansión y da la clave expandida de la que salen las subclaves. Abajo a la derecha, la matriz de estado de 4 por 4 bytes, S0,0 a S3,3, que suma 128 bits."},
         {
           "rombo": "Temario p. 12",
           "type": "p",
-          "text": "Aunque estas operaciones se dibujan como tablas y flechas, por debajo hay **aritmética polinómica** en un cuerpo finito: AES tiene un fondo matemático importante. El tema incluye un vídeo con un software educativo que cifra y descifra con AES."
+          "text": "Aunque estas operaciones se dibujan como tablas y flechas, por debajo hay **aritmética polinómica** en un cuerpo finito: AES tiene un fondo matemático importante."
         },
         {
           "rombo": "Clase 27/11: 10, 12 o 14 vueltas",
@@ -592,7 +592,7 @@
         {
           "type": "term",
           "term": "Estado (state)",
-          "text": "La **tabla de 4×4 bytes** (16 casillas, 128 bits) donde AES guarda el bloque mientras lo cifra. Al principio contiene el texto en claro; cada operación coge el estado, lo transforma y deja un estado nuevo; al acabar la última vuelta, el estado **es** el texto cifrado. Cuando el tema dice «XOR entre los bytes del estado y los de la subclave», se refiere a las 16 casillas de esta tabla."
+          "text": "La **tabla de 4×4 bytes** (16 casillas, 128 bits) donde AES guarda el bloque mientras lo cifra. Al principio contiene el texto en claro; cada operación coge el estado, lo transforma y deja un estado nuevo; al acabar la última vuelta, el estado **es** el texto cifrado. Cuando se dice «XOR entre los bytes del estado y los de la subclave», se refiere a las 16 casillas de esta tabla."
         },
         {
           "type": "term",
@@ -721,7 +721,7 @@
           "title": "Comprobar una descarga",
           "text": "Una web publica junto a la imagen ISO de un sistema operativo su valor SHA-256. Tras descargarla, calculas el SHA-256 de tu copia. Si coincide, el archivo llegó íntegro; si no, se corrompió o alguien lo manipuló. Fíjate en que el hash no te devuelve el archivo: solo te deja comparar."
         },
-        {"type":"code","lang":"python","title":"Huella de longitud fija y efecto avalancha en SHA-256","text":"import hashlib\n\ndef bits_distintos(a, b):\n    x = int.from_bytes(a, \"big\") ^ int.from_bytes(b, \"big\")\n    return bin(x).count(\"1\")\n\n# 1) Longitud fija: entradas de 4 bytes y de 4 MB\nfor dato in [b\"hola\", b\"x\" * 4_000_000]:\n    h = hashlib.sha256(dato).hexdigest()\n    print(f\"{len(dato):>9} bytes -> {h[:16]}... ({len(h) * 4} bits)\")\n\n# 2) Avalancha: «1» (0x31) y «9» (0x39) solo difieren en 1 bit\nm1, m2 = b\"Pago 100 EUR\", b\"Pago 900 EUR\"\nprint(\"bits distintos en la entrada:\", bits_distintos(m1, m2))\nfor nombre in [\"md5\", \"sha1\", \"sha256\", \"sha3_256\"]:\n    h1 = hashlib.new(nombre, m1).digest()\n    h2 = hashlib.new(nombre, m2).digest()\n    n, d = len(h1) * 8, bits_distintos(h1, h2)\n    print(f\"{nombre:<8} {n:>3} bits: cambian {d:>3} ({d / n:.0%})\")","output":"        4 bytes -> b221d9dbb083a7f3... (256 bits)\n  4000000 bytes -> b125c9a74229a200... (256 bits)\nbits distintos en la entrada: 1\nmd5      128 bits: cambian  51 (40%)\nsha1     160 bits: cambian  73 (46%)\nsha256   256 bits: cambian 128 (50%)\nsha3_256 256 bits: cambian 121 (47%)","note":"Entren 4 bytes o 4 millones, SHA-256 devuelve siempre **256 bits** (y el de «hola» coincide con el del `sha256sum` de arriba). Después, «Pago 100» y «Pago 900» difieren en **un solo bit**, pero en SHA-256 cambian **128 de 256** bits de la huella, justo el 50 % que busca la avalancha; en las demás funciones, entre el 40 % y el 47 %. Fíjate también en las longitudes del temario: MD5 **128**, SHA-1 **160**, SHA-256 y SHA3-256 **256**."},
+        {"type":"code","lang":"python","title":"Huella de longitud fija y efecto avalancha en SHA-256","text":"import hashlib\n\ndef bits_distintos(a, b):\n    x = int.from_bytes(a, \"big\") ^ int.from_bytes(b, \"big\")\n    return bin(x).count(\"1\")\n\n# 1) Longitud fija: entradas de 4 bytes y de 4 MB\nfor dato in [b\"hola\", b\"x\" * 4_000_000]:\n    h = hashlib.sha256(dato).hexdigest()\n    print(f\"{len(dato):>9} bytes -> {h[:16]}... ({len(h) * 4} bits)\")\n\n# 2) Avalancha: «1» (0x31) y «9» (0x39) solo difieren en 1 bit\nm1, m2 = b\"Pago 100 EUR\", b\"Pago 900 EUR\"\nprint(\"bits distintos en la entrada:\", bits_distintos(m1, m2))\nfor nombre in [\"md5\", \"sha1\", \"sha256\", \"sha3_256\"]:\n    h1 = hashlib.new(nombre, m1).digest()\n    h2 = hashlib.new(nombre, m2).digest()\n    n, d = len(h1) * 8, bits_distintos(h1, h2)\n    print(f\"{nombre:<8} {n:>3} bits: cambian {d:>3} ({d / n:.0%})\")","output":"        4 bytes -> b221d9dbb083a7f3... (256 bits)\n  4000000 bytes -> b125c9a74229a200... (256 bits)\nbits distintos en la entrada: 1\nmd5      128 bits: cambian  51 (40%)\nsha1     160 bits: cambian  73 (46%)\nsha256   256 bits: cambian 128 (50%)\nsha3_256 256 bits: cambian 121 (47%)","note":"Entren 4 bytes o 4 millones, SHA-256 devuelve siempre **256 bits** (y el de «hola» coincide con el del `sha256sum` de arriba). Después, «Pago 100» y «Pago 900» difieren en **un solo bit**, pero en SHA-256 cambian **128 de 256** bits de la huella, justo el 50 % que busca la avalancha; en las demás funciones, entre el 40 % y el 47 %. Fíjate también en las longitudes: MD5 **128**, SHA-1 **160**, SHA-256 y SHA3-256 **256**."},
         {
           "rombo": "Temario p. 14 · clase 18/11: «no son algoritmos de cifrado»",
           "type": "exam",
@@ -756,12 +756,12 @@
             "Los ABCD resultantes son la entrada del siguiente bloque. Al acabar el último bloque, ABCD es el resumen $h(M)$ de 128 bits."
           ]
         },
-        {"rombo":"Temario p. 16 (figura 9)","type":"figure","src":"figuras/redes/t06-md5.svg","title":"Cómo trabaja MD5","caption":"Redibujado de la figura del tema: relleno, bloques de 512 bits y una cadena que acaba en el resumen de 128 bits.","alt":"Arriba, el mensaje original se completa con un relleno (un 1 y ceros) y 64 bits con la longitud, hasta un múltiplo exacto de 512 bits. Abajo, el mensaje se procesa en bloques de 512 bits: los valores iniciales ABCD (4 por 32 bits) entran en la función H junto con el bloque 1; la salida entra en la siguiente H con el bloque 2, y así hasta el último bloque, cuya salida es el resumen de 128 bits."},
+        {"rombo":"Temario p. 16 (figura 9)","type":"figure","src":"figuras/redes/t06-md5.svg","title":"Cómo trabaja MD5","caption":"Relleno, bloques de 512 bits y una cadena que acaba en el resumen de 128 bits.","alt":"Arriba, el mensaje original se completa con un relleno (un 1 y ceros) y 64 bits con la longitud, hasta un múltiplo exacto de 512 bits. Abajo, el mensaje se procesa en bloques de 512 bits: los valores iniciales ABCD (4 por 32 bits) entran en la función H junto con el bloque 1; la salida entra en la siguiente H con el bloque 2, y así hasta el último bloque, cuya salida es el resumen de 128 bits."},
         {
           "rombo": "Temario p. 16-18 · clase 18/11",
           "type": "term",
           "term": "SHA-1 (Secure Hash Algorithm 1)",
-          "text": "Propuesto por la **NSA** (National Security Agency, agencia de seguridad de EE. UU.) en 1993 y adoptado por el NIST en 1995 para sustituir a SHA-0. Muy parecido a MD5 (bloques de 512 bits), pero con **cinco** vectores ABCDE de 32 bits, por lo que el resumen es de **160 bits**. Hace **80 vueltas** por bloque: 4 rondas de 20. En 2017 sufrió el ataque **SHAttered** (primera colisión práctica) y dejó de usarse en certificados X.509 (los certificados digitales de las webs) a partir de 2017. El temario lo da como «parcialmente roto»; el profesor (clase 18/11) dijo que eso ya se puede cambiar por **totalmente roto**."
+          "text": "Propuesto por la **NSA** (National Security Agency, agencia de seguridad de EE. UU.) en 1993 y adoptado por el NIST en 1995 para sustituir a SHA-0. Muy parecido a MD5 (bloques de 512 bits), pero con **cinco** vectores ABCDE de 32 bits, por lo que el resumen es de **160 bits**. Hace **80 vueltas** por bloque: 4 rondas de 20. En 2017 sufrió el ataque **SHAttered** (primera colisión práctica) y dejó de usarse en certificados X.509 (los certificados digitales de las webs) a partir de 2017. Puedes verlo descrito como «parcialmente roto», pero el profesor (clase 18/11) dijo que ya se puede dar por **totalmente roto**."
         },
         {
           "rombo": "Temario p. 17 · clase 18/11",
@@ -782,7 +782,7 @@
           "head": ["Función", "Resumen", "Bloque", "Vueltas por bloque", "Estado"],
           "rows": [
             ["MD5", "128 bits", "512 bits", "64 (4 rondas × 16)", "Roto, obsoleto"],
-            ["SHA-1", "160 bits", "512 bits", "80 (4 rondas × 20)", "Roto (SHAttered, 2017; el temario dice «parcialmente roto», el profesor: «totalmente roto»)"],
+            ["SHA-1", "160 bits", "512 bits", "80 (4 rondas × 20)", "Roto (SHAttered, 2017; antes «parcialmente roto»; el profesor: «totalmente roto»)"],
             ["SHA-2", "224/256/384/512 bits", "512 o 1024 bits", "—", "Recomendado"],
             ["SHA-3", "Variable", "Esponja", "—", "Recomendado"]
           ]
@@ -809,7 +809,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Las propiedades de un hash (longitud fija, irreversible, avalancha) se entienden mejor viéndolo trabajar. Vamos a calcular **a mano** el MD5 del mensaje **«abc»**. Usamos MD5 porque es el que el tema explica paso a paso: hoy está roto para seguridad, pero SHA-1 y SHA-2 funcionan con la misma mecánica (relleno, registros y muchas vueltas de mezcla). Todos los números son reales; el laboratorio del final los comprueba."
+          "text": "Las propiedades de un hash (longitud fija, irreversible, avalancha) se entienden mejor viéndolo trabajar. Vamos a calcular **a mano** el MD5 del mensaje **«abc»**. Usamos MD5 porque es el que se explica paso a paso: hoy está roto para seguridad, pero SHA-1 y SHA-2 funcionan con la misma mecánica (relleno, registros y muchas vueltas de mezcla). Todos los números son reales; el laboratorio del final los comprueba."
         },
         {
           "type": "p",
@@ -947,7 +947,7 @@
         },
         {
           "type": "p",
-          "text": "**La amenaza cuántica (comentario de clase, no es temario).** Un ordenador cuántico suficientemente potente convertiría esos problemas «inabordables» en resolubles en un tiempo razonable, lo que **rompería la criptografía asimétrica** actual (RSA incluido). Por eso ya se están migrando sistemas a algoritmos **poscuánticos** y existen bibliotecas para usarlos. AES-256, en cambio, se sigue considerando seguro. El profesor lo sugirió como tema interesante para un trabajo fin de máster."
+          "text": "**La amenaza cuántica (comentario de clase, no entra en el examen).** Un ordenador cuántico suficientemente potente convertiría esos problemas «inabordables» en resolubles en un tiempo razonable, lo que **rompería la criptografía asimétrica** actual (RSA incluido). Por eso ya se están migrando sistemas a algoritmos **poscuánticos** y existen bibliotecas para usarlos. AES-256, en cambio, se sigue considerando seguro. El profesor lo sugirió como tema interesante para un trabajo fin de máster."
         },
         {
           "rombo": "Temario p. 19",
@@ -1087,7 +1087,7 @@
           "rombo": "Temario p. 23 (ejemplo numérico)",
           "type": "code",
           "lang": "tex",
-          "title": "Cifrado y descifrado (ejemplo del temario)",
+          "title": "Cifrado y descifrado: un ejemplo",
           "text": "\\begin{aligned} \\text{Cifrar:}\\quad & C = 75^{7} \\bmod 143 = 114 \\\\ \\text{Descifrar:}\\quad & 114^{103} \\bmod 143 = 75 \\end{aligned}",
           "note": "Clave pública de Bernardo: $n = 143 = 11 \\cdot 13$, $e = 7$; privada: $d = 103$. Alicia cifra su secreto $N = 75$, envía $114$, y Bernardo recupera $75$."
         },
@@ -1152,7 +1152,7 @@
           "rombo": "Temario p. 25 (ejemplo numérico)",
           "type": "code",
           "lang": "tex",
-          "title": "Ejemplo numérico del temario",
+          "title": "Ejemplo numérico",
           "text": "\\begin{aligned} \\text{Firmar:}\\quad & S = 46^{77} \\bmod 119 = 65 \\\\ \\text{Verificar:}\\quad & S^{e} = 65^{5} \\bmod 119 = 46 \\end{aligned}",
           "note": "Clave de Alicia: $n = 119$, $e = 5$ (pública), $d = 77$ (privada); hash del documento $h(M) = 46$. Alicia envía $(M, 65)$ y, como la verificación devuelve $46 = h(M)$, la firma es **válida**."
         },
@@ -1167,7 +1167,7 @@
           "text": "¿Y cifrar un mensaje largo directamente con RSA? Se podría convertir el texto en números (por ejemplo con su código ASCII) y cifrarlos, pero no tiene sentido por la lentitud: la cifra asimétrica va por cientos de kilobytes por segundo y la simétrica, por cientos de megabytes. Por eso se usa el esquema híbrido."
         },
         {"rombo":"Temario p. 24-25 (firma y verificación)","type":"diagram","kind":"flow","title":"Firma digital: firmar y verificar","caption":"Si los dos resúmenes no coinciden, la firma se rechaza.","items":[{"icon":"hash","title":"Alicia calcula el hash","text":"H = h(M)"},{"icon":"key","title":"Lo firma con su privada","text":"S = H^d mod n"},{"icon":"send","title":"Envía (M, S)","text":"Bernardo recibe M' y S"},{"icon":"lock-open","title":"Bernardo recupera H","text":"Con la clave pública de Alicia"},{"icon":"refresh","title":"Recalcula h(M')","text":"Hash del documento recibido"},{"icon":"check","title":"¿h(M') = H?","text":"Sí: acepta. No: rechaza","tone":"good"}],"links":["firma","envía","verifica","recalcula","compara"]},
-        {"type":"code","lang":"python","title":"Firmar y verificar con RSA: el contrato alterado se rechaza","text":"from cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# 1) Los números del temario: n=119, e=5, d=77, h(M)=46\nS = pow(46, 77, 119)\nprint(\"Firma S =\", S, \"| verificar S^e mod n =\", pow(S, 5, 119))\n\n# 2) Lo mismo con RSA de verdad (2048 bits) y SHA-256. La clave sale\n# al azar en cada ejecución, pero la salida no depende de ella\nprivada = rsa.generate_private_key(public_exponent=65537,\n                                   key_size=2048)\npublica = privada.public_key()          # la que se reparte\nrelleno = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),\n                      salt_length=padding.PSS.MAX_LENGTH)\n\ncontrato = \"Alicia pagará 1.000 € a Bernardo\".encode()\nfirma = privada.sign(contrato, relleno, hashes.SHA256())\nprint(\"Bytes de la firma:\", len(firma))\n\nfor doc in [contrato, contrato.replace(b\"1.000\", b\"9.000\")]:\n    try:   # sign/verify calculan el hash SHA-256 por dentro\n        publica.verify(firma, doc, relleno, hashes.SHA256())\n        print(\"ACEPTADA :\", doc.decode())\n    except InvalidSignature:\n        print(\"RECHAZADA:\", doc.decode())","output":"Firma S = 65 | verificar S^e mod n = 46\nBytes de la firma: 256\nACEPTADA : Alicia pagará 1.000 € a Bernardo\nRECHAZADA: Alicia pagará 9.000 € a Bernardo","note":"Primero, los números del temario: $46^{77} \\bmod 119 = 65$ y $65^5 \\bmod 119 = 46$, el hash original. Después, lo mismo con RSA de 2048 bits: la firma ocupa **256 bytes** (2048 bits). Se firma con la clave **privada** de Alicia y cualquiera verifica con la **pública**. Al cambiar «1.000» por «9.000», el hash recalculado ya no coincide con el firmado y `verify` lanza `InvalidSignature`: la firma se **rechaza**, aunque la clave siga siendo válida."},
+        {"type":"code","lang":"python","title":"Firmar y verificar con RSA: el contrato alterado se rechaza","text":"from cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\n# 1) Los números del ejemplo: n=119, e=5, d=77, h(M)=46\nS = pow(46, 77, 119)\nprint(\"Firma S =\", S, \"| verificar S^e mod n =\", pow(S, 5, 119))\n\n# 2) Lo mismo con RSA de verdad (2048 bits) y SHA-256. La clave sale\n# al azar en cada ejecución, pero la salida no depende de ella\nprivada = rsa.generate_private_key(public_exponent=65537,\n                                   key_size=2048)\npublica = privada.public_key()          # la que se reparte\nrelleno = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),\n                      salt_length=padding.PSS.MAX_LENGTH)\n\ncontrato = \"Alicia pagará 1.000 € a Bernardo\".encode()\nfirma = privada.sign(contrato, relleno, hashes.SHA256())\nprint(\"Bytes de la firma:\", len(firma))\n\nfor doc in [contrato, contrato.replace(b\"1.000\", b\"9.000\")]:\n    try:   # sign/verify calculan el hash SHA-256 por dentro\n        publica.verify(firma, doc, relleno, hashes.SHA256())\n        print(\"ACEPTADA :\", doc.decode())\n    except InvalidSignature:\n        print(\"RECHAZADA:\", doc.decode())","output":"Firma S = 65 | verificar S^e mod n = 46\nBytes de la firma: 256\nACEPTADA : Alicia pagará 1.000 € a Bernardo\nRECHAZADA: Alicia pagará 9.000 € a Bernardo","note":"Primero, los números del ejemplo: $46^{77} \\bmod 119 = 65$ y $65^5 \\bmod 119 = 46$, el hash original. Después, lo mismo con RSA de 2048 bits: la firma ocupa **256 bytes** (2048 bits). Se firma con la clave **privada** de Alicia y cualquiera verifica con la **pública**. Al cambiar «1.000» por «9.000», el hash recalculado ya no coincide con el firmado y `verify` lanza `InvalidSignature`: la firma se **rechaza**, aunque la clave siga siendo válida."},
         {
           "rombo": "Clase 18/11: «puede ser una pregunta de examen»",
           "type": "exam",
@@ -1301,7 +1301,7 @@
           "title": "Cómo usa Bitcoin los hash (ejemplo de clase)",
           "text": "**Direcciones**: una dirección de Bitcoin se obtiene de la clave pública del usuario aplicando **dos hash seguidos** (primero SHA-256 y luego RIPEMD-160) y codificando el resultado en Base58. Ir hacia atrás es imposible, y eso protege el **anonimato**: no se sabe qué clave pública hay detrás de cada dirección. **Bloques**: las transacciones de un bloque se organizan en un **árbol de Merkle**: se calcula el hash de cada transacción, luego el hash de cada pareja de hashes, y así hasta un único hash raíz. Si alguien cambia una sola transacción, cambia su hash, el de su pareja… y finalmente la raíz: la manipulación se detecta."
         },
-        {"rombo":"Diapositivas de clase «Criptografía», p. 20","type":"figure","src":"figuras/redes/t06-merkle.svg","title":"Árbol de Merkle: un solo hash vigila todas las transacciones","caption":"Redibujado de la diapositiva de clase «Criptografía», p. 20. En rojo, lo que cambia si alguien toca una sola transacción.","alt":"Un árbol de cuatro niveles que se lee de abajo arriba. Abajo, dentro de un marco punteado, los bloques de datos L1, L2, L3 y L4 (las transacciones del bloque). Encima de cada uno, su hash: Hash 0-0 = hash(L1), Hash 0-1 = hash(L2), Hash 1-0 = hash(L3) y Hash 1-1 = hash(L4). En el nivel siguiente, Hash 0 = hash(Hash 0-0 + Hash 0-1) y Hash 1 = hash(Hash 1-0 + Hash 1-1). Arriba, el hash raíz = hash(Hash 0 + Hash 1). Las flechas suben de cada caja a la de encima. L3 está marcada en rojo como modificada (L3 pasa a L3′), y también en rojo, con flechas rojas, Hash 1-0, Hash 1 y el hash raíz. Una nota final dice: si cambia L3, cambian Hash 1-0, Hash 1 y la raíz, así que la manipulación se detecta; Hash 0-0, 0-1, 1-1 y Hash 0 no cambian, y basta comparar la raíz para saber si se ha tocado algo."},
+        {"rombo":"Diapositivas de clase «Criptografía», p. 20","type":"figure","src":"figuras/redes/t06-merkle.svg","title":"Árbol de Merkle: un solo hash vigila todas las transacciones","caption":"En rojo, lo que cambia si alguien toca una sola transacción.","alt":"Un árbol de cuatro niveles que se lee de abajo arriba. Abajo, dentro de un marco punteado, los bloques de datos L1, L2, L3 y L4 (las transacciones del bloque). Encima de cada uno, su hash: Hash 0-0 = hash(L1), Hash 0-1 = hash(L2), Hash 1-0 = hash(L3) y Hash 1-1 = hash(L4). En el nivel siguiente, Hash 0 = hash(Hash 0-0 + Hash 0-1) y Hash 1 = hash(Hash 1-0 + Hash 1-1). Arriba, el hash raíz = hash(Hash 0 + Hash 1). Las flechas suben de cada caja a la de encima. L3 está marcada en rojo como modificada (L3 pasa a L3′), y también en rojo, con flechas rojas, Hash 1-0, Hash 1 y el hash raíz. Una nota final dice: si cambia L3, cambian Hash 1-0, Hash 1 y la raíz, así que la manipulación se detecta; Hash 0-0, 0-1, 1-1 y Hash 0 no cambian, y basta comparar la raíz para saber si se ha tocado algo."},
         {
           "rombo": "Clase 18/11",
           "type": "key",

@@ -51,11 +51,11 @@
           "rombo": "Temario p. 4-5 (volúmenes 6 y 4)",
           "type": "term",
           "term": "NIST Big Data Interoperability Framework",
-          "text": "Colección de volúmenes del NIST (serie SP 1500) sobre big data. El tema usa sobre todo dos: el **volumen 6**, de arquitectura de referencia, y el **volumen 4**, de seguridad y privacidad."
+          "text": "Colección de volúmenes del NIST (serie SP 1500) sobre big data. Aquí interesan sobre todo dos: el **volumen 6**, de arquitectura de referencia, y el **volumen 4**, de seguridad y privacidad."
         },
         {
           "type": "list",
-          "title": "Lo que el tema se propone",
+          "title": "Qué vas a aprender",
           "items": [
             "Analizar los componentes principales de una arquitectura big data.",
             "Ver un ejemplo real de arquitectura, como Azure HDInsight.",
@@ -162,7 +162,7 @@
             "**Management fabric** (tejido de gestión): coordina la gestión, la gobernanza, la monitorización y la orquestación."
           ]
         },
-        {"rombo":"Temario p. 6 (figura 1)","type":"figure","src":"figuras/sistemas/t10-nbdra.svg","title":"La arquitectura de referencia del NIST (NBDRA)","caption":"Redibujado y simplificado de la figura del tema (NIST SP 1500-6), con las etiquetas traducidas.","alt":"Arriba, el orquestador del sistema, que define requisitos y coordina. A la izquierda, el proveedor de datos, que aporta los datos; a la derecha, el consumidor de datos, que usa los resultados. En el centro, el proveedor de aplicaciones big data con sus funciones (ingesta, preparación, análisis, presentación y acceso), apoyado sobre el proveedor de la plataforma big data con tres niveles: procesamiento (lotes, interactivo, streaming), plataformas de organización y reparto de datos, e infraestructura de red, cómputo y almacenamiento. Debajo, dos franjas que lo atraviesan todo: el tejido de seguridad y privacidad y el tejido de gestión."},
+        {"rombo":"Temario p. 6 (figura 1)","type":"figure","src":"figuras/sistemas/t10-nbdra.svg","title":"La arquitectura de referencia del NIST (NBDRA)","caption":"Simplificado, a partir de NIST SP 1500-6.","alt":"Arriba, el orquestador del sistema, que define requisitos y coordina. A la izquierda, el proveedor de datos, que aporta los datos; a la derecha, el consumidor de datos, que usa los resultados. En el centro, el proveedor de aplicaciones big data con sus funciones (ingesta, preparación, análisis, presentación y acceso), apoyado sobre el proveedor de la plataforma big data con tres niveles: procesamiento (lotes, interactivo, streaming), plataformas de organización y reparto de datos, e infraestructura de red, cómputo y almacenamiento. Debajo, dos franjas que lo atraviesan todo: el tejido de seguridad y privacidad y el tejido de gestión."},
         {
           "rombo": "Temario p. 7-8",
           "type": "p",
@@ -182,6 +182,7 @@
             "Gestión de riesgos y cumplimiento normativo."
           ]
         },
+        {"rombo": "Temario p. 8 (figura 2)", "type": "table", "title": "Las cuatro ramas de la taxonomía de seguridad y privacidad del NIST", "head": ["Rama", "De qué se ocupa"], "rows": [["**Confidencialidad de los datos**", "Que solo acceda quien debe: cifrado, control de acceso y datos protegidos en tránsito y en reposo."], ["**Procedencia**", "Saber de dónde viene cada dato y qué cambios ha sufrido, para poder fiarse de él."], ["**Salud del sistema**", "Que la plataforma esté disponible, vigilada y resista los fallos y los ataques."], ["**Políticas públicas y temas sociales y entre organizaciones**", "Leyes, privacidad de las personas y reglas para compartir datos entre entidades."]]},
         {
           "rombo": "Test del tema (pregunta 1)",
           "type": "exam",
@@ -246,11 +247,8 @@
           "term": "UDF (User Defined Function)",
           "text": "Función definida por el usuario: código propio que se añade a un motor de consultas para ampliar lo que puede hacer. Si nadie lo revisa, puede contener código malicioso."
         },
-        {
-          "rombo": "Temario p. 11",
-          "type": "p",
-          "text": "La literatura que cita el tema coincide en un diagnóstico: muchas soluciones protegen **partes aisladas** del ecosistema y falta un enfoque **global de extremo a extremo**. También propone agrupar los controles en niveles (aplicación, red, clasificación de datos, análisis) y cubrirlos todos, y estudia cómo mantener la privacidad cuando varias organizaciones analizan datos juntas."
-        },
+        {"rombo": "Temario p. 11 (figura 4; Paryasto, 2014)", "type": "table", "title": "Cinco puntos débiles de big data", "head": ["Vulnerabilidad", "Qué puede pasar"], "rows": [["**Cálculo inseguro**", "Un programa no fiable lee datos sensibles, corrompe resultados o deja sin servicio la plataforma."], ["**Validación de la entrada**", "Entran datos de miles de fuentes: hay que decidir de cuáles fiarse y filtrar el resto."], ["**Control de acceso poco fino**", "Cuesta limitar el acceso por fila o columna, como sí se hace en una base de datos relacional."], ["**Almacenamiento y comunicaciones inseguros**", "Los datos se reparten y se mueven solos entre nodos: cada uno necesita autenticación, autorización y cifrado, y en tiempo real ese cifrado debe ser muy rápido."], ["**Minería de datos y privacidad**", "El análisis puede invadir la intimidad, alimentar publicidad intrusiva o revelar información sensible."]]},
+        {"rombo": "Temario p. 11", "type": "p", "text": "Los estudios sobre el tema coinciden en un diagnóstico: muchas soluciones protegen **partes aisladas** del ecosistema y falta un enfoque **global de extremo a extremo**. También proponen agrupar los controles en niveles (aplicación, red, clasificación de datos, análisis) y cubrirlos todos, y estudian cómo mantener la privacidad cuando varias organizaciones analizan datos juntas."},
         {"type":"code","lang":"python","title":"Ataque de inferencia: reidentificar datos «anónimos»","text":"from collections import Counter\n\n# Datos «anónimos» publicados por un hospital: sin nombre ni DNI\nSALUD = [(\"28013\", \"1985-03-12\", \"M\", \"diabetes\"),\n         (\"28013\", \"1990-07-01\", \"H\", \"asma\"),\n         (\"28013\", \"1990-07-01\", \"H\", \"gripe\"),\n         (\"08001\", \"1979-11-30\", \"M\", \"VIH\"),\n         (\"41004\", \"2001-05-21\", \"H\", \"fractura\")]\n\n# Lista pública con nombres (inventada): padrón, socios de un club...\nPUBLICA = [(\"Lucía\", \"28013\", \"1985-03-12\", \"M\"),\n           (\"Jorge\", \"28013\", \"1990-07-01\", \"H\"),\n           (\"Marta\", \"08001\", \"1979-11-30\", \"M\")]\n\n# Cuasi-identificadores: código postal + fecha de nacimiento + sexo\ngrupo = Counter(fila[:3] for fila in SALUD)\nprint(\"Registros únicos por sus cuasi-identificadores:\",\n      sum(1 for n in grupo.values() if n == 1), \"de\", len(SALUD))\n\nfor nombre, *cuasi in PUBLICA:\n    coincide = [f[3] for f in SALUD if list(f[:3]) == cuasi]\n    if len(coincide) == 1:\n        print(f\"{nombre:<6} -> REIDENTIFICACIÓN: {coincide[0]}\")\n    else:\n        print(f\"{nombre:<6} -> duda entre {len(coincide)}: {coincide}\")","output":"Registros únicos por sus cuasi-identificadores: 3 de 5\nLucía  -> REIDENTIFICACIÓN: diabetes\nJorge  -> duda entre 2: ['asma', 'gripe']\nMarta  -> REIDENTIFICACIÓN: VIH","note":"El hospital quitó nombre y DNI, pero dejó el **código postal, la fecha de nacimiento y el sexo**. Esos campos no identifican por separado, pero juntos sí: **3 de los 5** registros son únicos. Basta cruzarlos con una lista pública con nombres para saber que Lucía tiene diabetes y Marta VIH. Jorge se salva solo porque hay otro registro con sus mismos datos. Eso es un **ataque de inferencia**: deducir lo protegido combinando datos accesibles; en big data, con tantas fuentes para cruzar, el riesgo crece. Más abajo, en privacidad, verás cómo evitarlo."},
         {
           "rombo": "Test del tema (pregunta 8)",
@@ -276,13 +274,13 @@
         {
           "rombo": "Temario p. 12",
           "type": "p",
-          "text": "El primer control del tejido de seguridad es saber **quién** está al otro lado, tanto si es una persona como si es un servicio o un nodo del clúster. El tema recomienda combinar el **inicio de sesión único** con **TLS mutuo**."
+          "text": "El primer control del tejido de seguridad es saber **quién** está al otro lado, tanto si es una persona como si es un servicio o un nodo del clúster. Se recomienda combinar el **inicio de sesión único** con **TLS mutuo**."
         },
         {
           "rombo": "Temario p. 12",
           "type": "term",
           "term": "SSO (Single Sign-On, inicio de sesión único)",
-          "text": "Te identificas una vez y accedes a varios servicios sin volver a introducir la contraseña en cada uno. (El PDF lo escribe «single sing on», una errata.)"
+          "text": "Te identificas una vez y accedes a varios servicios sin volver a introducir la contraseña en cada uno."
         },
         {
           "rombo": "Temario p. 12 (mutual TLS)",
@@ -358,7 +356,7 @@
           "term": "Control de acceso granular",
           "text": "Autorizar con mucho detalle, no solo a la plataforma entera: por **tabla**, por **columna**, por **fila** (row-level filtering, filtrado por filas) e incluso por **celda** (cell-level). También se aplica a los metadatos."
         },
-        {"rombo":"Temario p. 13 (tabla, columna, fila y celda)","type":"figure","src":"figuras/sistemas/t10-autorizacion-granular.svg","title":"Autorización granular: tabla, columna, fila y celda","caption":"Esquema nuevo con el ejemplo «Ventas sin datos personales» del tema.","alt":"Una tabla de ventas con columnas nombre, DNI, teléfono, provincia e importe. Las tres columnas personales aparecen tapadas en rojo; provincia e importe se ven. Una fila está resaltada (filtrado por filas) y una celda también (control por celda). A la derecha, los niveles de grueso a fino: tabla, columna, fila y celda. Nota: el analista lee provincia e importe y el motor de datos le niega las columnas personales; ocultarlas solo en pantalla no basta."},
+        {"rombo":"Temario p. 13 (tabla, columna, fila y celda)","type":"figure","src":"figuras/sistemas/t10-autorizacion-granular.svg","title":"Autorización granular: tabla, columna, fila y celda","caption":"Con el ejemplo «Ventas sin datos personales».","alt":"Una tabla de ventas con columnas nombre, DNI, teléfono, provincia e importe. Las tres columnas personales aparecen tapadas en rojo; provincia e importe se ven. Una fila está resaltada (filtrado por filas) y una celda también (control por celda). A la derecha, los niveles de grueso a fino: tabla, columna, fila y celda. Nota: el analista lee provincia e importe y el motor de datos le niega las columnas personales; ocultarlas solo en pantalla no basta."},
         {
           "rombo": "Temario p. 13",
           "type": "list",
@@ -431,7 +429,7 @@
           "term": "Zonas de cifrado (encryption zones)",
           "text": "Carpetas o conjuntos de datos concretos cuyo contenido se cifra al escribir y se descifra al leer de forma **transparente**: la aplicación no tiene que cambiar nada. Usan claves guardadas en un gestor de claves."
         },
-        {"rombo":"Temario p. 14","type":"figure","src":"figuras/sistemas/t10-cifrado-claves.svg","title":"Cifrado en tránsito, en reposo y el KMS","caption":"Esquema nuevo a partir de la tabla y los términos del apartado.","alt":"Arriba, en tránsito: un cliente y dos nodos del clúster unidos por conexiones con candado (TLS en RPC y HTTP/REST, sin versiones ni algoritmos débiles para evitar el downgrade). Abajo, en reposo: tres almacenes con candado que representan cifrado de disco, de columna y por zona de cifrado. A la derecha, el KMS o gestor de claves, que guarda las claves separadas de los datos, lleva versiones y rotación, decide quién usa cada clave y audita cada uso; una flecha discontinua indica que da las claves para cifrar y descifrar los tres almacenes."},
+        {"rombo":"Temario p. 14","type":"figure","src":"figuras/sistemas/t10-cifrado-claves.svg","title":"Cifrado en tránsito, en reposo y el KMS","caption":"La tabla y los términos del apartado, juntos.","alt":"Arriba, en tránsito: un cliente y dos nodos del clúster unidos por conexiones con candado (TLS en RPC y HTTP/REST, sin versiones ni algoritmos débiles para evitar el downgrade). Abajo, en reposo: tres almacenes con candado que representan cifrado de disco, de columna y por zona de cifrado. A la derecha, el KMS o gestor de claves, que guarda las claves separadas de los datos, lleva versiones y rotación, decide quién usa cada clave y audita cada uso; una flecha discontinua indica que da las claves para cifrar y descifrar los tres almacenes."},
         {
           "rombo": "Temario p. 14",
           "type": "list",
@@ -530,7 +528,7 @@
           "type": "p",
           "text": "**Privacidad.** Según el tipo de dato se aplican distintas técnicas: **anonimización** y **desidentificación** (quitar o transformar lo que identifica a una persona), **generalización** (edad 37 → «30-40»), **supresión** (borrar el campo), **perturbación** (añadir ruido) y **privacidad diferencial** en consultas agregadas. Se completan con etiquetas de sensibilidad (data labeling), evaluación del riesgo de reidentificación y el principio de **privacidad desde el diseño** (privacy by design). Cuando colaboran varias organizaciones, se usan protocolos de compartición segura y cifrado funcional o basado en atributos."
         },
-        {"type":"figure","src":"figuras/sistemas/t10-privacidad-tecnicas.svg","title":"Seudonimización frente a anonimización","caption":"Esquema nuevo con el primer registro del ejemplo de código del apartado.","alt":"Un registro antes y después. Antes: nombre Lucía, DNI 11111111H, código postal 28013, año 1985, sexo M, diagnóstico diabetes. El nombre se suprime (borrado); el DNI se seudonimiza y queda df88589813; el código postal y el año se generalizan a 280** y 1980s; sexo y diagnóstico no cambian. Dos cajas explican: la seudonimización con HMAC da siempre el mismo seudónimo para el mismo DNI, permite cruzar tablas y sin la clave no se puede recalcular; la anonimización por supresión y generalización hace que cada persona se confunda con otras (k-anonimato de 1 a 3). Ojo: el diagnóstico sigue a la vista."},
+        {"type":"figure","src":"figuras/sistemas/t10-privacidad-tecnicas.svg","title":"Seudonimización frente a anonimización","caption":"Con el primer registro del ejemplo de código del apartado.","alt":"Un registro antes y después. Antes: nombre Lucía, DNI 11111111H, código postal 28013, año 1985, sexo M, diagnóstico diabetes. El nombre se suprime (borrado); el DNI se seudonimiza y queda df88589813; el código postal y el año se generalizan a 280** y 1980s; sexo y diagnóstico no cambian. Dos cajas explican: la seudonimización con HMAC da siempre el mismo seudónimo para el mismo DNI, permite cruzar tablas y sin la clave no se puede recalcular; la anonimización por supresión y generalización hace que cada persona se confunda con otras (k-anonimato de 1 a 3). Ojo: el diagnóstico sigue a la vista."},
         {
           "rombo": "Temario p. 15",
           "type": "term",
@@ -675,7 +673,7 @@
           "type": "p",
           "text": "Esa misma arquitectura que lo hace potente lo expone: es **distribuido**, sus nodos son **heterogéneos**, ofrece **muchos servicios y API** y por dentro circulan datos sensibles, metadatos y flujos internos."
         },
-        {"rombo":"Temario p. 23 (figura 5)","type":"figure","src":"figuras/sistemas/t10-hadoop-capas.svg","title":"Hadoop por capas","caption":"Redibujado y simplificado de la figura del ecosistema Hadoop del tema.","alt":"Cuatro capas apiladas, cada una apoyada en la de abajo. Abajo, almacenamiento HDFS con un NameNode (catálogo) y varios DataNodes (bloques). Encima, gestión de recursos YARN con el ResourceManager, que reparte CPU y memoria. Encima, procesamiento: MapReduce, Spark (en memoria) y otros motores. Arriba, acceso y consulta: Hive (tipo SQL), Pig (scripts) y HBase (base de datos). Nota: distribuido, heterogéneo y con muchas API, potente pero con mucha superficie de ataque."},
+        {"rombo":"Temario p. 23 (figura 5)","type":"figure","src":"figuras/sistemas/t10-hadoop-capas.svg","title":"Hadoop por capas","alt":"Cuatro capas apiladas, cada una apoyada en la de abajo. Abajo, almacenamiento HDFS con un NameNode (catálogo) y varios DataNodes (bloques). Encima, gestión de recursos YARN con el ResourceManager, que reparte CPU y memoria. Encima, procesamiento: MapReduce, Spark (en memoria) y otros motores. Arriba, acceso y consulta: Hive (tipo SQL), Pig (scripts) y HBase (base de datos). Nota: distribuido, heterogéneo y con muchas API, potente pero con mucha superficie de ataque."},
         {
           "rombo": "Temario p. 23-24",
           "type": "list",
@@ -798,7 +796,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "El tema dice que el modo seguro de Hadoop exige Kerberos y que los servicios usan keytabs. El flujo general (AS, TGT, TGS y tique de servicio) lo viste en el tema 4; aquí lo seguimos **con nombres, comandos y horas concretos** en un clúster: la analista Ana lee el fichero /ventas/2026.csv. El laboratorio del final simula la parte en la que se frenan los ataques de replay."
+          "text": "El modo seguro de Hadoop exige Kerberos y que los servicios usan keytabs. El flujo general (AS, TGT, TGS y tique de servicio) lo viste en el tema 4; aquí lo seguimos **con nombres, comandos y horas concretos** en un clúster: la analista Ana lee el fichero /ventas/2026.csv. El laboratorio del final simula la parte en la que se frenan los ataques de replay."
         },
         {
           "type": "term",
@@ -861,7 +859,7 @@
         },
         {
           "type": "p",
-          "text": "Por eso el tema habla de la **dependencia de los relojes sincronizados**: si el reloj de un nodo se desvía, Kerberos lo rechaza aunque todo lo demás sea correcto, y los clústeres sincronizan la hora con NTP. La ventana de 5 minutos es también lo que permite que la caché de repetidos no crezca sin fin. Y recuerda que Kerberos solo responde a **quién** es Ana: si puede leer /ventas/2026.csv lo deciden después los permisos de HDFS y Ranger."
+          "text": "De ahí la **dependencia de los relojes sincronizados**: si el reloj de un nodo se desvía, Kerberos lo rechaza aunque todo lo demás sea correcto, y los clústeres sincronizan la hora con NTP. La ventana de 5 minutos es también lo que permite que la caché de repetidos no crezca sin fin. Y recuerda que Kerberos solo responde a **quién** es Ana: si puede leer /ventas/2026.csv lo deciden después los permisos de HDFS y Ranger."
         },
         {
           "type": "code",
@@ -886,7 +884,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "El tema define las zonas de cifrado como directorios que se cifran y descifran solos con claves del KMS, sin cambiar la aplicación. Por dentro hay **tres claves distintas** y un reparto muy pensado de quién puede ver cada una. Lo seguimos con la carpeta /salud y un fichero de pacientes de una sola fila; los valores en hexadecimal son reales y el laboratorio del final los recalcula."
+          "text": "Las zonas de cifrado son directorios que se cifran y descifran solos con claves del KMS, sin cambiar la aplicación. Por dentro hay **tres claves distintas** y un reparto muy pensado de quién puede ver cada una. Lo seguimos con la carpeta /salud y un fichero de pacientes de una sola fila; los valores en hexadecimal son reales y el laboratorio del final los recalcula."
         },
         {
           "type": "term",
