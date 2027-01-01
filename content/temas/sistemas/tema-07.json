@@ -52,7 +52,7 @@
         {
           "rombo": "Temario p. 4",
           "type": "p",
-          "text": "Una opción sería contratar a un experto que intente «hackear» la aplicación ya terminada (un **hackeo ético** o prueba de penetración manual). El problema: necesita personal muy especializado y muchísimo tiempo para cubrir toda la superficie de ataque. Por eso el tema propone apoyarse en un proceso ordenado y en **herramientas semiautomáticas**."
+          "text": "Una opción sería contratar a un experto que intente «hackear» la aplicación ya terminada (un **hackeo ético** o prueba de penetración manual). El problema: necesita personal muy especializado y muchísimo tiempo para cubrir toda la superficie de ataque. Por eso conviene apoyarse en un proceso ordenado y en **herramientas semiautomáticas**."
         },
         {
           "rombo": "Temario p. 4 y 7-9",
@@ -70,15 +70,12 @@
           ],
           "title": "Las tres ideas de la introducción"
         },
-        {
-          "rombo": "Temario p. 5 (figura 1: x60 en producción)",
-          "type": "p",
-          "text": "El tema ilustra el coste con una gráfica (Figura 1, en imagen): arreglar una vulnerabilidad con la aplicación **ya en servicio** cuesta unas **sesenta veces** más que arreglarla en la fase de diseño."
-        },
+        {"rombo": "Temario p. 5 (figura 1: x60 en producción)", "type": "p", "text": "Cuanto más tarde se descubre una vulnerabilidad, más cuesta arreglarla. Si corregirla en el diseño cuesta 1, hacerlo con la aplicación **ya en servicio** cuesta unas **sesenta veces** más:"},
+        {"rombo": "Temario p. 5 (figura 1)", "type": "table", "title": "Cuánto cuesta arreglar el mismo fallo según cuándo se descubre", "head": ["Momento", "Coste relativo", "Por qué"], "rows": [["Diseño", "**1**", "Solo hay que cambiar un documento o un esquema."], ["Implementación (desarrollo)", "**6,5**", "Hay que reescribir código, pero aún lo tiene delante quien lo programó."], ["Pruebas", "**15**", "Hay que localizar el fallo, corregirlo y repetir pruebas ya hechas."], ["Después de publicar", "**60**", "Parche urgente, nuevo despliegue, usuarios afectados y quizá un incidente real."]]},
         {
           "rombo": "Temario p. 4-5",
           "type": "exam",
-          "text": "Si una pregunta plantea cuándo conviene corregir, la respuesta va siempre hacia lo **temprano** (diseño, desarrollo). Desconfía de opciones que sugieren que basta con un pentest final manual: el tema dice que es caro, lento y no cubre toda la superficie."
+          "text": "Si una pregunta plantea cuándo conviene corregir, la respuesta va siempre hacia lo **temprano** (diseño, desarrollo). Desconfía de opciones que sugieren que basta con un pentest final manual: es caro, lento y no cubre toda la superficie."
         },
         {
           "rombo": "Temario p. 4-5",
@@ -102,7 +99,7 @@
         {
           "rombo": "Temario p. 7 y 10 (figura 2)",
           "type": "p",
-          "text": "Todas estas herramientas se agrupan como **AST** (Application Security Testing, pruebas de seguridad de aplicaciones). Ninguna detecta el 100 % de las vulnerabilidades: el tema lo deja claro con una figura titulada precisamente «¿Es posible detectar el 100 % de vulnerabilidades?». Por eso se combinan y, además, se añaden comprobaciones manuales."
+          "text": "Todas estas herramientas se agrupan como **AST** (Application Security Testing, pruebas de seguridad de aplicaciones). Ninguna detecta el 100 % de las vulnerabilidades, ni siquiera usándolas todas juntas. Por eso se combinan y, además, se añaden comprobaciones manuales."
         },
         {
           "rombo": "Temario p. 4, 10-11 y 28",
@@ -300,17 +297,18 @@
           ],
           "title": "Ventajas de combinar"
         },
-        {"rombo":"Temario p. 10 (figura 2)","type":"figure","src":"figuras/sistemas/t07-cobertura.svg","title":"Ningún análisis cubre todas las vulnerabilidades","caption":"Redibujado de la figura del tema sobre el análisis híbrido; los tamaños son orientativos.","alt":"Un gran círculo representa el total de vulnerabilidades. Dentro hay círculos más pequeños que se solapan: SAST (el mayor), IAST, DAST, SCA y el análisis funcional de requisitos en el centro. Ninguno llena el círculo grande y quedan zonas sin cubrir. A la derecha, tres ideas: cada técnica cubre un trozo distinto del riesgo, se solapan y se confirman entre sí, y quedan huecos que exigen revisión manual."},
+        {"rombo":"Temario p. 10 (figura 2)","type":"figure","src":"figuras/sistemas/t07-cobertura.svg","title":"Ningún análisis cubre todas las vulnerabilidades","caption":"Los tamaños de los círculos son orientativos.","alt":"Un gran círculo representa el total de vulnerabilidades. Dentro hay círculos más pequeños que se solapan: SAST (el mayor), IAST, DAST, SCA y el análisis funcional de requisitos en el centro. Ninguno llena el círculo grande y quedan zonas sin cubrir. A la derecha, tres ideas: cada técnica cubre un trozo distinto del riesgo, se solapan y se confirman entre sí, y quedan huecos que exigen revisión manual."},
         {
           "rombo": "Clase 11/12: un informe correlado conjunto, no cinco por separado",
           "type": "p",
-          "text": "El profesor lo explicó con esta misma figura: los círculos **se solapan**, porque muchas vulnerabilidades las reporta más de un tipo de análisis (por ejemplo, una inyección SQL que avisan a la vez el estático y el interactivo). Por eso no se entregan cinco informes por separado, sino **un informe correlado de conjunto** donde cada vulnerabilidad aparece una sola vez, indicando qué análisis la encontraron."
+          "text": "Fíjate en que los círculos **se solapan**, porque muchas vulnerabilidades las reporta más de un tipo de análisis (por ejemplo, una inyección SQL que avisan a la vez el estático y el interactivo). Por eso no se entregan cinco informes por separado, sino **un informe correlado de conjunto** donde cada vulnerabilidad aparece una sola vez, indicando qué análisis la encontraron."
         },
-        {
-          "rombo": "Temario p. 13-14 (tabla 1)",
-          "type": "p",
-          "text": "El tema incluye una «metodología sugerida para un análisis combinado» (Tabla 1), pero está en imagen y no se puede leer en el texto; su idea es organizar por fases lo que acabas de ver en el apartado anterior."
-        },
+        {"rombo": "Temario p. 13-14 (tabla 1)", "type": "p", "title": "Cómo se organiza un análisis combinado, paso a paso", "text": "Combinar no es lanzar todas las herramientas a la vez. Es un proceso con orden: primero se decide **qué** se va a analizar, después se pasa cada análisis en su momento, luego se **juntan los resultados**, se corrige, se **comprueba que el arreglo funciona** y se sigue vigilando. Lo que sale de cada paso es lo que necesita el siguiente."},
+        {"rombo": "Temario p. 13-14 (tabla 1)", "type": "diagram", "kind": "flow", "title": "El análisis combinado en cinco momentos", "items": [{"icon": "clipboard-check", "title": "Preparar", "text": "Alcance, inventario y requisitos"}, {"icon": "microscope", "title": "Analizar", "text": "SCA, SAST, IAST, DAST y test funcional"}, {"icon": "report-analytics", "title": "Correlacionar", "text": "Juntar, quitar duplicados y priorizar"}, {"icon": "code", "title": "Corregir y repetir", "text": "Arreglar y volver a pasar los análisis"}, {"icon": "shield-check", "title": "Vigilar", "text": "Revisión continua", "tone": "good"}], "links": ["Sé qué mirar", "Hallazgos", "Lista priorizada", "Arreglo confirmado"]},
+        {"rombo": "Temario p. 13-14 (tabla 1)", "type": "table", "title": "Las once actividades: qué se hace, con qué y para qué", "head": ["Actividad", "Qué se hace y con qué", "Qué se consigue"], "rows": [["**1. Preparación**", "Delimitar el alcance: versiones, entornos (desarrollo, preproducción, producción), tecnologías, dependencias externas, API y microservicios. **Con:** inventario de tecnología, **SBOM** preliminar, revisión del código y de la arquitectura.", "Saber qué hay que analizar y cómo"], ["**2. Revisión de requisitos** (análisis y diseño)", "Ver qué requisitos de seguridad se han previsto para defender la aplicación y cómo se piensan implementar. **Con:** **OWASP ASVS** y modelado de amenazas.", "Lista de requisitos implementados y no implementados"], ["**3. SCA inicial** (desarrollo)", "Identificar todas las dependencias, directas y transitivas, con su versión y licencia, y compararlas con bases de vulnerabilidades. **Con:** herramientas SCA y generación del SBOM.", "Dependencias vulnerables y licencias problemáticas"], ["**4. SAST temprano** (desarrollo)", "Analizar el código fuente o los binarios, integrado en el trabajo diario: en el editor, antes de cada commit y en cada pull request. **Con:** herramientas SAST.", "Errores de programación y patrones inseguros"], ["**5. IAST** (pruebas, junto con DAST)", "Colocar agentes o sensores mientras la aplicación funciona con pruebas funcionales o de integración y carga real o simulada. **Con:** herramientas IAST y pruebas automáticas con buena cobertura.", "Fallos en el flujo de datos, en la lógica de seguridad y en las rutas que de verdad se ejecutan"], ["**6. DAST** (pruebas, junto con IAST)", "Simular ataques desde fuera en un entorno seguro, parecido a producción; si hace falta, probar a mano la lógica de negocio. **Con:** herramientas DAST y un pentesting complementario.", "Fallos de interfaz, autenticación, autorización, inyección, XSS, CSRF…"], ["**7. Test funcional de seguridad**", "Probar uno a uno los requisitos fijados por el negocio o por un estándar como ASVS. **Con:** pruebas manuales y automáticas.", "Confirmar que los controles cumplen lo que se pidió"], ["**8. Correlación y priorización**", "Cruzar SAST, IAST, DAST y SCA: qué es explotable, qué código se ejecuta realmente y qué viene de una dependencia. Ordenar por riesgo, impacto y esfuerzo de corrección. **Con:** panel unificado y métricas de gravedad, exposición y cobertura de ejecución.", "Dedicar el esfuerzo a donde hay más riesgo"], ["**9. Remediación**", "Corregir el código, actualizar dependencias, mejorar configuraciones, aplicar parches y escribir las pruebas que faltaban. **Con:** equipos de desarrollo y seguridad, con CI/CD.", "Menos puntos vulnerables"], ["**10. Repruebas**", "Volver a ejecutar los análisis para ver que el arreglo funciona y que no ha roto otra cosa. **Con:** nueva pasada de SAST, DAST e IAST, y pruebas de integración.", "Confirmar que el problema ya no existe"], ["**11. Monitorización continua**", "Vigilar las vulnerabilidades nuevas de las dependencias, analizar el código nuevo y mantener las alertas. **Con:** SCA continuo, escaneos automáticos, reglas actualizadas y auditorías periódicas.", "Que la aplicación siga segura con el tiempo"]]},
+        {"type": "list", "title": "Palabras de la tabla que conviene entender", "items": ["**SBOM** (Software Bill of Materials): la lista de ingredientes del programa, con todos sus componentes y versiones.", "**OWASP ASVS** (Application Security Verification Standard): un catálogo de requisitos de seguridad ya redactados. Sirve dos veces: para saber qué pedir (paso 2) y para comprobarlo (paso 7).", "**Modelado de amenazas**: pensar, antes de programar, quién podría atacar la aplicación, por dónde y con qué defensa se le frena.", "**Dependencia transitiva**: la librería que usa tu librería. No la elegiste tú, pero va dentro de tu aplicación.", "**Shift-left** («mover a la izquierda»): adelantar la seguridad en el calendario del proyecto. Pasar SAST mientras se programa es el ejemplo típico.", "**Preproducción** (staging): una copia de la aplicación casi idéntica a la real donde se puede atacar sin afectar a los usuarios.", "**Regresión**: algo que funcionaba y se rompe al arreglar otra cosa. Por eso existen las repruebas."]},
+        {"type": "example", "title": "La metodología aplicada a una tienda online", "text": "**Preparar**: se anota que la tienda usa Java, una API de pagos y 80 librerías, y se ve que nadie previó limitar los intentos de acceso. **Analizar**: SCA encuentra una librería con una CVE crítica; SAST avisa de una consulta SQL construida concatenando texto en el buscador; en preproducción, DAST ataca ese buscador e IAST ve que el dato llega sin filtrar a la base de datos; el test funcional confirma que se puede probar contraseñas sin límite. **Correlacionar**: los avisos de SAST, DAST e IAST sobre el buscador son **un solo problema**, confirmado por tres vías, y pasa al primer puesto. **Corregir y repetir**: consulta parametrizada, librería actualizada y bloqueo tras varios intentos; se repiten los análisis y ya no aparece nada de eso. **Vigilar**: dos meses después sale una CVE nueva en otra librería y el SCA continuo avisa."},
+        {"type": "exam", "text": "Para contarlo en una pregunta de desarrollo basta recordar el hilo: **preparar → analizar → correlacionar → corregir → volver a probar → vigilar**. Dos olvidos típicos: terminar en la correlación, sin **repruebas** ni vigilancia continua, y dar a entender que DAST e IAST van uno detrás de otro, cuando **pueden ir juntos**."},
         {
           "rombo": "Temario p. 12",
           "type": "exam",
@@ -332,7 +330,7 @@
         {
           "rombo": "Diapositivas de la clase 11/12: conclusiones de la comparativa",
           "type": "list",
-          "title": "Conclusiones de la comparativa (diapositivas)",
+          "title": "Conclusiones de la comparativa",
           "items": [
             "Las herramientas de **caja blanca** (IAST y SAST) obtienen mejores resultados.",
             "**IAST** es la que mejor resultado da en verdaderos y en falsos positivos.",
@@ -340,10 +338,6 @@
             "**DAST** da **menos falsos positivos**, pero también **menos verdaderos positivos**.",
             "**Combinar** herramientas obtiene mejores resultados que usar una sola, y ninguna es perfecta: siempre hace falta auditoría final."
           ]
-        },
-        {
-          "type": "p",
-          "text": "El profesor dijo que la metodología comparativa la explicará en la clase siguiente; aquí está lo que traen las diapositivas."
         },
         {"rombo":"Clase 18 dic: IAST, la mejor (caja blanca en ejecución); combinar incluso del mismo tipo","type":"p","text":"**Conclusiones que remarcó el profesor (clase 18 dic).** Las **IAST** sacan los mejores resultados porque, además de ser de caja blanca (ven el código fuente), trabajan con la aplicación **en ejecución**: todo lo que ven es real (peticiones y respuestas, el valor de las variables en la pila del servidor de aplicaciones, el código ejecutable instrumentado). Las **SAST** tienen mucho **ruido** (falsos positivos). Las **DAST** tienen porcentajes bajos de ambos: pocos falsos positivos está bien, pero pocos verdaderos positivos no. Hay que **combinar tipos de análisis e incluso varias herramientas del mismo tipo**, porque cada una tiene una concepción y un diseño distintos. Medir TPR y FPR es fundamental para comparar herramientas, y según el objetivo del análisis (máximos aciertos, mínimas falsas alarmas o un término medio) se usan métricas distintas y el ranking cambia."},
         {"type":"p","text":"**La tabla de resultados no cae en el examen.** En clase se enseñó la tabla de un artículo del grupo de investigación del profesor que comparaba seis herramientas (dos estáticas, dos dinámicas y dos interactivas) con TPR y FPR, y otro artículo que combinaba un modelo de IA generativa con Find Security Bugs y ordenaba los resultados por el **F1 score** (una métrica que resume en un número la precisión y el recall con el mismo peso: es la F-beta con beta igual a 1). El profesor dijo expresamente que esa tabla **no es pregunta de examen**: era para añadir conocimiento. No memorices cifras ni posiciones."},
@@ -369,7 +363,7 @@
         {
           "rombo": "Temario p. 15",
           "type": "p",
-          "text": "Las aplicaciones modernas se construyen en gran parte con **componentes de terceros**, sobre todo de **código abierto** (open source). Al conjunto se le llama software compuesto. Las herramientas **SCA** (el temario las llama software composite analysis; el nombre habitual es Software Composition Analysis) identifican esos componentes y detectan **vulnerabilidades CVE, problemas de licencias y riesgos operativos**."
+          "text": "Las aplicaciones modernas se construyen en gran parte con **componentes de terceros**, sobre todo de **código abierto** (open source). Al conjunto se le llama software compuesto. Las herramientas **SCA** (Software Composition Analysis; también verás «software composite analysis») identifican esos componentes y detectan **vulnerabilidades CVE, problemas de licencias y riesgos operativos**."
         },
         {
           "rombo": "Temario p. 15 (dependencias transitivas)",
@@ -448,11 +442,7 @@
           ],
           "title": "Limitaciones"
         },
-        {
-          "rombo": "Temario p. 17 y 42",
-          "type": "p",
-          "text": "El tema trae una tabla de herramientas SCA (Tabla 2) en imagen. En el apartado de correlación se citan como ejemplos **Snyk, WhiteSource y OWASP Dependency-Check**."
-        },
+        {"rombo": "Temario p. 17 (tabla 2) y 42", "type": "table", "title": "Herramientas SCA y en qué destaca cada una", "head": ["Herramienta", "En qué destaca"], "rows": [["**Snyk**", "Muy popular y centrada en la seguridad; se integra con facilidad en repositorios y CI/CD."], ["**Black Duck** (de Synopsys)", "Cubre muchísimos componentes y analiza licencias; habitual en grandes empresas."], ["**WhiteSource** (ahora **Mend**)", "Análisis en tiempo real y políticas a medida."], ["**Sonatype Nexus Lifecycle**", "Se apoya en Maven Central, el gran almacén de librerías Java: muy potente en proyectos Java."], ["**OWASP Dependency-Check**", "De código abierto; busca vulnerabilidades a partir de los archivos de dependencias del proyecto."], ["**FOSSA**", "Centrada en el cumplimiento de licencias, además de la seguridad; encaja bien en pipelines."]]},
         {
           "rombo": "Clase 11/12: exigir el código fuente en el pliego al comprar software",
           "type": "p",
@@ -534,7 +524,7 @@
           ],
           "title": "Los tres niveles de análisis"
         },
-        {"rombo":"Temario p. 23 (figura 5)","type":"figure","src":"figuras/sistemas/t07-sast-niveles.svg","title":"SAST: del código al informe, en tres niveles","caption":"Redibujado y simplificado del esquema de análisis estático del tema, con la tabla de niveles.","alt":"Arriba, una cadena de cuatro cajas: código fuente (entrada), modelo (árbol sintáctico), reglas (patrones de fallo) e informe (posibles errores). Abajo, tres niveles anidados: el más interior es léxico, sintáctico y semántico (como un compilador, por ejemplo detectar una llamada a eval); lo envuelve el intraprocedural o local (dentro de una función); y todo queda dentro del interprocedural o global (entre funciones, clases o módulos), ilustrado con un dato que entra en leerFormulario(), pasa por guardar() y acaba sin filtrar en ejecutarSQL()."},
+        {"rombo":"Temario p. 23 (figura 5)","type":"figure","src":"figuras/sistemas/t07-sast-niveles.svg","title":"SAST: del código al informe, en tres niveles","caption":"Cada nivel incluye al anterior y ve fallos más complejos.","alt":"Arriba, una cadena de cuatro cajas: código fuente (entrada), modelo (árbol sintáctico), reglas (patrones de fallo) e informe (posibles errores). Abajo, tres niveles anidados: el más interior es léxico, sintáctico y semántico (como un compilador, por ejemplo detectar una llamada a eval); lo envuelve el intraprocedural o local (dentro de una función); y todo queda dentro del interprocedural o global (entre funciones, clases o módulos), ilustrado con un dato que entra en leerFormulario(), pasa por guardar() y acaba sin filtrar en ejecutarSQL()."},
         {
           "rombo": "Temario p. 23",
           "type": "list",
@@ -925,9 +915,9 @@
         {
           "rombo": "Clase 11/12: «muy importante» que el usuario del contexto sea administrador",
           "type": "p",
-          "text": "En el contexto hay que añadir un usuario y, si se puede, **de tipo administrador**. Así todas las peticiones de la herramienta van autenticadas como administrador y llegan a muchas más partes de la aplicación, con lo que se detectan muchas más vulnerabilidades. Si no se puede, el usuario con más permisos que se consiga. Lo dice también el temario: el contexto incluye «información de usuario administrador»."
+          "text": "En el contexto hay que añadir un usuario y, si se puede, **de tipo administrador**. Así todas las peticiones de la herramienta van autenticadas como administrador y llegan a muchas más partes de la aplicación, con lo que se detectan muchas más vulnerabilidades. Si no se puede, el usuario con más permisos que se consiga."
         },
-        {"rombo":"Temario p. 29 y 32-33 (figura 6)","type":"figure","src":"figuras/sistemas/t07-dast-fases.svg","title":"Las fases de un análisis DAST","caption":"Redibujado del esquema de análisis dinámico del tema, ajustado a las fases del texto.","alt":"Flujo de izquierda a derecha: Reconocimiento (tecnologías, puertos), Descubrimiento (crawling manual y automático, y escaneo pasivo que observa sin atacar), Ataque (escaneo activo que inyecta payloads, y fuzzing con entradas raras) y Auditoría manual e informe. Desde Ataque una flecha vuelve a Descubrimiento: los descubrimientos adicionales obligan a recorrer de nuevo. Nota: el escáner trabaja en modo proxy contra la aplicación en marcha y el analista repite cada ataque para confirmarlo."},
+        {"rombo":"Temario p. 29 y 32-33 (figura 6)","type":"figure","src":"figuras/sistemas/t07-dast-fases.svg","title":"Las fases de un análisis DAST","caption":"Cada descubrimiento nuevo obliga a recorrer otra vez la aplicación.","alt":"Flujo de izquierda a derecha: Reconocimiento (tecnologías, puertos), Descubrimiento (crawling manual y automático, y escaneo pasivo que observa sin atacar), Ataque (escaneo activo que inyecta payloads, y fuzzing con entradas raras) y Auditoría manual e informe. Desde Ataque una flecha vuelve a Descubrimiento: los descubrimientos adicionales obligan a recorrer de nuevo. Nota: el escáner trabaja en modo proxy contra la aplicación en marcha y el analista repite cada ataque para confirmarlo."},
         {
           "rombo": "Temario p. 33",
           "type": "table",
@@ -1253,13 +1243,13 @@
             "Genera **menos falsos positivos**.",
             "Inconveniente: **puede disminuir el rendimiento** de la aplicación, sobre todo si bloquea o sanea, porque añade tiempo de cómputo y alarga el tiempo de respuesta."
           ],
-          "title": "Características según el tema"
+          "title": "Características"
         },
         {
           "rombo": "Temario p. 37",
           "type": "term",
           "term": "RASP",
-          "text": "El temario lo llama Real Analysis Self Protection, pero el nombre habitual en el sector es **Runtime Application Self-Protection** (autoprotección de la aplicación en tiempo de ejecución). Es la variante de esta familia que, en vez de solo informar, **actúa**: bloquea o sanea. Por eso se usa con la aplicación en **producción**, protegiéndola de ataques reales, y funciona como una especie de **cortafuegos de aplicaciones web (WAF, Web Application Firewall) de tipo software** integrado en la propia aplicación."
+          "text": "**Runtime Application Self-Protection**, autoprotección de la aplicación en tiempo de ejecución (en el examen puede aparecer como Real Analysis Self Protection). Es la variante de esta familia que, en vez de solo informar, **actúa**: bloquea o sanea. Por eso se usa con la aplicación en **producción**, protegiéndola de ataques reales, y funciona como una especie de **cortafuegos de aplicaciones web (WAF, Web Application Firewall) de tipo software** integrado en la propia aplicación."
         },
         {
           "rombo": "Temario p. 37",
@@ -1294,11 +1284,8 @@
           "text": "Una tienda online tiene IAST (Contrast Community) en el entorno de pruebas. Mientras ZAP recorre la web, el agente ve que el parámetro «id» del carrito llega sin filtrar hasta la consulta SQL de la función obtenerPedido() y genera un informe con la línea exacta. En producción, la misma empresa activa RASP: cuando un atacante real envía ' OR 1=1 en ese parámetro, el agente corta la petición antes de que llegue a la base de datos."
         },
         {"rombo":"Temario p. 36-37 (informar frente a bloquear)","type":"diagram","kind":"sequence","title":"IAST en pruebas, RASP en producción","caption":"En pruebas el agente informa; en producción corta el ataque antes de la base de datos.","actors":[{"icon":"radar","title":"ZAP","text":"escáner DAST"},{"icon":"spy","title":"Atacante real"},{"icon":"shield-search","title":"Aplicación con agente"},{"icon":"database","title":"Base de datos"}],"steps":[{"from":0,"to":2,"text":"Recorre la web (crawling)","tone":"accent"},{"from":2,"to":3,"text":"Consulta SQL con «id» sin filtrar","tone":"accent"},{"note":"IAST: informe con la línea exacta","at":2},{"from":1,"to":2,"text":"' OR 1=1 en «id»","tone":"bad"},{"note":"RASP corta la petición","at":2},{"from":2,"to":1,"text":"Petición bloqueada","reply":true,"tone":"good"}]},
-        {
-          "rombo": "Temario p. 39",
-          "type": "p",
-          "text": "La lista de herramientas IAST del tema (Tabla 3) está en imagen y no se puede leer en el texto."
-        },
+        {"rombo": "Temario p. 39 (tabla 3)", "type": "table", "title": "Herramientas IAST", "head": ["Herramienta", "Empresa", "Qué la caracteriza"], "rows": [["**Contrast Assess**", "Contrast Security", "De las más conocidas: se integra en la aplicación y detecta vulnerabilidades mientras se ejecuta."], ["**Seeker**", "Black Duck", "Sigue el recorrido de los datos y ayuda a cumplir normas como PCI DSS o el OWASP Top 10."], ["**HCL AppScan**", "HCL Software", "Antes era IBM AppScan; reúne IAST, SAST y DAST en un mismo producto."], ["**Veracode IAST**", "Veracode", "Complementa sus análisis estático y dinámico; pensado para CI/CD."], ["**Fortify** (IAST + RASP)", "OpenText (antes Micro Focus)", "Parte de una suite completa, orientada a grandes empresas."], ["**K2 Cyber Security**", "K2 Cyber Security", "Analiza el comportamiento en tiempo real, sin el escaneo tradicional."], ["**Sqreen**", "Datadog", "Nació como RASP, pero incluía funciones de IAST."], ["**Acunetix Premium**", "Invicti", "Es un DAST que suma IAST mediante su agente **AcuSensor**."], ["**Imperva RASP/IAST**", "Imperva", "Parte de su plataforma de protección, sobre todo en la nube y contenedores."]]},
+        {"type": "p", "text": "No hace falta memorizar la lista entera. Quédate con dos o tres nombres seguros (**Contrast Assess**, **Seeker** y **Acunetix con AcuSensor**) y con la idea de que muchas marcas venden IAST junto a SAST, DAST o RASP."},
         {
           "rombo": "Temario p. 35-36",
           "type": "exam",
@@ -1331,10 +1318,10 @@
         {
           "rombo": "Temario p. 40",
           "type": "example",
-          "title": "Ejemplo del tema",
+          "title": "Ejemplo: Acunetix con AcuSensor",
           "text": "**Acunetix + AcuSensor**: Acunetix hace un análisis dinámico (DAST) y AcuSensor, un agente instalado en el servidor, hace un análisis en tiempo real desde dentro (IAST). Se pasan los resultados entre sí: el escáner descubre rutas que el sensor vigila, y el sensor confirma o descarta lo que el escáner sospecha. Resultado: más detecciones y mejor rendimiento."
         },
-        {"rombo":"Temario p. 40 (figura 8)","type":"figure","src":"figuras/sistemas/t07-hast-acunetix.svg","title":"Una herramienta híbrida: Acunetix + AcuSensor","caption":"Redibujado de la figura del tema (Acunetix con AcuSensor).","alt":"Acunetix, el escáner DAST, envía peticiones de escaneo a la aplicación web en marcha en el servidor. Junto a la aplicación está AcuSensor, el agente IAST, que la vigila por dentro. AcuSensor devuelve al escáner cómo se comporta la aplicación y en qué línea de código está el fallo. El escáner descubre rutas y el sensor confirma o descarta lo que el escáner sospecha."},
+        {"rombo":"Temario p. 40 (figura 8)","type":"figure","src":"figuras/sistemas/t07-hast-acunetix.svg","title":"Una herramienta híbrida: Acunetix + AcuSensor","caption":"El escáner ataca desde fuera y el sensor observa desde dentro.","alt":"Acunetix, el escáner DAST, envía peticiones de escaneo a la aplicación web en marcha en el servidor. Junto a la aplicación está AcuSensor, el agente IAST, que la vigila por dentro. AcuSensor devuelve al escáner cómo se comporta la aplicación y en qué línea de código está el fallo. El escáner descubre rutas y el sensor confirma o descarta lo que el escáner sospecha."},
         {
           "rombo": "Temario p. 41",
           "type": "list",
@@ -1430,11 +1417,7 @@
           ],
           "title": "Qué hacen estas herramientas"
         },
-        {
-          "rombo": "Temario p. 44",
-          "type": "p",
-          "text": "La tabla de herramientas de correlación del tema (Tabla 4) está en imagen y no se puede leer en el texto."
-        },
+        {"rombo": "Temario p. 44 (tabla 4)", "type": "table", "title": "Herramientas de correlación", "head": ["Herramienta", "Qué hace", "¿Código abierto?"], "rows": [["**DefectDojo**", "Gestiona vulnerabilidades: recibe resultados de muchas herramientas AST, los correlaciona automáticamente, genera informes y ofrece una API REST para conectarla con otros sistemas.", "Sí"], ["**OWASP Glue**", "Gestiona vulnerabilidades: se integra con varias herramientas AST y correlaciona sus resultados automáticamente.", "Sí"]]},
         {
           "type": "example",
           "title": "Caso práctico",

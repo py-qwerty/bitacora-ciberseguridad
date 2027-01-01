@@ -909,11 +909,8 @@
           "term": "SQLite",
           "text": "Un motor de base de datos que cabe en un único archivo, sin servidor. Lo usan masivamente las apps **tanto de Android como de iOS** (los .db anteriores son SQLite) y da información sobre las apps, el dispositivo y su uso."
         },
-        {
-          "rombo": "Temario p. 33 (tabla 1)",
-          "type": "p",
-          "text": "El temario recoge en una tabla (Tabla 1, página 33, en imagen) las bases SQLite de iOS más interesantes para el forense; típicamente, la de SMS e iMessage (sms.db), la de contactos (AddressBook.sqlitedb) y la de llamadas."
-        },
+        {"rombo": "Temario p. 33 (tabla 1)", "type": "table", "title": "Bases de datos de iOS más interesantes para el forense", "head": ["Qué contiene", "Dónde está (desde /var/mobile/Library/)"], "rows": [["SMS", "`SMS/sms.db`"], ["Cuentas del usuario", "`Accounts/Accounts3.sqlite`"], ["Notas", "`Notes/notes.sqlite`"], ["Historial de búsqueda de Google", "`searchhistory.db`, en la carpeta de la app de Google (`com.google.GoogleMobile`)"], ["Calendario", "`Calendar/Calendar.sqlitedb`"], ["Correos recientes", "`Mail/Recents`"], ["Registro de llamadas", "`CallHistory/call_history.db`, pero en `/var/wireless/Library/`"], ["Mensajes de voz", "`Voicemail/voicemail.db`"]]},
+        {"type": "p", "text": "Casi todas están en `/var/mobile/Library/`, la carpeta de datos del usuario. Las excepciones son la de llamadas y la de Google. Los contactos están en otra base parecida, `AddressBook.sqlitedb`. Las rutas exactas cambian entre versiones de iOS, así que en un caso real se comprueban en el propio backup."},
         {
           "rombo": "Temario p. 33 · test del tema (pregunta 10)",
           "type": "term",
