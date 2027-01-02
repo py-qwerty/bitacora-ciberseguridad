@@ -2,7 +2,7 @@
 // Guarda en localStorage («ui:appearance»); el script inline del <head> lo aplica antes de pintar.
 const KEY = 'ui:appearance';
 const SIZES = [0.9, 1, 1.1, 1.2, 1.3, 1.45, 1.6];
-const DEF = { size: 1, theme: 'system', contrast: 'normal', read: 'normal' };
+const DEF = { size: 1, theme: 'system', contrast: 'normal', read: 'normal', align: 'center' };
 const root = document.documentElement;
 const media = matchMedia('(prefers-color-scheme: dark)');
 
@@ -18,6 +18,7 @@ function apply() {
   root.dataset.theme = dark ? 'dark' : 'light';
   if (state.contrast === 'high') root.dataset.contrast = 'high'; else delete root.dataset.contrast;
   if (state.read === 'easy') root.dataset.read = 'easy'; else delete root.dataset.read;
+  root.dataset.align = state.align === 'left' ? 'left' : 'center';
   root.style.setProperty('--fs', String(state.size));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#12232a' : '#103f4f';
@@ -62,6 +63,11 @@ function render() {
       ${seg('read', state.read, [['normal', 'Normal'], ['easy', 'Fácil · dislexia']])}
       <p class="appear-hint">Letra más grande, más espacio entre letras y líneas, líneas más cortas y fondo crema.</p>
     </div>
+    <div class="appear-row appear-align">
+      <div class="appear-label"><span>Posición del texto</span></div>
+      ${seg('align', state.align, [['left', 'Izquierda'], ['center', 'Centrado']])}
+      <p class="appear-hint">Coloca la columna de lectura de los temas en el centro o a la izquierda.</p>
+    </div>
     <button type="button" class="appear-reset" data-reset>Restablecer</button>`;
 }
 
@@ -87,7 +93,7 @@ function mount() {
   inner.append(tools);
   btn = wrap.querySelector('.appear-btn');
   panel = wrap.querySelector('.appear-panel');
-  btn.setAttribute('aria-label', 'Apariencia: tamaño de letra, tema, contraste y lectura fácil');
+  btn.setAttribute('aria-label', 'Apariencia: tamaño de letra, tema, contraste, lectura fácil y posición del texto');
 
   btn.addEventListener('click', () => open(panel.hidden));
   panel.addEventListener('click', (e) => {
@@ -100,6 +106,7 @@ function mount() {
     } else if (t.dataset.theme) { set({ theme: t.dataset.theme }); panel.querySelector(`[data-theme="${t.dataset.theme}"]`)?.focus(); }
     else if (t.dataset.contrast) { set({ contrast: t.dataset.contrast }); panel.querySelector(`[data-contrast="${t.dataset.contrast}"]`)?.focus(); }
     else if (t.dataset.read) { set({ read: t.dataset.read }); panel.querySelector(`[data-read="${t.dataset.read}"]`)?.focus(); }
+    else if (t.dataset.align) { set({ align: t.dataset.align }); panel.querySelector(`[data-align="${t.dataset.align}"]`)?.focus(); }
     else if ('reset' in t.dataset) { set({ ...DEF }); panel.querySelector('[data-reset]')?.focus(); }
   });
   panel.addEventListener('input', (e) => {

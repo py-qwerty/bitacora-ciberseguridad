@@ -752,6 +752,16 @@ html .tema-section:not(.tema-anexo) .tema-section-number{color:var(--sec)}
 .tema-section-content :is(.tb-analogy,.tb-example,.tb-exam,.tb-key){max-width:calc(75ch + 44px)}
 .tema-section-content :is(p,li,dd){text-align:left;hyphens:manual}
 
+/* Posición del texto (Apariencia): centrada, la columna de lectura va en el medio de su hueco. El texto de dentro
+   sigue alineado a la izquierda; tablas, esquemas, laboratorios y líneas del tiempo conservan todo el ancho. */
+/* Registrada como longitud para que `ch` se mida con la letra de la columna y no con la de cada título */
+@property --col{syntax:'<length>';inherits:true;initial-value:0px}
+html[data-align=center] .tema-section:not(.tema-glossary-section)>.tema-section-content{--col:calc(75ch + 44px)}
+html[data-align=center][data-read=easy] .tema-section:not(.tema-glossary-section)>.tema-section-content{--col:calc(62ch + 44px)}
+html[data-align=center] .tema-section:not(.tema-glossary-section)>.tema-section-content>:not(.rb-on):not(:is(figure,.table-wrap):not(.tb-code,.tb-math)):not(:has(:is(figure,.table-wrap):not(.tb-code,.tb-math))){max-width:var(--col);margin-left:max(0px,(100% - var(--col))/2)}
+html[data-align=center] .tema-section:not(.tema-glossary-section)>.tema-section-content>.rb-on:not(:has(:is(figure,.table-wrap):not(.tb-code,.tb-math))){max-width:calc(var(--col) + 28px);margin-left:calc(max(0px,(100% - var(--col))/2) - 28px)}
+@media(max-width:1023px){.appear-align{display:none}}
+
 /* ---------- Línea del tiempo ---------- */
 .tb-tl{container-type:inline-size;margin:24px 0 0}
 .tb-tl figcaption{margin-bottom:8px;font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--color-muted)}
