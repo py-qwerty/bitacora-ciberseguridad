@@ -18,7 +18,7 @@ function apply() {
   root.dataset.theme = dark ? 'dark' : 'light';
   if (state.contrast === 'high') root.dataset.contrast = 'high'; else delete root.dataset.contrast;
   if (state.read === 'easy') root.dataset.read = 'easy'; else delete root.dataset.read;
-  root.dataset.align = state.align === 'left' ? 'left' : 'center';
+  root.dataset.align = ['left', 'full'].includes(state.align) ? state.align : 'center';
   root.style.setProperty('--fs', String(state.size));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#12232a' : '#103f4f';
@@ -65,8 +65,8 @@ function render() {
     </div>
     <div class="appear-row appear-align">
       <div class="appear-label"><span>Posición del texto</span></div>
-      ${seg('align', state.align, [['left', 'Izquierda'], ['center', 'Centrado']])}
-      <p class="appear-hint">Coloca la columna de lectura de los temas en el centro o a la izquierda.</p>
+      ${seg('align', state.align, [['left', 'Izquierda'], ['center', 'Centrado'], ['full', 'Todo el ancho']])}
+      <p class="appear-hint">Izquierda y Centrado usan líneas cortas, más cómodas de leer. Todo el ancho llena el espacio libre.</p>
     </div>
     <button type="button" class="appear-reset" data-reset>Restablecer</button>`;
 }
